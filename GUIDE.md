@@ -1,9 +1,13 @@
-# Cri & Nico Calendar — User Guide
+# 00 — User Guide
 
-This guide explains, step by step, everything needed to set up, run, publish and use the app.
-It assumes no programming experience. What the app does is described in [`SPEC.md`](SPEC.md).
+This guide explains, step by step, everything needed to set up, run, publish and use **00**.
+It assumes no programming experience.
 
-> Some steps refer to files (`supabase/schema.sql`, `js/config.js`, `sw.js`, ...) that are
+**00** is one web app that contains several functionalities ("apps"). It opens on the
+**Calendario** (calendar); the ☰ menu moves between apps. What 00 does in general is in
+[`SPEC.md`](SPEC.md); each app has its own spec in `docs/` (calendar: [`docs/calendar.md`](docs/calendar.md)).
+
+> Some steps refer to files (`supabase/00-core.sql`, `core/js/config.js`, `sw.js`, ...) that are
 > created when the app is built. This guide is kept up to date with the code.
 
 ---
@@ -36,7 +40,7 @@ These libraries are downloaded **by the browser** from the jsDelivr CDN, at a fi
 | **Bootstrap 5.3** | Look and layout: buttons, forms, the panel that slides up, pop-ups, messages, the grey "ghost" loading rows |
 | **Bootstrap Icons** | The small icons (search, settings, add, today) |
 | **supabase-js v2** | Login and reading/saving data in Supabase |
-| **SortableJS** | Dragging events from one day to another with your finger |
+| **SortableJS** | Calendar only: dragging events from one day to another with your finger |
 
 The exact version numbers are listed here once the code is written:
 
@@ -55,14 +59,15 @@ To update a library later: change its version number in `index.html`, test the a
 
 ### 2.1 Create the project
 1. Go to supabase.com → **New project**.
-2. Name: e.g. `calendario`. Choose a strong **database password** and save it somewhere safe (you rarely need it).
+2. Name: e.g. `00` (one project holds the data of **all** the apps of 00). Choose a strong **database password** and save it somewhere safe (you rarely need it).
 3. Region: choose one in Europe (e.g. Frankfurt).
 4. Wait a minute while the project is created.
 
 ### 2.2 Create the database tables
+Run the SQL files **in this order** (first the shared one, then one per app):
 1. In the left menu open **SQL Editor** → **New query**.
-2. Open the file `supabase/schema.sql` from this project, copy **all** of it, and paste it into the editor.
-3. Click **Run**. You should see "Success". This creates the tables, the security rules, the backup/restore function and the 4 starting places.
+2. Open `supabase/00-core.sql` from this project, copy **all** of it, paste it into the editor and click **Run**. You should see "Success". This creates the list of people (`members`), the list of who can use which app (`app_access`) and the security helpers.
+3. **New query** again, with `supabase/calendar.sql`: copy, paste, **Run**. This creates the calendar tables (`cal_...`), their security rules, the backup/restore function and the 4 starting places.
 
 ### 2.3 Turn off public sign-up
 So that nobody else can create an account:
@@ -75,23 +80,38 @@ So that nobody else can create an account:
 3. Repeat for Cri.
 4. In the users list, click each user and copy their **User UID** (a long code like `3f2a9c1e-...`).
 
-### 2.5 Allow the two accounts to use the data
-Creating the accounts is not enough: the database only lets in users listed in the `members` table.
+### 2.5 Allow the two accounts to use 00 and the calendar
+Creating the accounts is not enough: the database only lets in people listed in `members`,
+and each app only shows its data to people listed for it in `app_access`.
 1. **SQL Editor** → **New query**, paste this, and replace the two codes with the User UIDs from step 2.4:
    ```sql
+   -- who can use 00 at all
    insert into members (user_id, name) values
      ('PASTE-NICO-USER-UID-HERE', 'Nico'),
      ('PASTE-CRI-USER-UID-HERE',  'Cri');
+
+   -- who can use the calendar (both of you)
+   insert into app_access (user_id, app) values
+     ('PASTE-NICO-USER-UID-HERE', 'calendar'),
+     ('PASTE-CRI-USER-UID-HERE',  'calendar');
    ```
 2. Click **Run**.
 
-### 2.6 Connect the app to Supabase
+### 2.6 Give or remove access to an app (later)
+Every app has a short id (the calendar is `calendar`; each app's id is in `SPEC.md` §1).
+- **Give** someone an app: `insert into app_access (user_id, app) values ('THEIR-USER-UID', 'app-id');`
+- **Remove** it: `delete from app_access where user_id = 'THEIR-USER-UID' and app = 'app-id';`
+- To see who has what: `select m.name, a.app from app_access a join members m using (user_id);`
+
+The change works the next time that person opens 00.
+
+### 2.7 Connect 00 to Supabase
 1. **Project Settings** → **API** (on newer versions: **API Keys** / **Data API**).
 2. Copy the **Project URL** and the **anon public** key (on newer versions it may be called **publishable key**).
-3. Open `js/config.js` and paste them where the comments say.
+3. Open `core/js/config.js` and paste them where the comments say.
    This key is safe to put in public code: the security rules in the database decide what it can do.
 
-### 2.7 Set the app's address (needed for password reset)
+### 2.8 Set 00's address (needed for password reset)
 1. **Authentication** → **URL Configuration**.
 2. **Site URL**: `https://nicoqds.github.io/00/` (the GitHub Pages address, see Part 4).
 3. **Redirect URLs**: add the same address, and also `http://localhost:8000/` for local testing.
@@ -150,7 +170,9 @@ The app then opens full-screen from its icon, like a normal app.
 
 ---
 
-## Part 7 — Using the app
+## Part 7 — Using 00 and the calendar
+
+00 opens on the **calendar**. The **☰** button (top left, on every page) opens the menu: the apps you can use, **Language** and **Logout**.
 
 | To… | Do this |
 |---|---|
@@ -164,8 +186,9 @@ The app then opens full-screen from its icon, like a normal app.
 | Edit or delete an event | Tap the event |
 | Find an event | Tap 🔍 and type part of the title |
 | Change places / colours of places | ⚙️ **Settings → Places** |
-| Change language | ⚙️ **Settings → Language** |
-| Log out | ⚙️ **Settings → Logout** |
+| Go to another app of 00 | **☰** → tap the app |
+| Change language (all apps) | **☰** → **Language** |
+| Log out | **☰** → **Logout** |
 
 Colours: **green = Nico**, **light blue = Cri**, **orange = both**.
 Yellow rows are holidays; grey rows are weekends. Each Monday shows the week number.
@@ -173,13 +196,13 @@ Yellow rows are holidays; grey rows are weekends. Each Monday shows the week num
 ### Forgotten password
 1. On the login screen tap **Forgot password?** and enter your email.
 2. Open the email from Supabase and tap the link. The app opens and asks for a new password.
-3. If no email arrives within a few minutes (the free email service is limited), reset it from the dashboard instead: Supabase → **Authentication → Users** → click the user → **Send password recovery**, or delete and re-create the user (then update the `members` table as in step 2.5 with the new User UID).
+3. If no email arrives within a few minutes (the free email service is limited), reset it from the dashboard instead: Supabase → **Authentication → Users** → click the user → **Send password recovery**, or delete and re-create the user (then update `members` and `app_access` as in step 2.5 with the new User UID).
 
 ---
 
 ## Part 8 — Backups
 
-The free Supabase plan **does not back up your data**. Do it yourself, about once a month (the app reminds you after 30 days).
+The free Supabase plan **does not back up your data**. Do it yourself, about once a month (the calendar reminds you after 30 days). Each app backs up its own data; below is the calendar.
 
 - **Make a backup:** ⚙️ **Settings → Download backup**. A file `calendario-backup-YYYY-MM-DD.json` is saved on the phone. Keep a copy somewhere safe too (e.g. email it to yourself or put it on Google Drive).
 - **Restore a backup:** ⚙️ **Settings → Restore from backup** → choose the file → check the summary → confirm.
@@ -189,11 +212,11 @@ The free Supabase plan **does not back up your data**. Do it yourself, about onc
 
 ## Part 9 — Changing colours
 
-- **Owner, holiday, weekend and today colours:** open `css/app.css`. At the very top there is a block of lines like:
+- **All colours of 00** (calendar owners, holiday, weekend, today, ...): open `core/css/base.css`. At the very top there is a block of lines, grouped by app, like:
   ```css
   --color-nico: #2EC07A;
   ```
-  Change the colour code on that one line and the colour changes everywhere in the app. The block just below it holds the dark-mode colours.
+  Change the colour code on that one line and the colour changes everywhere in 00. The block just below it holds the dark-mode colours.
   To pick colour codes, search "color picker" on Google.
 - **Place colours:** in the app, ⚙️ **Settings → Places**.
 
@@ -208,7 +231,8 @@ After changing the code, publish it as in Part 5.
 | Grey "ghost" rows and **"No connection — retrying…"** | The phone is offline. The app will load by itself when the connection returns. |
 | Ghost rows forever, but the phone is online | The Supabase project may be **paused** (free projects pause after ~1 week of no use). Log in to supabase.com, open the project and click **Restore / Resume**. |
 | "Invalid login credentials" | Wrong email or password. Use **Forgot password?** |
-| You can log in but see no data / get permission errors | Your user is missing from the `members` table. Redo step 2.5. |
+| You can log in but see no data / get permission errors | Your user is missing from `members` or from `app_access` for that app. Redo step 2.5 / 2.6. |
+| An app is missing from the ☰ menu | You have no `app_access` row for it. See step 2.6. |
 | The phone shows an old version | `APP_VERSION` was not increased in `sw.js`. Increase it and push again. Or close the app completely and reopen it. |
-| Password reset link opens a wrong page | Check **Site URL** and **Redirect URLs** (step 2.7). |
+| Password reset link opens a wrong page | Check **Site URL** and **Redirect URLs** (step 2.8). |
 | The local test page is blank | Make sure you opened `http://localhost:8000` (not the file directly) and that the server from Part 3 is running. |

@@ -1,0 +1,290 @@
+# 00 · Calendario — Shared Calendar (Spec)
+
+> Part of **00**. Shared rules (login, access, phone app, offline screen, language, colours,
+> code comments) are in [`../SPEC.md`](../SPEC.md) and are not repeated here.
+> Status: v1 spec · Last updated: 2026-11-28 · App id: `calendar` · Folder: `apps/calendar/`
+
+## 1. Purpose
+
+A private, shared calendar for **Cri** and **Nico** that replaces the Excel sheet
+`asset/Cri-Nico.xlsx` (sheet `Cal-2026`). It keeps the same "one row per day" feel, but
+runs on a phone, can be edited by both of us, and is always in sync.
+
+It is the **landing page of 00**: opening 00 shows the calendar (see `../SPEC.md` §3).
+
+The Excel file is only a reference for how the calendar works. **No data will be imported.**
+
+### How the spreadsheet works today (reference)
+
+| Column | Content | App equivalent |
+|---|---|---|
+| A | Date (`ddd, d mmm yyyy`); today and weekends highlighted, holidays in yellow | Day row with highlighting |
+| B | **Where we sleep that night**: `Cartabbia`, `Boffalora`, `Vacanza`, `-` (one value per day, shared) | Night place |
+| B2 | Vacation counter (count of `Vacanza` days) | Vacation counter in the header |
+| C | Optional emoji marker for the day (📌 💕 💻 🚁 🛵) | Day marker |
+| D | Events as free text separated by ` / `, often `emoji + text + time`, with a `Cri@` / `Nico@` prefix. Trips and guests are repeated over several days (e.g. "Luca", 🪸, 🐈‍⬛) | Structured events with owner, time, emoji, and an optional end date |
+
+## 2. Who can use it
+
+- Both **Nico** and **Cri** have access (`app_access` rows with app `calendar`, see `../SPEC.md` §2).
+- Both can **see and edit everything**. There are no private events.
+
+## 3. Features (v1)
+
+### 3.1 Day list (main screen)
+- A vertical, scrolling list with **one row per day**, like the spreadsheet.
+- It **opens on today**, and today's row is highlighted.
+- **Weeks start on Monday.**
+- **Week number:** each Monday row shows the ISO week number (e.g. `Sett. 12` / `Wk 12`).
+- **Weekends** and **holidays** have their own highlight. Holidays are yellow, as in the sheet.
+- Each row shows the date (e.g. `lun 5 gen 2026` / `Mon 5 Jan 2026`), the night place (as a coloured badge), the day marker emoji and the day's events.
+- A month header (sticky) appears when a new month starts.
+- More days load when you scroll up or down (past and future, across years).
+- A "Today" button jumps back to the current day.
+- The header has the shared **☰ menu** of 00 on the left (`../SPEC.md` §3.2).
+
+### 3.2 Night place (per day)
+- One **shared** value per day: where we both sleep that night.
+- Either user can set, change or **clear** it (back to empty).
+- It is chosen from an **editable list of places**, seeded with:
+
+  | Place | Colour | Counts as vacation |
+  |---|---|---|
+  | Cartabbia | `#8E7CC3` lavender | no |
+  | Boffalora | `#C27BA0` pink | no |
+  | Vacanza | `#E06666` coral | **yes** |
+  | `-` | `#ADB5BD` grey | no |
+
+- Each place has a **name**, a **colour** and a flag **counts as vacation**.
+- Places can be added, renamed, recoloured, reordered and deleted in Settings. A place still used by some day cannot be deleted; it must be replaced first.
+
+### 3.3 Vacation counter
+- Shown in the header: the number of days **in the current calendar year** whose place counts as vacation.
+- It updates immediately when a place changes.
+
+### 3.4 Events
+- Fields:
+  - **date** (required): the day the event starts
+  - **end date** (optional): leave empty for a normal **one-day event** (the default). Set it to make the event span **several days**.
+  - **repeats every year** (optional switch, off by default): for birthdays, anniversaries and similar (see *Yearly events* below).
+  - **time** (optional, `HH:MM`)
+  - **emoji** (optional, a single emoji such as 🚁 🍽️ 💻 🎂, typed with the phone's emoji keyboard)
+  - **title** (required, free text, max 200 characters)
+  - **owner** (required): `Nico`, `Cri` or `Both`
+- **Owner colours:** **Nico → green**, **Cri → light blue**, **Both → orange** (exact values in §6.3).
+- A day can have any number of events. Events with a time come first, sorted by time; events without a time follow in creation order.
+- Events can be added, edited and deleted. Deleting asks for confirmation inside the app (no browser `confirm()`).
+
+#### Multi-day events
+- New events are one day long. In the event form, a **"Lasts several days"** switch shows the **end date** field.
+- A multi-day event appears on **every day** from its start date to its end date, with a small `2/5`-style label (day 2 of 5).
+- The end date can never be before the start date (checked by the form and by the database).
+- Tapping the event on any of its days opens the same event. Editing or deleting it affects the whole range.
+
+#### Yearly events
+- In the event form, a **"Repeats every year"** switch makes the event appear on the same day and month **in every year**, from its start year onwards (not in earlier years).
+- It is stored **once** in the database. When the app starts it loads **all** yearly events (there are only a few) and places them on the right day of every year shown.
+- A yearly event cannot also last several days: the two switches exclude each other (checked by the form and by the database).
+- **Editing, deleting and moving** a yearly event always applies to **every year**. There are no one-year exceptions; to change a single year, add a separate normal event for that year.
+- **29 February:** in years without that day, the event shows on **28 February**.
+- No age or anniversary number is shown (e.g. no "(35)").
+
+#### Moving an event to another day
+Two ways, both available:
+1. **Change the date in the event form.** For a multi-day event, changing the start date keeps the same length (the end date moves with it), unless the end date is also changed by hand.
+2. **Drag and drop** in the day list:
+   - **Long-press** an event (about 0.3 seconds) to pick it up. A short tap still opens it, and a normal swipe still scrolls the list.
+   - Drag it onto another day. The list scrolls automatically when you drag near the top or bottom edge.
+   - Drop it. The event moves to that day. A multi-day event moves as a whole and keeps its length. A yearly event moves to the new day and month in every year.
+   - After every move a message appears: *"Moved to Mon 5 Jan — Undo"*, so an accidental drag can be undone with one tap.
+   - If saving the move fails, the event goes back to where it was and an error is shown.
+   - Dropping on the same day does nothing (the order inside a day always follows the time).
+- Drag and drop uses the **SortableJS** library, because the browser's built-in drag and drop does not work with touch on phones (see §6.1).
+
+### 3.5 Day marker
+- An optional single emoji per day (like column C: 📌 💕 💻 🚁 🛵), shown next to the date.
+
+### 3.6 Holidays
+- Computed in the browser; nothing is stored in the database.
+- **Italian national holidays:** 1 Jan Capodanno · 6 Jan Epifania · Pasqua (Easter Sunday, computed) · Lunedì dell'Angelo (Easter Monday, computed) · 25 Apr Liberazione · 1 May Festa del Lavoro · 2 Jun Festa della Repubblica · 15 Aug Ferragosto · 1 Nov Ognissanti · 8 Dec Immacolata · 25 Dec Natale · 26 Dec Santo Stefano
+- **Local holiday:** 7 Dec Sant'Ambrogio (patron saint of Milan).
+- The holiday name is shown on the day row (in the selected language), and the row is highlighted yellow.
+- The list lives in `apps/calendar/js/holidays.js`, with a comment showing how to add or remove one.
+
+### 3.7 Search
+- A search icon in the header opens a search field.
+- Searches **event titles** across all dates (case-insensitive, partial match).
+- Results are listed by date. A multi-day event appears once, with its date range. Tapping a result scrolls the day list to that day and highlights it.
+- A **yearly event** appears once in the results, on its occurrence **closest in time to today**, past or future (e.g. a birthday 10 days ago shows last week's date, not next year's). If both are equally close, the future one is used.
+
+
+### 3.8 Backup & restore
+The free Supabase plan keeps **no automatic backups**, so the calendar has its own.
+- **⚙️ Settings → "Download backup"** saves one file to the phone: `calendario-backup-YYYY-MM-DD.json`. It contains all places, days and events, plus the date it was made, the app id (`calendar`) and a format version number.
+- **⚙️ Settings → "Restore from backup"** lets you choose such a file and **replaces all current calendar data** with its contents:
+  1. The app checks the file is a valid calendar backup (and shows an error if not, without changing anything).
+  2. It shows what the file contains (number of events, places and days, and the backup date) and asks for confirmation.
+  3. It first **downloads a backup of the current data automatically**, so a wrong restore can be undone.
+  4. It restores everything in **one database transaction** (`cal_restore_backup` function in `supabase/calendar.sql`). If anything fails, nothing is changed.
+- **Reminder:** Settings shows the date of the last backup made on this phone. If it is more than **30 days** old (or never), a small banner on the main screen suggests making one.
+- Only calendar data is in this file. Other 00 apps have their own backup (if they need one).
+
+### 3.9 Calendar-specific loading, dates and saving
+The shared rules are in `../SPEC.md` (§3.4 offline/ghost screen, §3.6 dates, §3.7 saving). For the calendar:
+- **Ghost rows** look like real day rows: date, place badge and a couple of event bars, plus a ghost header. The day sheet and the search results use the same ghost style while they load.
+- **Dates:** event days are `date` columns and event times are `time` columns (no time zone), so an event saved at 23:30 never jumps to another day. All date maths (adding days, moving a multi-day event, ISO week numbers, Easter, yearly events) uses `core/js/dates.js`.
+- If you try to edit or move an event that the other person has **deleted** in the meantime, the app shows *"This event no longer exists"* and refreshes the day.
+
+## 4. Screens & user flow
+
+```
+(00 front door: login) ──> Calendar day list
+   header: ☰ menu · year · 🏖 vacation counter · 🔍 search · ⚙️ settings
+        ├─ tap a day ──> Day sheet (panel sliding up from the bottom)
+        │                 ├─ Night place picker (incl. "none")
+        │                 ├─ Day marker emoji
+        │                 ├─ Events list (tap to edit)
+        │                 └─ + Add event ──> Event form
+        │                                     (date, "lasts several days" + end date,
+        │                                      "repeats every year", time, emoji, title, owner)
+        ├─ long-press + drag an event ──> drop on another day ──> "Moved — Undo"
+        ├─ 🔍 Search ──> results ──> jump to day
+        ├─ ⚙️ Settings (calendar only)
+        │     ├─ Places (add / edit / reorder / delete)
+        │     └─ Backup: download / restore (+ last backup date)
+        └─ ☰ menu (shared): other 00 apps · language · logout
+```
+
+- The day sheet closes with its **close button (✕)** or by **tapping outside it** (Bootstrap's standard behaviour). No swipe-to-close.
+- The owner is shown with a text label/initial as well as colour. Drag and drop is never the only way to do something (the date field in the form does the same).
+
+## 5. Data model (Supabase / Postgres)
+
+All calendar tables start with **`cal_`** so they never clash with other 00 apps.
+The shared tables `members` and `app_access` are described in `../SPEC.md` §5.
+
+```sql
+cal_places (
+  id          bigint generated by default as identity primary key,
+  name        text not null unique,
+  color       text not null,           -- hex, e.g. '#8E7CC3'
+  is_vacation boolean not null default false,
+  sort        int not null default 0
+)
+
+cal_days (
+  date         date primary key,
+  place_id     bigint references cal_places(id) on delete restrict,
+  marker_emoji text,
+  updated_by   uuid references auth.users,
+  updated_at   timestamptz not null default now()
+)
+
+cal_events (
+  id          bigint generated by default as identity primary key,
+  date        date not null,           -- start day
+  end_date    date,                    -- null = one-day event
+  yearly      boolean not null default false,  -- true = repeats every year on the same day and month
+  time        time,
+  emoji       text,
+  title       text not null check (length(title) between 1 and 200),
+  owner       text not null check (owner in ('nico','cri','both')),
+  created_by  uuid references auth.users,
+  updated_at  timestamptz not null default now(),
+  check (end_date is null or end_date >= date),
+  check (not (yearly and end_date is not null))   -- a yearly event is always one day long
+)
+create index on cal_events (date);
+create index on cal_events (end_date);
+```
+
+- A `cal_days` row exists only when a place or marker is set (sparse). Days with no row show as empty. Clearing both place and marker deletes the row.
+- Loading a range of days fetches every event that **overlaps** it:
+  `not yearly and date <= range_end and coalesce(end_date, date) >= range_start`.
+- **Yearly events** are loaded separately, all at once, when the app starts (`where yearly`), and placed on each year's matching day in the browser (§3.4).
+- **Row Level Security** is enabled on every `cal_` table. Select/insert/update/delete are allowed only when `has_app('calendar')` is true (the shared helper from `../SPEC.md` §5).
+- **`cal_restore_backup(payload jsonb)`**: used by Restore (§3.8). It first checks `has_app('calendar')`, then, in one transaction, deletes all calendar events, days and places, inserts the ones from the backup (keeping their ids), and resets the id counters so new rows don't clash. If any step fails, the whole restore is cancelled.
+- Ids use `generated by default` (not `always`) so a restore can put back the original ids.
+- `supabase/calendar.sql` contains these tables, their RLS policies, `cal_restore_backup()` and the seed places. It is run **after** `supabase/00-core.sql`.
+
+## 6. UI, libraries and colours
+
+### 6.1 Extra library
+Besides the shared libraries (`../SPEC.md` §6.1), the calendar uses **SortableJS** (jsDelivr CDN, pinned version) for drag and drop of events between days, because the browser's built-in drag and drop does not work with touch on phones. It is loaded only by `apps/calendar/index.html`.
+
+### 6.2 Bootstrap components
+
+| UI piece | Bootstrap component |
+|---|---|
+| Header (☰, year, vacation counter, search, settings) | `navbar` with `sticky-top` |
+| Day rows | `list-group` / `list-group-item` with `badge` for the night place and events |
+| Owner colours | `badge` with custom colour classes: `.owner-nico`, `.owner-cri`, `.owner-both` |
+| Day sheet | `offcanvas offcanvas-bottom` (a panel that slides up from the bottom) |
+| Event form, confirmations | `modal` (`modal-fullscreen-sm-down` on phones) |
+| Forms (event, places) | `form-control`, `form-select`, `form-check form-switch`, `form-label`, `btn`, `input-group` |
+| Search results | `list-group` inside an `offcanvas` or a `modal` |
+| Messages / "Undo" | `alert` and `toast` (shared helpers in `core/js/ui.js`) |
+| Ghost loading screen | `placeholder` + `placeholder-glow` |
+
+### 6.3 Calendar colours
+Defined, like every 00 colour, in the single colour block at the top of **`core/css/base.css`** (`../SPEC.md` §6.3), in the "Calendar" group:
+
+| Variable | Used for | Starting value (from the Excel sheet) |
+|---|---|---|
+| `--color-nico` | Nico's events | `#2EC07A` green |
+| `--color-cri` | Cri's events | `#7FD3F7` light blue |
+| `--color-both` | Shared events | `#FF9900` orange |
+| `--color-holiday` | Holiday rows | `#FFE599` yellow |
+| `--color-weekend` | Weekend rows | `#EEF1F4` light grey |
+| `--color-today` | Today's row outline | `#0D6EFD` blue |
+
+- **Place colours** are different: they are data, chosen per place in **⚙️ Settings → Places**. Their starting values are in the seed data of `supabase/calendar.sql` (§3.2).
+
+### 6.4 Files
+
+```
+apps/calendar/
+  index.html           the calendar page (landing page of 00)
+  calendar.css         calendar-only styles (uses the colour variables from core/css/base.css)
+  js/app.js            UI: day list, day sheet, forms, drag & drop, search, settings, ghost rows
+  js/db.js             calendar Supabase calls (places, days, events, backup/restore)
+  js/holidays.js       Italian holidays + Sant'Ambrogio + Easter computation
+  js/strings.js        calendar IT / EN texts (added to the shared ones from core/js/i18n.js)
+supabase/calendar.sql  cal_ tables, RLS policies, cal_restore_backup(), seed places
+```
+
+## 7. Non-goals (v1)
+
+- Importing the Excel data
+- Offline editing / offline sync (offline shows the ghost screen only)
+- Notifications or reminders
+- Repeat patterns other than yearly (weekly, monthly…), one-year exceptions to a yearly event, and showing ages / anniversary numbers
+- Showing who last changed a day's place (`updated_by` is saved in the database but not shown)
+- Private events
+- Google / Apple Calendar sync
+- Realtime live updates while both have the app open
+- Automatic scheduled backups (backups are manual, with a reminder)
+
+## 8. Acceptance checklist (calendar v1 is done when…)
+
+- [ ] Opening 00 after login shows the calendar on today.
+- [ ] The day list shows today, weekends and holidays (incl. Sant'Ambrogio) highlighted, weeks starting Monday and week numbers.
+- [ ] Either user can set or clear a day's night place; the other sees it after reopening the app.
+- [ ] The vacation counter matches the number of vacation days in the year.
+- [ ] Events can be created, edited and deleted with time, emoji, title and owner, and are coloured green / light blue / orange.
+- [ ] A multi-day event shows on every day of its range with a `n/total` label.
+- [ ] A yearly event shows on the same day in every year from its start year (on 28 Feb when 29 Feb doesn't exist); editing, moving or deleting it affects every year; search shows its occurrence closest to today.
+- [ ] An event can be moved by changing its date and by long-press drag and drop; "Undo" puts it back.
+- [ ] An event saved late in the evening stays on the correct day.
+- [ ] Places can be managed in ⚙️ Settings.
+- [ ] Search finds events and jumps to their day.
+- [ ] A backup can be downloaded and restored; an invalid file changes nothing.
+- [ ] A user without `calendar` access is blocked by RLS and is not shown the calendar.
+
+## 9. Decisions on former open questions
+
+- **Recurring yearly events:** included in v1 as *Yearly events* (§3.4). No ages / anniversary numbers.
+- **Vacation counter period:** the calendar year, 1 January – 31 December (§3.3).
+- **Who last changed the night place:** not shown (§7).
+
+No open questions remain.
