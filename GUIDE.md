@@ -159,6 +159,7 @@ The app then opens full-screen from its icon, like a normal app.
 | Add a day marker | Tap the day → pick an **emoji** |
 | Add an event | Tap the day → **+ Add event** → fill in time, emoji, title, owner (Nico / Cri / Both) → **Save** |
 | Make an event last several days | In the event form switch on **"Lasts several days"** and choose the **end date** |
+| Add a birthday or anniversary | In the event form switch on **"Repeats every year"**. It then appears on that date every year. Changing, moving or deleting it changes **every year** |
 | Move an event | Either open it and change the **date**, or **press and hold** it, drag it onto another day and let go. Tap **Undo** if it went to the wrong day |
 | Edit or delete an event | Tap the event |
 | Find an event | Tap 🔍 and type part of the title |
