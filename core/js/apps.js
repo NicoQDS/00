@@ -1,0 +1,36 @@
+/*
+ * =============================================================================
+ * core/js/apps.js — the list of apps inside 00
+ * =============================================================================
+ *
+ * WHAT THIS FILE IS
+ *   One entry per app (functionality) of 00. This list is used to:
+ *     - decide where to go after login: the FIRST app in this list that you
+ *       have access to is the "landing app" (SPEC.md §3.1);
+ *     - build the ☰ menu (core/js/ui.js), in this order.
+ *
+ * WHO USES IT
+ *   core/js/supabase.js (which apps you may use, where to land) and
+ *   core/js/ui.js (the ☰ menu).
+ *
+ * HOW TO ADD AN APP (SPEC.md §9)
+ *   Add one object to the list below. To change the landing app, move another
+ *   app to the top of the list.
+ *
+ * Each entry has:
+ *   id    — the app's id. Must be exactly the same text used in the database
+ *           (the "app" column of app_access, and has_app('...') in its SQL).
+ *   name  — the name shown in the menu, in Italian (it) and English (en).
+ *   icon  — a Bootstrap Icons class name (see https://icons.getbootstrap.com).
+ *   path  — where the app's page is, relative to the root folder of 00.
+ * =============================================================================
+ */
+
+export const APPS = [
+  {
+    id: 'calendar',
+    name: { it: 'Calendario', en: 'Calendar' },
+    icon: 'bi-calendar3',
+    path: 'apps/calendar/',
+  },
+];

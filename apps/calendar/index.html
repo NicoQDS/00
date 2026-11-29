@@ -1,0 +1,60 @@
+<!doctype html>
+<!--
+  =============================================================================
+  apps/calendar/index.html — the CALENDAR page (landing page of 00)
+  =============================================================================
+
+  WHAT THIS PAGE IS
+    The calendar (docs/calendar.md). For now it's a PLACEHOLDER: it checks that
+    you're logged in and allowed to use the calendar, then shows who you are and
+    a Logout button. The real day list arrives in stage 2.
+
+  HOW IT FITS WITH THE OTHER FILES
+    - Same libraries and core/css/base.css as the front door (index.html).
+      Paths start with "../../" because this page is two folders deeper than
+      the root of 00.
+    - js/app.js is this page's logic (it uses core/js/*.js).
+  =============================================================================
+-->
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Calendario · 00</title>
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="../../core/css/base.css">
+
+  <script defer src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
+</head>
+<body>
+  <!-- HEADER: the bar at the top. "sticky-top" keeps it visible while scrolling.
+       The title is filled in by js/app.js (in the chosen language).
+       (The ☰ menu button arrives in the next step.) -->
+  <header class="navbar sticky-top bg-body border-bottom px-3">
+    <h1 id="page-title" class="navbar-brand h5 mb-0"></h1>
+    <button id="logout-button" type="button" class="btn btn-outline-secondary btn-sm"
+            data-i18n="logout"></button>
+  </header>
+
+  <!-- MAIN CONTENT. Two views, one shown at a time by js/app.js:
+       "ghost" grey shapes while checking access, then the placeholder. -->
+  <main class="p-3">
+    <div id="view-loading" class="view placeholder-glow" aria-busy="true">
+      <span class="visually-hidden" data-i18n="loading"></span>
+      <span class="placeholder col-8 mb-2"></span>
+      <span class="placeholder col-12 mb-2"></span>
+      <span class="placeholder col-10"></span>
+    </div>
+
+    <div id="view-ready" class="view" hidden>
+      <p><span data-i18n="loggedInAs"></span> <strong id="user-email"></strong></p>
+      <p class="text-body-secondary" data-i18n="cal.comingSoon"></p>
+    </div>
+  </main>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

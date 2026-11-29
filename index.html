@@ -1,0 +1,210 @@
+<!doctype html>
+<!--
+  =============================================================================
+  index.html — the FRONT DOOR of 00
+  =============================================================================
+
+  WHAT THIS PAGE IS
+    The first page that opens (SPEC.md §3.1):
+      - not logged in  → shows the login form;
+      - logged in      → goes straight to the landing app (the calendar).
+    If the logged-in account has no access to any app, it says so.
+
+  HOW IT FITS WITH THE OTHER FILES
+    - Libraries (from the jsDelivr CDN, at fixed versions): Bootstrap (look and
+      layout), Bootstrap Icons, supabase-js (talking to Supabase).
+    - core/css/base.css: our colours and shared styles.
+    - The <script type="module"> at the bottom of this page is the page's logic.
+      It uses core/js/supabase.js (login), core/js/i18n.js (texts) and
+      core/js/ui.js (dark mode, switching views).
+
+  THE "VIEWS"
+    The <main> element holds several "views" (class="view"); only one is shown
+    at a time (showView() in core/js/ui.js). The "hidden" attribute hides the
+    others until the script decides which one to show.
+  =============================================================================
+-->
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <!-- Makes the page fit the phone's width instead of a zoomed-out desktop page. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>00</title>
+
+  <!-- Bootstrap's styles, then the icon font, then OUR styles (which come last
+       so they can adjust Bootstrap's). -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="core/css/base.css">
+
+  <!-- Libraries. "defer" = download now, run after the page is read, in this
+       order, and before our module script at the bottom (which needs them). -->
+  <script defer src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
+</head>
+<body>
+  <main class="front-door">
+    <h1 class="display-4 fw-bold text-center mb-4">00</h1>
+
+    <!-- VIEW: loading — shown while we check whether you're already logged in.
+         "placeholder-glow" = Bootstrap's softly pulsing grey "ghost" shapes. -->
+    <div id="view-loading" class="view placeholder-glow" aria-busy="true">
+      <span class="visually-hidden" data-i18n="loading"></span>
+      <span class="placeholder col-12 mb-3 rounded" style="height: 2.5rem"></span>
+      <span class="placeholder col-12 mb-3 rounded" style="height: 2.5rem"></span>
+      <span class="placeholder col-12 rounded" style="height: 2.5rem"></span>
+    </div>
+
+    <!-- VIEW: login form. Filled in and sent by the script below (logIn()).
+         autocomplete="username"/"current-password" lets the phone offer saved
+         passwords. "required" = the browser won't send the form if it's empty. -->
+    <form id="view-login" class="view" hidden novalidate>
+      <h2 class="h5 mb-3" data-i18n="loginTitle"></h2>
+
+      <div class="mb-3">
+        <label for="login-email" class="form-label" data-i18n="email"></label>
+        <input id="login-email" type="email" class="form-control form-control-lg"
+               autocomplete="username" required>
+      </div>
+      <div class="mb-3">
+        <label for="login-password" class="form-label" data-i18n="password"></label>
+        <input id="login-password" type="password" class="form-control form-control-lg"
+               autocomplete="current-password" required>
+      </div>
+
+      <!-- Error message; filled and shown by the script when login fails.
+           role="alert" makes screen readers read it out as soon as it appears. -->
+      <div id="login-error" class="alert alert-danger" role="alert" hidden></div>
+
+      <button id="login-button" type="submit" class="btn btn-primary btn-lg w-100"
+              data-i18n="login"></button>
+    </form>
+
+    <!-- VIEW: the account works but has no access to any app (not in
+         members / app_access, see GUIDE.md step 2.5). -->
+    <div id="view-blocked" class="view" hidden>
+      <div class="alert alert-warning">
+        <h2 class="h5" data-i18n="blockedTitle"></h2>
+        <p class="mb-0" data-i18n="blockedText"></p>
+      </div>
+      <button id="blocked-logout" type="button" class="btn btn-outline-secondary w-100"
+              data-i18n="logout"></button>
+    </div>
+
+    <!-- VIEW: config.js not filled in yet (GUIDE.md step 2.7). -->
+    <div id="view-not-configured" class="view alert alert-info" hidden>
+      <h2 class="h5" data-i18n="notConfiguredTitle"></h2>
+      <p class="mb-0" data-i18n="notConfiguredText"></p>
+    </div>
+  </main>
+
+  <!-- ==========================================================================
+       THE PAGE'S LOGIC
+       type="module" lets this script "import" functions from our other files.
+       ========================================================================== -->
+  <script type="module">
+    import { isConfigured, getSession, logIn, logOut, loadMyApps, appUrl,
+             isNetworkError } from './core/js/supabase.js';
+    import { t, applyTranslations } from './core/js/i18n.js';
+    import { showView } from './core/js/ui.js';
+
+    // Short names for the page elements we use more than once.
+    // (document.getElementById finds the element with that id="...".)
+    const form = document.getElementById('view-login');
+    const emailInput = document.getElementById('login-email');
+    const passwordInput = document.getElementById('login-password');
+    const errorBox = document.getElementById('login-error');
+    const loginButton = document.getElementById('login-button');
+
+    /*
+     * goToLandingApp() — after login: open the first app you may use.
+     * If you may use none, show the "account not enabled" view instead.
+     */
+    async function goToLandingApp() {
+      const apps = await loadMyApps();
+      if (apps.length > 0) {
+        location.replace(appUrl(apps[0]));
+      } else {
+        showView('view-blocked');
+      }
+    }
+
+    /*
+     * showError(message) — shows a message in the red box of the login form.
+     */
+    function showError(message) {
+      errorBox.textContent = message;
+      errorBox.hidden = false;
+    }
+
+    /*
+     * messageFor(error) — turns a technical error into a plain-language message.
+     */
+    function messageFor(error) {
+      if (isNetworkError(error)) return t('errOffline');
+      if (error?.code === 'invalid_credentials') return t('errInvalidLogin');
+      return t('errGeneric');
+    }
+
+    /*
+     * Runs when the login form is sent (tap on "Log in" or Enter).
+     * "submit" is the event a form fires when it's sent.
+     */
+    form.addEventListener('submit', async (event) => {
+      // 1. Stop the browser's default behaviour (reloading the page).
+      event.preventDefault();
+      errorBox.hidden = true;
+
+      // 2. Let the browser check the fields (filled in, valid email).
+      //    reportValidity() shows its own hint next to a wrong field.
+      if (!form.reportValidity()) return;
+
+      // 3. Disable the button while we wait, so it can't be tapped twice.
+      loginButton.disabled = true;
+      try {
+        // 4. Log in, then go to the landing app.
+        await logIn(emailInput.value.trim(), passwordInput.value);
+        await goToLandingApp();
+      } catch (error) {
+        // 5. Something failed: say what, keep what was typed.
+        showError(messageFor(error));
+      } finally {
+        // "finally" runs in both cases (success or failure).
+        loginButton.disabled = false;
+      }
+    });
+
+    // The Logout button of the "not enabled" view.
+    document.getElementById('blocked-logout').addEventListener('click', logOut);
+
+    /*
+     * start() — runs once when the page opens: decides which view to show.
+     */
+    async function start() {
+      // 1. Put all texts in the chosen language.
+      applyTranslations();
+
+      // 2. config.js not filled in yet → explain, and stop.
+      if (!isConfigured) {
+        showView('view-not-configured');
+        return;
+      }
+
+      // 3. Already logged in → straight to the landing app. Otherwise login form.
+      try {
+        if (await getSession()) {
+          await goToLandingApp();
+        } else {
+          showView('view-login');
+        }
+      } catch (error) {
+        // E.g. no connection while checking the apps: show the form with a message.
+        showView('view-login');
+        showError(messageFor(error));
+      }
+    }
+
+    start();
+  </script>
+</body>
+</html>

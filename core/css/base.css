@@ -1,0 +1,83 @@
+/*
+ * =============================================================================
+ * core/css/base.css — ALL colours of 00 + shared styles
+ * =============================================================================
+ *
+ * WHAT THIS FILE IS
+ *   1. At the top: every colour used anywhere in 00, as "CSS variables"
+ *      (named values like --color-nico). SPEC.md §6.3.
+ *   2. Below: a few styles shared by all pages, added on top of Bootstrap.
+ *
+ * WHO USES IT
+ *   Every HTML page loads it, right after Bootstrap's own CSS.
+ *
+ * WHAT IS A CSS VARIABLE?
+ *   A name for a value, defined once and used in many rules:
+ *     defined:  --color-nico: #2EC07A;
+ *     used:     background-color: var(--color-nico);
+ *   Change the value in ONE line here and it changes everywhere.
+ *
+ * HOW TO CHANGE A COLOUR
+ *   Edit its line in the ":root" block (light mode) and, if needed, the same
+ *   name in the "[data-bs-theme=dark]" block (dark mode). Colour codes like
+ *   #2EC07A can be picked with any "color picker" (search it on Google).
+ *   Place colours are NOT here: they're data, changed in the calendar's Settings.
+ * =============================================================================
+ */
+
+
+/* -----------------------------------------------------------------------------
+ * 1a. COLOURS — light mode (the default)
+ * ":root" means "the whole page", so these names work everywhere.
+ * -------------------------------------------------------------------------- */
+:root {
+  /* --- Shared --- */
+  --color-text-on-badge: #1F1F1F;   /* text on coloured badges (always dark) */
+  --color-page-outside: #E9ECEF;    /* desktop only: the area beside the phone-width page */
+
+  /* --- Calendar (docs/calendar.md §6.3) --- */
+  --color-nico: #2EC07A;            /* Nico's events: green */
+  --color-cri: #7FD3F7;             /* Cri's events: light blue */
+  --color-both: #FF9900;            /* shared events: orange */
+  --color-holiday: #FFE599;         /* holiday rows: yellow */
+  --color-weekend: #EEF1F4;         /* weekend rows: light grey */
+  --color-today: #0D6EFD;           /* outline of today's row: blue */
+}
+
+
+/* -----------------------------------------------------------------------------
+ * 1b. COLOURS — dark mode
+ * Used when the phone is in dark mode (core/js/ui.js sets data-bs-theme="dark").
+ * Only colours that must change are repeated here; the others stay as above.
+ * -------------------------------------------------------------------------- */
+[data-bs-theme="dark"] {
+  /* --- Shared --- */
+  --color-page-outside: #000000;
+
+  /* --- Calendar --- */
+  /* Owner colours stay the same (badges keep dark text, still readable). */
+  --color-holiday: #4D4320;         /* dark yellow, so light text stays readable */
+  --color-weekend: #2B3035;         /* dark grey */
+  --color-today: #6EA8FE;           /* lighter blue, visible on a dark page */
+}
+
+
+/* -----------------------------------------------------------------------------
+ * 2. SHARED STYLES
+ * -------------------------------------------------------------------------- */
+
+/* Phone-width layout (SPEC.md §4): 00 is designed for phones. On a wider screen
+   (a computer) the page stays phone-wide, centred, with a plain colour around it. */
+html {
+  background-color: var(--color-page-outside);
+}
+body {
+  max-width: 480px;
+  min-height: 100vh;             /* at least the full screen height */
+  margin: 0 auto;                /* "auto" left/right = centred */
+}
+
+/* The front door (login) box: a bit of space around it, never too wide. */
+.front-door {
+  padding: 3rem 1.25rem;
+}
