@@ -31,12 +31,16 @@
 </head>
 <body>
   <!-- HEADER: the bar at the top. "sticky-top" keeps it visible while scrolling.
-       The title is filled in by js/app.js (in the chosen language).
-       (The ☰ menu button arrives in the next step.) -->
-  <header class="navbar sticky-top bg-body border-bottom px-3">
+       - The ☰ button opens the shared menu (built by renderMenu() in
+         core/js/ui.js). data-bs-toggle/data-bs-target tell Bootstrap which
+         panel to open; aria-controls tells screen readers the same.
+       - The title is filled in by js/app.js (in the chosen language). -->
+  <header class="navbar sticky-top bg-body border-bottom px-2 justify-content-start gap-2">
+    <button type="button" class="btn btn-lg border-0" data-bs-toggle="offcanvas"
+            data-bs-target="#app-menu" aria-controls="app-menu" data-i18n-aria="menu">
+      <i class="bi bi-list" aria-hidden="true"></i>
+    </button>
     <h1 id="page-title" class="navbar-brand h5 mb-0"></h1>
-    <button id="logout-button" type="button" class="btn btn-outline-secondary btn-sm"
-            data-i18n="logout"></button>
   </header>
 
   <!-- MAIN CONTENT. Two views, one shown at a time by js/app.js:

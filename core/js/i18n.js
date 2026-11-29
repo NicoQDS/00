@@ -94,6 +94,10 @@ const strings = {
     blockedTitle: 'Account non abilitato',
     blockedText: 'Questo account non ha accesso a nessuna app di 00. Chiedi di essere aggiunto (GUIDE.md, passo 2.5).',
     loggedInAs: 'Accesso come',
+    menu: 'Menu',
+    close: 'Chiudi',
+    apps: 'App',
+    language: 'Lingua',
   },
   en: {
     loading: 'Loading…',
@@ -110,6 +114,10 @@ const strings = {
     blockedTitle: 'Account not enabled',
     blockedText: 'This account has no access to any app of 00. Ask to be added (GUIDE.md, step 2.5).',
     loggedInAs: 'Logged in as',
+    menu: 'Menu',
+    close: 'Close',
+    apps: 'Apps',
+    language: 'Language',
   },
 };
 
