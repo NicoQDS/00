@@ -8,6 +8,7 @@
  *     - client         the connection itself (apps use it to read/save data)
  *     - logIn()        log in with email + password
  *     - logOut()       log out and go back to the front door
+ *     - sendPasswordReset() / setNewPassword()   forgotten password (SPEC.md §2.3)
  *     - loadMyApps()   which apps of 00 the logged-in person may use
  *     - requirePage()  the check every app page runs when it opens
  *     - appUrl()       the web address of an app's page
@@ -44,6 +45,17 @@ export const ROOT_URL = new URL('../../', import.meta.url).href;
 // true when config.js has been filled in (a real https address and a key).
 export const isConfigured =
   SUPABASE_URL.startsWith('https://') && SUPABASE_ANON_KEY.length > 20;
+
+// Did we arrive here from a "reset your password" email link?
+// When you tap that link, Supabase sends you to the front door with extra
+// information after a "#" in the address, including "type=recovery" (or an
+// error, e.g. when the link has expired). We must read it NOW, before the
+// connection below is created, because supabase-js reads that information,
+// logs you in with it, and then removes it from the address.
+// URLSearchParams turns "a=1&b=2" into something we can ask: .get('a') → '1'.
+const hashInfo = new URLSearchParams(location.hash.slice(1)); // slice(1) drops the "#"
+export const isPasswordRecovery = hashInfo.get('type') === 'recovery';
+export const recoveryLinkError = hashInfo.get('error_code'); // e.g. 'otp_expired', or null
 
 // The connection to Supabase. "null" (nothing) when config.js is not filled in
 // yet: the front door then shows a "not set up" message instead of crashing.
@@ -101,6 +113,29 @@ export async function logIn(email, password) {
 export async function logOut() {
   await client.auth.signOut();
   location.replace(ROOT_URL); // replace = the back button won't return here
+}
+
+/*
+ * sendPasswordReset(email) — asks Supabase to email a "reset your password"
+ * link to this address. The link opens the front door of 00 (ROOT_URL), which
+ * then shows the "Set new password" form.
+ * For this to work, ROOT_URL must be allowed in the Supabase dashboard
+ * (Authentication → URL Configuration, GUIDE.md step 2.8).
+ * Note: Supabase answers "OK" even for an unknown address, on purpose, so
+ * nobody can use this form to find out which emails have an account.
+ */
+export async function sendPasswordReset(email) {
+  const { error } = await client.auth.resetPasswordForEmail(email, { redirectTo: ROOT_URL });
+  if (error) throw error;
+}
+
+/*
+ * setNewPassword(password) — saves a new password for the logged-in person.
+ * Used after opening the reset link (which logs you in for this purpose).
+ */
+export async function setNewPassword(password) {
+  const { error } = await client.auth.updateUser({ password });
+  if (error) throw error;
 }
 
 /*

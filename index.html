@@ -7,7 +7,9 @@
   WHAT THIS PAGE IS
     The first page that opens (SPEC.md §3.1):
       - not logged in  → shows the login form;
-      - logged in      → goes straight to the landing app (the calendar).
+      - logged in      → goes straight to the landing app (the calendar);
+      - opened from a "reset your password" email → "Set new password" form.
+    It also has the "Forgot password?" form (SPEC.md §2.3).
     If the logged-in account has no access to any app, it says so.
 
   HOW IT FITS WITH THE OTHER FILES
@@ -78,6 +80,55 @@
 
       <button id="login-button" type="submit" class="btn btn-primary btn-lg w-100"
               data-i18n="login"></button>
+
+      <!-- Opens the "forgot password" view (a button that looks like a link). -->
+      <button id="forgot-link" type="button" class="btn btn-link w-100 mt-2"
+              data-i18n="forgotPassword"></button>
+    </form>
+
+    <!-- VIEW: forgot password — asks for the email to send the reset link to
+         (sendPasswordReset() in core/js/supabase.js). -->
+    <form id="view-forgot" class="view" hidden novalidate>
+      <h2 class="h5 mb-2" data-i18n="forgotTitle"></h2>
+      <p class="text-body-secondary" data-i18n="forgotText"></p>
+
+      <div class="mb-3">
+        <label for="forgot-email" class="form-label" data-i18n="email"></label>
+        <input id="forgot-email" type="email" class="form-control form-control-lg"
+               autocomplete="username" required>
+      </div>
+
+      <!-- Green box "email sent" and red box for errors; shown by the script. -->
+      <div id="forgot-sent" class="alert alert-success" role="status" hidden data-i18n="resetSent"></div>
+      <div id="forgot-error" class="alert alert-danger" role="alert" hidden></div>
+
+      <button id="forgot-button" type="submit" class="btn btn-primary btn-lg w-100"
+              data-i18n="sendLink"></button>
+      <button id="forgot-back" type="button" class="btn btn-link w-100 mt-2"
+              data-i18n="backToLogin"></button>
+    </form>
+
+    <!-- VIEW: set a new password — shown after opening the email link
+         (setNewPassword() in core/js/supabase.js).
+         autocomplete="new-password" lets the phone suggest and save it. -->
+    <form id="view-new-password" class="view" hidden novalidate>
+      <h2 class="h5 mb-3" data-i18n="newPasswordTitle"></h2>
+
+      <div class="mb-3">
+        <label for="new-password" class="form-label" data-i18n="newPassword"></label>
+        <input id="new-password" type="password" class="form-control form-control-lg"
+               autocomplete="new-password" minlength="8" required>
+      </div>
+      <div class="mb-3">
+        <label for="new-password-2" class="form-label" data-i18n="confirmPassword"></label>
+        <input id="new-password-2" type="password" class="form-control form-control-lg"
+               autocomplete="new-password" minlength="8" required>
+      </div>
+
+      <div id="new-password-error" class="alert alert-danger" role="alert" hidden></div>
+
+      <button id="new-password-button" type="submit" class="btn btn-primary btn-lg w-100"
+              data-i18n="savePassword"></button>
     </form>
 
     <!-- VIEW: the account works but has no access to any app (not in
@@ -104,7 +155,8 @@
        ========================================================================== -->
   <script type="module">
     import { isConfigured, getSession, logIn, logOut, loadMyApps, appUrl,
-             isNetworkError } from './core/js/supabase.js';
+             isNetworkError, isPasswordRecovery, recoveryLinkError,
+             sendPasswordReset, setNewPassword } from './core/js/supabase.js';
     import { t, applyTranslations } from './core/js/i18n.js';
     import { showView } from './core/js/ui.js';
 
@@ -130,11 +182,12 @@
     }
 
     /*
-     * showError(message) — shows a message in the red box of the login form.
+     * showError(message, box) — shows a message in a red error box
+     * (the login form's box, unless another box is given).
      */
-    function showError(message) {
-      errorBox.textContent = message;
-      errorBox.hidden = false;
+    function showError(message, box = errorBox) {
+      box.textContent = message;
+      box.hidden = false;
     }
 
     /*
@@ -143,6 +196,8 @@
     function messageFor(error) {
       if (isNetworkError(error)) return t('errOffline');
       if (error?.code === 'invalid_credentials') return t('errInvalidLogin');
+      if (error?.code === 'over_email_send_rate_limit') return t('errTooManyEmails');
+      if (error?.code === 'weak_password') return t('errPasswordShort');
       return t('errGeneric');
     }
 
@@ -174,6 +229,78 @@
       }
     });
 
+    // ---------------------------------------------------------------------
+    // FORGOT PASSWORD
+    // ---------------------------------------------------------------------
+    const forgotForm = document.getElementById('view-forgot');
+    const forgotEmail = document.getElementById('forgot-email');
+    const forgotButton = document.getElementById('forgot-button');
+    const forgotSent = document.getElementById('forgot-sent');
+    const forgotError = document.getElementById('forgot-error');
+
+    // "Forgot password?" link: open the forgot view, with the email already
+    // filled in if you had typed it in the login form.
+    document.getElementById('forgot-link').addEventListener('click', () => {
+      forgotEmail.value = emailInput.value;
+      forgotSent.hidden = true;
+      forgotError.hidden = true;
+      showView('view-forgot');
+    });
+
+    // "Back to login" link.
+    document.getElementById('forgot-back').addEventListener('click', () => {
+      showView('view-login');
+    });
+
+    // Runs when the forgot form is sent: ask Supabase to send the email.
+    forgotForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      forgotSent.hidden = true;
+      forgotError.hidden = true;
+      if (!forgotForm.reportValidity()) return;
+
+      forgotButton.disabled = true;
+      try {
+        await sendPasswordReset(forgotEmail.value.trim());
+        forgotSent.hidden = false;
+      } catch (error) {
+        showError(messageFor(error), forgotError);
+      } finally {
+        forgotButton.disabled = false;
+      }
+    });
+
+    // ---------------------------------------------------------------------
+    // SET NEW PASSWORD (after opening the email link)
+    // ---------------------------------------------------------------------
+    const newForm = document.getElementById('view-new-password');
+    const newPassword = document.getElementById('new-password');
+    const newPassword2 = document.getElementById('new-password-2');
+    const newButton = document.getElementById('new-password-button');
+    const newError = document.getElementById('new-password-error');
+
+    newForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      newError.hidden = true;
+
+      // 1. Our own checks first, with clear messages.
+      if (newPassword.value.length < 8) return showError(t('errPasswordShort'), newError);
+      if (newPassword.value !== newPassword2.value) {
+        return showError(t('errPasswordMismatch'), newError);
+      }
+
+      // 2. Save it, then continue into the app (you're already logged in).
+      newButton.disabled = true;
+      try {
+        await setNewPassword(newPassword.value);
+        await goToLandingApp();
+      } catch (error) {
+        showError(messageFor(error), newError);
+      } finally {
+        newButton.disabled = false;
+      }
+    });
+
     // The Logout button of the "not enabled" view.
     document.getElementById('blocked-logout').addEventListener('click', logOut);
 
@@ -190,7 +317,21 @@
         return;
       }
 
-      // 3. Already logged in → straight to the landing app. Otherwise login form.
+      // 3. Opened from a reset email: show "set new password" (the link has
+      //    logged you in). If the link was expired or invalid, say so and
+      //    show the "forgot password" form to ask for a new one.
+      if (isPasswordRecovery) {
+        showView('view-new-password');
+        return;
+      }
+      if (recoveryLinkError) {
+        showView('view-forgot');
+        showError(t('errLinkExpired'), forgotError);
+        history.replaceState(null, '', location.pathname); // tidy the address bar
+        return;
+      }
+
+      // 4. Already logged in → straight to the landing app. Otherwise login form.
       try {
         if (await getSession()) {
           await goToLandingApp();
