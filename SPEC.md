@@ -68,7 +68,7 @@ and described in this file. An app's spec only describes what is specific to it.
 
 ### 3.4 Loading & offline state ("ghost" screen)
 - While data loads, a page shows **ghost** content: grey, softly pulsing placeholder shapes in the same layout as the real content (Bootstrap `placeholder` / `placeholder-glow`). Each app decides what its ghost looks like.
-- When there is **no connection**, the ghost stays, with a banner: *"No connection — retrying…"*.
+- When there is **no connection**, the ghost stays, with a banner: *"No connection"*.
   - The app retries automatically when the phone reports it is back online (`online` event), and also every 10 seconds.
   - Buttons that change data are disabled while offline.
   - When the connection returns, the banner disappears and the real data replaces the ghost.

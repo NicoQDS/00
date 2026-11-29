@@ -33,7 +33,7 @@ It assumes no programming experience.
 ### Libraries — nothing to install
 
 The app uses no `npm`, no build tools and no packages on your computer.
-These libraries are downloaded **by the browser** from the jsDelivr CDN, at a fixed version written in `index.html`:
+These libraries are downloaded **by the browser** from the jsDelivr CDN, at a fixed version written in each page's HTML (`index.html`, `apps/<id>/index.html`) and in the list of saved files in `sw.js`:
 
 | Library | What it does in the app |
 |---|---|
@@ -42,16 +42,17 @@ These libraries are downloaded **by the browser** from the jsDelivr CDN, at a fi
 | **supabase-js v2** | Login and reading/saving data in Supabase |
 | **SortableJS** | Calendar only: dragging events from one day to another with your finger |
 
-The exact version numbers are listed here once the code is written:
+The exact versions in use:
 
 | Library | Version |
 |---|---|
-| Bootstrap | 5.3.x (set in `index.html`) |
-| Bootstrap Icons | set in `index.html` |
-| supabase-js | 2.x (set in `index.html`) |
-| SortableJS | set in `index.html` |
+| Bootstrap | 5.3.9 |
+| Bootstrap Icons | 1.13.2 |
+| supabase-js | 2.119.0 |
+| SortableJS | 1.15.7 (calendar only, added with the calendar) |
 
-To update a library later: change its version number in `index.html`, test the app, then increase `APP_VERSION` (see Part 5).
+To update a library later: change its version number **everywhere it appears** (search the project for the old number: the HTML pages and `sw.js`), test the app, then increase `APP_VERSION` (see Part 5).
+For Bootstrap Icons, also update the font file address in `sw.js` (it ends with `?` and a code: copy it from the `bootstrap-icons.min.css` file of the new version).
 
 ---
 
@@ -233,7 +234,7 @@ After changing the code, publish it as in Part 5.
 
 | Problem | Likely cause and fix |
 |---|---|
-| Grey "ghost" rows and **"No connection — retrying…"** | The phone is offline. The app will load by itself when the connection returns. |
+| Grey "ghost" rows and **"No connection"** | The phone is offline. The app will load by itself when the connection returns. |
 | Ghost rows forever, but the phone is online | The Supabase project may be **paused** (free projects pause after ~1 week of no use). Log in to supabase.com, open the project and click **Restore / Resume**. |
 | "Invalid login credentials" | Wrong email or password. Use **Forgot password?** |
 | You can log in but see no data / get permission errors | Your user is missing from `members` or from `app_access` for that app. Redo step 2.5 / 2.6. |

@@ -8,9 +8,10 @@
  *     - dark mode that follows the phone's setting (SPEC.md §6.2)
  *     - show / hide one "view" (part of a page) at a time
  *     - the ☰ menu: apps, language, logout (SPEC.md §3.2)
- *     - the "No connection — retrying…" banner and automatic retry (SPEC.md §3.4)
+ *     - the "No connection" banner and automatic retry (SPEC.md §3.4)
  *     - buttons that change data are disabled while offline
- *   (Coming in the next step: the "new version" message.)
+ *     - short messages at the bottom of the screen ("toasts")
+ *     - installing the service worker (sw.js) and the "New version" message
  *
  * WHO USES IT
  *   index.html and every app page. Just importing this file turns on dark mode.
@@ -186,7 +187,7 @@ let banner = null;
 
 /*
  * setOfflineBanner(visible) — shows or hides the yellow banner
- * "No connection — retrying…" at the bottom of the screen.
+ * "No connection" at the bottom of the screen.
  * role="status" makes screen readers announce it politely.
  */
 function setOfflineBanner(visible) {
@@ -204,7 +205,7 @@ function setOfflineBanner(visible) {
 /*
  * withRetry(task) — runs "task" (an async function that loads data) and, if it
  * fails because there's no connection, keeps trying again until it works:
- *   - shows the "No connection — retrying…" banner;
+ *   - shows the "No connection" banner;
  *   - tries again as soon as the phone says it's back online (the browser's
  *     "online" event), and also every 10 seconds just in case;
  *   - when it finally works: hides the banner and gives back the result.
@@ -233,6 +234,13 @@ export function withRetry(task) {
     async function attempt() {
       if (running) return;
       running = true;
+
+      // If the phone already knows it's offline, show the banner right away.
+      // (Otherwise we'd only find out when the request fails, which takes
+      // several seconds: the Supabase library quietly retries a few times
+      // before giving up.)
+      if (!navigator.onLine) setOfflineBanner(true);
+
       try {
         const result = await task();
         stop();
@@ -275,3 +283,118 @@ export function updateOnlineButtons() {
 }
 window.addEventListener('online', updateOnlineButtons);
 window.addEventListener('offline', updateOnlineButtons);
+
+// ===========================================================================
+// TOASTS (short messages) AND THE "NEW VERSION" MESSAGE
+// ===========================================================================
+
+/*
+ * showToast(message, options) — shows a short message at the bottom of the
+ * screen (a Bootstrap "toast"), optionally with a button.
+ * Inputs:
+ *   message            — the text to show.
+ *   options.actionLabel — text of an optional button (e.g. 'Reload', 'Undo').
+ *   options.onAction    — what happens when the button is tapped.
+ *   options.danger      — true for an error (red).
+ *   options.keep        — true to keep it until closed (otherwise it hides
+ *                         itself after a few seconds).
+ * Used for errors when saving, "Undo" after moving an event, "New version".
+ */
+export function showToast(message, { actionLabel, onAction, danger = false, keep = false } = {}) {
+  // 1. The container that holds the toasts (created once), above the bottom edge.
+  let container = document.getElementById('toast-area');
+  if (!container) {
+    container = el('div', { id: 'toast-area', className: 'toast-container position-fixed bottom-0 start-50 translate-middle-x p-3' });
+    document.body.append(container);
+  }
+
+  // 2. The toast itself: the message, an optional action button, a close ✕.
+  const toast = el('div', {
+    className: `toast align-items-center border-0 ${danger ? 'text-bg-danger' : 'text-bg-dark'}`,
+    role: danger ? 'alert' : 'status',
+    'aria-live': danger ? 'assertive' : 'polite',
+  }, [
+    el('div', { className: 'd-flex align-items-center' }, [
+      el('div', { className: 'toast-body flex-grow-1', textContent: message }),
+      ...(actionLabel
+        ? [el('button', {
+            type: 'button',
+            className: 'btn btn-sm btn-light me-2',
+            textContent: actionLabel,
+            'data-bs-dismiss': 'toast',
+            onclick: onAction,
+          })]
+        : []),
+      el('button', {
+        type: 'button',
+        className: 'btn-close btn-close-white me-2',
+        'data-bs-dismiss': 'toast',
+        'aria-label': t('close'),
+      }),
+    ]),
+  ]);
+  container.append(toast);
+
+  // 3. Let Bootstrap show it; remove it from the page once it's hidden again.
+  toast.addEventListener('hidden.bs.toast', () => toast.remove());
+  window.bootstrap.Toast.getOrCreateInstance(toast, { autohide: !keep, delay: 6000 }).show();
+}
+
+/*
+ * registerServiceWorker() — installs sw.js (the file that makes 00 work as a
+ * phone app and offline; see the comments in sw.js) and handles updates:
+ *   1. when a new version has been downloaded, show
+ *      "New version available — Reload";
+ *   2. on "Reload": tell the new version to take over, then reload the page.
+ * Runs once on every page (just below).
+ */
+function registerServiceWorker() {
+  // Old browsers without service workers: 00 still works, just not offline.
+  if (!('serviceWorker' in navigator)) return;
+
+  // sw.js is in the root folder of 00 (two folders up from core/js/).
+  const swUrl = new URL('../../sw.js', import.meta.url);
+  let userAskedReload = false;
+
+  // offerUpdate(worker): show the message; on tap, ask "worker" to take over.
+  const offerUpdate = (worker) => {
+    showToast(t('updateAvailable'), {
+      actionLabel: t('reload'),
+      keep: true,
+      onAction: () => {
+        userAskedReload = true;
+        worker.postMessage('SKIP_WAITING');
+      },
+    });
+  };
+
+  navigator.serviceWorker.register(swUrl).then((registration) => {
+    // A new version may already be waiting (downloaded during an earlier visit).
+    if (registration.waiting && navigator.serviceWorker.controller) {
+      offerUpdate(registration.waiting);
+    }
+    // Or one may be found while the page is open.
+    registration.addEventListener('updatefound', () => {
+      const worker = registration.installing;
+      worker.addEventListener('statechange', () => {
+        // "installed" + a current controller = an UPDATE (not the very first install).
+        if (worker.state === 'installed' && navigator.serviceWorker.controller) {
+          offerUpdate(worker);
+        }
+      });
+    });
+    // The installed phone app can stay open for days: check for a new version
+    // every time it comes back to the screen.
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') registration.update();
+    });
+  });
+
+  // The new version has taken over: reload so the page uses its files.
+  // (Only after the user tapped Reload, never by surprise.)
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (userAskedReload) location.reload();
+  });
+}
+
+registerServiceWorker();
