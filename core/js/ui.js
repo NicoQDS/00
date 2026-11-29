@@ -8,7 +8,9 @@
  *     - dark mode that follows the phone's setting (SPEC.md §6.2)
  *     - show / hide one "view" (part of a page) at a time
  *     - the ☰ menu: apps, language, logout (SPEC.md §3.2)
- *   (Coming in the next steps: messages, the offline banner.)
+ *     - the "No connection — retrying…" banner and automatic retry (SPEC.md §3.4)
+ *     - buttons that change data are disabled while offline
+ *   (Coming in the next step: the "new version" message.)
  *
  * WHO USES IT
  *   index.html and every app page. Just importing this file turns on dark mode.
@@ -17,7 +19,7 @@
 
 import { APPS } from './apps.js';
 import { lang, setLang, t } from './i18n.js';
-import { appUrl, logOut } from './supabase.js';
+import { appUrl, logOut, isNetworkError } from './supabase.js';
 
 /*
  * applyTheme() — sets Bootstrap's light or dark colours to match the phone.
@@ -171,3 +173,105 @@ export function renderMenu(currentAppId, myApps) {
   // 4. Put the panel at the end of the page (it stays hidden until opened).
   document.body.append(panel);
 }
+
+// ===========================================================================
+// OFFLINE BANNER, AUTOMATIC RETRY, BUTTONS DISABLED WHILE OFFLINE
+// ===========================================================================
+
+// How often to try again while there's no connection (10 seconds, SPEC §3.4).
+const RETRY_EVERY_MS = 10_000;
+
+// The banner element. Created the first time it's needed, then reused.
+let banner = null;
+
+/*
+ * setOfflineBanner(visible) — shows or hides the yellow banner
+ * "No connection — retrying…" at the bottom of the screen.
+ * role="status" makes screen readers announce it politely.
+ */
+function setOfflineBanner(visible) {
+  if (!banner) {
+    banner = el('div', { className: 'offline-banner alert alert-warning text-center', role: 'status' }, [
+      el('i', { className: 'bi bi-wifi-off me-2', 'aria-hidden': 'true' }),
+      t('offlineRetrying'),
+    ]);
+    banner.hidden = true;
+    document.body.append(banner);
+  }
+  banner.hidden = !visible;
+}
+
+/*
+ * withRetry(task) — runs "task" (an async function that loads data) and, if it
+ * fails because there's no connection, keeps trying again until it works:
+ *   - shows the "No connection — retrying…" banner;
+ *   - tries again as soon as the phone says it's back online (the browser's
+ *     "online" event), and also every 10 seconds just in case;
+ *   - when it finally works: hides the banner and gives back the result.
+ * If it fails for another reason (not the connection), it stops and passes the
+ * error on to the caller.
+ *
+ * Input:   task — e.g. () => loadMyApps()
+ * Returns: whatever "task" returns, once it has worked.
+ * Used by: requirePage() and every page that loads data. Meanwhile the page
+ *          keeps showing its grey "ghost" placeholders.
+ */
+export function withRetry(task) {
+  // "new Promise((resolve, reject) => ...)" creates an answer-that-comes-later
+  // by hand: we call resolve(result) when done, or reject(error) on failure.
+  return new Promise((resolve, reject) => {
+    let running = false; // true while an attempt is in progress (avoid overlaps)
+    let timer = null;
+
+    // stop(): no more retries (remove the timer and the "online" listener).
+    const stop = () => {
+      clearInterval(timer);
+      window.removeEventListener('online', attempt);
+    };
+
+    // attempt(): one try.
+    async function attempt() {
+      if (running) return;
+      running = true;
+      try {
+        const result = await task();
+        stop();
+        setOfflineBanner(false);
+        resolve(result);
+      } catch (error) {
+        if (isNetworkError(error)) {
+          // No connection: show the banner and wait for the next try.
+          setOfflineBanner(true);
+          if (!timer) {
+            timer = setInterval(attempt, RETRY_EVERY_MS);
+            window.addEventListener('online', attempt);
+          }
+        } else {
+          // A different problem: retrying won't help.
+          stop();
+          setOfflineBanner(false);
+          reject(error);
+        }
+      } finally {
+        running = false;
+      }
+    }
+
+    attempt();
+  });
+}
+
+/*
+ * Buttons that change data (Save, Delete, ...) get the attribute
+ * data-needs-online in the HTML. While the phone is offline they're disabled,
+ * so nothing can be "saved" into the void (SPEC.md §3.4).
+ * The browser fires "offline" and "online" events when the connection changes;
+ * navigator.onLine is true when it thinks we're online.
+ */
+export function updateOnlineButtons() {
+  for (const button of document.querySelectorAll('[data-needs-online]')) {
+    button.disabled = !navigator.onLine;
+  }
+}
+window.addEventListener('online', updateOnlineButtons);
+window.addEventListener('offline', updateOnlineButtons);

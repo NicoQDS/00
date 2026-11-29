@@ -158,7 +158,7 @@
              isNetworkError, isPasswordRecovery, recoveryLinkError,
              sendPasswordReset, setNewPassword } from './core/js/supabase.js';
     import { t, applyTranslations } from './core/js/i18n.js';
-    import { showView } from './core/js/ui.js';
+    import { showView, withRetry } from './core/js/ui.js';
 
     // Short names for the page elements we use more than once.
     // (document.getElementById finds the element with that id="...".)
@@ -173,7 +173,8 @@
      * If you may use none, show the "account not enabled" view instead.
      */
     async function goToLandingApp() {
-      const apps = await loadMyApps();
+      // withRetry: if offline, show "No connection — retrying…" and keep trying.
+      const apps = await withRetry(loadMyApps);
       if (apps.length > 0) {
         location.replace(appUrl(apps[0]));
       } else {

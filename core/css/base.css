@@ -81,3 +81,16 @@ body {
 .front-door {
   padding: 3rem 1.25rem;
 }
+
+/* The "No connection — retrying…" banner (core/js/ui.js): stuck to the bottom
+   of the screen, as wide as the page, above everything else (z-index). */
+.offline-banner {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  max-width: 480px;
+  margin: 0 auto;
+  border-radius: 0;
+  z-index: 1060;
+}

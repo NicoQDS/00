@@ -35,6 +35,7 @@
 
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js';
 import { APPS } from './apps.js';
+import { withRetry } from './ui.js';
 
 // The web address of the root folder of 00 (where index.html is), e.g.
 // "https://nicoqds.github.io/00/" online or "http://localhost:8000/" when testing.
@@ -168,8 +169,9 @@ export async function requirePage(appId) {
   const session = await getSession();
   if (!session) return leaveFor(ROOT_URL);
 
-  // 2. Which apps may this person use?
-  const apps = await loadMyApps();
+  // 2. Which apps may this person use? (Keeps retrying while offline, with the
+  //    "No connection" banner; the page shows its ghost meanwhile.)
+  const apps = await withRetry(loadMyApps);
 
   // 3. Is this page's app one of them?
   if (!apps.some((app) => app.id === appId)) {
