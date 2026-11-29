@@ -66,8 +66,13 @@ To update a library later: change its version number in `index.html`, test the a
 ### 2.2 Create the database tables
 Run the SQL files **in this order** (first the shared one, then one per app):
 1. In the left menu open **SQL Editor** → **New query**.
-2. Open `supabase/00-core.sql` from this project, copy **all** of it, paste it into the editor and click **Run**. You should see "Success". This creates the list of people (`members`), the list of who can use which app (`app_access`) and the security helpers.
+2. Open `supabase/00-core.sql` from this project, copy **all** of it, paste it into the editor and click **Run**. You should see "Success. No rows returned". This creates the list of people (`members`), the list of who can use which app (`app_access`) and the security helpers.
 3. **New query** again, with `supabase/calendar.sql`: copy, paste, **Run**. This creates the calendar tables (`cal_...`), their security rules, the backup/restore function and the 4 starting places.
+4. Check: in the left menu open **Table Editor**. You should see `members`, `app_access`, `cal_places` (with 4 rows), `cal_days` and `cal_events`.
+
+Good to know:
+- If Supabase shows a warning about **"destructive operations"**, click **Run query**. It's caused by lines that replace an older copy of a security rule; they never delete data.
+- Both files are safe to run again: running them a second time doesn't fail and doesn't delete anything.
 
 ### 2.3 Turn off public sign-up
 So that nobody else can create an account:
