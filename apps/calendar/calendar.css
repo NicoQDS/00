@@ -53,11 +53,18 @@ html {
   background-color: var(--color-holiday);
 }
 
-/* FIRST DAY OF A MONTH: a thicker blue line on top of the row, so you see
-   where each month starts. (Bootstrap removes the top border of list rows;
-   this rule comes later and puts it back for these rows only.) */
+/* FIRST DAY OF A MONTH: a blue line on top of the row, so you see where
+   each month starts. It's 2 pixels thick (the normal lines between rows are
+   1 pixel). To make it thicker or thinner, change "2px" below.
+   (Bootstrap removes the top border of list rows; this rule comes later and
+   puts it back for these rows only.)
+   The row above already ends with a grey line, so the blue line is moved up
+   by that grey line's thickness (negative margin-top) to cover it, instead
+   of showing grey + blue. z-index keeps it drawn above the grey. */
 .day-row.is-month-start {
-  border-top: 3px solid var(--color-month-start);
+  border-top: 2px solid var(--color-month-start);
+  margin-top: calc(-1 * var(--bs-list-group-border-width));
+  z-index: 1;
 }
 
 /* FIRST DAY OF A YEAR (1 January): the same line, but magenta instead of
