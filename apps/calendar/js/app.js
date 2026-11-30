@@ -78,8 +78,10 @@ const bottomSentinel = el('div', { 'aria-hidden': 'true' });
 /*
  * dayRow(date) — builds the row of one day (an <li>). It shows:
  *   - the date, e.g. "lun 5 gen 2026";
- *   - on Mondays, the week number ("sett. 2");
- *   - on holidays, the holiday's name.
+ *   - on holidays, right after the date on the same line, the holiday's
+ *     name in small grey letters;
+ *   - on the right of the same line, the week number (Mondays, "sett. 2"),
+ *     in the same small grey letters.
  * The row gets extra class names that calendar.css uses to colour it:
  * is-weekend (grey), is-holiday (yellow), is-today (all its text in magenta),
  * is-month-start (blue line on top of the 1st of each month), and
@@ -124,13 +126,17 @@ function dayRow(date) {
     ...(isToday ? { 'aria-current': 'date' } : {}),
   }, [
     el('div', { className: 'd-flex align-items-baseline gap-2' }, [
-      el('span', {
-        className: 'me-auto', // me-auto pushes the extras to the right
-        textContent: formatDate(date, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }),
-      }),
+      // Left side: the date, then the holiday's name (if any), in the same
+      // small grey style as the week number. "me-auto" on this group pushes
+      // the week number to the right end of the line.
+      el('span', { className: 'me-auto' }, [
+        formatDate(date, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }),
+        ...(holiday
+          ? [el('span', { className: 'small text-body-secondary text-lowercase ms-2', textContent: holiday })]
+          : []),
+      ]),
       ...extras,
     ]),
-    ...(holiday ? [el('div', { className: 'small text-lowercase', textContent: holiday })] : []),
   ]);
 }
 
