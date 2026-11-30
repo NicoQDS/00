@@ -83,3 +83,41 @@ html {
 .day-row.is-today .text-body-secondary {
   color: var(--color-today) !important;
 }
+
+/* TAPPING A DAY: the finger / mouse pointer shows the row can be tapped. */
+.day-row {
+  cursor: pointer;
+}
+
+/* PLACE BADGE ("cartabbia", "vacanza", …) on the day rows and in the day
+   sheet. Its background is the place's own colour (data from the database,
+   set by app.js); the text is always dark so it stays readable on every
+   place colour, in light and dark mode. Small letters, like the rest of the
+   row.
+   Every badge has the SAME width, with the name centred, so they line up
+   neatly. A name too long for it is cut with "…" (overflow + ellipsis).
+   "em" = relative to the badge's own text size, so it scales with the text.
+   To make all badges wider or narrower, change the width. */
+.place-badge {
+  color: var(--color-text-on-badge);
+  font-weight: 500;
+  text-transform: lowercase;
+  width: 6.5em;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  /* Cutting long names ("overflow: hidden") makes the browser sit the badge
+     on its bottom edge instead of on the text line, so it looks raised.
+     "text-bottom" lines its bottom up with the bottom of the date's letters. */
+  vertical-align: text-bottom;
+}
+
+/* THE DAY SHEET (panel from the bottom): as tall as its content (Bootstrap's
+   default is a fixed 30% of the screen), at most 85% of the screen, and as
+   wide as the page (on a computer it stays phone-wide, centred). */
+#day-sheet {
+  --bs-offcanvas-height: auto;
+  max-height: 85vh;
+  max-width: 480px;
+  margin: 0 auto;
+}

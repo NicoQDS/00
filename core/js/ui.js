@@ -364,7 +364,7 @@ window.addEventListener('offline', updateOnlineButtons);
 // ===========================================================================
 
 /*
- * showToast(message, options) — shows a short message at the bottom of the
+ * showToast(message, options) — shows a short message at the top of the
  * screen (a Bootstrap "toast"), optionally with a button.
  * Inputs:
  *   message            — the text to show.
@@ -376,10 +376,12 @@ window.addEventListener('offline', updateOnlineButtons);
  * Used for errors when saving, "Undo" after moving an event, "New version".
  */
 export function showToast(message, { actionLabel, onAction, danger = false, keep = false } = {}) {
-  // 1. The container that holds the toasts (created once), above the bottom edge.
+  // 1. The container that holds the toasts (created once), at the TOP of the
+  //    screen: panels like the calendar's day sheet slide up from the bottom,
+  //    and a message there would cover their buttons.
   let container = document.getElementById('toast-area');
   if (!container) {
-    container = el('div', { id: 'toast-area', className: 'toast-container position-fixed bottom-0 start-50 translate-middle-x p-3' });
+    container = el('div', { id: 'toast-area', className: 'toast-container position-fixed top-0 start-50 translate-middle-x p-3' });
     document.body.append(container);
   }
 

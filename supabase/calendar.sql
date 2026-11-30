@@ -385,9 +385,9 @@ grant  execute on function public.cal_restore_backup(jsonb) to authenticated;
 -- "on conflict (name) do nothing" = skip a place whose name already exists, so
 -- re-running the file never creates duplicates.
 insert into public.cal_places (name, color, is_vacation, sort) values
-  ('Cartabbia', '#8E7CC3', false, 1),   -- lavender
-  ('Boffalora', '#C27BA0', false, 2),   -- pink
-  ('Vacanza',   '#E06666', true,  3),   -- coral, counts as vacation
+  ('Cartabbia', '#7FD3F7', false, 1),   -- light blue
+  ('Boffalora', '#2EC07A', false, 2),   -- green
+  ('Vacanza',   '#FF00FF', true,  3),   -- magenta, counts as vacation
   ('-',         '#ADB5BD', false, 4)    -- grey
 on conflict (name) do nothing;
 

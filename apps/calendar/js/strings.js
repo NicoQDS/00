@@ -25,6 +25,13 @@ addStrings({
     'cal.week': 'Sett.',          // before the week number on Mondays: "Sett. 12"
     'cal.weekFull': 'Settimana',  // the same, read aloud by screen readers
     'cal.dayList': 'Elenco dei giorni',
+    'cal.nightPlace': 'Dove dormiamo', // title of the place list in the day sheet
+    'cal.noPlace': 'nessuno',          // the choice that clears a day's place
+    // Translations of place NAMES (data from the database). Key = "cal.place."
+    // + the exact name saved in Settings. A place without a line here is
+    // shown with its own name in both languages. If you rename a place in
+    // Settings, rename its key here too.
+    'cal.place.Vacanza': 'Vacanza',
   },
   en: {
     'cal.today': 'Today',
@@ -32,5 +39,8 @@ addStrings({
     'cal.week': 'Wk',
     'cal.weekFull': 'Week',
     'cal.dayList': 'List of days',
+    'cal.nightPlace': 'Where we sleep',
+    'cal.noPlace': 'none',
+    'cal.place.Vacanza': 'Holiday',
   },
 });

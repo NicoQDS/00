@@ -5,33 +5,42 @@
  *
  * WHAT THIS FILE IS
  *   Everything that happens on the calendar page (docs/calendar.md).
- *   SO FAR (stage 2, step 1) it:
+ *   SO FAR (stage 2, step 2) it:
  *     1. checks you're logged in and allowed to use the calendar
  *        (otherwise you're sent elsewhere, see requirePage() in core/js/supabase.js);
  *     2. builds the ☰ menu;
  *     3. draws the DAY LIST (§3.1): one row per day, with weekends, holidays
- *        and today highlighted, the 1st of each month marked, and the week number on
- *        Mondays. It opens on today and adds more days when you scroll near
- *        the top or the bottom;
- *     4. runs the "Today" button and keeps the year in the top bar up to date.
- *   Places, events, search and settings are added in the next steps.
+ *        and today highlighted, the 1st of each month marked, and the week
+ *        number on Mondays. It opens on this week's Monday and adds more days
+ *        when you scroll near the top or the bottom;
+ *     4. shows each day's NIGHT PLACE (§3.2) as a coloured badge, loaded from
+ *        the database, and lets you change it in the DAY SHEET (the panel
+ *        that slides up when you tap a day);
+ *     5. runs the "Today" button and keeps the year in the top bar up to date;
+ *     6. reloads the data when you come back to the app, so you see the
+ *        other person's changes (SPEC.md §3.7).
+ *   The vacation counter, events, search and settings come in the next steps.
  *
  * WHO USES IT
  *   Loaded by apps/calendar/index.html. Uses the shared files in core/js/,
- *   plus holidays.js and strings.js from this folder.
+ *   plus db.js (the database), holidays.js and strings.js from this folder.
  *
  * WORDS USED BELOW
  *   - "DOM": the page as the browser holds it in memory, a tree of elements
  *     (<div>, <li>, ...). Changing the DOM from JavaScript changes the screen.
  *   - A "day string" is a day written as "YYYY-MM-DD" (see core/js/dates.js).
+ *   - async / await: some work takes time (asking the database). A function
+ *     marked "async" can "await" such work: it pauses there until the answer
+ *     arrives, while the rest of the page keeps working.
  * =============================================================================
  */
 
-import { requirePage } from '../../../core/js/supabase.js';
+import { requirePage, isNetworkError } from '../../../core/js/supabase.js';
 import { lang, t, applyTranslations, formatDate } from '../../../core/js/i18n.js';
-import { showView, renderMenu, el } from '../../../core/js/ui.js';
+import { showView, renderMenu, el, withRetry, showToast, updateOnlineButtons } from '../../../core/js/ui.js';
 import { APPS } from '../../../core/js/apps.js';
 import { today, addDays, isWeekend, weekday, isoWeek } from '../../../core/js/dates.js';
+import { loadPlaces, loadDays, saveDayPlace } from './db.js';
 import { holidayName } from './holidays.js';
 import './strings.js'; // adds the calendar's texts (runs that file once)
 
@@ -50,6 +59,9 @@ const header = document.getElementById('cal-header');
 const pageTitle = document.getElementById('page-title');
 const todayButton = document.getElementById('btn-today');
 const dayList = document.getElementById('day-list');
+const daySheet = document.getElementById('day-sheet');
+const daySheetTitle = document.getElementById('day-sheet-title');
+const placePicker = document.getElementById('place-picker');
 
 // The first and last day currently drawn in the list (day strings).
 // They grow outwards as more days are added.
@@ -58,6 +70,59 @@ let lastDrawn = null;
 
 // Today's day string, worked out once when the page opens.
 const TODAY = today();
+
+// ===========================================================================
+// THE DATA, AS LOADED FROM THE DATABASE
+// ===========================================================================
+//
+// A "Map" is a lookup table: give it a key, get back the value saved with it.
+
+// The places, by id: 1 → { id: 1, name: 'Cartabbia', color: '#7FD3F7', … }.
+// Also kept as a list in their Settings order, for the day sheet.
+const places = new Map();
+let placeList = [];
+
+// The saved days that are drawn, by date: '2026-12-05' → { place_id: 3, marker_emoji: null }.
+// Days with nothing saved are simply not in here.
+const days = new Map();
+
+/*
+ * setPlaces(list) — keeps the places just loaded from the database.
+ * Called at the start and on every refresh.
+ */
+function setPlaces(list) {
+  placeList = list;
+  places.clear();
+  for (const place of list) places.set(place.id, place);
+}
+
+/*
+ * setDays(from, to, rows) — keeps the days just loaded for the period
+ * "from"–"to", and redraws the place badges of those rows.
+ * First it forgets what it knew about that period, because a day that's
+ * missing from the answer means "nothing saved" (e.g. the other person
+ * cleared it).
+ */
+function setDays(from, to, rows) {
+  for (const date of days.keys()) {
+    if (date >= from && date <= to) days.delete(date);
+  }
+  for (const row of rows) days.set(row.date, row);
+  for (let date = from; date <= to; date = addDays(date, 1)) drawPlace(date);
+}
+
+/*
+ * fetchDays(from, to) — loads the saved days of a period and shows them.
+ * withRetry() (core/js/ui.js) keeps trying while there's no connection,
+ * showing the "No connection" banner. Any other problem shows a red message.
+ * Called for the new days added while scrolling (the rows are drawn at once,
+ * the badges appear a moment later).
+ */
+function fetchDays(from, to) {
+  withRetry(() => loadDays(from, to))
+    .then((rows) => setDays(from, to, rows))
+    .catch(() => showToast(t('errGeneric'), { danger: true }));
+}
 
 // ===========================================================================
 // DRAWING THE DAYS
@@ -76,10 +141,50 @@ const rowList = el('ul', { className: 'list-group list-group-flush' });
 const bottomSentinel = el('div', { 'aria-hidden': 'true' });
 
 /*
+ * placeName(place) — the place's name in the current language.
+ * Place names are data (chosen in Settings), so they're normally shown as
+ * they are. A few have a translation in strings.js (key "cal.place." + the
+ * name, e.g. "cal.place.Vacanza" → "Holiday" in English); t() gives back the
+ * key itself when there's no translation, and then we show the name as is.
+ */
+function placeName(place) {
+  const key = `cal.place.${place.name}`;
+  const translated = t(key);
+  return translated === key ? place.name : translated;
+}
+
+/*
+ * placeBadge(place) — a small coloured label with a place's name, e.g.
+ * "cartabbia" on light blue. Used on the day rows and in the day sheet.
+ * The colour is data (each place has its own, chosen in Settings), so it's
+ * set here from the database; the text colour comes from calendar.css.
+ */
+function placeBadge(place) {
+  const badge = el('span', { className: 'badge place-badge', textContent: placeName(place) });
+  badge.style.backgroundColor = place.color;
+  return badge;
+}
+
+/*
+ * drawPlace(date) — puts the right place badge (or none) on a day's row,
+ * if that row is on the page. Called whenever the saved data of that day
+ * may have changed: after loading, and after you choose a place.
+ */
+function drawPlace(date) {
+  const slot = rowList.querySelector(`[data-date="${date}"] .place-slot`);
+  if (!slot) return;
+  const place = places.get(days.get(date)?.place_id);
+  // replaceChildren() swaps whatever was inside for the new content
+  // (or empties it, when there's no place).
+  slot.replaceChildren(...(place ? [placeBadge(place)] : []));
+}
+
+/*
  * dayRow(date) — builds the row of one day (an <li>). It shows:
  *   - the date, e.g. "lun 5 gen 2026";
  *   - on holidays, right after the date on the same line, the holiday's
  *     name in small grey letters;
+ *   - right after the date, the night place badge (filled in by drawPlace());
  *   - on the right of the same line, the week number (Mondays, "sett. 2"),
  *     in the same small grey letters.
  * The row gets extra class names that calendar.css uses to colour it:
@@ -92,6 +197,7 @@ const bottomSentinel = el('div', { 'aria-hidden': 'true' });
  * Everything on the row is in small letters: the date already comes that way
  * from formatDate(), and Bootstrap's "text-lowercase" class does the same for
  * the week number and the holiday name, without changing the texts themselves.
+ * Tapping the row opens its day sheet (see listenToTaps()).
  */
 function dayRow(date) {
   const holiday = holidayName(date);
@@ -105,7 +211,7 @@ function dayRow(date) {
   if (date.endsWith('-01')) classes.push('is-month-start');  // "2026-12-01" = the 1st
   if (date.endsWith('-01-01')) classes.push('is-year-start'); // "2027-01-01" = 1 January
 
-  // 2. The right side of the first line: the week number (Mondays only).
+  // 2. The right side of the line: the week number (Mondays only).
   const extras = [];
   if (weekday(date) === 1) {
     const week = isoWeek(date);
@@ -119,18 +225,22 @@ function dayRow(date) {
   // 3. Put it all together.
   //    data-date lets other code find the row of a given day
   //    (e.g. the Today button); aria-current="date" tells screen readers
-  //    "this is today".
+  //    "this is today". tabIndex 0 lets a keyboard reach the row (Tab key),
+  //    so it can be opened with Enter too, not only by tapping.
   return el('li', {
     className: classes.join(' '),
     'data-date': date,
+    tabIndex: 0,
     ...(isToday ? { 'aria-current': 'date' } : {}),
   }, [
     el('div', { className: 'd-flex align-items-baseline gap-2' }, [
-      // Left side: the date, then the holiday's name (if any), in the same
-      // small grey style as the week number. "me-auto" on this group pushes
-      // the week number to the right end of the line.
+      // Left side: the date, the empty "slot" where drawPlace() puts the
+      // place badge, then the holiday's name (if any), in the same small grey
+      // style as the week number. "me-auto" on this group pushes the week
+      // number to the right end of the line.
       el('span', { className: 'me-auto' }, [
         formatDate(date, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }),
+        el('span', { className: 'place-slot ms-2' }),
         ...(holiday
           ? [el('span', { className: 'small text-body-secondary text-lowercase ms-2', textContent: holiday })]
           : []),
@@ -147,15 +257,18 @@ function dayRow(date) {
  *   side = 'start' → before them (going into the past).
  * When adding at the start, the days are added from the LAST to the first,
  * each one at the very top, so they end up in the right order.
+ * The rows show what's already known about each day (if anything).
  */
 function addDaysToList(from, to, side) {
   if (side === 'end') {
     for (let date = from; date <= to; date = addDays(date, 1)) {
       rowList.append(dayRow(date));
+      drawPlace(date);
     }
   } else {
     for (let date = to; date >= from; date = addDays(date, -1)) {
       rowList.prepend(dayRow(date));
+      drawPlace(date);
     }
   }
   // (Comparing day strings with <= and >= works because "YYYY-MM-DD" text
@@ -163,7 +276,8 @@ function addDaysToList(from, to, side) {
 }
 
 /*
- * loadLater() — adds the next DAYS_PER_LOAD days at the bottom.
+ * loadLater() — adds the next DAYS_PER_LOAD days at the bottom, then loads
+ * their saved places from the database.
  * Runs when you scroll near the end of the list.
  */
 function loadLater() {
@@ -171,10 +285,12 @@ function loadLater() {
   const to = addDays(lastDrawn, DAYS_PER_LOAD);
   addDaysToList(from, to, 'end');
   lastDrawn = to;
+  fetchDays(from, to);
 }
 
 /*
- * loadEarlier() — adds the previous DAYS_PER_LOAD days at the top.
+ * loadEarlier() — adds the previous DAYS_PER_LOAD days at the top, then
+ * loads their saved places from the database.
  * Runs when you scroll near the beginning of the list.
  *
  * Adding rows ABOVE what you're looking at would push it down the screen.
@@ -196,6 +312,8 @@ function loadEarlier() {
     top: document.documentElement.scrollHeight - heightBefore,
     behavior: 'instant',
   });
+
+  fetchDays(from, to);
 }
 
 /*
@@ -218,6 +336,160 @@ function watchScrolling() {
 
   observer.observe(topSentinel);
   observer.observe(bottomSentinel);
+}
+
+// ===========================================================================
+// THE DAY SHEET (the panel that slides up when you tap a day)
+// ===========================================================================
+
+// The day whose sheet is open (a day string), or null when it's closed.
+let openDate = null;
+
+// True while a place is being saved, so a second tap can't save twice.
+let saving = false;
+
+/*
+ * openDaySheet(date) — shows the day sheet for that day: its date (and
+ * holiday) as the title, and the list of places to choose from.
+ * The sheet is a Bootstrap "offcanvas" (offcanvas-bottom = it slides up from
+ * the bottom; written in apps/calendar/index.html). Bootstrap does the
+ * sliding, the dark background, and closing with ✕ or a tap outside it.
+ * Called when you tap a day row.
+ */
+function openDaySheet(date) {
+  openDate = date;
+  const holiday = holidayName(date);
+  daySheetTitle.textContent =
+    formatDate(date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+    + (holiday ? ` · ${holiday.toLowerCase()}` : '');
+  drawPlacePicker();
+  window.bootstrap.Offcanvas.getOrCreateInstance(daySheet).show();
+}
+
+/*
+ * drawPlacePicker() — (re)draws the list of places in the open day sheet:
+ * one button per place (with its coloured badge), then "nessuno" to clear
+ * it. The day's current place is marked with ✓ and aria-pressed="true"
+ * (which tells screen readers "this one is selected").
+ * The buttons have data-needs-online, so they're disabled while offline
+ * (updateOnlineButtons() in core/js/ui.js), and they're also disabled while
+ * a choice is being saved.
+ * Called when the sheet opens, after a choice is saved, and after a refresh.
+ */
+function drawPlacePicker() {
+  const current = days.get(openDate)?.place_id ?? null;
+  const choices = [...placeList.map((place) => ({ id: place.id, label: placeBadge(place) })),
+    { id: null, label: el('span', { textContent: t('cal.noPlace') }) }];
+
+  placePicker.replaceChildren(...choices.map(({ id, label }) => el('button', {
+    type: 'button',
+    className: 'list-group-item list-group-item-action d-flex align-items-center gap-2 py-3',
+    'aria-pressed': String(id === current),
+    'data-needs-online': '',
+    onclick: () => choosePlace(id),
+  }, [
+    label,
+    ...(id === current ? [el('i', { className: 'bi bi-check-lg ms-auto', 'aria-hidden': 'true' })] : []),
+  ])));
+
+  updateOnlineButtons();
+  if (saving) for (const button of placePicker.querySelectorAll('button')) button.disabled = true;
+}
+
+/*
+ * choosePlace(placeId) — saves the tapped choice for the open day
+ * (a place id, or null for "nessuno"), then shows it.
+ *   - While saving, the buttons are disabled (no double saves).
+ *   - If it works: the row's badge and the ✓ in the sheet update. The sheet
+ *     stays open (later it will also hold the day's events); close it with ✕
+ *     or by tapping outside.
+ *   - If it fails: a red message explains why, and nothing changes, so you
+ *     can simply tap again (SPEC.md §3.7).
+ * Called by the buttons of the day sheet.
+ */
+async function choosePlace(placeId) {
+  const date = openDate;
+  const before = days.get(date);
+  if (saving || (before?.place_id ?? null) === placeId) return; // already chosen: nothing to do
+
+  // 1. Disable the buttons while the database saves the choice.
+  saving = true;
+  drawPlacePicker();
+
+  try {
+    // 2. Save it (see saveDayPlace() in db.js).
+    await saveDayPlace(date, placeId);
+
+    // 3. Remember the new state of the day, exactly as the database now has it:
+    //    a day without place and without marker has no row any more.
+    const marker = before?.marker_emoji ?? null;
+    if (placeId === null && marker === null) days.delete(date);
+    else days.set(date, { date, place_id: placeId, marker_emoji: marker });
+    drawPlace(date);
+  } catch (error) {
+    // 4. It didn't work: say why, in plain words.
+    showToast(t(isNetworkError(error) ? 'errOffline' : 'errGeneric'), { danger: true });
+  } finally {
+    // 5. Either way, the buttons work again ("finally" = always runs).
+    saving = false;
+    if (openDate === date) drawPlacePicker();
+  }
+}
+
+/*
+ * listenToTaps() — opens a day's sheet when you tap its row (or press Enter
+ * or Space on it with a keyboard).
+ * Instead of giving every one of the hundreds of rows its own listener, one
+ * listener on the whole list finds which row was tapped (closest('[data-date]')).
+ * This also works for rows added later while scrolling.
+ */
+function listenToTaps() {
+  rowList.addEventListener('click', (event) => {
+    const row = event.target.closest('[data-date]');
+    if (row) openDaySheet(row.dataset.date);
+  });
+  rowList.addEventListener('keydown', (event) => {
+    const row = event.target.closest('[data-date]');
+    if (row && (event.key === 'Enter' || event.key === ' ')) {
+      event.preventDefault(); // stop Space from scrolling the page
+      openDaySheet(row.dataset.date);
+    }
+  });
+  // When the sheet has finished closing, forget which day it was for.
+  daySheet.addEventListener('hidden.bs.offcanvas', () => { openDate = null; });
+}
+
+// ===========================================================================
+// REFRESHING (to see the other person's changes)
+// ===========================================================================
+
+/*
+ * refresh() — loads the places and every drawn day again, and redraws them.
+ * Runs when you come back to the app (it becomes visible again), as the spec
+ * asks: no live updates, but fresh data each time you look (SPEC.md §6).
+ */
+async function refresh() {
+  const from = firstDrawn;
+  const to = lastDrawn;
+  try {
+    const [placeRows, dayRows] = await withRetry(() => Promise.all([loadPlaces(), loadDays(from, to)]));
+    setPlaces(placeRows);
+    setDays(from, to, dayRows);
+    if (openDate && !saving) drawPlacePicker();
+  } catch {
+    showToast(t('errGeneric'), { danger: true });
+  }
+}
+
+/*
+ * listenForReturn() — calls refresh() whenever the page becomes visible
+ * again (you switch back to the app, or unlock the phone).
+ * "visibilitychange" is the browser's event for "shown / hidden".
+ */
+function listenForReturn() {
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') refresh();
+  });
 }
 
 // ===========================================================================
@@ -305,23 +577,42 @@ async function start() {
   // 3. Build the ☰ menu (with the apps you may use).
   renderMenu(APP_ID, apps);
 
-  // 4. Draw the first days around today (the list sits between the two sentinels).
-  dayList.append(topSentinel, rowList, bottomSentinel);
+  // 4. Load the places and the saved days around today. The ghost rows stay
+  //    until they arrive; with no connection, withRetry() shows the banner
+  //    and keeps trying (Promise.all = do both at the same time, wait for both).
   firstDrawn = addDays(TODAY, -DAYS_BEFORE_AT_START);
   lastDrawn = addDays(TODAY, DAYS_AFTER_AT_START);
+  let dayRows = [];
+  try {
+    const [placeRows, loadedDays] = await withRetry(() =>
+      Promise.all([loadPlaces(), loadDays(firstDrawn, lastDrawn)]));
+    setPlaces(placeRows);
+    dayRows = loadedDays;
+  } catch {
+    // Not a connection problem (e.g. the database refused): show the days
+    // anyway, without places, and say something went wrong.
+    showToast(t('errGeneric'), { danger: true });
+  }
+
+  // 5. Draw the first days (the list sits between the two sentinels).
+  dayList.append(topSentinel, rowList, bottomSentinel);
+  for (const row of dayRows) days.set(row.date, row);
   addDaysToList(firstDrawn, lastDrawn, 'end');
 
-  // 5. Show the list (instead of the ghost rows) and jump to today.
+  // 6. Show the list (instead of the ghost rows) and jump to this week.
   showView('view-ready');
   measureHeader();
   window.addEventListener('resize', measureHeader);
   scrollToToday(false);
   updateYear();
 
-  // 6. From now on: more days while scrolling, the year follows the scroll,
-  //    and the "Today" button works.
+  // 7. From now on: more days while scrolling, the year follows the scroll,
+  //    taps open the day sheet, data refreshes when you come back, and the
+  //    "Today" button works.
   watchScrolling();
   listenToScroll();
+  listenToTaps();
+  listenForReturn();
   todayButton.hidden = false;
   todayButton.addEventListener('click', () => scrollToToday(true));
 }

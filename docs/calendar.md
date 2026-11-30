@@ -50,9 +50,9 @@ The Excel file is only a reference for how the calendar works. **No data will be
 
   | Place | Colour | Counts as vacation |
   |---|---|---|
-  | Cartabbia | `#8E7CC3` lavender | no |
-  | Boffalora | `#C27BA0` pink | no |
-  | Vacanza | `#E06666` coral | **yes** |
+  | Cartabbia | `#7FD3F7` light blue | no |
+  | Boffalora | `#2EC07A` green | no |
+  | Vacanza (EN: *Holiday*) | `#FF00FF` magenta | **yes** |
   | `-` | `#ADB5BD` grey | no |
 
 - Each place has a **name**, a **colour** and a flag **counts as vacation**.

@@ -6,8 +6,9 @@
 
   WHAT THIS PAGE IS
     The calendar (docs/calendar.md): a scrolling list with one row per day.
-    So far it shows the days, weekends, holidays and week numbers; places,
-    events and the other features are added in the next steps.
+    So far it shows the days, weekends, holidays, week numbers and each day's
+    night place (changed by tapping a day); events and the other features
+    are added in the next steps.
 
   HOW IT FITS WITH THE OTHER FILES
     - Same libraries and core/css/base.css as the front door (index.html).
@@ -88,6 +89,26 @@
       <div id="day-list" data-i18n-aria="cal.dayList" role="region"></div>
     </div>
   </main>
+
+  <!-- THE DAY SHEET: the panel that slides up from the bottom when you tap a
+       day (docs/calendar.md §4). It's a Bootstrap "offcanvas":
+       "offcanvas-bottom" = it comes from the bottom; Bootstrap handles the
+       sliding, the dark background behind it, and closing it with ✕
+       (data-bs-dismiss) or by tapping outside it.
+       js/app.js fills it: the day as the title (openDaySheet) and the list of
+       places to choose from (drawPlacePicker). Events will be added here
+       in a later step. -->
+  <div id="day-sheet" class="offcanvas offcanvas-bottom" tabindex="-1" aria-labelledby="day-sheet-title">
+    <div class="offcanvas-header border-bottom">
+      <h2 id="day-sheet-title" class="offcanvas-title h6 mb-0"></h2>
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-i18n-aria="close"></button>
+    </div>
+    <div class="offcanvas-body">
+      <!-- Night place (§3.2): one button per place, plus "nessuno". -->
+      <h3 id="place-picker-title" class="h6 text-body-secondary" data-i18n="cal.nightPlace"></h3>
+      <div id="place-picker" class="list-group" role="group" aria-labelledby="place-picker-title"></div>
+    </div>
+  </div>
 
   <script type="module" src="js/app.js"></script>
 </body>

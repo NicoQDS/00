@@ -67,6 +67,7 @@ const SHELL_FILES = [
   'apps/calendar/index.html',
   'apps/calendar/calendar.css',
   'apps/calendar/js/app.js',
+  'apps/calendar/js/db.js',
   'apps/calendar/js/holidays.js',
   'apps/calendar/js/strings.js',
   // Libraries (same addresses as in the HTML pages)
