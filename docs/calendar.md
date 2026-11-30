@@ -37,7 +37,7 @@ The Excel file is only a reference for how the calendar works. **No data will be
 - **Weeks start on Monday.**
 - **Week number:** each Monday row shows the ISO week number at the **start of the row**, before the date (`wk 12`, the same in both languages).
 - **Weekends** and **holidays** have their own highlight. Holidays are yellow, as in the sheet.
-- Each row shows the date (e.g. `lun 5 gen 2026` / `Mon 5 Jan 2026`), the night place (as a coloured badge), the day marker emoji and the day's events.
+- Each row shows, on one line, the week number (Mondays), the date (e.g. `lun 5 gen 2026` / `Mon 5 Jan 2026`), the night place (as a coloured badge), the day's events (as **text coloured by owner**, e.g. `20:30 🍽️ Cena`; many events wrap onto the next line) and the holiday name.
 - There are no separate month rows (the month is in each date): the **1st of each month** has a blue line on top to mark where a new month starts. On **1 January** the line is **magenta** instead (a new year beats a new month).
 - More days load when you scroll up or down (past and future, across years).
 - A "Today" button jumps back to the current day.
@@ -70,10 +70,10 @@ The Excel file is only a reference for how the calendar works. **No data will be
   - **end date** (optional): leave empty for a normal **one-day event** (the default). Set it to make the event span **several days**.
   - **repeats every year** (optional switch, off by default): for birthdays, anniversaries and similar (see *Yearly events* below).
   - **time** (optional, `HH:MM`)
-  - **emoji** (optional, a single emoji such as 🚁 🍽️ 💻 🎂, typed with the phone's emoji keyboard)
-  - **title** (required, free text, max 200 characters)
-  - **owner** (required): `Nico`, `Cri` or `Both`
-- **Owner colours:** **Nico → green**, **Cri → light blue**, **Both → orange** (exact values in §6.3).
+  - **emoji** (**required**, a single emoji such as 🚁 🍽️ 💻 🎂, picked from a drop-down grid in the form or typed)
+  - **title** (optional, free text, max 200 characters; without a title the event shows just its emoji)
+  - **owner** (required): `Nico`, `Cri` or `Both`; a new event starts as **Both**
+- **Owner colours:** the event's **text** (same size as the date) is **green** for Nico, **light blue** for Cri, **grey like the date** for Both (exact values in §6.3). There is no owner letter on screen; screen readers hear the owner's name before each event.
 - A day can have any number of events. Events with a time come first, sorted by time; events without a time follow in creation order.
 - Events can be added, edited and deleted. Deleting asks for confirmation inside the app (no browser `confirm()`).
 
@@ -158,7 +158,7 @@ The shared rules are in `../SPEC.md` (§3.4 offline/ghost screen, §3.6 dates, �
 ```
 
 - The day sheet closes with its **close button (✕)** or by **tapping outside it** (Bootstrap's standard behaviour). No swipe-to-close.
-- The owner is shown with a text label/initial as well as colour. Drag and drop is never the only way to do something (the date field in the form does the same).
+- The owner is shown on screen by the text colour (as chosen by the owners), and in words for screen readers. Drag and drop is never the only way to do something (the date field in the form does the same).
 
 ## 5. Data model (Supabase / Postgres)
 
@@ -188,8 +188,8 @@ cal_events (
   end_date    date,                    -- null = one-day event
   yearly      boolean not null default false,  -- true = repeats every year on the same day and month
   time        time,
-  emoji       text,
-  title       text not null check (length(title) between 1 and 200),
+  emoji       text not null,           -- required (1–32 characters)
+  title       text check (title is null or length(title) between 1 and 200),  -- optional
   owner       text not null check (owner in ('nico','cri','both')),
   created_by  uuid references auth.users,
   updated_at  timestamptz not null default now(),
@@ -219,8 +219,8 @@ Besides the shared libraries (`../SPEC.md` §6.1), the calendar uses **SortableJ
 | UI piece | Bootstrap component |
 |---|---|
 | Header (☰, year, vacation counter, search, settings) | `navbar` with `sticky-top` |
-| Day rows | `list-group` / `list-group-item` with `badge` for the night place and events |
-| Owner colours | `badge` with custom colour classes: `.owner-nico`, `.owner-cri`, `.owner-both` |
+| Day rows | `list-group` / `list-group-item`, `badge` for the night place; events are plain text buttons |
+| Owner colours | text colour classes: `.owner-nico`, `.owner-cri`, `.owner-both` |
 | Day sheet | `offcanvas offcanvas-bottom` (a panel that slides up from the bottom) |
 | Event form, confirmations | `modal` (`modal-fullscreen-sm-down` on phones) |
 | Forms (event, places) | `form-control`, `form-select`, `form-check form-switch`, `form-label`, `btn`, `input-group` |
@@ -235,7 +235,7 @@ Defined, like every 00 colour, in the single colour block at the top of **`core/
 |---|---|---|
 | `--color-nico` | Nico's events | `#2EC07A` green |
 | `--color-cri` | Cri's events | `#7FD3F7` light blue |
-| `--color-both` | Shared events | `#FF9900` orange |
+| `--color-both` | Shared events | the same grey as the dates (Bootstrap's `--bs-secondary-color`) |
 | `--color-holiday` | Holiday rows | `#FFE599` yellow |
 | `--color-weekend` | Weekend rows | `#EEF1F4` light grey |
 | `--color-today` | All the text of today's row | `#FF00FF` magenta |
@@ -253,6 +253,7 @@ apps/calendar/
   calendar.css         calendar-only styles (uses the colour variables from core/css/base.css)
   js/app.js            UI: day list, day sheet, forms, drag & drop, search, settings, ghost rows
   js/db.js             calendar Supabase calls (places, days, events, backup/restore)
+  js/event-form.js     the event pop-up form: add, change, delete an event
   js/holidays.js       Italian holidays + Sant'Ambrogio + Easter computation
   js/strings.js        calendar IT / EN texts (added to the shared ones from core/js/i18n.js)
 supabase/calendar.sql  cal_ tables, RLS policies, cal_restore_backup(), seed places
@@ -276,7 +277,7 @@ supabase/calendar.sql  cal_ tables, RLS policies, cal_restore_backup(), seed pla
 - [ ] The day list shows today, weekends and holidays (incl. Sant'Ambrogio) highlighted, weeks starting Monday and week numbers.
 - [ ] Either user can set or clear a day's night place; the other sees it after reopening the app.
 - [ ] The vacation counter matches the number of vacation days in the year.
-- [ ] Events can be created, edited and deleted with time, emoji, title and owner, and are coloured green / light blue / orange.
+- [ ] Events can be created, edited and deleted with time, emoji, title and owner, and are coloured green (Nico) / light blue (Cri) / grey (both).
 - [ ] A multi-day event shows on every day of its range with a `n/total` label.
 - [ ] A yearly event shows on the same day in every year from its start year (on 28 Feb when 29 Feb doesn't exist); editing, moving or deleting it affects every year; search shows its occurrence closest to today.
 - [ ] An event can be moved by changing its date and by long-press drag and drop; "Undo" puts it back.

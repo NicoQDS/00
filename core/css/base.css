@@ -38,7 +38,7 @@
   /* --- Calendar (docs/calendar.md §6.3) --- */
   --color-nico: #2EC07A;            /* Nico's events: green */
   --color-cri: #7FD3F7;             /* Cri's events: light blue */
-  --color-both: #FF9900;            /* shared events: orange */
+  --color-both: var(--bs-secondary-color); /* shared events: the same grey as the dates */
   --color-holiday: #FFE599;         /* holiday rows: yellow */
   --color-weekend: #EEF1F4;         /* weekend rows: light grey */
   --color-today: #FF00FF;           /* all the text of today's row: magenta */

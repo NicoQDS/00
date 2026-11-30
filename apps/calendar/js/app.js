@@ -16,16 +16,22 @@
  *     4. shows each day's NIGHT PLACE (§3.2) as a coloured badge, loaded from
  *        the database, and lets you change it in the DAY SHEET (the panel
  *        that slides up when you tap a day);
+ *     4b. shows each day's EVENTS (§3.4) after the night place, as text
+ *        coloured by owner;
+ *        tapping one (or "+ Add event" in the day sheet) opens the event
+ *        form (event-form.js);
  *     5. shows the VACATION COUNTER (§3.3) in the top bar: how many days of
  *        the current year have a place that counts as vacation;
  *     6. runs the "Today" button and keeps the year in the top bar up to date;
  *     7. reloads the data when you come back to the app, so you see the
  *        other person's changes (SPEC.md §3.7).
- *   Events, search and settings come in the next steps.
+ *   Multi-day and yearly events, drag and drop, search and settings come
+ *   in the next steps.
  *
  * WHO USES IT
  *   Loaded by apps/calendar/index.html. Uses the shared files in core/js/,
- *   plus db.js (the database), holidays.js and strings.js from this folder.
+ *   plus db.js (the database), event-form.js (the event pop-up),
+ *   holidays.js and strings.js from this folder.
  *
  * WORDS USED BELOW
  *   - "DOM": the page as the browser holds it in memory, a tree of elements
@@ -42,7 +48,8 @@ import { lang, t, applyTranslations, formatDate } from '../../../core/js/i18n.js
 import { showView, renderMenu, el, withRetry, showToast, updateOnlineButtons } from '../../../core/js/ui.js';
 import { APPS } from '../../../core/js/apps.js';
 import { today, addDays, isWeekend, weekday, isoWeek } from '../../../core/js/dates.js';
-import { loadPlaces, loadDays, saveDayPlace } from './db.js';
+import { loadPlaces, loadDays, saveDayPlace, loadEvents } from './db.js';
+import { openEventForm } from './event-form.js';
 import { holidayName } from './holidays.js';
 import './strings.js'; // adds the calendar's texts (runs that file once)
 
@@ -64,6 +71,8 @@ const dayList = document.getElementById('day-list');
 const daySheet = document.getElementById('day-sheet');
 const daySheetTitle = document.getElementById('day-sheet-title');
 const placePicker = document.getElementById('place-picker');
+const sheetEvents = document.getElementById('sheet-events');
+const addEventButton = document.getElementById('btn-add-event');
 const vacationCounter = document.getElementById('vacation-counter');
 const vacationCount = document.getElementById('vacation-count');
 
@@ -96,6 +105,10 @@ let placeList = [];
 // It holds the days drawn on screen AND every day of the current year (for
 // the vacation counter). Days with nothing saved are simply not in here.
 const days = new Map();
+
+// The loaded events, by id: 7 → { id: 7, date: '2026-12-05', end_date: null,
+// time: '20:30:00', emoji: '🍽️', title: 'Cena', owner: 'both', … }.
+const events = new Map();
 
 /*
  * setPlaces(list) — keeps the places just loaded from the database.
@@ -164,9 +177,61 @@ function updateVacationCounter() {
  * the badges appear a moment later).
  */
 function fetchDays(from, to) {
-  withRetry(() => loadDays(from, to))
-    .then((rows) => setDays(from, to, rows))
+  withRetry(() => Promise.all([loadDays(from, to), loadEvents(from, to)]))
+    .then(([dayRows, eventRows]) => {
+      setDays(from, to, dayRows);
+      setEvents(from, to, eventRows);
+    })
     .catch(() => showToast(t('errGeneric'), { danger: true }));
+}
+
+/*
+ * eventEnd(event) — the last day of an event: its end date, or its start
+ * date for a one-day event.
+ */
+function eventEnd(event) {
+  return event.end_date ?? event.date;
+}
+
+/*
+ * eventsOn(date) — the events to show on a day, in the right order
+ * (docs/calendar.md §3.4): first the ones with a time, by time; then the
+ * ones without a time, in the order they were created (their id).
+ * Times like "09:30:00" sort correctly as text, like day strings.
+ */
+function eventsOn(date) {
+  return [...events.values()]
+    .filter((event) => event.date <= date && date <= eventEnd(event))
+    .sort((a, b) => {
+      if (a.time && b.time) return a.time < b.time ? -1 : a.time > b.time ? 1 : a.id - b.id;
+      if (a.time) return -1;      // only a has a time: a first
+      if (b.time) return 1;       // only b has a time: b first
+      return a.id - b.id;         // neither: creation order
+    });
+}
+
+/*
+ * redrawEvents(from, to) — redraws the events on every row from "from" to
+ * "to" that is on the page (days outside the drawn list are skipped).
+ */
+function redrawEvents(from, to) {
+  const start = from > firstDrawn ? from : firstDrawn;
+  const end = to < lastDrawn ? to : lastDrawn;
+  for (let date = start; date <= end; date = addDays(date, 1)) drawEvents(date);
+}
+
+/*
+ * setEvents(from, to, rows) — keeps the events just loaded for the period
+ * "from"–"to" and redraws the rows they appear on.
+ * First it forgets the events it knew in that period (one the other person
+ * deleted is simply missing from the answer), then keeps the new ones.
+ */
+function setEvents(from, to, rows) {
+  for (const [id, event] of events) {
+    if (event.date <= to && eventEnd(event) >= from) events.delete(id);
+  }
+  for (const event of rows) events.set(event.id, event);
+  redrawEvents(from, to);
 }
 
 // ===========================================================================
@@ -212,11 +277,49 @@ function drawPlace(date) {
   slot.replaceChildren(...(place ? [placeBadge(place)] : []));
 }
 
+// The owner's name, read aloud by screen readers before each event (on
+// screen the owner is shown by the text colour).
+const OWNER_NAME = { nico: 'cal.ownerNico', cri: 'cal.ownerCri', both: 'cal.ownerBoth' };
+
+/*
+ * eventChip(event) — one event as plain coloured text: time (if any), emoji
+ * and title (if any), e.g. "20:30 🍽️ Cena", or just "🎂".
+ * The text colour comes from the owner (class owner-nico / owner-cri /
+ * owner-both in calendar.css: green, light blue, orange). A hidden label
+ * ("visually-hidden", a Bootstrap class) tells screen readers whose it is.
+ * It's a real <button> (styled to look like text), so it can be tapped or
+ * reached with the keyboard; data-event-id tells listenToTaps() which event
+ * it is.
+ */
+function eventChip(event) {
+  return el('button', {
+    type: 'button',
+    className: `event-chip owner-${event.owner}`,
+    'data-event-id': event.id,
+  }, [
+    el('span', { className: 'visually-hidden', textContent: `${t(OWNER_NAME[event.owner])}: ` }),
+    ...(event.time ? [el('span', { className: 'event-time', textContent: event.time.slice(0, 5) })] : []),
+    event.emoji,
+    ...(event.title ? [` ${event.title}`] : []),
+  ]);
+}
+
+/*
+ * drawEvents(date) — puts the day's events (in the right order) on its row,
+ * after the night place, if that row is on the page. Called when rows are drawn,
+ * after loading, and after an event is saved or deleted.
+ */
+function drawEvents(date) {
+  const list = rowList.querySelector(`[data-date="${date}"] .event-list`);
+  if (list) list.replaceChildren(...eventsOn(date).map(eventChip));
+}
+
 /*
  * dayRow(date) — builds the row of one day (an <li>). It shows, on one line:
  *   - on Mondays, the week number at the start ("2"), in small grey letters;
  *   - the date, e.g. "lun 5 gen 2026";
  *   - the night place badge (filled in by drawPlace());
+ *   - the day's events, as text coloured by owner (filled in by drawEvents());
  *   - on holidays, the holiday's name in small grey letters.
  * The row gets extra class names that calendar.css uses to colour it:
  * is-weekend (grey), is-holiday (yellow), is-today (all its text in magenta),
@@ -273,11 +376,16 @@ function dayRow(date) {
     // a holiday name that doesn't fit with "…".
     el('div', { className: 'day-line' }, [
       weekSlot,
+      // The date is small and grey, exactly like the week number
+      // ("small text-body-secondary"); on today's row it turns magenta.
       el('span', {
-          className: 'day-date',
+        className: 'day-date small text-body-secondary',
         textContent: formatDate(date, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }),
       }),
       el('span', { className: 'place-slot' }),
+      // The day's events (filled in by drawEvents()); several events, or a
+      // long one, wrap onto the next line.
+      el('span', { className: 'event-list' }),
       ...(holiday
         ? [el('span', { className: 'holiday-name small text-body-secondary text-lowercase', textContent: holiday })]
         : []),
@@ -299,11 +407,13 @@ function addDaysToList(from, to, side) {
     for (let date = from; date <= to; date = addDays(date, 1)) {
       rowList.append(dayRow(date));
       drawPlace(date);
+      drawEvents(date);
     }
   } else {
     for (let date = to; date >= from; date = addDays(date, -1)) {
       rowList.prepend(dayRow(date));
       drawPlace(date);
+      drawEvents(date);
     }
   }
   // (Comparing day strings with <= and >= works because "YYYY-MM-DD" text
@@ -398,7 +508,80 @@ function openDaySheet(date) {
     formatDate(date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
     + (holiday ? ` · ${holiday.toLowerCase()}` : '');
   drawPlacePicker();
+  drawSheetEvents();
   window.bootstrap.Offcanvas.getOrCreateInstance(daySheet).show();
+}
+
+/*
+ * drawSheetEvents() — the "Eventi" list in the open day sheet: one button
+ * per event of that day (tap to change it), or "Nessun evento".
+ */
+function drawSheetEvents() {
+  const dayEvents = eventsOn(openDate);
+  if (dayEvents.length === 0) {
+    sheetEvents.replaceChildren(el('div', { className: 'text-body-secondary small', textContent: t('cal.noEvents') }));
+    return;
+  }
+  sheetEvents.replaceChildren(...dayEvents.map((event) => el('button', {
+    type: 'button',
+    className: 'list-group-item list-group-item-action py-2',
+    onclick: () => openEditEvent(event.id),
+  }, [eventChip(event)])));
+}
+
+// ===========================================================================
+// OPENING THE EVENT FORM (the form itself is in event-form.js)
+// ===========================================================================
+
+/*
+ * eventSaved(oldEvent, saved) — after the form saved an event: keep the new
+ * version and redraw the days it was on before and the days it's on now
+ * (it may have moved to another date).
+ */
+function eventSaved(oldEvent, saved) {
+  if (oldEvent) {
+    events.delete(oldEvent.id);
+    redrawEvents(oldEvent.date, eventEnd(oldEvent));
+  }
+  events.set(saved.id, saved);
+  redrawEvents(saved.date, eventEnd(saved));
+}
+
+/*
+ * eventDeleted(event) — after the form deleted an event (or found it already
+ * gone): forget it and redraw its days.
+ */
+function eventDeleted(event) {
+  events.delete(event.id);
+  redrawEvents(event.date, eventEnd(event));
+}
+
+/*
+ * openForm(options) — closes the day sheet (if open: a panel and a pop-up
+ * on top of each other would fight over the keyboard focus), then opens the
+ * event form with these options (see openEventForm in event-form.js).
+ */
+function openForm(options) {
+  window.bootstrap.Offcanvas.getInstance(daySheet)?.hide();
+  openEventForm({ ...options, onSaved: eventSaved, onDeleted: eventDeleted });
+}
+
+/*
+ * openNewEvent(date) — the form for a new event on that day. A new event
+ * starts as "Both" (you can switch it to Nico or Cri in the form).
+ * Called by "+ Add event" in the day sheet.
+ */
+function openNewEvent(date) {
+  openForm({ date, owner: 'both' });
+}
+
+/*
+ * openEditEvent(id) — the form to change an existing event.
+ * Called when you tap an event (on a row or in the day sheet).
+ */
+function openEditEvent(id) {
+  const event = events.get(id);
+  if (event) openForm({ event });
 }
 
 /*
@@ -474,23 +657,35 @@ async function choosePlace(placeId) {
 
 /*
  * listenToTaps() — opens a day's sheet when you tap its row (or press Enter
- * or Space on it with a keyboard).
+ * or Space on it with a keyboard), and the event form when you tap an
+ * event.
  * Instead of giving every one of the hundreds of rows its own listener, one
  * listener on the whole list finds which row was tapped (closest('[data-date]')).
  * This also works for rows added later while scrolling.
  */
 function listenToTaps() {
   rowList.addEventListener('click', (event) => {
+    // A tap on an event opens that event; a tap anywhere else on the row
+    // opens the day sheet.
+    const chip = event.target.closest('.event-chip');
+    if (chip) {
+      openEditEvent(Number(chip.dataset.eventId));
+      return;
+    }
     const row = event.target.closest('[data-date]');
     if (row) openDaySheet(row.dataset.date);
   });
   rowList.addEventListener('keydown', (event) => {
+    // Enter / Space on an event button already "clicks" it (handled above).
+    if (event.target.closest('.event-chip')) return;
     const row = event.target.closest('[data-date]');
     if (row && (event.key === 'Enter' || event.key === ' ')) {
       event.preventDefault(); // stop Space from scrolling the page
       openDaySheet(row.dataset.date);
     }
   });
+  // "+ Add event" in the day sheet.
+  addEventButton.addEventListener('click', () => openNewEvent(openDate));
   // When the sheet has finished closing, forget which day it was for.
   daySheet.addEventListener('hidden.bs.offcanvas', () => { openDate = null; });
 }
@@ -501,17 +696,23 @@ function listenToTaps() {
 
 /*
  * refresh() — loads the places, every drawn day and the whole current year
- * again, and redraws them (badges and vacation counter).
+ * again, with their events, and redraws them (badges, events and vacation
+ * counter).
  * Runs when you come back to the app (it becomes visible again), as the spec
  * asks: no live updates, but fresh data each time you look (SPEC.md §6).
  */
 async function refresh() {
   const [from, to] = loadRange();
   try {
-    const [placeRows, dayRows] = await withRetry(() => Promise.all([loadPlaces(), loadDays(from, to)]));
+    const [placeRows, dayRows, eventRows] = await withRetry(() =>
+      Promise.all([loadPlaces(), loadDays(from, to), loadEvents(from, to)]));
     setPlaces(placeRows);
     setDays(from, to, dayRows);
-    if (openDate && !saving) drawPlacePicker();
+    setEvents(from, to, eventRows);
+    if (openDate && !saving) {
+      drawPlacePicker();
+      drawSheetEvents();
+    }
   } catch {
     showToast(t('errGeneric'), { danger: true });
   }
@@ -621,11 +822,13 @@ async function start() {
   lastDrawn = addDays(TODAY, DAYS_AFTER_AT_START);
   const [loadFrom, loadTo] = loadRange();
   let dayRows = [];
+  let eventRows = [];
   try {
-    const [placeRows, loadedDays] = await withRetry(() =>
-      Promise.all([loadPlaces(), loadDays(loadFrom, loadTo)]));
+    const [placeRows, loadedDays, loadedEvents] = await withRetry(() =>
+      Promise.all([loadPlaces(), loadDays(loadFrom, loadTo), loadEvents(loadFrom, loadTo)]));
     setPlaces(placeRows);
     dayRows = loadedDays;
+    eventRows = loadedEvents;
   } catch {
     // Not a connection problem (e.g. the database refused): show the days
     // anyway, without places, and say something went wrong.
@@ -635,7 +838,9 @@ async function start() {
   // 5. Draw the first days (the list sits between the two sentinels).
   dayList.append(topSentinel, rowList, bottomSentinel);
   for (const row of dayRows) days.set(row.date, row);
+  for (const event of eventRows) events.set(event.id, event);
   addDaysToList(firstDrawn, lastDrawn, 'end');
+
   updateVacationCounter();
 
   // 6. Show the list (instead of the ghost rows) and jump to this week.

@@ -21,6 +21,7 @@
  *   with the text of "someKey" in the current language.
  *   For a button with only an icon, use data-i18n-aria="someKey": the text then
  *   goes into its aria-label (what screen readers read aloud).
+ *   For the grey hint inside an empty field, use data-i18n-placeholder="someKey".
  *
  * HOW TO CHANGE THE DEFAULT LANGUAGE
  *   Change DEFAULT_LANG below to 'en'.
@@ -215,5 +216,8 @@ export function applyTranslations(root = document) {
   }
   for (const el of root.querySelectorAll('[data-i18n-aria]')) {
     el.setAttribute('aria-label', t(el.dataset.i18nAria));
+  }
+  for (const el of root.querySelectorAll('[data-i18n-placeholder]')) {
+    el.placeholder = t(el.dataset.i18nPlaceholder);
   }
 }

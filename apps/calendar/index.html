@@ -104,8 +104,8 @@
        sliding, the dark background behind it, and closing it with ✕
        (data-bs-dismiss) or by tapping outside it.
        js/app.js fills it: the day as the title (openDaySheet) and the list of
-       places to choose from (drawPlacePicker). Events will be added here
-       in a later step. -->
+       places to choose from (drawPlacePicker), and the day's events with
+       "+ Add event" (drawSheetEvents). -->
   <div id="day-sheet" class="offcanvas offcanvas-bottom" tabindex="-1" aria-labelledby="day-sheet-title">
     <div class="offcanvas-header border-bottom">
       <h2 id="day-sheet-title" class="offcanvas-title h6 mb-0"></h2>
@@ -115,6 +115,102 @@
       <!-- Night place (§3.2): one button per place, plus "nessuno". -->
       <h3 id="place-picker-title" class="h6 text-body-secondary" data-i18n="cal.nightPlace"></h3>
       <div id="place-picker" class="list-group" role="group" aria-labelledby="place-picker-title"></div>
+
+      <!-- Events of the day (§3.4): one button per event (tap to edit it),
+           filled by js/app.js (drawSheetEvents), then "+ Add event". -->
+      <h3 id="sheet-events-title" class="h6 text-body-secondary mt-4" data-i18n="cal.events"></h3>
+      <div id="sheet-events" class="list-group mb-2" aria-labelledby="sheet-events-title"></div>
+      <button id="btn-add-event" type="button" class="btn btn-primary w-100" data-needs-online>
+        <i class="bi bi-plus-lg me-1" aria-hidden="true"></i><span data-i18n="cal.addEvent"></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- THE EVENT FORM: a pop-up window (Bootstrap "modal") to add or change an
+       event (docs/calendar.md §3.4). "modal-fullscreen-sm-down" = it fills
+       the whole screen on a phone. js/event-form.js fills it in, checks it
+       and saves it. "novalidate" = we show our own messages instead of the
+       browser's built-in ones. -->
+  <div id="event-modal" class="modal fade" tabindex="-1" aria-labelledby="event-modal-title" aria-hidden="true">
+    <div class="modal-dialog modal-fullscreen-sm-down">
+      <form id="event-form" class="modal-content" novalidate>
+        <div class="modal-header">
+          <h2 id="event-modal-title" class="modal-title h5"></h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" data-i18n-aria="close"></button>
+        </div>
+        <div class="modal-body d-flex flex-column gap-3">
+          <!-- Title (optional, at most 200 characters, like the database). -->
+          <div>
+            <label for="ev-title" class="form-label" data-i18n="cal.eventTitle"></label>
+            <input id="ev-title" class="form-control" type="text" maxlength="200" autocomplete="off">
+          </div>
+          <!-- Date (required) and time (optional), side by side. -->
+          <div class="row g-2">
+            <div class="col-7">
+              <label for="ev-date" class="form-label" data-i18n="cal.date"></label>
+              <input id="ev-date" class="form-control" type="date" required>
+            </div>
+            <div class="col-5">
+              <label for="ev-time" class="form-label" data-i18n="cal.time"></label>
+              <input id="ev-time" class="form-control" type="time">
+            </div>
+          </div>
+          <!-- Emoji (REQUIRED): a button that opens a drop-down menu
+               (Bootstrap "dropdown") with a grid of emoji to tap, a small
+               field to type any other emoji, and "none". js/event-form.js
+               fills the grid and keeps the chosen emoji in #ev-emoji.
+               data-bs-auto-close="outside": the menu stays open while you
+               type in its field; it closes when an emoji is picked or you
+               tap outside it. -->
+          <div>
+            <span id="ev-emoji-label" class="form-label d-block" data-i18n="cal.emoji"></span>
+            <div class="dropdown">
+              <button id="ev-emoji-button" class="form-select text-start" type="button"
+                      data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false"
+                      aria-labelledby="ev-emoji-label ev-emoji-button"></button>
+              <div class="dropdown-menu p-2 emoji-menu">
+                <div id="ev-emoji-grid" class="emoji-grid"></div>
+                <div class="d-flex gap-2 mt-2">
+                  <input id="ev-emoji" class="form-control form-control-sm" type="text" maxlength="16"
+                         autocomplete="off" data-i18n-placeholder="cal.otherEmoji" data-i18n-aria="cal.otherEmoji">
+                  <button id="ev-emoji-none" type="button" class="btn btn-sm btn-outline-secondary text-nowrap"
+                          data-i18n="cal.noEmoji"></button>
+                </div>
+              </div>
+              <!-- Shown (red) when Save is tapped without an emoji. -->
+              <div class="invalid-feedback" data-i18n="cal.emojiRequired"></div>
+            </div>
+          </div>
+          <!-- Owner: three buttons, exactly one chosen ("btn-check" turns
+               radio buttons into Bootstrap buttons). -->
+          <fieldset>
+            <legend class="form-label fs-6" data-i18n="cal.owner"></legend>
+            <div class="btn-group w-100" role="group">
+              <input type="radio" class="btn-check" name="ev-owner" id="ev-owner-nico" value="nico">
+              <label class="btn btn-outline-secondary" for="ev-owner-nico">Nico</label>
+              <input type="radio" class="btn-check" name="ev-owner" id="ev-owner-cri" value="cri">
+              <label class="btn btn-outline-secondary" for="ev-owner-cri">Cri</label>
+              <input type="radio" class="btn-check" name="ev-owner" id="ev-owner-both" value="both">
+              <label class="btn btn-outline-secondary" for="ev-owner-both" data-i18n="cal.ownerBoth"></label>
+            </div>
+          </fieldset>
+          <!-- Delete confirmation, shown only after tapping "Delete"
+               (never the browser's confirm() box, SPEC.md §3.7). -->
+          <div id="ev-confirm-delete" class="alert alert-danger mb-0" hidden>
+            <p class="mb-2" data-i18n="cal.confirmDelete"></p>
+            <div class="d-flex gap-2">
+              <button id="ev-delete-yes" type="button" class="btn btn-danger" data-needs-online data-i18n="cal.yesDelete"></button>
+              <button id="ev-delete-no" type="button" class="btn btn-outline-secondary" data-i18n="cal.cancel"></button>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <!-- "Delete" only appears when changing an existing event. -->
+          <button id="ev-delete" type="button" class="btn btn-outline-danger me-auto" data-needs-online data-i18n="cal.delete"></button>
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal" data-i18n="cal.cancel"></button>
+          <button id="ev-save" type="submit" class="btn btn-primary" data-needs-online data-i18n="cal.save"></button>
+        </div>
+      </form>
     </div>
   </div>
 

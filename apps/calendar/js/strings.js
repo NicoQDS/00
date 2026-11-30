@@ -29,6 +29,29 @@ addStrings({
     // are replaced by the year and the number of vacation days.
     'cal.vacationDays': 'Giorni di vacanza nel {year}: {n}',
     'cal.noPlace': 'nessuno',          // the choice that clears a day's place
+    // Events (day sheet and event form)
+    'cal.events': 'Eventi',
+    'cal.addEvent': 'Aggiungi evento',
+    'cal.newEvent': 'Nuovo evento',     // title of the form when adding
+    'cal.editEvent': 'Modifica evento', // title of the form when changing
+    'cal.eventTitle': 'Titolo',
+    'cal.emojiRequired': "Scegli un'emoji.",
+    'cal.date': 'Data',
+    'cal.time': 'Ora',
+    'cal.emoji': 'Emoji',
+    'cal.otherEmoji': 'altra…',     // field in the emoji menu to type any emoji
+    'cal.noEmoji': 'nessuna',       // removes the emoji
+    'cal.owner': 'Di chi è',
+    'cal.ownerNico': 'Nico',
+    'cal.ownerCri': 'Cri',
+    'cal.ownerBoth': 'Entrambi',
+    'cal.save': 'Salva',
+    'cal.cancel': 'Annulla',
+    'cal.delete': 'Elimina',
+    'cal.confirmDelete': 'Eliminare questo evento?',
+    'cal.yesDelete': 'Sì, elimina',
+    'cal.eventGone': 'Questo evento non esiste più.', // the other person deleted it meanwhile
+    'cal.noEvents': 'Nessun evento',
   },
   en: {
     'cal.today': 'Today',
@@ -38,5 +61,27 @@ addStrings({
     'cal.nightPlace': 'Where we sleep',
     'cal.vacationDays': 'Holiday days in {year}: {n}',
     'cal.noPlace': 'none',
+    'cal.events': 'Events',
+    'cal.addEvent': 'Add event',
+    'cal.newEvent': 'New event',
+    'cal.editEvent': 'Edit event',
+    'cal.eventTitle': 'Title',
+    'cal.emojiRequired': 'Choose an emoji.',
+    'cal.date': 'Date',
+    'cal.time': 'Time',
+    'cal.emoji': 'Emoji',
+    'cal.otherEmoji': 'other…',
+    'cal.noEmoji': 'none',
+    'cal.owner': 'Whose',
+    'cal.ownerNico': 'Nico',
+    'cal.ownerCri': 'Cri',
+    'cal.ownerBoth': 'Both',
+    'cal.save': 'Save',
+    'cal.cancel': 'Cancel',
+    'cal.delete': 'Delete',
+    'cal.confirmDelete': 'Delete this event?',
+    'cal.yesDelete': 'Yes, delete',
+    'cal.eventGone': 'This event no longer exists.',
+    'cal.noEvents': 'No events',
   },
 });

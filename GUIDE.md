@@ -199,7 +199,7 @@ The app then opens full-screen from its icon, like a normal app.
 | Change language (all apps) | **☰** → **Language** |
 | Log out | **☰** → **Logout** |
 
-Colours: **green = Nico**, **light blue = Cri**, **orange = both**.
+Event colours: **green = Nico**, **light blue = Cri**, **grey = both** (like the date).
 Yellow rows are holidays; grey rows are weekends. Each Monday shows the week number.
 
 ### Forgotten password

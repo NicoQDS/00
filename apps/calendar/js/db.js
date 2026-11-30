@@ -8,8 +8,9 @@
  *   (docs/calendar.md §5). The rest of the calendar never talks to the
  *   database directly, so if something about the tables changes, this is the
  *   only file to update.
- *   So far: the places (cal_places) and the night place of each day (cal_days).
- *   Events, settings and backups are added in later steps.
+ *   So far: the places (cal_places), the night place of each day (cal_days),
+ *   and the events (cal_events).
+ *   Settings and backups are added in later steps.
  *
  * WHO USES IT
  *   apps/calendar/js/app.js. It uses the Supabase connection ("client") made
@@ -102,4 +103,65 @@ export async function saveDayPlace(date, placeId) {
   }
   check(await client.from('cal_days').delete().eq('date', date).is('marker_emoji', null));
   check(await client.from('cal_days').update({ place_id: null }).eq('date', date));
+}
+
+// ===========================================================================
+// EVENTS (cal_events, docs/calendar.md §3.4)
+// ===========================================================================
+
+// The columns of an event that the app uses (all of them except the
+// automatic "who created it" and "when it last changed").
+const EVENT_COLUMNS = 'id, date, end_date, yearly, time, emoji, title, owner';
+
+/*
+ * loadEvents(from, to) — every normal (not yearly) event that touches the
+ * period "from"–"to", i.e. that starts before its end and ends after its
+ * start (docs/calendar.md §5):
+ *     date <= to   AND   (end_date, or date if there's no end_date) >= from
+ * The second part is written with .or(...): "end_date ≥ from, OR (there is
+ * no end_date AND date ≥ from)".
+ * Returns a list like:
+ *   [{ id: 7, date: '2026-12-05', end_date: null, yearly: false,
+ *      time: '20:30:00', emoji: '🍽️', title: 'Cena', owner: 'both' }, …]
+ * (title may be null: an event can be just an emoji)
+ * Ordered by id = the order they were created (for events without a time).
+ */
+export async function loadEvents(from, to) {
+  return check(
+    await client
+      .from('cal_events')
+      .select(EVENT_COLUMNS)
+      .eq('yearly', false)
+      .lte('date', to)
+      .or(`end_date.gte.${from},and(end_date.is.null,date.gte.${from})`)
+      .order('id'),
+  );
+}
+
+/*
+ * saveEvent(fields, id) — saves an event and gives back the saved row.
+ *   id empty → a NEW event is added ("insert");
+ *   id given → that event is changed ("update").
+ * fields = { date, time, emoji, title, owner } (time and title may be null).
+ * ".select(...)" asks the database to send back the saved row, so the app
+ * shows exactly what was stored.
+ * If the event was deleted by the other person in the meantime, the update
+ * changes nothing: then it throws an error with code 'gone', which the form
+ * turns into "This event no longer exists" (docs/calendar.md §3.9).
+ */
+export async function saveEvent(fields, id) {
+  if (!id) {
+    return check(await client.from('cal_events').insert(fields).select(EVENT_COLUMNS).single());
+  }
+  const rows = check(await client.from('cal_events').update(fields).eq('id', id).select(EVENT_COLUMNS));
+  if (rows.length === 0) throw Object.assign(new Error('event gone'), { code: 'gone' });
+  return rows[0];
+}
+
+/*
+ * deleteEvent(id) — deletes an event for good.
+ * (The form asks "Delete this event?" before calling this.)
+ */
+export async function deleteEvent(id) {
+  check(await client.from('cal_events').delete().eq('id', id));
 }

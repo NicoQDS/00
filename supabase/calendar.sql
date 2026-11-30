@@ -131,11 +131,13 @@ create table if not exists public.cal_events (
   -- Optional time of day, e.g. 20:30. Empty = no time.
   time        time,
 
-  -- Optional emoji (🚁 🍽️ 🎂 ...). Up to 32 characters, as for the day marker.
-  emoji       text check (char_length(emoji) between 1 and 32),
+  -- The emoji of the event (🚁 🍽️ 🎂 ...): REQUIRED. Up to 32 characters, as
+  -- for the day marker.
+  emoji       text not null check (char_length(emoji) between 1 and 32),
 
-  -- The text of the event: required, 1 to 200 characters.
-  title       text not null check (char_length(title) between 1 and 200),
+  -- The text of the event: OPTIONAL (empty = just the emoji), at most 200
+  -- characters.
+  title       text check (title is null or char_length(title) between 1 and 200),
 
   -- Whose event it is: 'nico', 'cri' or 'both'. Decides the colour.
   owner       text not null check (owner in ('nico', 'cri', 'both')),
@@ -365,7 +367,7 @@ begin
   perform setval(pg_get_serial_sequence('public.cal_events', 'id'),
                  coalesce((select max(id) from public.cal_events), 0) + 1, false);
 
-  -- Done. If any statement above failed (e.g. an event with an empty title, or
+  -- Done. If any statement above failed (e.g. an event without an emoji, or
   -- a day pointing to a place that's not in the file), the error stops the
   -- function here and the database undoes ALL the steps above.
 end;
