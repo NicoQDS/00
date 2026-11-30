@@ -35,7 +35,7 @@ The Excel file is only a reference for how the calendar works. **No data will be
 - A vertical, scrolling list with **one row per day**, like the spreadsheet.
 - It **opens on the current week**: this week's **Monday** is the first row. **All the text of today's row is magenta**.
 - **Weeks start on Monday.**
-- **Week number:** each Monday row shows the ISO week number (e.g. `Sett. 12` / `Wk 12`).
+- **Week number:** each Monday row shows the ISO week number at the **start of the row**, before the date (`wk 12`, the same in both languages).
 - **Weekends** and **holidays** have their own highlight. Holidays are yellow, as in the sheet.
 - Each row shows the date (e.g. `lun 5 gen 2026` / `Mon 5 Jan 2026`), the night place (as a coloured badge), the day marker emoji and the day's events.
 - There are no separate month rows (the month is in each date): the **1st of each month** has a blue line on top to mark where a new month starts. On **1 January** the line is **magenta** instead (a new year beats a new month).
@@ -50,9 +50,11 @@ The Excel file is only a reference for how the calendar works. **No data will be
 
   | Place | Colour | Counts as vacation |
   |---|---|---|
-  | Cartabbia | `#7FD3F7` light blue | no |
-  | Boffalora | `#2EC07A` green | no |
-  | Vacanza (EN: *Holiday*) | `#FF00FF` magenta | **yes** |
+  | va (was Cartabbia) | `#7FD3F7` light blue | no |
+  | mi (was Boffalora) | `#2EC07A` green | no |
+  | 🏖 (was Vacanza) | `#FFA210` orange | **yes** |
+
+  Place names are shown as saved, the same in Italian and English.
   | `-` | `#ADB5BD` grey | no |
 
 - Each place has a **name**, a **colour** and a flag **counts as vacation**.
@@ -239,6 +241,7 @@ Defined, like every 00 colour, in the single colour block at the top of **`core/
 | `--color-today` | All the text of today's row | `#FF00FF` magenta |
 | `--color-month-start` | Line on top of the 1st day of each month | `#3D8BFD` blue |
 | `--color-year-start` | Line on top of 1 January (replaces the blue month line) | same as `--color-today` (`#FF00FF` magenta) |
+| `--color-place-text` | Text on the night-place badges | `#FFFFFF` white |
 
 - **Place colours** are different: they are data, chosen per place in **⚙️ Settings → Places**. Their starting values are in the seed data of `supabase/calendar.sql` (§3.2).
 

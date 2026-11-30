@@ -54,15 +54,23 @@
          panel to open; aria-controls tells screen readers the same.
        - The title shows the YEAR of the days you're looking at; js/app.js
          fills it in and updates it while you scroll.
-       - "Today" scrolls the list back to today (js/app.js). "ms-auto" pushes
-         it to the right end of the bar. -->
+       - The vacation counter (🏖 12) and "Today", which scrolls the list back
+         to this week (js/app.js), sit at the right end of the bar. -->
   <header id="cal-header" class="navbar sticky-top bg-body border-bottom px-2 justify-content-start gap-2">
     <button type="button" class="btn btn-lg border-0" data-bs-toggle="offcanvas"
             data-bs-target="#app-menu" aria-controls="app-menu" data-i18n-aria="menu">
       <i class="bi bi-list" aria-hidden="true"></i>
     </button>
     <h1 id="page-title" class="navbar-brand h5 mb-0"></h1>
-    <button id="btn-today" type="button" class="btn btn-outline-primary btn-sm ms-auto me-1"
+    <!-- VACATION COUNTER (docs/calendar.md §3.3): 🏖 + how many days of the
+         current year are vacation days. js/app.js fills in the number and the
+         aria-label (what screen readers say, e.g. "Giorni di vacanza nel
+         2026: 12"), and shows it once the data has loaded.
+         "ms-auto" pushes it and the Today button to the right end. -->
+    <span id="vacation-counter" class="ms-auto text-nowrap" hidden>
+      <span aria-hidden="true">🏖</span> <span id="vacation-count"></span>
+    </span>
+    <button id="btn-today" type="button" class="btn btn-outline-primary btn-sm me-1"
             data-i18n-aria="cal.goToToday" hidden>
       <i class="bi bi-calendar-check me-1" aria-hidden="true"></i><span class="text-lowercase" data-i18n="cal.today"></span>
     </button>

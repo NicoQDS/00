@@ -89,20 +89,63 @@ html {
   cursor: pointer;
 }
 
-/* PLACE BADGE ("cartabbia", "vacanza", …) on the day rows and in the day
+/* A DAY ROW'S LINE (week box, date, place badge, holiday name) kept on ONE
+   line: it's a flexible row ("flex"), and only the holiday name gives up
+   space: a name that doesn't fit is cut with "…" (on narrow phones; the
+   full name is in the day sheet's title). The other pieces never shrink
+   ("flex: none"). */
+.day-line {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  min-width: 0;
+}
+.day-line > .week-slot,
+.day-line > .day-date,
+.day-line > .place-slot {
+  flex: none;
+}
+.holiday-name {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* THE WEEK BOX at the start of every row: the week number ("49") on
+   Mondays, empty on the other days, always the same width so the dates
+   after it line up. 1.6em fits two digits ("53", the highest) in its small
+   text; nowrap keeps it on one line. */
+.week-slot {
+  width: 1.6em;
+  white-space: nowrap;
+}
+
+/* THE DATE on each row sits in a box of the same width on every row, so the
+   place badges right after it line up in a straight column.
+   9.4em = a little more than the widest date ("mon, 20 sept 2027" in
+   English, "dom 24 mag 2026" in Italian, measured in Montserrat); "em" =
+   relative to the text size, so it grows and shrinks with the text.
+   min-width: a date that's somehow wider just pushes the badge a little. */
+.day-date {
+  display: inline-block;
+  min-width: 9.4em;
+}
+
+/* PLACE BADGE ("va", "mi", "🏖", …) on the day rows and in the day
    sheet. Its background is the place's own colour (data from the database,
-   set by app.js); the text is always dark so it stays readable on every
-   place colour. Small letters, like the rest of the
-   row.
+   set by app.js); the text colour is --color-place-text (white, set in
+   core/css/base.css). Always in bold CAPITAL letters (VA, MI), however the
+   name is written in Settings. A name can also be an emoji (🏖).
    Every badge has the SAME width, with the name centred, so they line up
    neatly. A name too long for it is cut with "…" (overflow + ellipsis).
    "em" = relative to the badge's own text size, so it scales with the text.
    To make all badges wider or narrower, change the width. */
 .place-badge {
-  color: var(--color-text-on-badge);
-  font-weight: 500;
-  text-transform: lowercase;
-  width: 6.5em;
+  color: var(--color-place-text);
+  font-weight: 700;              /* bold */
+  text-transform: uppercase;
+  width: 3.8em;                  /* fits 3 bold capital letters */
   text-align: center;
   overflow: hidden;
   text-overflow: ellipsis;

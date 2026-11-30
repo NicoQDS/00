@@ -16,10 +16,12 @@
  *     4. shows each day's NIGHT PLACE (§3.2) as a coloured badge, loaded from
  *        the database, and lets you change it in the DAY SHEET (the panel
  *        that slides up when you tap a day);
- *     5. runs the "Today" button and keeps the year in the top bar up to date;
- *     6. reloads the data when you come back to the app, so you see the
+ *     5. shows the VACATION COUNTER (§3.3) in the top bar: how many days of
+ *        the current year have a place that counts as vacation;
+ *     6. runs the "Today" button and keeps the year in the top bar up to date;
+ *     7. reloads the data when you come back to the app, so you see the
  *        other person's changes (SPEC.md §3.7).
- *   The vacation counter, events, search and settings come in the next steps.
+ *   Events, search and settings come in the next steps.
  *
  * WHO USES IT
  *   Loaded by apps/calendar/index.html. Uses the shared files in core/js/,
@@ -62,6 +64,8 @@ const dayList = document.getElementById('day-list');
 const daySheet = document.getElementById('day-sheet');
 const daySheetTitle = document.getElementById('day-sheet-title');
 const placePicker = document.getElementById('place-picker');
+const vacationCounter = document.getElementById('vacation-counter');
+const vacationCount = document.getElementById('vacation-count');
 
 // The first and last day currently drawn in the list (day strings).
 // They grow outwards as more days are added.
@@ -71,19 +75,26 @@ let lastDrawn = null;
 // Today's day string, worked out once when the page opens.
 const TODAY = today();
 
+// The current calendar year (e.g. "2026") and its first and last day: the
+// vacation counter counts the days of this year (docs/calendar.md §3.3).
+const YEAR = TODAY.slice(0, 4);
+const YEAR_START = `${YEAR}-01-01`;
+const YEAR_END = `${YEAR}-12-31`;
+
 // ===========================================================================
 // THE DATA, AS LOADED FROM THE DATABASE
 // ===========================================================================
 //
 // A "Map" is a lookup table: give it a key, get back the value saved with it.
 
-// The places, by id: 1 → { id: 1, name: 'Cartabbia', color: '#7FD3F7', … }.
+// The places, by id: 1 → { id: 1, name: 'va', color: '#7FD3F7', … }.
 // Also kept as a list in their Settings order, for the day sheet.
 const places = new Map();
 let placeList = [];
 
-// The saved days that are drawn, by date: '2026-12-05' → { place_id: 3, marker_emoji: null }.
-// Days with nothing saved are simply not in here.
+// The saved days, by date: '2026-12-05' → { place_id: 3, marker_emoji: null }.
+// It holds the days drawn on screen AND every day of the current year (for
+// the vacation counter). Days with nothing saved are simply not in here.
 const days = new Map();
 
 /*
@@ -109,6 +120,40 @@ function setDays(from, to, rows) {
   }
   for (const row of rows) days.set(row.date, row);
   for (let date = from; date <= to; date = addDays(date, 1)) drawPlace(date);
+  updateVacationCounter();
+}
+
+/*
+ * loadRange() — the period to load when the calendar opens or refreshes:
+ * from the earliest to the latest of (the days drawn on screen, the whole
+ * current year), so both the list and the vacation counter are complete.
+ * Returns [from, to] as day strings. (Day strings can be compared like
+ * text: "2026-01-01" < "2026-10-31".)
+ */
+function loadRange() {
+  const from = firstDrawn < YEAR_START ? firstDrawn : YEAR_START;
+  const to = lastDrawn > YEAR_END ? lastDrawn : YEAR_END;
+  return [from, to];
+}
+
+/*
+ * updateVacationCounter() — counts the days of the current year whose place
+ * "counts as vacation" (the is_vacation switch of the place, chosen in
+ * Settings: today only 🏖) and shows the number in the top bar.
+ * Called after every load (setDays) and after you change a place.
+ * While the places haven't loaded (e.g. the first load failed), it stays
+ * hidden: a wrong "0" would be worse than no number.
+ */
+function updateVacationCounter() {
+  if (places.size === 0) return;
+  let count = 0;
+  for (const [date, day] of days) {
+    if (date >= YEAR_START && date <= YEAR_END && places.get(day.place_id)?.is_vacation) count += 1;
+  }
+  vacationCount.textContent = count;
+  vacationCounter.setAttribute('aria-label',
+    t('cal.vacationDays').replace('{year}', YEAR).replace('{n}', count));
+  vacationCounter.hidden = false;
 }
 
 /*
@@ -141,26 +186,14 @@ const rowList = el('ul', { className: 'list-group list-group-flush' });
 const bottomSentinel = el('div', { 'aria-hidden': 'true' });
 
 /*
- * placeName(place) — the place's name in the current language.
- * Place names are data (chosen in Settings), so they're normally shown as
- * they are. A few have a translation in strings.js (key "cal.place." + the
- * name, e.g. "cal.place.Vacanza" → "Holiday" in English); t() gives back the
- * key itself when there's no translation, and then we show the name as is.
- */
-function placeName(place) {
-  const key = `cal.place.${place.name}`;
-  const translated = t(key);
-  return translated === key ? place.name : translated;
-}
-
-/*
  * placeBadge(place) — a small coloured label with a place's name, e.g.
- * "cartabbia" on light blue. Used on the day rows and in the day sheet.
+ * "va" on light blue. Used on the day rows and in the day sheet.
+ * The name is shown as saved in Settings, the same in both languages.
  * The colour is data (each place has its own, chosen in Settings), so it's
  * set here from the database; the text colour comes from calendar.css.
  */
 function placeBadge(place) {
-  const badge = el('span', { className: 'badge place-badge', textContent: placeName(place) });
+  const badge = el('span', { className: 'badge place-badge', textContent: place.name });
   badge.style.backgroundColor = place.color;
   return badge;
 }
@@ -180,13 +213,11 @@ function drawPlace(date) {
 }
 
 /*
- * dayRow(date) — builds the row of one day (an <li>). It shows:
+ * dayRow(date) — builds the row of one day (an <li>). It shows, on one line:
+ *   - on Mondays, the week number at the start ("2"), in small grey letters;
  *   - the date, e.g. "lun 5 gen 2026";
- *   - on holidays, right after the date on the same line, the holiday's
- *     name in small grey letters;
- *   - right after the date, the night place badge (filled in by drawPlace());
- *   - on the right of the same line, the week number (Mondays, "sett. 2"),
- *     in the same small grey letters.
+ *   - the night place badge (filled in by drawPlace());
+ *   - on holidays, the holiday's name in small grey letters.
  * The row gets extra class names that calendar.css uses to colour it:
  * is-weekend (grey), is-holiday (yellow), is-today (all its text in magenta),
  * is-month-start (blue line on top of the 1st of each month), and
@@ -211,16 +242,17 @@ function dayRow(date) {
   if (date.endsWith('-01')) classes.push('is-month-start');  // "2026-12-01" = the 1st
   if (date.endsWith('-01-01')) classes.push('is-year-start'); // "2027-01-01" = 1 January
 
-  // 2. The right side of the line: the week number (Mondays only).
-  const extras = [];
-  if (weekday(date) === 1) {
-    const week = isoWeek(date);
-    extras.push(el('span', {
-      className: 'small text-body-secondary text-lowercase',
-      textContent: `${t('cal.week')} ${week}`,
-      'aria-label': `${t('cal.weekFull')} ${week}`, // screen readers say "Settimana 2", not "Sett."
-    }));
-  }
+  // 2. The week box at the start of the line: the week number ("49") on
+  //    Mondays, empty on the other days. Every row has it (same width, "week-slot" in
+  //    calendar.css), so the dates and badges after it stay in columns.
+  const isMonday = weekday(date) === 1;
+  const week = isMonday ? isoWeek(date) : null;
+  const weekSlot = el('span', {
+    className: 'week-slot small text-body-secondary',
+    textContent: isMonday ? String(week) : '',
+    // Screen readers say "Settimana 49", not just "49".
+    ...(isMonday ? { 'aria-label': `${t('cal.weekFull')} ${week}` } : { 'aria-hidden': 'true' }),
+  });
 
   // 3. Put it all together.
   //    data-date lets other code find the row of a given day
@@ -233,19 +265,22 @@ function dayRow(date) {
     tabIndex: 0,
     ...(isToday ? { 'aria-current': 'date' } : {}),
   }, [
-    el('div', { className: 'd-flex align-items-baseline gap-2' }, [
-      // Left side: the date, the empty "slot" where drawPlace() puts the
-      // place badge, then the holiday's name (if any), in the same small grey
-      // style as the week number. "me-auto" on this group pushes the week
-      // number to the right end of the line.
-      el('span', { className: 'me-auto' }, [
-        formatDate(date, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }),
-        el('span', { className: 'place-slot ms-2' }),
-        ...(holiday
-          ? [el('span', { className: 'small text-body-secondary text-lowercase ms-2', textContent: holiday })]
-          : []),
-      ]),
-      ...extras,
+    // One line, from left to right: the week box, the date (in a fixed-width
+    // box, "day-date" in calendar.css, so the badges after it line up in a
+    // column), the empty "slot" where drawPlace() puts the place badge, then
+    // the holiday's name (if any), in the same small grey style as the week
+    // number. "day-line" (calendar.css) keeps it all on one line, shortening
+    // a holiday name that doesn't fit with "…".
+    el('div', { className: 'day-line' }, [
+      weekSlot,
+      el('span', {
+          className: 'day-date',
+        textContent: formatDate(date, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }),
+      }),
+      el('span', { className: 'place-slot' }),
+      ...(holiday
+        ? [el('span', { className: 'holiday-name small text-body-secondary text-lowercase', textContent: holiday })]
+        : []),
     ]),
   ]);
 }
@@ -426,6 +461,7 @@ async function choosePlace(placeId) {
     if (placeId === null && marker === null) days.delete(date);
     else days.set(date, { date, place_id: placeId, marker_emoji: marker });
     drawPlace(date);
+    updateVacationCounter();
   } catch (error) {
     // 4. It didn't work: say why, in plain words.
     showToast(t(isNetworkError(error) ? 'errOffline' : 'errGeneric'), { danger: true });
@@ -464,13 +500,13 @@ function listenToTaps() {
 // ===========================================================================
 
 /*
- * refresh() — loads the places and every drawn day again, and redraws them.
+ * refresh() — loads the places, every drawn day and the whole current year
+ * again, and redraws them (badges and vacation counter).
  * Runs when you come back to the app (it becomes visible again), as the spec
  * asks: no live updates, but fresh data each time you look (SPEC.md §6).
  */
 async function refresh() {
-  const from = firstDrawn;
-  const to = lastDrawn;
+  const [from, to] = loadRange();
   try {
     const [placeRows, dayRows] = await withRetry(() => Promise.all([loadPlaces(), loadDays(from, to)]));
     setPlaces(placeRows);
@@ -577,15 +613,17 @@ async function start() {
   // 3. Build the ☰ menu (with the apps you may use).
   renderMenu(APP_ID, apps);
 
-  // 4. Load the places and the saved days around today. The ghost rows stay
-  //    until they arrive; with no connection, withRetry() shows the banner
-  //    and keeps trying (Promise.all = do both at the same time, wait for both).
+  // 4. Load the places and the saved days around today and of the whole
+  //    current year (loadRange). The ghost rows stay until they arrive; with
+  //    no connection, withRetry() shows the banner and keeps trying
+  //    (Promise.all = do both at the same time, wait for both).
   firstDrawn = addDays(TODAY, -DAYS_BEFORE_AT_START);
   lastDrawn = addDays(TODAY, DAYS_AFTER_AT_START);
+  const [loadFrom, loadTo] = loadRange();
   let dayRows = [];
   try {
     const [placeRows, loadedDays] = await withRetry(() =>
-      Promise.all([loadPlaces(), loadDays(firstDrawn, lastDrawn)]));
+      Promise.all([loadPlaces(), loadDays(loadFrom, loadTo)]));
     setPlaces(placeRows);
     dayRows = loadedDays;
   } catch {
@@ -598,6 +636,7 @@ async function start() {
   dayList.append(topSentinel, rowList, bottomSentinel);
   for (const row of dayRows) days.set(row.date, row);
   addDaysToList(firstDrawn, lastDrawn, 'end');
+  updateVacationCounter();
 
   // 6. Show the list (instead of the ghost rows) and jump to this week.
   showView('view-ready');

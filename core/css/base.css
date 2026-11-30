@@ -44,6 +44,7 @@
   --color-today: #FF00FF;           /* all the text of today's row: magenta */
   --color-month-start: #3D8BFD;     /* line on top of the 1st day of each month: blue */
   --color-year-start: var(--color-today); /* line on top of 1 January: the same magenta as today */
+  --color-place-text: #FFFFFF;      /* text on the night-place badges (va, mi, 🏖): white */
 }
 
 

@@ -22,25 +22,21 @@ addStrings({
   it: {
     'cal.today': 'Oggi',          // the "Today" button in the top bar
     'cal.goToToday': 'Vai a oggi', // what screen readers say for the "Today" button
-    'cal.week': 'Sett.',          // before the week number on Mondays: "Sett. 12"
-    'cal.weekFull': 'Settimana',  // the same, read aloud by screen readers
+    'cal.weekFull': 'Settimana',  // read aloud by screen readers before the week number
     'cal.dayList': 'Elenco dei giorni',
     'cal.nightPlace': 'Dove dormiamo', // title of the place list in the day sheet
+    // What screen readers say for the 🏖 counter in the top bar. {year} and {n}
+    // are replaced by the year and the number of vacation days.
+    'cal.vacationDays': 'Giorni di vacanza nel {year}: {n}',
     'cal.noPlace': 'nessuno',          // the choice that clears a day's place
-    // Translations of place NAMES (data from the database). Key = "cal.place."
-    // + the exact name saved in Settings. A place without a line here is
-    // shown with its own name in both languages. If you rename a place in
-    // Settings, rename its key here too.
-    'cal.place.Vacanza': 'Vacanza',
   },
   en: {
     'cal.today': 'Today',
     'cal.goToToday': 'Go to today',
-    'cal.week': 'Wk',
     'cal.weekFull': 'Week',
     'cal.dayList': 'List of days',
     'cal.nightPlace': 'Where we sleep',
+    'cal.vacationDays': 'Holiday days in {year}: {n}',
     'cal.noPlace': 'none',
-    'cal.place.Vacanza': 'Holiday',
   },
 });
