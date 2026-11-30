@@ -51,7 +51,6 @@ and described in this file. An app's spec only describes what is specific to it.
 - Every app page has the same **☰ button** at the left of its header. It opens a panel from the left (Bootstrap `offcanvas-start`) with:
   - the list of apps you can use (the current one marked ✓); tapping one opens it,
   - **Language** (IT / EN),
-  - **Theme**: Auto / Light / Dark (see §6.2),
   - **Logout**.
 - The menu is built once, in `core/js/ui.js`, from the app list in **`core/js/apps.js`**. Each entry has: id, name (IT and EN), Bootstrap icon, page path. Adding an app = adding one entry (plus the steps in §9).
 - App-specific settings stay inside each app (e.g. the calendar's ⚙️ Settings for places and backup).
@@ -101,7 +100,7 @@ A common bug is a date jumping to the wrong day because of time zones (e.g. a da
 00 front door (index.html)
   ├─ Login ──(Forgot password?)──> Reset email ──> Set new password
   └─ logged in ──> landing app (Calendario)
-                    └─ ☰ menu ──> other apps you can use · Language · Theme · Logout
+                    └─ ☰ menu ──> other apps you can use · Language · Logout
 ```
 
 - **Mobile-first only.** 00 is designed for phone screens (~360–430 px wide). On desktop it simply shows the same centred phone-width layout.
@@ -158,11 +157,10 @@ The exact versions are chosen when the code is written and listed in `GUIDE.md`.
 ### 6.2 Bootstrap
 - Bootstrap ships its own JavaScript bundle (`bootstrap.bundle.min.js`, which already includes Popper). It handles opening and closing panels and pop-ups, so the code only calls Bootstrap's API (e.g. `bootstrap.Offcanvas.getOrCreateInstance(el).show()`) and does not reimplement that behaviour.
 - Shared pieces: ☰ menu = `offcanvas offcanvas-start`; login form = `form-control` + `btn`; messages = `toast` / `alert`; ghost = `placeholder-glow`.
-- Dark mode: Bootstrap 5.3 supports `data-bs-theme="light|dark"`. `core/js/ui.js` sets it from the **Theme** choice in the ☰ menu: **Auto** (the default) follows the phone's setting (`prefers-color-scheme`) and changes when the phone does; **Light** and **Dark** force one mode. The choice is saved on the device (localStorage), like the language, and applies at once without reloading. All custom colours must stay readable in both modes.
+- **Light colours only:** 00 has no dark mode. It always uses Bootstrap's light colours, even when the phone is set to dark mode.
 
 ### 6.3 Colours: one place to change them all
 - **All colours of 00 are defined once**, as CSS variables in a single block at the **top of `core/css/base.css`** (`:root { ... }`), grouped by app (a "Shared" group, a "Calendar" group, ...). Every CSS rule in every app uses these variables (`var(--color-nico)` etc.). The JavaScript never contains colour values. To change a colour everywhere, you change **one line**.
-- Right below, a second block (`[data-bs-theme="dark"] { ... }`) holds the dark-mode versions of the same variables, also one line each.
 - Shared variables: `--color-text-on-badge` (`#1F1F1F`, text on coloured badges). Each app's variables are listed in its spec (calendar: `docs/calendar.md` §6.3).
 - Colours that are user data (e.g. the calendar's place colours) are stored in the database, not in CSS.
 
@@ -184,7 +182,7 @@ core/                    shared by all apps
   js/config.js           Supabase URL + anon key
   js/supabase.js         the Supabase connection, login / logout / password reset, access check
   js/apps.js             the list of apps (id, names, icon, path); the first one is the landing app
-  js/ui.js               ☰ menu, toasts/alerts, offline banner + retry, dark mode
+  js/ui.js               ☰ menu, toasts/alerts, offline banner + retry
   js/i18n.js             current language, shared IT / EN texts, date formatting
   js/dates.js            all date maths on YYYY-MM-DD strings
 

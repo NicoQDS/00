@@ -180,7 +180,7 @@ The app then opens full-screen from its icon, like a normal app.
 
 ## Part 7 — Using 00 and the calendar
 
-00 opens on the **calendar**. The **☰** button (top left, on every page) opens the menu: the apps you can use, **Language**, **Theme** and **Logout**.
+00 opens on the **calendar**. The **☰** button (top left, on every page) opens the menu: the apps you can use, **Language** and **Logout**.
 
 | To… | Do this |
 |---|---|
@@ -196,7 +196,6 @@ The app then opens full-screen from its icon, like a normal app.
 | Change places / colours of places | ⚙️ **Settings → Places** |
 | Go to another app of 00 | **☰** → tap the app |
 | Change language (all apps) | **☰** → **Language** |
-| Switch between light and dark | **☰** → **Theme** → **Auto** (follows the phone), **Light** or **Dark** |
 | Log out | **☰** → **Logout** |
 
 Colours: **green = Nico**, **light blue = Cri**, **orange = both**.
@@ -225,7 +224,7 @@ The free Supabase plan **does not back up your data**. Do it yourself, about onc
   ```css
   --color-nico: #2EC07A;
   ```
-  Change the colour code on that one line and the colour changes everywhere in 00. The block just below it holds the dark-mode colours.
+  Change the colour code on that one line and the colour changes everywhere in 00. (00 has no dark mode, so there is only this one block.)
   To pick colour codes, search "color picker" on Google.
 - **Place colours:** in the app, ⚙️ **Settings → Places**.
 

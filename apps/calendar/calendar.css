@@ -92,7 +92,7 @@ html {
 /* PLACE BADGE ("cartabbia", "vacanza", …) on the day rows and in the day
    sheet. Its background is the place's own colour (data from the database,
    set by app.js); the text is always dark so it stays readable on every
-   place colour, in light and dark mode. Small letters, like the rest of the
+   place colour. Small letters, like the rest of the
    row.
    Every badge has the SAME width, with the name centred, so they line up
    neatly. A name too long for it is cut with "…" (overflow + ellipsis).

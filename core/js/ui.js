@@ -5,96 +5,22 @@
  *
  * WHAT THIS FILE IS
  *   Things every page of 00 looks or behaves the same way for:
- *     - light / dark mode: automatic (follows the phone) or chosen in the
- *       ☰ menu (SPEC.md §6.2)
  *     - show / hide one "view" (part of a page) at a time
- *     - the ☰ menu: apps, language, theme, logout (SPEC.md §3.2)
+ *     - the ☰ menu: apps, language, logout (SPEC.md §3.2)
  *     - the "No connection" banner and automatic retry (SPEC.md §3.4)
  *     - buttons that change data are disabled while offline
- *     - short messages at the bottom of the screen ("toasts")
+ *     - short messages at the top of the screen ("toasts")
  *     - installing the service worker (sw.js) and the "New version" message
  *
  * WHO USES IT
- *   index.html and every app page. Just importing this file applies the
- *   light / dark choice.
+ *   index.html and every app page. 00 is always shown in light colours
+ *   (there is no dark mode, SPEC.md §6.2).
  * =============================================================================
  */
 
 import { APPS } from './apps.js';
 import { lang, setLang, t } from './i18n.js';
 import { appUrl, logOut, isNetworkError } from './supabase.js';
-
-// ===========================================================================
-// LIGHT / DARK MODE
-// ===========================================================================
-
-// The name under which the choice is saved in this device's localStorage
-// (the same small browser storage used for the language, see core/js/i18n.js).
-const THEME_KEY = '00.theme';
-
-// The three possible choices in the ☰ menu:
-//   'auto'  — follow the phone's own setting (the default)
-//   'light' — always light
-//   'dark'  — always dark
-const THEMES = ['auto', 'light', 'dark'];
-
-// Asks the browser whether the PHONE is in dark mode. ".matches" is true when
-// it is; it also tells us when the phone switches (see below).
-const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
-
-/*
- * readTheme() — the saved choice ('auto', 'light' or 'dark').
- * If nothing is saved, or localStorage is blocked (private window), it's 'auto'.
- */
-function readTheme() {
-  try {
-    const saved = localStorage.getItem(THEME_KEY);
-    if (THEMES.includes(saved)) return saved;
-  } catch {
-    // localStorage not available: use the default.
-  }
-  return 'auto';
-}
-
-// The current choice. Changed by setTheme() when you tap a button in the menu.
-let theme = readTheme();
-
-/*
- * applyTheme() — puts Bootstrap's light or dark colours on the page.
- *
- * Bootstrap 5.3 reads the attribute data-bs-theme="light" or "dark" on the
- * <html> element. Our own colours switch too: see the [data-bs-theme="dark"]
- * block in core/css/base.css.
- * With 'auto' it uses the phone's setting; otherwise the chosen one.
- * Runs when a page opens, when you change the choice, and when the phone
- * switches mode while the app is open.
- */
-function applyTheme() {
-  const dark = theme === 'dark' || (theme === 'auto' && darkQuery.matches);
-  document.documentElement.dataset.bsTheme = dark ? 'dark' : 'light';
-}
-
-/*
- * setTheme(newTheme) — saves a new choice ('auto', 'light' or 'dark') on this
- * device and applies it straight away (no reload needed: Bootstrap and our
- * colour variables react to the attribute immediately).
- * Called by the Theme buttons in the ☰ menu.
- */
-function setTheme(newTheme) {
-  theme = newTheme;
-  try {
-    localStorage.setItem(THEME_KEY, newTheme);
-  } catch {
-    // Can't save (private window): the choice lasts until the page reloads.
-  }
-  applyTheme();
-}
-
-// Runs as soon as a page imports this file…
-applyTheme();
-// …and again whenever the phone switches mode (only matters with 'auto').
-// ("addEventListener" = "when this happens, run that function".)
-darkQuery.addEventListener('change', applyTheme);
 
 /*
  * showView(id) — shows the element with this id and hides its "sibling" views.
@@ -183,30 +109,7 @@ export function renderMenu(currentAppId, myApps) {
     }),
   );
 
-  // 2b. The theme buttons: Automatic / Light / Dark. Unlike the language,
-  //     the change shows at once, so we only update which button is filled.
-  const themeLabels = { auto: 'themeAuto', light: 'themeLight', dark: 'themeDark' };
-  const themeIcons = { auto: 'bi-circle-half', light: 'bi-sun', dark: 'bi-moon' };
-  const themeButtons = THEMES.map((choice) =>
-    el('button', {
-      type: 'button',
-      className: `btn ${choice === theme ? 'btn-primary' : 'btn-outline-primary'}`,
-      'aria-pressed': String(choice === theme),
-      onclick: () => {
-        setTheme(choice);
-        for (const [i, button] of themeButtons.entries()) {
-          const active = THEMES[i] === choice;
-          button.className = `btn ${active ? 'btn-primary' : 'btn-outline-primary'}`;
-          button.setAttribute('aria-pressed', String(active));
-        }
-      },
-    }, [
-      el('i', { className: `bi ${themeIcons[choice]} me-1`, 'aria-hidden': 'true' }),
-      t(themeLabels[choice]),
-    ]),
-  );
-
-  // 3. The whole panel: title + close (✕) button, then apps, language, theme, logout.
+  // 3. The whole panel: title + close (✕) button, then apps, language, logout.
   const panel = el(
     'div',
     {
@@ -232,10 +135,6 @@ export function renderMenu(currentAppId, myApps) {
         el('div', {}, [
           el('h3', { className: 'h6 text-body-secondary', textContent: t('language') }),
           el('div', { className: 'btn-group w-100', role: 'group' }, langButtons),
-        ]),
-        el('div', {}, [
-          el('h3', { className: 'h6 text-body-secondary', textContent: t('theme') }),
-          el('div', { className: 'btn-group w-100', role: 'group' }, themeButtons),
         ]),
         el('button', {
           type: 'button',

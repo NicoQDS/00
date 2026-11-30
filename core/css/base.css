@@ -18,8 +18,8 @@
  *   Change the value in ONE line here and it changes everywhere.
  *
  * HOW TO CHANGE A COLOUR
- *   Edit its line in the ":root" block (light mode) and, if needed, the same
- *   name in the "[data-bs-theme=dark]" block (dark mode). Colour codes like
+ *   Edit its line in the ":root" block below. (00 has no dark mode, so each
+ *   colour is defined only once.) Colour codes like
  *   #2EC07A can be picked with any "color picker" (search it on Google).
  *   Place colours are NOT here: they're data, changed in the calendar's Settings.
  * =============================================================================
@@ -27,7 +27,7 @@
 
 
 /* -----------------------------------------------------------------------------
- * 1a. COLOURS — light mode (the default)
+ * 1. COLOURS
  * ":root" means "the whole page", so these names work everywhere.
  * -------------------------------------------------------------------------- */
 :root {
@@ -44,23 +44,6 @@
   --color-today: #FF00FF;           /* all the text of today's row: magenta */
   --color-month-start: #3D8BFD;     /* line on top of the 1st day of each month: blue */
   --color-year-start: var(--color-today); /* line on top of 1 January: the same magenta as today */
-}
-
-
-/* -----------------------------------------------------------------------------
- * 1b. COLOURS — dark mode
- * Used when the phone is in dark mode (core/js/ui.js sets data-bs-theme="dark").
- * Only colours that must change are repeated here; the others stay as above.
- * -------------------------------------------------------------------------- */
-[data-bs-theme="dark"] {
-  /* --- Shared --- */
-  --color-page-outside: #000000;
-
-  /* --- Calendar --- */
-  /* Owner colours stay the same (badges keep dark text, still readable). */
-  --color-holiday: #4D4320;         /* dark yellow, so light text stays readable */
-  --color-weekend: #2B3035;         /* dark grey */
-  --color-month-start: #6EA8FE;     /* lighter blue, visible on a dark page */
 }
 
 
