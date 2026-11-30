@@ -128,7 +128,7 @@ html {
 }
 
 /* THE DATE on each row sits in a box of the same width on every row, so the
-   place badges right after it line up in a straight column.
+   events right after it start in a straight column.
    9.4em = a little more than the widest date ("mon, 20 sept 2027" in
    English, "dom 24 mag 2026" in Italian, measured in Montserrat); "em" =
    relative to the text size, so it grows and shrinks with the text.
@@ -175,12 +175,13 @@ html {
   margin: 0 auto;
 }
 
-/* THE PLACE SLOT keeps the width of one badge even on days without a night
-   place, so every day's events start in the same column. The badge's text
+/* THE PLACE SLOT, at the right end of each line, keeps the width of one
+   badge even on days without a night place, so the badges line up. The badge's text
    is 0.7em of the row's (about 10px), and the badge is 2.1em of its own
    text wide (see .place-badge below): 2.1 × 0.7em. */
 .place-slot {
   min-width: calc(2.1 * 0.7em);
+  margin-left: auto;             /* pushed to the right end of the line */
 }
 
 /* EVENTS on each row, after the night place (docs/calendar.md §3.4).

@@ -200,7 +200,7 @@ The app then opens full-screen from its icon, like a normal app.
 | Log out | **☰** → **Logout** |
 
 Event colours: **green = Nico**, **light blue = Cri**, **grey = both** (like the date).
-Yellow rows are holidays; grey rows are weekends. Each Monday shows the week number.
+Yellow rows are holidays; green rows are weekends. Each Monday shows the week number.
 
 ### Forgotten password
 1. On the login screen tap **Forgot password?** and enter your email.
@@ -223,7 +223,7 @@ The free Supabase plan **does not back up your data**. Do it yourself, about onc
 
 - **All colours of 00** (calendar owners, holiday, weekend, today, ...): open `core/css/base.css`. At the very top there is a block of lines, grouped by app, like:
   ```css
-  --color-nico: #2EC07A;
+  --color-nico: #00EB7BAB;
   ```
   Change the colour code on that one line and the colour changes everywhere in 00. (00 has no dark mode, so there is only this one block.)
   To pick colour codes, search "color picker" on Google.

@@ -16,7 +16,7 @@
  *     4. shows each day's NIGHT PLACE (§3.2) as a coloured badge, loaded from
  *        the database, and lets you change it in the DAY SHEET (the panel
  *        that slides up when you tap a day);
- *     4b. shows each day's EVENTS (§3.4) after the night place, as text
+ *     4b. shows each day's EVENTS (§3.4) after the date, as text
  *        coloured by owner;
  *        tapping one (or "+ Add event" in the day sheet) opens the event
  *        form (event-form.js);
@@ -283,7 +283,8 @@ const OWNER_NAME = { nico: 'cal.ownerNico', cri: 'cal.ownerCri', both: 'cal.owne
 
 /*
  * eventChip(event) — one event as plain coloured text: time (if any), emoji
- * and title (if any), e.g. "20:30 🍽️ Cena", or just "🎂".
+ * and title (if any) separated by a middle dot, e.g. "20:30 🍽️ · Cena", or
+ * just "🎂".
  * The text colour comes from the owner (class owner-nico / owner-cri /
  * owner-both in calendar.css: green, light blue, orange). A hidden label
  * ("visually-hidden", a Bootstrap class) tells screen readers whose it is.
@@ -300,13 +301,14 @@ function eventChip(event) {
     el('span', { className: 'visually-hidden', textContent: `${t(OWNER_NAME[event.owner])}: ` }),
     ...(event.time ? [el('span', { className: 'event-time', textContent: event.time.slice(0, 5) })] : []),
     event.emoji,
-    ...(event.title ? [` ${event.title}`] : []),
+    // Between the emoji and the title, a middle dot: "🍽️ · Cena".
+    ...(event.title ? [` · ${event.title}`] : []),
   ]);
 }
 
 /*
  * drawEvents(date) — puts the day's events (in the right order) on its row,
- * after the night place, if that row is on the page. Called when rows are drawn,
+ * after the date, if that row is on the page. Called when rows are drawn,
  * after loading, and after an event is saved or deleted.
  */
 function drawEvents(date) {
@@ -318,9 +320,10 @@ function drawEvents(date) {
  * dayRow(date) — builds the row of one day (an <li>). It shows, on one line:
  *   - on Mondays, the week number at the start ("2"), in small grey letters;
  *   - the date, e.g. "lun 5 gen 2026";
- *   - the night place badge (filled in by drawPlace());
  *   - the day's events, as text coloured by owner (filled in by drawEvents());
- *   - on holidays, the holiday's name in small grey letters.
+ *   - on holidays, the holiday's name in small grey letters (with its usual
+ *     capitals, e.g. "Sant'Ambrogio");
+ *   - at the right end, the night place badge (filled in by drawPlace()).
  * The row gets extra class names that calendar.css uses to colour it:
  * is-weekend (grey), is-holiday (yellow), is-today (all its text in magenta),
  * is-month-start (blue line on top of the 1st of each month), and
@@ -382,13 +385,15 @@ function dayRow(date) {
         className: 'day-date small text-body-secondary',
         textContent: formatDate(date, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }),
       }),
-      el('span', { className: 'place-slot' }),
       // The day's events (filled in by drawEvents()); several events, or a
       // long one, wrap onto the next line.
       el('span', { className: 'event-list' }),
       ...(holiday
-        ? [el('span', { className: 'holiday-name small text-body-secondary text-lowercase', textContent: holiday })]
+        ? [el('span', { className: 'holiday-name small text-body-secondary', textContent: holiday })]
         : []),
+      // Last, at the right end of the line: the night place badge
+      // (filled in by drawPlace()).
+      el('span', { className: 'place-slot' }),
     ]),
   ]);
 }
@@ -506,7 +511,7 @@ function openDaySheet(date) {
   const holiday = holidayName(date);
   daySheetTitle.textContent =
     formatDate(date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
-    + (holiday ? ` · ${holiday.toLowerCase()}` : '');
+    + (holiday ? ` · ${holiday}` : '');
   drawPlacePicker();
   drawSheetEvents();
   window.bootstrap.Offcanvas.getOrCreateInstance(daySheet).show();

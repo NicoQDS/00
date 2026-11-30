@@ -36,11 +36,12 @@
   --color-page-outside: #E9ECEF;    /* desktop only: the area beside the phone-width page */
 
   /* --- Calendar (docs/calendar.md §6.3) --- */
-  --color-nico: #2EC07A;            /* Nico's events: green */
+  --color-nico: #00EB7BAB;          /* Nico's event text: green, slightly see-through
+                                       (the last 2 digits, AB, = about 67% opacity) */
   --color-cri: #7FD3F7;             /* Cri's events: light blue */
   --color-both: var(--bs-secondary-color); /* shared events: the same grey as the dates */
   --color-holiday: #FFE599;         /* holiday rows: yellow */
-  --color-weekend: #EEF1F4;         /* weekend rows: light grey */
+  --color-weekend: #00EB7BAB;         /* weekend rows: green */
   --color-today: #FF00FF;           /* all the text of today's row: magenta */
   --color-month-start: #3D8BFD;     /* line on top of the 1st day of each month: blue */
   --color-year-start: var(--color-today); /* line on top of 1 January: the same magenta as today */

@@ -37,7 +37,7 @@ The Excel file is only a reference for how the calendar works. **No data will be
 - **Weeks start on Monday.**
 - **Week number:** each Monday row shows the ISO week number at the **start of the row**, before the date (`wk 12`, the same in both languages).
 - **Weekends** and **holidays** have their own highlight. Holidays are yellow, as in the sheet.
-- Each row shows, on one line, the week number (Mondays), the date (e.g. `lun 5 gen 2026` / `Mon 5 Jan 2026`), the night place (as a coloured badge), the day's events (as **text coloured by owner**, e.g. `20:30 🍽️ Cena`; many events wrap onto the next line) and the holiday name.
+- Each row shows, on one line, the week number (Mondays), the date (e.g. `lun 5 gen 2026` / `Mon 5 Jan 2026`), the day's events (as **text coloured by owner**, e.g. `20:30 🍽️ · Cena`, with a middle dot between emoji and title; many events wrap onto the next line), the holiday name (e.g. `Sant'Ambrogio`) and, **at the right end**, the night place (as a small coloured badge).
 - There are no separate month rows (the month is in each date): the **1st of each month** has a blue line on top to mark where a new month starts. On **1 January** the line is **magenta** instead (a new year beats a new month).
 - More days load when you scroll up or down (past and future, across years).
 - A "Today" button jumps back to the current day.
@@ -233,11 +233,11 @@ Defined, like every 00 colour, in the single colour block at the top of **`core/
 
 | Variable | Used for | Starting value (from the Excel sheet) |
 |---|---|---|
-| `--color-nico` | Nico's events | `#2EC07A` green |
+| `--color-nico` | Nico's event text | `#00EB7BAB` green, slightly see-through (67%) |
 | `--color-cri` | Cri's events | `#7FD3F7` light blue |
 | `--color-both` | Shared events | the same grey as the dates (Bootstrap's `--bs-secondary-color`) |
 | `--color-holiday` | Holiday rows | `#FFE599` yellow |
-| `--color-weekend` | Weekend rows | `#EEF1F4` light grey |
+| `--color-weekend` | Weekend rows | `#2EC07A` green |
 | `--color-today` | All the text of today's row | `#FF00FF` magenta |
 | `--color-month-start` | Line on top of the 1st day of each month | `#3D8BFD` blue |
 | `--color-year-start` | Line on top of 1 January (replaces the blue month line) | same as `--color-today` (`#FF00FF` magenta) |
