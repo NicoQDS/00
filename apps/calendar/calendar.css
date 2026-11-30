@@ -67,16 +67,12 @@ html {
   border-top-color: var(--color-year-start);
 }
 
-/* TODAY's row: a blue frame drawn just inside the row ("outline" with a
-   negative offset), above the neighbouring rows (z-index). */
-.day-row.is-today {
-  outline: 2px solid var(--color-today);
-  outline-offset: -2px;
-  z-index: 1;
-}
-
-/* The small "Oggi" / "Today" label on today's row, in the same blue. */
-.today-label {
-  color: var(--color-today);
-  font-weight: 600;
+/* TODAY's row: no frame and no label; instead ALL its text (date, week
+   number, holiday name) is written in the "today" colour (magenta).
+   The text inside the row takes the row's colour by itself; only the week
+   number has its own grey (Bootstrap's "text-body-secondary", which uses
+   !important = "this wins over normal rules"), so it needs !important too. */
+.day-row.is-today,
+.day-row.is-today .text-body-secondary {
+  color: var(--color-today) !important;
 }

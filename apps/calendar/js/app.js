@@ -79,17 +79,17 @@ const bottomSentinel = el('div', { 'aria-hidden': 'true' });
  * dayRow(date) — builds the row of one day (an <li>). It shows:
  *   - the date, e.g. "lun 5 gen 2026";
  *   - on Mondays, the week number ("sett. 2");
- *   - on today's row, the label "oggi";
  *   - on holidays, the holiday's name.
  * The row gets extra class names that calendar.css uses to colour it:
- * is-weekend (grey), is-holiday (yellow), is-today (blue frame),
+ * is-weekend (grey), is-holiday (yellow), is-today (all its text in magenta),
  * is-month-start (blue line on top of the 1st of each month), and
  * is-year-start (that line in magenta on 1 January).
- * Colour is never the only sign: the day name, holiday name and "oggi" label
- * say the same thing in words.
+ * Weekends and holidays are also said in words (the day name, the holiday
+ * name). Today is shown by its colour on screen, and screen readers are told
+ * "this is today" by aria-current="date" (see step 3).
  * Everything on the row is in small letters: the date already comes that way
  * from formatDate(), and Bootstrap's "text-lowercase" class does the same for
- * the labels and the holiday name, without changing the texts themselves.
+ * the week number and the holiday name, without changing the texts themselves.
  */
 function dayRow(date) {
   const holiday = holidayName(date);
@@ -103,11 +103,8 @@ function dayRow(date) {
   if (date.endsWith('-01')) classes.push('is-month-start');  // "2026-12-01" = the 1st
   if (date.endsWith('-01-01')) classes.push('is-year-start'); // "2027-01-01" = 1 January
 
-  // 2. The right side of the first line: "Oggi" and/or the week number.
+  // 2. The right side of the first line: the week number (Mondays only).
   const extras = [];
-  if (isToday) {
-    extras.push(el('span', { className: 'today-label small text-lowercase', textContent: t('cal.today') }));
-  }
   if (weekday(date) === 1) {
     const week = isoWeek(date);
     extras.push(el('span', {

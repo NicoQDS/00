@@ -33,7 +33,7 @@ The Excel file is only a reference for how the calendar works. **No data will be
 
 ### 3.1 Day list (main screen)
 - A vertical, scrolling list with **one row per day**, like the spreadsheet.
-- It **opens on today**, and today's row is highlighted.
+- It **opens on the current week**: this week's **Monday** is the first row. **All the text of today's row is magenta**.
 - **Weeks start on Monday.**
 - **Week number:** each Monday row shows the ISO week number (e.g. `Sett. 12` / `Wk 12`).
 - **Weekends** and **holidays** have their own highlight. Holidays are yellow, as in the sheet.
@@ -236,9 +236,9 @@ Defined, like every 00 colour, in the single colour block at the top of **`core/
 | `--color-both` | Shared events | `#FF9900` orange |
 | `--color-holiday` | Holiday rows | `#FFE599` yellow |
 | `--color-weekend` | Weekend rows | `#EEF1F4` light grey |
-| `--color-today` | Today's row outline | `#0D6EFD` blue |
+| `--color-today` | All the text of today's row | `#FF00FF` magenta |
 | `--color-month-start` | Line on top of the 1st day of each month | `#3D8BFD` blue |
-| `--color-year-start` | Line on top of 1 January (replaces the blue month line) | `#D63384` magenta |
+| `--color-year-start` | Line on top of 1 January (replaces the blue month line) | same as `--color-today` (`#FF00FF` magenta) |
 
 - **Place colours** are different: they are data, chosen per place in **⚙️ Settings → Places**. Their starting values are in the seed data of `supabase/calendar.sql` (§3.2).
 
