@@ -38,7 +38,7 @@ The Excel file is only a reference for how the calendar works. **No data will be
 - **Week number:** each Monday row shows the ISO week number (e.g. `Sett. 12` / `Wk 12`).
 - **Weekends** and **holidays** have their own highlight. Holidays are yellow, as in the sheet.
 - Each row shows the date (e.g. `lun 5 gen 2026` / `Mon 5 Jan 2026`), the night place (as a coloured badge), the day marker emoji and the day's events.
-- A month header (sticky) appears when a new month starts.
+- There are no separate month rows (the month is in each date): the **1st of each month** has a blue line on top to mark where a new month starts. On **1 January** the line is **magenta** instead (a new year beats a new month).
 - More days load when you scroll up or down (past and future, across years).
 - A "Today" button jumps back to the current day.
 - The header has the shared **☰ menu** of 00 on the left (`../SPEC.md` §3.2).
@@ -237,6 +237,8 @@ Defined, like every 00 colour, in the single colour block at the top of **`core/
 | `--color-holiday` | Holiday rows | `#FFE599` yellow |
 | `--color-weekend` | Weekend rows | `#EEF1F4` light grey |
 | `--color-today` | Today's row outline | `#0D6EFD` blue |
+| `--color-month-start` | Line on top of the 1st day of each month | `#3D8BFD` blue |
+| `--color-year-start` | Line on top of 1 January (replaces the blue month line) | `#D63384` magenta |
 
 - **Place colours** are different: they are data, chosen per place in **⚙️ Settings → Places**. Their starting values are in the seed data of `supabase/calendar.sql` (§3.2).
 

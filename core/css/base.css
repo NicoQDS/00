@@ -42,6 +42,8 @@
   --color-holiday: #FFE599;         /* holiday rows: yellow */
   --color-weekend: #EEF1F4;         /* weekend rows: light grey */
   --color-today: #0D6EFD;           /* outline of today's row: blue */
+  --color-month-start: #3D8BFD;     /* line on top of the 1st day of each month: blue */
+  --color-year-start: #D63384;      /* line on top of 1 January (instead of blue): magenta */
 }
 
 
@@ -59,6 +61,8 @@
   --color-holiday: #4D4320;         /* dark yellow, so light text stays readable */
   --color-weekend: #2B3035;         /* dark grey */
   --color-today: #6EA8FE;           /* lighter blue, visible on a dark page */
+  --color-month-start: #6EA8FE;     /* lighter blue, visible on a dark page */
+  --color-year-start: #E685B5;      /* lighter magenta, visible on a dark page */
 }
 
 
@@ -75,6 +79,15 @@ body {
   max-width: 480px;
   min-height: 100vh;             /* at least the full screen height */
   margin: 0 auto;                /* "auto" left/right = centred */
+}
+
+/* FONT: all text of 00 uses Montserrat (loaded by every HTML page from the
+   jsDelivr CDN). Bootstrap reads the font from this variable for the whole
+   page, buttons and form fields included. If Montserrat can't load, the
+   phone's own font is used instead ("system-ui", then any "sans-serif").
+   To change the font of 00, change this line (and the <link> in the pages). */
+:root {
+  --bs-body-font-family: 'Montserrat Variable', system-ui, sans-serif;
 }
 
 /* The front door (login) box: a bit of space around it, never too wide. */

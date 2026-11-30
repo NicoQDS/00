@@ -20,9 +20,17 @@ import { addStrings } from '../../../core/js/i18n.js';
 
 addStrings({
   it: {
-    'cal.comingSoon': 'Il calendario arriva nel prossimo passo.',
+    'cal.today': 'Oggi',          // the "Today" button, and the label on today's row
+    'cal.goToToday': 'Vai a oggi', // what screen readers say for the "Today" button
+    'cal.week': 'Sett.',          // before the week number on Mondays: "Sett. 12"
+    'cal.weekFull': 'Settimana',  // the same, read aloud by screen readers
+    'cal.dayList': 'Elenco dei giorni',
   },
   en: {
-    'cal.comingSoon': 'The calendar arrives in the next step.',
+    'cal.today': 'Today',
+    'cal.goToToday': 'Go to today',
+    'cal.week': 'Wk',
+    'cal.weekFull': 'Week',
+    'cal.dayList': 'List of days',
   },
 });

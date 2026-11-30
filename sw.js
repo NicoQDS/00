@@ -61,10 +61,13 @@ const SHELL_FILES = [
   'core/js/supabase.js',
   'core/js/ui.js',
   'core/js/i18n.js',
+  'core/js/dates.js',
   // Calendar
   'apps/calendar/',
   'apps/calendar/index.html',
+  'apps/calendar/calendar.css',
   'apps/calendar/js/app.js',
+  'apps/calendar/js/holidays.js',
   'apps/calendar/js/strings.js',
   // Libraries (same addresses as in the HTML pages)
   'https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css',
@@ -73,6 +76,10 @@ const SHELL_FILES = [
   // The icon font file, with the exact address the icons' CSS asks for.
   'https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/fonts/bootstrap-icons.woff2?e34853135f9e39acf64315236852cd5a',
   'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js',
+  // The Montserrat font: its CSS, and the font file for our alphabet ("latin",
+  // which includes à è é ì ò ù). The CSS asks for this file by itself.
+  'https://cdn.jsdelivr.net/npm/@fontsource-variable/montserrat@5.2.8/index.css',
+  'https://cdn.jsdelivr.net/npm/@fontsource-variable/montserrat@5.2.8/files/montserrat-latin-wght-normal.woff2',
 ];
 
 /*

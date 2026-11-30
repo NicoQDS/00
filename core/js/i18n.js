@@ -27,6 +27,8 @@
  * =============================================================================
  */
 
+import { toDisplayDate } from './dates.js';
+
 // The language used when none has been chosen yet on this device.
 const DEFAULT_LANG = 'it';
 
@@ -76,6 +78,28 @@ export function locale() {
   return lang === 'en' ? 'en-GB' : 'it-IT';
 }
 
+/*
+ * formatDate(date, options) — writes a day ("YYYY-MM-DD") as text in the
+ * current language, e.g. "lun 5 gen 2026" or "Mon, 5 Jan 2026".
+ *
+ * Inputs:
+ *   date    — a day string, e.g. "2026-01-05".
+ *   options — which parts to show, in the format of the browser's built-in
+ *             date formatter (Intl.DateTimeFormat). Examples:
+ *               { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }
+ *               { month: 'long', year: 'numeric' }   → "gennaio 2026"
+ * Returns: the text, all in small letters (e.g. "lun 5 gen 2026", "gennaio 2026").
+ *
+ * timeZone: 'UTC' must match core/js/dates.js (toDisplayDate), so the day
+ * shown is always exactly the day given, wherever the phone is.
+ * Used by the calendar's day list (the date on each row).
+ */
+export function formatDate(date, options) {
+  return new Intl.DateTimeFormat(locale(), { ...options, timeZone: 'UTC' })
+    .format(toDisplayDate(date))
+    .toLowerCase(); // English writes "Mon, 5 Jan": we want "mon, 5 jan" too
+}
+
 // The shared texts. Each key has the same name in both languages.
 // To change a text, edit it here (in both languages).
 const strings = {
@@ -98,6 +122,10 @@ const strings = {
     close: 'Chiudi',
     apps: 'App',
     language: 'Lingua',
+    theme: 'Tema',
+    themeAuto: 'Auto',
+    themeLight: 'Chiaro',
+    themeDark: 'Scuro',
     updateAvailable: 'Nuova versione disponibile',
     reload: 'Ricarica',
     offlineRetrying: 'Nessuna connessione',
@@ -135,6 +163,10 @@ const strings = {
     close: 'Close',
     apps: 'Apps',
     language: 'Language',
+    theme: 'Theme',
+    themeAuto: 'Auto',
+    themeLight: 'Light',
+    themeDark: 'Dark',
     updateAvailable: 'New version available',
     reload: 'Reload',
     offlineRetrying: 'No connection',

@@ -5,15 +5,17 @@
   =============================================================================
 
   WHAT THIS PAGE IS
-    The calendar (docs/calendar.md). For now it's a PLACEHOLDER: it checks that
-    you're logged in and allowed to use the calendar, then shows who you are and
-    a Logout button. The real day list arrives in stage 2.
+    The calendar (docs/calendar.md): a scrolling list with one row per day.
+    So far it shows the days, weekends, holidays and week numbers; places,
+    events and the other features are added in the next steps.
 
   HOW IT FITS WITH THE OTHER FILES
     - Same libraries and core/css/base.css as the front door (index.html).
       Paths start with "../../" because this page is two folders deeper than
       the root of 00.
-    - js/app.js is this page's logic (it uses core/js/*.js).
+    - calendar.css has the calendar's own styles.
+    - js/app.js is this page's logic (it uses core/js/*.js, js/holidays.js
+      and js/strings.js).
   =============================================================================
 -->
 <html lang="it">
@@ -35,7 +37,11 @@
 
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
+  <!-- The Montserrat font, used for all text (set in core/css/base.css). -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/montserrat@5.2.8/index.css">
   <link rel="stylesheet" href="../../core/css/base.css">
+  <!-- The calendar's own styles (day rows, month lines, highlights). -->
+  <link rel="stylesheet" href="calendar.css">
 
   <script defer src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
@@ -45,28 +51,41 @@
        - The ☰ button opens the shared menu (built by renderMenu() in
          core/js/ui.js). data-bs-toggle/data-bs-target tell Bootstrap which
          panel to open; aria-controls tells screen readers the same.
-       - The title is filled in by js/app.js (in the chosen language). -->
-  <header class="navbar sticky-top bg-body border-bottom px-2 justify-content-start gap-2">
+       - The title shows the YEAR of the days you're looking at; js/app.js
+         fills it in and updates it while you scroll.
+       - "Today" scrolls the list back to today (js/app.js). "ms-auto" pushes
+         it to the right end of the bar. -->
+  <header id="cal-header" class="navbar sticky-top bg-body border-bottom px-2 justify-content-start gap-2">
     <button type="button" class="btn btn-lg border-0" data-bs-toggle="offcanvas"
             data-bs-target="#app-menu" aria-controls="app-menu" data-i18n-aria="menu">
       <i class="bi bi-list" aria-hidden="true"></i>
     </button>
     <h1 id="page-title" class="navbar-brand h5 mb-0"></h1>
+    <button id="btn-today" type="button" class="btn btn-outline-primary btn-sm ms-auto me-1"
+            data-i18n-aria="cal.goToToday" hidden>
+      <i class="bi bi-calendar-check me-1" aria-hidden="true"></i><span class="text-lowercase" data-i18n="cal.today"></span>
+    </button>
   </header>
 
-  <!-- MAIN CONTENT. Two views, one shown at a time by js/app.js:
-       "ghost" grey shapes while checking access, then the placeholder. -->
-  <main class="p-3">
+  <!-- MAIN CONTENT. Two views, one shown at a time by js/app.js. -->
+  <main>
+    <!-- 1. GHOST rows ("placeholder-glow" = Bootstrap's softly pulsing grey
+            shapes), shown while the access check runs. They're shaped like the
+            real day rows: a date with a short bar. -->
     <div id="view-loading" class="view placeholder-glow" aria-busy="true">
       <span class="visually-hidden" data-i18n="loading"></span>
-      <span class="placeholder col-8 mb-2"></span>
-      <span class="placeholder col-12 mb-2"></span>
-      <span class="placeholder col-10"></span>
+      <div class="p-3 border-bottom"><span class="placeholder col-6 me-2"></span><span class="placeholder col-3"></span></div>
+      <div class="p-3 border-bottom"><span class="placeholder col-6 me-2"></span><span class="placeholder col-4"></span></div>
+      <div class="p-3 border-bottom"><span class="placeholder col-6"></span></div>
+      <div class="p-3 border-bottom"><span class="placeholder col-6 me-2"></span><span class="placeholder col-2"></span></div>
+      <div class="p-3 border-bottom"><span class="placeholder col-6"></span></div>
     </div>
 
+    <!-- 2. THE DAY LIST (docs/calendar.md §3.1). Empty here: js/app.js adds one
+            row per day, and more days when you scroll near the top or the
+            bottom. -->
     <div id="view-ready" class="view" hidden>
-      <p><span data-i18n="loggedInAs"></span> <strong id="user-email"></strong></p>
-      <p class="text-body-secondary" data-i18n="cal.comingSoon"></p>
+      <div id="day-list" data-i18n-aria="cal.dayList" role="region"></div>
     </div>
   </main>
 

@@ -39,6 +39,7 @@ These libraries are downloaded **by the browser** from the jsDelivr CDN, at a fi
 |---|---|
 | **Bootstrap 5.3** | Look and layout: buttons, forms, the panel that slides up, pop-ups, messages, the grey "ghost" loading rows |
 | **Bootstrap Icons** | The small icons (search, settings, add, today) |
+| **Montserrat** (Fontsource) | The font used for all text |
 | **supabase-js v2** | Login and reading/saving data in Supabase |
 | **SortableJS** | Calendar only: dragging events from one day to another with your finger |
 
@@ -48,6 +49,7 @@ The exact versions in use:
 |---|---|
 | Bootstrap | 5.3.9 |
 | Bootstrap Icons | 1.13.2 |
+| Montserrat (`@fontsource-variable/montserrat`) | 5.2.8 |
 | supabase-js | 2.119.0 |
 | SortableJS | 1.15.7 (calendar only, added with the calendar) |
 
@@ -178,7 +180,7 @@ The app then opens full-screen from its icon, like a normal app.
 
 ## Part 7 — Using 00 and the calendar
 
-00 opens on the **calendar**. The **☰** button (top left, on every page) opens the menu: the apps you can use, **Language** and **Logout**.
+00 opens on the **calendar**. The **☰** button (top left, on every page) opens the menu: the apps you can use, **Language**, **Theme** and **Logout**.
 
 | To… | Do this |
 |---|---|
@@ -194,6 +196,7 @@ The app then opens full-screen from its icon, like a normal app.
 | Change places / colours of places | ⚙️ **Settings → Places** |
 | Go to another app of 00 | **☰** → tap the app |
 | Change language (all apps) | **☰** → **Language** |
+| Switch between light and dark | **☰** → **Theme** → **Auto** (follows the phone), **Light** or **Dark** |
 | Log out | **☰** → **Logout** |
 
 Colours: **green = Nico**, **light blue = Cri**, **orange = both**.

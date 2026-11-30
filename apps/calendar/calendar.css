@@ -1,0 +1,82 @@
+/*
+ * =============================================================================
+ * apps/calendar/calendar.css — styles used only by the calendar
+ * =============================================================================
+ *
+ * WHAT THIS FILE IS
+ *   How the day list looks (docs/calendar.md §3.1): the day rows, the line at
+ *   the start of each month, and the weekend / holiday / today highlights. Everything else comes from
+ *   Bootstrap and core/css/base.css.
+ *
+ * COLOURS
+ *   No colour codes here: every colour is a variable (var(--color-…)) defined
+ *   once at the top of core/css/base.css (SPEC.md §6.3). Change them there.
+ *
+ * WHO USES IT
+ *   apps/calendar/index.html loads it. The class names below are put on the
+ *   page by apps/calendar/js/app.js.
+ * =============================================================================
+ */
+
+/* --cal-header-h = the height of the top bar (☰, year, Today). It's measured
+   by app.js and written here, because "Today" must stop with today's row just
+   BELOW the top bar, and the bar's height depends on the phone's font size.
+   3.5rem is only a first guess until app.js measures it. */
+:root {
+  --cal-header-h: 3.5rem;
+}
+
+/* Stop the browser from moving the page by itself when app.js adds earlier
+   days at the top: app.js corrects the scroll position on its own, and the
+   two corrections together would make the page jump. */
+html {
+  overflow-anchor: none;
+}
+
+/* DAY ROW: when the "Today" button scrolls to a row, leave room above it for
+   the top bar, so the row isn't hidden behind it. */
+.day-row {
+  scroll-margin-top: var(--cal-header-h);
+  border-left: 0;
+  border-right: 0;
+  border-radius: 0 !important;                   /* square rows, edge to edge */
+}
+
+/* WEEKEND rows: light grey background. */
+.day-row.is-weekend {
+  background-color: var(--color-weekend);
+}
+
+/* HOLIDAY rows: yellow, like in the Excel sheet. Written after the weekend
+   rule, so a holiday on a Sunday is yellow too. */
+.day-row.is-holiday {
+  background-color: var(--color-holiday);
+}
+
+/* FIRST DAY OF A MONTH: a thicker blue line on top of the row, so you see
+   where each month starts. (Bootstrap removes the top border of list rows;
+   this rule comes later and puts it back for these rows only.) */
+.day-row.is-month-start {
+  border-top: 3px solid var(--color-month-start);
+}
+
+/* FIRST DAY OF A YEAR (1 January): the same line, but magenta instead of
+   blue, so the change of year stands out. Written after the month rule, so
+   on 1 January this colour wins. */
+.day-row.is-year-start {
+  border-top-color: var(--color-year-start);
+}
+
+/* TODAY's row: a blue frame drawn just inside the row ("outline" with a
+   negative offset), above the neighbouring rows (z-index). */
+.day-row.is-today {
+  outline: 2px solid var(--color-today);
+  outline-offset: -2px;
+  z-index: 1;
+}
+
+/* The small "Oggi" / "Today" label on today's row, in the same blue. */
+.today-label {
+  color: var(--color-today);
+  font-weight: 600;
+}
