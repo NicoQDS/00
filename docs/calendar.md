@@ -35,9 +35,8 @@ The Excel file is only a reference for how the calendar works. **No data will be
 - A vertical, scrolling list with **one row per day**, like the spreadsheet.
 - It **opens on the current week**: this week's **Monday** is the first row. **All the text of today's row is magenta**.
 - **Weeks start on Monday.**
-- **Week number:** each Monday row shows the ISO week number at the **start of the row**, before the date (`wk 12`, the same in both languages).
 - **Weekends** and **holidays** have their own highlight. Holidays are yellow, as in the sheet.
-- Each row shows, on one line, the week number (Mondays), the date (e.g. `lun 5 gen 2026` / `Mon 5 Jan 2026`), the day's events (as **text coloured by owner**, e.g. `🍽️ · Cena 20:30`: emoji, middle dot, title, then time; one event per line), the holiday name (e.g. `Sant'Ambrogio`) and, **at the right end**, the night place (as a small coloured badge).
+- Each row shows, on one line, **at the start** the night place (as a small coloured badge), then the date (e.g. `lun 5 gen 2026` / `Mon 5 Jan 2026`), the day's events (as **text coloured by owner**, e.g. `🍽️ · Cena · 20:30`: emoji, title and time separated by middle dots; one event per line), and the holiday name (e.g. `Sant'Ambrogio`).
 - There are no separate month rows (the month is in each date): the **1st of each month** has a blue line on top to mark where a new month starts. On **1 January** the line is **magenta** instead (a new year beats a new month).
 - More days load when you scroll up or down (past and future, across years).
 - A "Today" button jumps back to the current day.
@@ -50,9 +49,9 @@ The Excel file is only a reference for how the calendar works. **No data will be
 
   | Place | Colour | Counts as vacation |
   |---|---|---|
-  | va (was Cartabbia) | `#7FD3F7` light blue | no |
-  | mi (was Boffalora) | `#2EC07A` green | no |
-  | 🏖 (was Vacanza) | `#FFA210` orange | **yes** |
+  | ca (Cartabbia) | `#7FD3F7` light blue | no |
+  | bo (Boffalora) | `#2EC07A` green | no |
+  | afk (Vacanza) | `#FFA210` orange | **yes** |
 
   Place names are shown as saved, the same in Italian and English.
   | `-` | `#ADB5BD` grey | no |
@@ -79,7 +78,7 @@ The Excel file is only a reference for how the calendar works. **No data will be
 
 #### Multi-day events
 - New events are one day long. In the event form, a **"Lasts several days"** switch shows the **end date** field.
-- A multi-day event appears on **every day** from its start date to its end date, with a small `2/5`-style label (day 2 of 5).
+- A multi-day event appears on **every day** from its start date to its end date.
 - The end date can never be before the start date (checked by the form and by the database).
 - Tapping the event on any of its days opens the same event. Editing or deleting it affects the whole range.
 
@@ -134,7 +133,7 @@ The free Supabase plan keeps **no automatic backups**, so the calendar has its o
 ### 3.9 Calendar-specific loading, dates and saving
 The shared rules are in `../SPEC.md` (§3.4 offline/ghost screen, §3.6 dates, §3.7 saving). For the calendar:
 - **Ghost rows** look like real day rows: date, place badge and a couple of event bars, plus a ghost header. The day sheet and the search results use the same ghost style while they load.
-- **Dates:** event days are `date` columns and event times are `time` columns (no time zone), so an event saved at 23:30 never jumps to another day. All date maths (adding days, moving a multi-day event, ISO week numbers, Easter, yearly events) uses `core/js/dates.js`.
+- **Dates:** event days are `date` columns and event times are `time` columns (no time zone), so an event saved at 23:30 never jumps to another day. All date maths (adding days, moving a multi-day event, Easter, yearly events) uses `core/js/dates.js`.
 - If you try to edit or move an event that the other person has **deleted** in the meantime, the app shows *"This event no longer exists"* and refreshes the day.
 
 ## 4. Screens & user flow

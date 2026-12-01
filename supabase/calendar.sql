@@ -4,7 +4,7 @@
 --
 -- WHAT THIS FILE IS
 --   Everything the calendar stores in Supabase:
---     1. cal_places   — the list of night places (va, mi, 🏖, ...)
+--     1. cal_places   — the list of night places (ca, bo, afk, ...)
 --     2. cal_days     — per-day info: where we sleep that night + a marker emoji
 --     3. cal_events   — the events (one-day, several days, or yearly)
 --     4. automatic "last changed" stamps on days and events
@@ -387,9 +387,9 @@ grant  execute on function public.cal_restore_backup(jsonb) to authenticated;
 -- "on conflict (name) do nothing" = skip a place whose name already exists, so
 -- re-running the file never creates duplicates.
 insert into public.cal_places (name, color, is_vacation, sort) values
-  ('va',  '#7FD3F7', false, 1),   -- light blue (was Cartabbia)
-  ('mi',  '#2EC07A', false, 2),   -- green (was Boffalora)
-  ('🏖',  '#FFA210', true,  3),   -- beach emoji on orange, counts as vacation (was Vacanza)
+  ('ca',  '#7FD3F7', false, 1),   -- light blue (Cartabbia)
+  ('bo',  '#2EC07A', false, 2),   -- green (Boffalora)
+  ('afk', '#FFA210', true,  3),   -- orange, counts as vacation (Vacanza; "away from keyboard")
   ('-',         '#ADB5BD', false, 4)    -- grey
 on conflict (name) do nothing;
 

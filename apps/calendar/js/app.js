@@ -10,8 +10,8 @@
  *        (otherwise you're sent elsewhere, see requirePage() in core/js/supabase.js);
  *     2. builds the ☰ menu;
  *     3. draws the DAY LIST (§3.1): one row per day, with weekends, holidays
- *        and today highlighted, the 1st of each month marked, and the week
- *        number on Mondays. It opens on this week's Monday and adds more days
+ *        and today highlighted, and the 1st of each month marked.
+ *        It opens on this week's Monday and adds more days
  *        when you scroll near the top or the bottom;
  *     4. shows each day's NIGHT PLACE (§3.2) as a coloured badge, loaded from
  *        the database, and lets you change it in the DAY SHEET (the panel
@@ -47,7 +47,7 @@ import { requirePage, isNetworkError } from '../../../core/js/supabase.js';
 import { lang, t, applyTranslations, formatDate } from '../../../core/js/i18n.js';
 import { showView, renderMenu, el, withRetry, showToast, updateOnlineButtons } from '../../../core/js/ui.js';
 import { APPS } from '../../../core/js/apps.js';
-import { today, addDays, daysBetween, isWeekend, weekday, isoWeek } from '../../../core/js/dates.js';
+import { today, addDays, isWeekend, weekday } from '../../../core/js/dates.js';
 import { loadPlaces, loadDays, saveDayPlace, loadEvents } from './db.js';
 import { openEventForm } from './event-form.js';
 import { holidayName } from './holidays.js';
@@ -96,7 +96,7 @@ const YEAR_END = `${YEAR}-12-31`;
 //
 // A "Map" is a lookup table: give it a key, get back the value saved with it.
 
-// The places, by id: 1 → { id: 1, name: 'va', color: '#7FD3F7', … }.
+// The places, by id: 1 → { id: 1, name: 'ca', color: '#7FD3F7', … }.
 // Also kept as a list in their Settings order, for the day sheet.
 const places = new Map();
 let placeList = [];
@@ -258,7 +258,7 @@ const bottomSentinel = el('div', { 'aria-hidden': 'true' });
 
 /*
  * placeBadge(place) — a small coloured label with a place's name, e.g.
- * "va" on light blue. Used on the day rows and in the day sheet.
+ * "ca" on light blue. Used on the day rows and in the day sheet.
  * The name is shown as saved in Settings, the same in both languages.
  * The colour is data (each place has its own, chosen in Settings), so it's
  * set here from the database; the text colour comes from calendar.css.
@@ -288,11 +288,8 @@ function drawPlace(date) {
 const OWNER_NAME = { nico: 'cal.ownerNico', cri: 'cal.ownerCri', both: 'cal.ownerBoth' };
 
 /*
- * eventChip(event, date) — one event, as shown on the day "date", as plain
- * coloured text: emoji and title (if any) separated by a middle dot, then
- * the time (if any), e.g. "🍽️ · Cena 20:30", or just "🎂".
- * A multi-day event also gets a small "2/5" at the end: on this day it's at
- * its 2nd day of 5 (docs/calendar.md §3.4).
+ * eventChip(event) — one event, as plain coloured text: emoji and title (if any) then the time (if any), all
+ * separated by middle dots, e.g. "🍽️ · Cena · 20:30", or just "🎂".
  * The text colour comes from the owner (class owner-nico / owner-cri /
  * owner-both in calendar.css: green, light blue, orange). A hidden label
  * ("visually-hidden", a Bootstrap class) tells screen readers whose it is.
@@ -300,10 +297,7 @@ const OWNER_NAME = { nico: 'cal.ownerNico', cri: 'cal.ownerCri', both: 'cal.owne
  * reached with the keyboard; data-event-id tells listenToTaps() which event
  * it is.
  */
-function eventChip(event, date) {
-  // Which day of how many (e.g. 2 and 5): the start date is day 1.
-  const dayNumber = daysBetween(event.date, date) + 1;
-  const dayCount = daysBetween(event.date, eventEnd(event)) + 1;
+function eventChip(event) {
   return el('button', {
     type: 'button',
     className: `event-chip owner-${event.owner}`,
@@ -313,9 +307,9 @@ function eventChip(event, date) {
     event.emoji,
     // Between the emoji and the title, a middle dot: "🍽️ · Cena".
     ...(event.title ? [` · ${event.title}`] : []),
-    // The time (if any) comes after the title: "🍽️ · Cena 20:30".
-    ...(event.time ? [el('span', { className: 'event-time', textContent: event.time.slice(0, 5) })] : []),
-    ...(dayCount > 1 ? [el('span', { className: 'event-span', textContent: `${dayNumber}/${dayCount}` })] : []),
+    // The time (if any) comes last, after another middle dot:
+    // "🍽️ · Cena · 20:30" (or "🎂 · 20:30" when there's no title).
+    ...(event.time ? [` · ${event.time.slice(0, 5)}`] : []),
   ]);
 }
 
@@ -326,17 +320,16 @@ function eventChip(event, date) {
  */
 function drawEvents(date) {
   const list = rowList.querySelector(`[data-date="${date}"] .event-list`);
-  if (list) list.replaceChildren(...eventsOn(date).map((event) => eventChip(event, date)));
+  if (list) list.replaceChildren(...eventsOn(date).map(eventChip));
 }
 
 /*
  * dayRow(date) — builds the row of one day (an <li>). It shows, on one line:
- *   - on Mondays, the week number at the start ("2"), in small grey letters;
+ *   - at the start, the night place badge (filled in by drawPlace());
  *   - the date, e.g. "lun 5 gen 2026";
  *   - the day's events, as text coloured by owner (filled in by drawEvents());
  *   - on holidays, the holiday's name in small grey letters (with its usual
  *     capitals, e.g. "Sant'Ambrogio");
- *   - at the right end, the night place badge (filled in by drawPlace()).
  * The row gets extra class names that calendar.css uses to colour it:
  * is-weekend (grey), is-holiday (yellow), is-today (all its text in magenta),
  * is-month-start (blue line on top of the 1st of each month), and
@@ -345,8 +338,7 @@ function drawEvents(date) {
  * name). Today is shown by its colour on screen, and screen readers are told
  * "this is today" by aria-current="date" (see step 3).
  * Everything on the row is in small letters: the date already comes that way
- * from formatDate(), and Bootstrap's "text-lowercase" class does the same for
- * the week number and the holiday name, without changing the texts themselves.
+ * from formatDate().
  * Tapping the row opens its day sheet (see listenToTaps()).
  */
 function dayRow(date) {
@@ -361,19 +353,7 @@ function dayRow(date) {
   if (date.endsWith('-01')) classes.push('is-month-start');  // "2026-12-01" = the 1st
   if (date.endsWith('-01-01')) classes.push('is-year-start'); // "2027-01-01" = 1 January
 
-  // 2. The week box at the start of the line: the week number ("49") on
-  //    Mondays, empty on the other days. Every row has it (same width, "week-slot" in
-  //    calendar.css), so the dates and badges after it stay in columns.
-  const isMonday = weekday(date) === 1;
-  const week = isMonday ? isoWeek(date) : null;
-  const weekSlot = el('span', {
-    className: 'week-slot small text-body-secondary',
-    textContent: isMonday ? String(week) : '',
-    // Screen readers say "Settimana 49", not just "49".
-    ...(isMonday ? { 'aria-label': `${t('cal.weekFull')} ${week}` } : { 'aria-hidden': 'true' }),
-  });
-
-  // 3. Put it all together.
+  // 2. Put it all together.
   //    data-date lets other code find the row of a given day
   //    (e.g. the Today button); aria-current="date" tells screen readers
   //    "this is today". tabIndex 0 lets a keyboard reach the row (Tab key),
@@ -384,16 +364,17 @@ function dayRow(date) {
     tabIndex: 0,
     ...(isToday ? { 'aria-current': 'date' } : {}),
   }, [
-    // One line, from left to right: the week box, the date (in a fixed-width
-    // box, "day-date" in calendar.css, so the badges after it line up in a
-    // column), the empty "slot" where drawPlace() puts the place badge, then
-    // the holiday's name (if any), in the same small grey style as the week
-    // number. "day-line" (calendar.css) keeps it all on one line, shortening
-    // a holiday name that doesn't fit with "…".
+    // One line, from left to right: the empty "slot" where drawPlace() puts
+    // the night place badge (first, so the badges line up in a column), the
+    // date (in a fixed-width box, "day-date" in calendar.css, so the events
+    // after it line up too), the events, then the holiday's name (if any).
+    // "day-line" (calendar.css) keeps it all on one line, shortening a
+    // holiday name that doesn't fit with "…".
     el('div', { className: 'day-line' }, [
-      weekSlot,
-      // The date is small and grey, exactly like the week number
-      // ("small text-body-secondary"); on today's row it turns magenta.
+      // First: the night place badge (filled in by drawPlace()).
+      el('span', { className: 'place-slot' }),
+      // The date is small and grey ("small text-body-secondary"); on
+      // today's row it turns magenta.
       el('span', {
         className: 'day-date small text-body-secondary',
         textContent: formatDate(date, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }),
@@ -404,9 +385,6 @@ function dayRow(date) {
       ...(holiday
         ? [el('span', { className: 'holiday-name small text-body-secondary', textContent: holiday })]
         : []),
-      // Last, at the right end of the line: the night place badge
-      // (filled in by drawPlace()).
-      el('span', { className: 'place-slot' }),
     ]),
   ]);
 }
@@ -544,7 +522,7 @@ function drawSheetEvents() {
     type: 'button',
     className: 'list-group-item list-group-item-action py-2',
     onclick: () => openEditEvent(event.id),
-  }, [eventChip(event, openDate)])));
+  }, [eventChip(event)])));
 }
 
 // ===========================================================================

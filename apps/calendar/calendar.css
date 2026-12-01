@@ -78,10 +78,10 @@ html {
   border-top-color: var(--color-year-start);
 }
 
-/* TODAY's row: no frame and no label; instead ALL its text (date, week
-   number, holiday name) is written in the "today" colour (magenta).
-   The text inside the row takes the row's colour by itself; only the week
-   number has its own grey (Bootstrap's "text-body-secondary", which uses
+/* TODAY's row: no frame and no label; instead ALL its text (date,
+   events, holiday name) is written in the "today" colour (magenta).
+   The text inside the row takes the row's colour by itself; only the date and
+   holiday name have their own grey (Bootstrap's "text-body-secondary", which uses
    !important = "this wins over normal rules"), so it needs !important too. */
 .day-row.is-today,
 .day-row.is-today .text-body-secondary {
@@ -93,7 +93,7 @@ html {
   cursor: pointer;
 }
 
-/* A DAY ROW'S LINE (week box, date, place badge, holiday name) kept on ONE
+/* A DAY ROW'S LINE (place badge, date, events, holiday name) kept on ONE
    line: it's a flexible row ("flex"), and only the holiday name gives up
    space: a name that doesn't fit is cut with "…" (on narrow phones; the
    full name is in the day sheet's title). The other pieces never shrink
@@ -104,27 +104,21 @@ html {
   gap: 0.5rem;
   min-width: 0;
 }
-.day-line > .week-slot,
 .day-line > .day-date,
 .day-line > .place-slot {
   flex: none;
 }
 .holiday-name {
-  min-width: 0;
+  min-width: 6em;                /* always keeps at least this much space (about
+                                    "Sant'Ambr…"), so a long event can't hide it */
   flex: 1 1 0;                   /* takes only the space LEFT OVER after the events
                                     (starts from 0 and grows), so events come first */
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-/* THE WEEK BOX at the start of every row: the week number ("49") on
-   Mondays, empty on the other days, always the same width so the dates
-   after it line up. 1.6em fits two digits ("53", the highest) in its small
-   text; nowrap keeps it on one line. */
-.week-slot {
-  width: 1.6em;
-  white-space: nowrap;
+  text-align: right;             /* ends at the right end of the row */
+  font-weight: 300;              /* lighter than the rest (Montserrat "light") */
+  font-size: 0.75em;             /* smaller than the date (0.875em, "small") */
 }
 
 /* THE DATE on each row sits in a box of the same width on every row, so the
@@ -138,10 +132,10 @@ html {
   min-width: 9.4em;
 }
 
-/* PLACE BADGE ("va", "mi", "🏖", …) on the day rows and in the day
+/* PLACE BADGE ("ca", "bo", "afk", …) on the day rows and in the day
    sheet. Its background is the place's own colour (data from the database,
    set by app.js); the text colour is --color-place-text (white, set in
-   core/css/base.css). Always in bold CAPITAL letters (VA, MI), however the
+   core/css/base.css). Always in bold CAPITAL letters (CA, BO, AFK), however the
    name is written in Settings. A name can also be an emoji (🏖).
    Every badge has the SAME width, with the name centred, so they line up
    neatly. A name too long for it is cut with "…" (overflow + ellipsis).
@@ -153,8 +147,12 @@ html {
   text-transform: uppercase;
   font-size: 0.7em;              /* about 10px (0.7 × the row's 14.4px); "em" so it still
                                     grows with the phone's "larger text" setting */
-  padding: 0.3em;                /* about 3px of space around the text, on every side */
-  width: 2.1em;                  /* just fits 2 bold capitals ("VA", the widest today);
+  /* About 3px of space around the text. Top and bottom differ a little
+     (0.36em / 0.24em) because Montserrat's capitals sit slightly high in
+     their line: this puts "CA" exactly in the middle of the coloured box
+     (measured on screen). */
+  padding: 0.36em 0.3em 0.24em;
+  width: 2.8em;                  /* fits 3 bold capitals ("AFK", the widest today);
                                     a longer name would be cut with "…" */
   text-align: center;
   overflow: hidden;
@@ -163,6 +161,11 @@ html {
      on its bottom edge instead of on the text line, so it looks raised.
      "text-bottom" lines its bottom up with the bottom of the date's letters. */
   vertical-align: text-bottom;
+  /* The uneven padding above moves the letters down by 0.06em; this lifts
+     the whole badge by the same amount, so its letters stay level with the
+     date's numbers and its middle lines up with them (measured on screen). */
+  position: relative;
+  top: -0.06em;
 }
 
 /* THE DAY SHEET (panel from the bottom): as tall as its content (Bootstrap's
@@ -175,13 +178,12 @@ html {
   margin: 0 auto;
 }
 
-/* THE PLACE SLOT, at the right end of each line, keeps the width of one
-   badge even on days without a night place, so the badges line up. The badge's text
-   is 0.7em of the row's (about 10px), and the badge is 2.1em of its own
-   text wide (see .place-badge below): 2.1 × 0.7em. */
+/* THE PLACE SLOT, at the start of each line, keeps the width of one
+   badge even on days without a night place, so the dates after it line up.
+   The badge's text is 0.7em of the row's (about 10px), and the badge is
+   2.8em of its own text wide (see .place-badge above): 2.8 × 0.7em. */
 .place-slot {
-  min-width: calc(2.1 * 0.7em);
-  margin-left: auto;             /* pushed to the right end of the line */
+  min-width: calc(2.8 * 0.7em);
 }
 
 /* EVENTS on each row, after the date (docs/calendar.md §3.4).
@@ -189,7 +191,7 @@ html {
    ("flex-direction: column"), the first one on the day's own line. The
    list may shrink ("min-width: 0") but never below its longest event. */
 .event-list {
-  font-size: 0.875em;            /* same size as the date and week number ("small") */
+  font-size: 0.875em;            /* same size as the date ("small") */
   display: flex;
   flex-direction: column;
   align-items: flex-start;       /* each event only as wide as its text (easier to tap the right one) */
@@ -199,7 +201,7 @@ html {
   display: none;                 /* no events: takes no space */
 }
 
-/* ONE EVENT ("🍽️ · Cena 20:30"): plain text in the owner's colour. It's a
+/* ONE EVENT ("🍽️ · Cena · 20:30"): plain text in the owner's colour. It's a
    <button> (so it can be tapped and reached with the keyboard), with the
    browser's own button look switched off so it reads like normal text. */
 .event-chip {
@@ -208,8 +210,18 @@ html {
   padding: 0;
   font: inherit;
   text-align: left;
-  flex-shrink: 0;                /* an event keeps its full width on the line… */
-  max-width: 100%;               /* …unless it's wider than the whole space: then it wraps */
+  max-width: 100%;               /* never wider than the space it's in */
+  overflow-wrap: anywhere;       /* in the day sheet, even a very long word wraps */
+}
+
+/* ON THE DAY ROWS each event stays on ONE line: a title that doesn't fit is
+   cut with "…" (the full title is in the day sheet and in the event form).
+   This keeps every row short and stops a long word from pushing the page
+   wider than the screen. */
+.event-list .event-chip {
+  white-space: nowrap;           /* never wrap onto a second line */
+  overflow: hidden;              /* hide what doesn't fit… */
+  text-overflow: ellipsis;       /* …and show "…" instead */
 }
 
 /* Owner colours of the event TEXT (set once in core/css/base.css):
@@ -217,18 +229,6 @@ html {
 .owner-nico { color: var(--color-nico); }
 .owner-cri  { color: var(--color-cri); }
 .owner-both { color: var(--color-both); }
-
-/* A little space before the time (it comes after the title). */
-.event-time {
-  margin-left: 0.3em;
-}
-
-/* The "2/5" label of a multi-day event (day 2 of 5): a little space before
-   it, clearly smaller than the event text. */
-.event-span {
-  margin-left: 0.35em;
-  font-size: 0.7em;
-}
 
 /* EMOJI DROP-DOWN in the event form: a grid of 7 emoji per row, each a
    large tap target (2.6rem square), and never wider than the screen. */

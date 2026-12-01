@@ -46,10 +46,10 @@ function check({ data, error }) {
 }
 
 /*
- * loadPlaces() — all the places (va, mi, 🏖, -, …), in the
+ * loadPlaces() — all the places (ca, bo, afk, -, …), in the
  * order chosen in Settings (the "sort" column).
  * Returns a list like:
- *   [{ id: 1, name: 'va', color: '#7FD3F7', is_vacation: false, sort: 1 }, …]
+ *   [{ id: 1, name: 'ca', color: '#7FD3F7', is_vacation: false, sort: 1 }, …]
  * Called when the calendar opens and when it refreshes.
  */
 export async function loadPlaces() {

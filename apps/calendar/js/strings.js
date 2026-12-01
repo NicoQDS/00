@@ -22,7 +22,6 @@ addStrings({
   it: {
     'cal.today': 'Oggi',          // the "Today" button in the top bar
     'cal.goToToday': 'Vai a oggi', // what screen readers say for the "Today" button
-    'cal.weekFull': 'Settimana',  // read aloud by screen readers before the week number
     'cal.dayList': 'Elenco dei giorni',
     'cal.nightPlace': 'Dove dormiamo', // title of the place list in the day sheet
     // What screen readers say for the 🏖 counter in the top bar. {year} and {n}
@@ -59,7 +58,6 @@ addStrings({
   en: {
     'cal.today': 'Today',
     'cal.goToToday': 'Go to today',
-    'cal.weekFull': 'Week',
     'cal.dayList': 'List of days',
     'cal.nightPlace': 'Where we sleep',
     'cal.vacationDays': 'Holiday days in {year}: {n}',
