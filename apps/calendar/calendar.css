@@ -184,23 +184,22 @@ html {
   margin-left: auto;             /* pushed to the right end of the line */
 }
 
-/* EVENTS on each row, after the night place (docs/calendar.md §3.4).
-   The events sit next to each other with a little space between them; when
-   they don't fit on the line they wrap onto the next one (flex-wrap), so
-   nothing is ever cut. The list may shrink ("min-width: 0") but never
-   below its longest event. */
+/* EVENTS on each row, after the date (docs/calendar.md §3.4).
+   One event per line: the events are stacked under each other
+   ("flex-direction: column"), the first one on the day's own line. The
+   list may shrink ("min-width: 0") but never below its longest event. */
 .event-list {
   font-size: 0.875em;            /* same size as the date and week number ("small") */
   display: flex;
-  flex-wrap: wrap;
-  column-gap: 0.75rem;
+  flex-direction: column;
+  align-items: flex-start;       /* each event only as wide as its text (easier to tap the right one) */
   min-width: 0;
 }
 .event-list:empty {
   display: none;                 /* no events: takes no space */
 }
 
-/* ONE EVENT ("20:30 🍽️ cena"): plain text in the owner's colour. It's a
+/* ONE EVENT ("🍽️ · Cena 20:30"): plain text in the owner's colour. It's a
    <button> (so it can be tapped and reached with the keyboard), with the
    browser's own button look switched off so it reads like normal text. */
 .event-chip {
@@ -219,9 +218,16 @@ html {
 .owner-cri  { color: var(--color-cri); }
 .owner-both { color: var(--color-both); }
 
-/* A little space after the time. */
+/* A little space before the time (it comes after the title). */
 .event-time {
-  margin-right: 0.3em;
+  margin-left: 0.3em;
+}
+
+/* The "2/5" label of a multi-day event (day 2 of 5): a little space before
+   it, clearly smaller than the event text. */
+.event-span {
+  margin-left: 0.35em;
+  font-size: 0.7em;
 }
 
 /* EMOJI DROP-DOWN in the event form: a grid of 7 emoji per row, each a

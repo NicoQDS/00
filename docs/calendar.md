@@ -37,7 +37,7 @@ The Excel file is only a reference for how the calendar works. **No data will be
 - **Weeks start on Monday.**
 - **Week number:** each Monday row shows the ISO week number at the **start of the row**, before the date (`wk 12`, the same in both languages).
 - **Weekends** and **holidays** have their own highlight. Holidays are yellow, as in the sheet.
-- Each row shows, on one line, the week number (Mondays), the date (e.g. `lun 5 gen 2026` / `Mon 5 Jan 2026`), the day's events (as **text coloured by owner**, e.g. `20:30 🍽️ · Cena`, with a middle dot between emoji and title; many events wrap onto the next line), the holiday name (e.g. `Sant'Ambrogio`) and, **at the right end**, the night place (as a small coloured badge).
+- Each row shows, on one line, the week number (Mondays), the date (e.g. `lun 5 gen 2026` / `Mon 5 Jan 2026`), the day's events (as **text coloured by owner**, e.g. `🍽️ · Cena 20:30`: emoji, middle dot, title, then time; one event per line), the holiday name (e.g. `Sant'Ambrogio`) and, **at the right end**, the night place (as a small coloured badge).
 - There are no separate month rows (the month is in each date): the **1st of each month** has a blue line on top to mark where a new month starts. On **1 January** the line is **magenta** instead (a new year beats a new month).
 - More days load when you scroll up or down (past and future, across years).
 - A "Today" button jumps back to the current day.
@@ -74,7 +74,7 @@ The Excel file is only a reference for how the calendar works. **No data will be
   - **title** (optional, free text, max 200 characters; without a title the event shows just its emoji)
   - **owner** (required): `Nico`, `Cri` or `Both`; a new event starts as **Both**
 - **Owner colours:** the event's **text** (same size as the date) is **green** for Nico, **light blue** for Cri, **grey like the date** for Both (exact values in §6.3). There is no owner letter on screen; screen readers hear the owner's name before each event.
-- A day can have any number of events. Events with a time come first, sorted by time; events without a time follow in creation order.
+- A day can have any number of events, one per line. Events lasting several days come first (top line); then events with a time, sorted by time; events without a time follow in creation order.
 - Events can be added, edited and deleted. Deleting asks for confirmation inside the app (no browser `confirm()`).
 
 #### Multi-day events

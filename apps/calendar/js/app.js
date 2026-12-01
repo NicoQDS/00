@@ -47,7 +47,7 @@ import { requirePage, isNetworkError } from '../../../core/js/supabase.js';
 import { lang, t, applyTranslations, formatDate } from '../../../core/js/i18n.js';
 import { showView, renderMenu, el, withRetry, showToast, updateOnlineButtons } from '../../../core/js/ui.js';
 import { APPS } from '../../../core/js/apps.js';
-import { today, addDays, isWeekend, weekday, isoWeek } from '../../../core/js/dates.js';
+import { today, addDays, daysBetween, isWeekend, weekday, isoWeek } from '../../../core/js/dates.js';
 import { loadPlaces, loadDays, saveDayPlace, loadEvents } from './db.js';
 import { openEventForm } from './event-form.js';
 import { holidayName } from './holidays.js';
@@ -195,14 +195,20 @@ function eventEnd(event) {
 
 /*
  * eventsOn(date) — the events to show on a day, in the right order
- * (docs/calendar.md §3.4): first the ones with a time, by time; then the
- * ones without a time, in the order they were created (their id).
+ * (docs/calendar.md §3.4): first the events lasting several days (so they
+ * stay on the top line every day); then, within each group, the ones with a
+ * time, by time; then the ones without a time, in the order they were
+ * created (their id).
  * Times like "09:30:00" sort correctly as text, like day strings.
  */
 function eventsOn(date) {
   return [...events.values()]
     .filter((event) => event.date <= date && date <= eventEnd(event))
     .sort((a, b) => {
+      // Multi-day first: "a.end_date ? 0 : 1" is 0 for a multi-day event,
+      // 1 for a one-day one; if they differ, the smaller one goes first.
+      const multiFirst = (a.end_date ? 0 : 1) - (b.end_date ? 0 : 1);
+      if (multiFirst !== 0) return multiFirst;
       if (a.time && b.time) return a.time < b.time ? -1 : a.time > b.time ? 1 : a.id - b.id;
       if (a.time) return -1;      // only a has a time: a first
       if (b.time) return 1;       // only b has a time: b first
@@ -282,9 +288,11 @@ function drawPlace(date) {
 const OWNER_NAME = { nico: 'cal.ownerNico', cri: 'cal.ownerCri', both: 'cal.ownerBoth' };
 
 /*
- * eventChip(event) — one event as plain coloured text: time (if any), emoji
- * and title (if any) separated by a middle dot, e.g. "20:30 🍽️ · Cena", or
- * just "🎂".
+ * eventChip(event, date) — one event, as shown on the day "date", as plain
+ * coloured text: emoji and title (if any) separated by a middle dot, then
+ * the time (if any), e.g. "🍽️ · Cena 20:30", or just "🎂".
+ * A multi-day event also gets a small "2/5" at the end: on this day it's at
+ * its 2nd day of 5 (docs/calendar.md §3.4).
  * The text colour comes from the owner (class owner-nico / owner-cri /
  * owner-both in calendar.css: green, light blue, orange). A hidden label
  * ("visually-hidden", a Bootstrap class) tells screen readers whose it is.
@@ -292,17 +300,22 @@ const OWNER_NAME = { nico: 'cal.ownerNico', cri: 'cal.ownerCri', both: 'cal.owne
  * reached with the keyboard; data-event-id tells listenToTaps() which event
  * it is.
  */
-function eventChip(event) {
+function eventChip(event, date) {
+  // Which day of how many (e.g. 2 and 5): the start date is day 1.
+  const dayNumber = daysBetween(event.date, date) + 1;
+  const dayCount = daysBetween(event.date, eventEnd(event)) + 1;
   return el('button', {
     type: 'button',
     className: `event-chip owner-${event.owner}`,
     'data-event-id': event.id,
   }, [
     el('span', { className: 'visually-hidden', textContent: `${t(OWNER_NAME[event.owner])}: ` }),
-    ...(event.time ? [el('span', { className: 'event-time', textContent: event.time.slice(0, 5) })] : []),
     event.emoji,
     // Between the emoji and the title, a middle dot: "🍽️ · Cena".
     ...(event.title ? [` · ${event.title}`] : []),
+    // The time (if any) comes after the title: "🍽️ · Cena 20:30".
+    ...(event.time ? [el('span', { className: 'event-time', textContent: event.time.slice(0, 5) })] : []),
+    ...(dayCount > 1 ? [el('span', { className: 'event-span', textContent: `${dayNumber}/${dayCount}` })] : []),
   ]);
 }
 
@@ -313,7 +326,7 @@ function eventChip(event) {
  */
 function drawEvents(date) {
   const list = rowList.querySelector(`[data-date="${date}"] .event-list`);
-  if (list) list.replaceChildren(...eventsOn(date).map(eventChip));
+  if (list) list.replaceChildren(...eventsOn(date).map((event) => eventChip(event, date)));
 }
 
 /*
@@ -385,8 +398,8 @@ function dayRow(date) {
         className: 'day-date small text-body-secondary',
         textContent: formatDate(date, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }),
       }),
-      // The day's events (filled in by drawEvents()); several events, or a
-      // long one, wrap onto the next line.
+      // The day's events (filled in by drawEvents()), one per line, stacked
+      // under each other (see .event-list in calendar.css).
       el('span', { className: 'event-list' }),
       ...(holiday
         ? [el('span', { className: 'holiday-name small text-body-secondary', textContent: holiday })]
@@ -531,7 +544,7 @@ function drawSheetEvents() {
     type: 'button',
     className: 'list-group-item list-group-item-action py-2',
     onclick: () => openEditEvent(event.id),
-  }, [eventChip(event)])));
+  }, [eventChip(event, openDate)])));
 }
 
 // ===========================================================================

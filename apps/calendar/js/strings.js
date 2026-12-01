@@ -38,6 +38,9 @@ addStrings({
     'cal.emojiRequired': "Scegli un'emoji.",
     'cal.date': 'Data',
     'cal.time': 'Ora',
+    'cal.multiDay': 'Dura più giorni',  // switch that shows the end date
+    'cal.endDate': 'Fine',              // the last day of a multi-day event
+    'cal.endBeforeStart': "La fine non può essere prima dell'inizio.",
     'cal.emoji': 'Emoji',
     'cal.otherEmoji': 'altra…',     // field in the emoji menu to type any emoji
     'cal.noEmoji': 'nessuna',       // removes the emoji
@@ -69,6 +72,9 @@ addStrings({
     'cal.emojiRequired': 'Choose an emoji.',
     'cal.date': 'Date',
     'cal.time': 'Time',
+    'cal.multiDay': 'Lasts several days',
+    'cal.endDate': 'End date',
+    'cal.endBeforeStart': 'The end date cannot be before the start date.',
     'cal.emoji': 'Emoji',
     'cal.otherEmoji': 'other…',
     'cal.noEmoji': 'none',

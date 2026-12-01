@@ -5,8 +5,9 @@
  * =============================================================================
  *
  * WHAT THIS FILE IS
- *   The event form (docs/calendar.md §3.4): title, date, time, emoji (picked
- *   from a drop-down grid, or typed) and owner (Nico / Cri / Both). It:
+ *   The event form (docs/calendar.md §3.4): title, date, time, "lasts several
+ *   days" switch with its end date, emoji (picked from a drop-down grid, or
+ *   typed) and owner (Nico / Cri / Both). It:
  *     - fills the form with an event (to change it) or with a day (new event);
  *     - checks it (a date and an emoji are required; the title is optional);
  *     - saves it in the database (db.js) and tells app.js what changed;
@@ -29,6 +30,7 @@
 import { t } from '../../../core/js/i18n.js';
 import { showToast, updateOnlineButtons } from '../../../core/js/ui.js';
 import { isNetworkError } from '../../../core/js/supabase.js';
+import { addDays, daysBetween } from '../../../core/js/dates.js';
 import { saveEvent, deleteEvent } from './db.js';
 
 // The parts of the form (found once, by their id in index.html).
@@ -38,6 +40,9 @@ const titleEl = document.getElementById('event-modal-title');
 const fieldTitle = document.getElementById('ev-title');
 const fieldDate = document.getElementById('ev-date');
 const fieldTime = document.getElementById('ev-time');
+const fieldMulti = document.getElementById('ev-multi');       // "Lasts several days" switch
+const endBox = document.getElementById('ev-end-box');         // the end date part (hidden when the switch is off)
+const fieldEnd = document.getElementById('ev-end-date');
 const fieldEmoji = document.getElementById('ev-emoji');   // the chosen emoji (inside the menu)
 const emojiButton = document.getElementById('ev-emoji-button');
 const emojiGrid = document.getElementById('ev-emoji-grid');
@@ -71,6 +76,14 @@ let current = null;
 // True while the form is talking to the database (no double taps).
 let busy = false;
 
+// For multi-day events (docs/calendar.md §3.4, "Moving an event"):
+//   lastStart    — the start date as it was before you changed it, so we
+//                  know how far the end date must move with it;
+//   endTouched   — true once you changed the end date by hand: from then on,
+//                  changing the start date no longer moves the end date.
+let lastStart = '';
+let endTouched = false;
+
 /*
  * openEventForm(options) — opens the form.
  * options:
@@ -97,6 +110,13 @@ export function openEventForm({ event = null, date, owner, onSaved, onDeleted })
   fieldTime.value = event?.time ? event.time.slice(0, 5) : '';
   fieldEmoji.value = event?.emoji ?? '';
   showEmoji();
+  // Multi-day: the switch is on only for an event that has an end date.
+  fieldMulti.checked = Boolean(event?.end_date);
+  fieldEnd.value = event?.end_date ?? '';
+  lastStart = fieldDate.value;
+  endTouched = false;
+  fieldEnd.classList.remove('is-invalid');
+  showEndDate();
   const chosenOwner = event?.owner ?? owner;
   for (const radio of form.elements['ev-owner']) radio.checked = radio.value === chosenOwner;
 
@@ -105,6 +125,45 @@ export function openEventForm({ event = null, date, owner, onSaved, onDeleted })
   setBusy(false);
   window.bootstrap.Modal.getOrCreateInstance(modalEl).show();
 }
+
+// ===========================================================================
+// MULTI-DAY EVENTS: the "Lasts several days" switch and the end date
+// ===========================================================================
+
+/*
+ * showEndDate() — shows the end date field when the switch is on, hides it
+ * when it's off. When it appears and has no sensible value yet (empty, or
+ * not after the start), it starts at the day after the start date.
+ * "min" makes the phone's date picker grey out the days before the start.
+ * Called when the form opens and when the switch is flipped.
+ */
+function showEndDate() {
+  endBox.hidden = !fieldMulti.checked;
+  fieldEnd.min = fieldDate.value;
+  if (fieldMulti.checked && (!fieldEnd.value || fieldEnd.value <= fieldDate.value)) {
+    fieldEnd.value = addDays(fieldDate.value, 1);
+  }
+}
+
+fieldMulti.addEventListener('change', showEndDate);
+
+// Changing the end date by hand: remember it (see endTouched above) and
+// remove the red mark, if any.
+fieldEnd.addEventListener('input', () => {
+  endTouched = true;
+  fieldEnd.classList.remove('is-invalid');
+});
+
+// Changing the start date: if the end date was not changed by hand, it moves
+// by the same number of days, so the event keeps its length
+// (e.g. 5–7 Jan, start moved to 10 Jan → 10–12 Jan).
+fieldDate.addEventListener('change', () => {
+  if (fieldDate.value && lastStart && fieldEnd.value && !endTouched) {
+    fieldEnd.value = addDays(fieldEnd.value, daysBetween(lastStart, fieldDate.value));
+  }
+  if (fieldDate.value) lastStart = fieldDate.value;
+  fieldEnd.min = fieldDate.value;
+});
 
 // ===========================================================================
 // THE EMOJI DROP-DOWN MENU
@@ -164,13 +223,17 @@ function setBusy(value) {
 
 /*
  * readForm() — the form's contents, ready for the database:
- * { date, time, emoji, title, owner }. An empty time or title becomes null
- * ("nothing"), and spaces around the title and emoji are removed.
+ * { date, end_date, time, emoji, title, owner }. An empty time or title
+ * becomes null ("nothing"), and spaces around the title and emoji are removed.
+ * end_date is null ("one day only") when the switch is off, or when the end
+ * is the same day as the start.
  */
 function readForm() {
+  const multi = fieldMulti.checked && fieldEnd.value > fieldDate.value;
   return {
     title: fieldTitle.value.trim() || null,
     date: fieldDate.value,
+    end_date: multi ? fieldEnd.value : null,
     time: fieldTime.value || null,
     emoji: fieldEmoji.value.trim() || null,
     owner: form.elements['ev-owner'].value,
@@ -216,6 +279,13 @@ form.addEventListener('submit', async (submitEvent) => {
   }
   if (!fieldDate.value) {
     fieldDate.focus();
+    return;
+  }
+  // Multi-day: the end date is needed and can't be before the start date
+  // (the database checks this too). Day strings compare correctly as text.
+  if (fieldMulti.checked && (!fieldEnd.value || fieldEnd.value < fieldDate.value)) {
+    fieldEnd.classList.add('is-invalid');
+    fieldEnd.focus();
     return;
   }
 
