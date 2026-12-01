@@ -404,6 +404,7 @@ function dayRow(date) {
   if (isWeekend(date)) classes.push('is-weekend');
   if (holiday) classes.push('is-holiday');
   if (isToday) classes.push('is-today');
+  if (date < TODAY) classes.push('is-past'); // day strings compare like text
 
   // 2. Put it all together.
   //    data-date lets other code find the row of a given day

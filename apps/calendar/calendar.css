@@ -92,6 +92,18 @@ html {
   color: var(--color-holiday-text) !important;
 }
 
+/* PAST DAYS: their text (date, events, holiday name) keeps its colour but
+   is paler, so you see at a glance which days are over. "opacity: 0.5" =
+   half see-through: it fades whatever colour the text has (grey, white on
+   weekends, dark green on holidays). The row's background and the place
+   badge stay as they are. To make it paler or less pale, change 0.5
+   (0 = invisible, 1 = normal). */
+.day-row.is-past .day-date,
+.day-row.is-past .event-list,
+.day-row.is-past .holiday-name {
+  opacity: 0.5;
+}
+
 /* MONTH ROW ("DIC-2026"), before the 1st of every month (monthRow() in
    app.js): blue background, white bold capitals.
    "position: sticky" + "top": while you scroll down, the row stops just
