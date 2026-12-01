@@ -51,10 +51,30 @@ html {
   background-color: var(--color-weekend);
 }
 
+/* WEEKEND rows: ALL the text (date, events, holiday name) is white, so it
+   reads well on the green background. Not on holidays (white on yellow is
+   unreadable) nor on today's row (that stays magenta).
+   The events have their owner colour and the date its Bootstrap grey (which
+   uses !important), so those are listed too, with !important. */
+.day-row.is-weekend:not(.is-holiday):not(.is-today),
+.day-row.is-weekend:not(.is-holiday):not(.is-today) .text-body-secondary,
+.day-row.is-weekend:not(.is-holiday):not(.is-today) .event-chip {
+  color: var(--color-weekend-text) !important;
+}
+
 /* HOLIDAY rows: yellow, like in the Excel sheet. Written after the weekend
    rule, so a holiday on a Sunday is yellow too. */
 .day-row.is-holiday {
   background-color: var(--color-holiday);
+}
+
+/* HOLIDAY rows: ALL the text (date, events, holiday name) is dark green.
+   Not on today's row (that stays magenta). Same !important reason as the
+   weekend rule above. */
+.day-row.is-holiday:not(.is-today),
+.day-row.is-holiday:not(.is-today) .text-body-secondary,
+.day-row.is-holiday:not(.is-today) .event-chip {
+  color: var(--color-holiday-text) !important;
 }
 
 /* FIRST DAY OF A MONTH: a blue line on top of the row, so you see where

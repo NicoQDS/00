@@ -40,6 +40,7 @@ addStrings({
     'cal.multiDay': 'Dura più giorni',  // switch that shows the end date
     'cal.endDate': 'Fine',              // the last day of a multi-day event
     'cal.endBeforeStart': "La fine non può essere prima dell'inizio.",
+    'cal.yearly': 'Ripeti ogni anno',  // switch for birthdays, anniversaries…
     'cal.emoji': 'Emoji',
     'cal.otherEmoji': 'altra…',     // field in the emoji menu to type any emoji
     'cal.noEmoji': 'nessuna',       // removes the emoji
@@ -73,6 +74,7 @@ addStrings({
     'cal.multiDay': 'Lasts several days',
     'cal.endDate': 'End date',
     'cal.endBeforeStart': 'The end date cannot be before the start date.',
+    'cal.yearly': 'Repeats every year',
     'cal.emoji': 'Emoji',
     'cal.otherEmoji': 'other…',
     'cal.noEmoji': 'none',

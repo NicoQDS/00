@@ -25,7 +25,7 @@
  *     6. runs the "Today" button and keeps the year in the top bar up to date;
  *     7. reloads the data when you come back to the app, so you see the
  *        other person's changes (SPEC.md §3.7).
- *   Multi-day and yearly events, drag and drop, search and settings come
+ *   Drag and drop, search and settings come
  *   in the next steps.
  *
  * WHO USES IT
@@ -47,8 +47,8 @@ import { requirePage, isNetworkError } from '../../../core/js/supabase.js';
 import { lang, t, applyTranslations, formatDate } from '../../../core/js/i18n.js';
 import { showView, renderMenu, el, withRetry, showToast, updateOnlineButtons } from '../../../core/js/ui.js';
 import { APPS } from '../../../core/js/apps.js';
-import { today, addDays, isWeekend, weekday } from '../../../core/js/dates.js';
-import { loadPlaces, loadDays, saveDayPlace, loadEvents } from './db.js';
+import { today, addDays, isWeekend, weekday, parts, sameDayInYear } from '../../../core/js/dates.js';
+import { loadPlaces, loadDays, saveDayPlace, loadEvents, loadYearlyEvents } from './db.js';
 import { openEventForm } from './event-form.js';
 import { holidayName } from './holidays.js';
 import './strings.js'; // adds the calendar's texts (runs that file once)
@@ -108,6 +108,8 @@ const days = new Map();
 
 // The loaded events, by id: 7 → { id: 7, date: '2026-12-05', end_date: null,
 // time: '20:30:00', emoji: '🍽️', title: 'Cena', owner: 'both', … }.
+// It holds both the normal events of the loaded days and ALL the yearly
+// events (yearly: true), which show up on the same day of every year.
 const events = new Map();
 
 /*
@@ -201,9 +203,24 @@ function eventEnd(event) {
  * created (their id).
  * Times like "09:30:00" sort correctly as text, like day strings.
  */
+/*
+ * occursOn(event, date) — true if the event shows on that day:
+ *   - a yearly event: on the same day and month of its start, in its start
+ *     year and every later year (29 Feb → 28 Feb in other years:
+ *     sameDayInYear() in core/js/dates.js);
+ *   - any other event: on every day from its start to its end.
+ */
+function occursOn(event, date) {
+  if (event.yearly) {
+    const { year } = parts(date);
+    return year >= parts(event.date).year && sameDayInYear(event.date, year) === date;
+  }
+  return event.date <= date && date <= eventEnd(event);
+}
+
 function eventsOn(date) {
   return [...events.values()]
-    .filter((event) => event.date <= date && date <= eventEnd(event))
+    .filter((event) => occursOn(event, date))
     .sort((a, b) => {
       // Multi-day first: "a.end_date ? 0 : 1" is 0 for a multi-day event,
       // 1 for a one-day one; if they differ, the smaller one goes first.
@@ -227,17 +244,40 @@ function redrawEvents(from, to) {
 }
 
 /*
- * setEvents(from, to, rows) — keeps the events just loaded for the period
- * "from"–"to" and redraws the rows they appear on.
- * First it forgets the events it knew in that period (one the other person
- * deleted is simply missing from the answer), then keeps the new ones.
+ * redrawEventDays(event) — redraws the rows an event shows on: its days, or,
+ * for a yearly event, every row on the page (it can be in any year drawn).
+ */
+function redrawEventDays(event) {
+  if (event.yearly) redrawEvents(firstDrawn, lastDrawn);
+  else redrawEvents(event.date, eventEnd(event));
+}
+
+/*
+ * setEvents(from, to, rows) — keeps the normal events just loaded for the
+ * period "from"–"to" and redraws the rows they appear on.
+ * First it forgets the normal events it knew in that period (one the other
+ * person deleted is simply missing from the answer), then keeps the new ones.
+ * Yearly events are left alone: setYearlyEvents() looks after them.
  */
 function setEvents(from, to, rows) {
   for (const [id, event] of events) {
-    if (event.date <= to && eventEnd(event) >= from) events.delete(id);
+    if (!event.yearly && event.date <= to && eventEnd(event) >= from) events.delete(id);
   }
   for (const event of rows) events.set(event.id, event);
   redrawEvents(from, to);
+}
+
+/*
+ * setYearlyEvents(rows) — keeps the yearly events just loaded (all of them),
+ * replacing the ones known before, and redraws every row on the page.
+ * Called on every refresh (at the start they're simply put in "events").
+ */
+function setYearlyEvents(rows) {
+  for (const [id, event] of events) {
+    if (event.yearly) events.delete(id);
+  }
+  for (const event of rows) events.set(event.id, event);
+  redrawEvents(firstDrawn, lastDrawn);
 }
 
 // ===========================================================================
@@ -537,10 +577,10 @@ function drawSheetEvents() {
 function eventSaved(oldEvent, saved) {
   if (oldEvent) {
     events.delete(oldEvent.id);
-    redrawEvents(oldEvent.date, eventEnd(oldEvent));
+    redrawEventDays(oldEvent);
   }
   events.set(saved.id, saved);
-  redrawEvents(saved.date, eventEnd(saved));
+  redrawEventDays(saved);
 }
 
 /*
@@ -549,7 +589,7 @@ function eventSaved(oldEvent, saved) {
  */
 function eventDeleted(event) {
   events.delete(event.id);
-  redrawEvents(event.date, eventEnd(event));
+  redrawEventDays(event);
 }
 
 /*
@@ -700,11 +740,12 @@ function listenToTaps() {
 async function refresh() {
   const [from, to] = loadRange();
   try {
-    const [placeRows, dayRows, eventRows] = await withRetry(() =>
-      Promise.all([loadPlaces(), loadDays(from, to), loadEvents(from, to)]));
+    const [placeRows, dayRows, eventRows, yearlyRows] = await withRetry(() =>
+      Promise.all([loadPlaces(), loadDays(from, to), loadEvents(from, to), loadYearlyEvents()]));
     setPlaces(placeRows);
     setDays(from, to, dayRows);
     setEvents(from, to, eventRows);
+    setYearlyEvents(yearlyRows);
     if (openDate && !saving) {
       drawPlacePicker();
       drawSheetEvents();
@@ -820,11 +861,13 @@ async function start() {
   let dayRows = [];
   let eventRows = [];
   try {
-    const [placeRows, loadedDays, loadedEvents] = await withRetry(() =>
-      Promise.all([loadPlaces(), loadDays(loadFrom, loadTo), loadEvents(loadFrom, loadTo)]));
+    // (the yearly events, all of them, come with the normal ones)
+    const [placeRows, loadedDays, loadedEvents, yearlyRows] = await withRetry(() =>
+      Promise.all([loadPlaces(), loadDays(loadFrom, loadTo), loadEvents(loadFrom, loadTo),
+        loadYearlyEvents()]));
     setPlaces(placeRows);
     dayRows = loadedDays;
-    eventRows = loadedEvents;
+    eventRows = [...loadedEvents, ...yearlyRows];
   } catch {
     // Not a connection problem (e.g. the database refused): show the days
     // anyway, without places, and say something went wrong.

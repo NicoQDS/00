@@ -139,10 +139,24 @@ export async function loadEvents(from, to) {
 }
 
 /*
+ * loadYearlyEvents() — ALL the yearly events (birthdays, anniversaries…),
+ * whatever their date. There are only a few, so they're loaded once when the
+ * calendar opens (and again on every refresh), and app.js places each one on
+ * the right day of every year (docs/calendar.md §3.4 and §5).
+ * Returns a list shaped like loadEvents(), with yearly: true.
+ */
+export async function loadYearlyEvents() {
+  return check(
+    await client.from('cal_events').select(EVENT_COLUMNS).eq('yearly', true).order('id'),
+  );
+}
+
+/*
  * saveEvent(fields, id) — saves an event and gives back the saved row.
  *   id empty → a NEW event is added ("insert");
  *   id given → that event is changed ("update").
- * fields = { date, time, emoji, title, owner } (time and title may be null).
+ * fields = { date, end_date, yearly, time, emoji, title, owner }
+ * (end_date, time and title may be null).
  * ".select(...)" asks the database to send back the saved row, so the app
  * shows exactly what was stored.
  * If the event was deleted by the other person in the meantime, the update

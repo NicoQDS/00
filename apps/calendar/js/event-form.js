@@ -43,6 +43,7 @@ const fieldTime = document.getElementById('ev-time');
 const fieldMulti = document.getElementById('ev-multi');       // "Lasts several days" switch
 const endBox = document.getElementById('ev-end-box');         // the end date part (hidden when the switch is off)
 const fieldEnd = document.getElementById('ev-end-date');
+const fieldYearly = document.getElementById('ev-yearly');     // "Repeats every year" switch
 const fieldEmoji = document.getElementById('ev-emoji');   // the chosen emoji (inside the menu)
 const emojiButton = document.getElementById('ev-emoji-button');
 const emojiGrid = document.getElementById('ev-emoji-grid');
@@ -113,6 +114,7 @@ export function openEventForm({ event = null, date, owner, onSaved, onDeleted })
   // Multi-day: the switch is on only for an event that has an end date.
   fieldMulti.checked = Boolean(event?.end_date);
   fieldEnd.value = event?.end_date ?? '';
+  fieldYearly.checked = Boolean(event?.yearly);
   lastStart = fieldDate.value;
   endTouched = false;
   fieldEnd.classList.remove('is-invalid');
@@ -145,7 +147,16 @@ function showEndDate() {
   }
 }
 
-fieldMulti.addEventListener('change', showEndDate);
+// The two switches exclude each other (a yearly event is always one day
+// long, docs/calendar.md §3.4): turning one on turns the other off.
+fieldMulti.addEventListener('change', () => {
+  if (fieldMulti.checked) fieldYearly.checked = false;
+  showEndDate();
+});
+fieldYearly.addEventListener('change', () => {
+  if (fieldYearly.checked) fieldMulti.checked = false;
+  showEndDate();
+});
 
 // Changing the end date by hand: remember it (see endTouched above) and
 // remove the red mark, if any.
@@ -223,7 +234,7 @@ function setBusy(value) {
 
 /*
  * readForm() — the form's contents, ready for the database:
- * { date, end_date, time, emoji, title, owner }. An empty time or title
+ * { date, end_date, yearly, time, emoji, title, owner }. An empty time or title
  * becomes null ("nothing"), and spaces around the title and emoji are removed.
  * end_date is null ("one day only") when the switch is off, or when the end
  * is the same day as the start.
@@ -234,6 +245,7 @@ function readForm() {
     title: fieldTitle.value.trim() || null,
     date: fieldDate.value,
     end_date: multi ? fieldEnd.value : null,
+    yearly: fieldYearly.checked,
     time: fieldTime.value || null,
     emoji: fieldEmoji.value.trim() || null,
     owner: form.elements['ev-owner'].value,

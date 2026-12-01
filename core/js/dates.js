@@ -95,6 +95,22 @@ export function addDays(date, n) {
 }
 
 /*
+ * sameDayInYear(date, year) — the same day and month as "date", but in
+ * another year. Used for yearly events (birthdays…), docs/calendar.md §3.4.
+ * Example: sameDayInYear("1990-05-12", 2027) → "2027-05-12".
+ * 29 February only exists in leap years: in the other years it becomes
+ * 28 February. To know if "year" is a leap year we ask: is the day after
+ * 28 February still in February (the 29th) or already 1 March?
+ */
+export function sameDayInYear(date, year) {
+  const { month, day } = parts(date);
+  if (month === 2 && day === 29 && addDays(makeDate(year, 2, 28), 1) !== makeDate(year, 2, 29)) {
+    return makeDate(year, 2, 28);
+  }
+  return makeDate(year, month, day);
+}
+
+/*
  * weekday(date) — the day of the week as a number, with weeks starting on
  * MONDAY (docs/calendar.md §3.1): 1 = Monday … 6 = Saturday, 7 = Sunday.
  * (JavaScript itself counts 0 = Sunday … 6 = Saturday, so we convert.)

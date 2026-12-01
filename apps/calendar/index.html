@@ -171,6 +171,14 @@
               <div class="invalid-feedback" data-i18n="cal.endBeforeStart"></div>
             </div>
           </div>
+          <!-- "Repeats every year" (birthdays, anniversaries…): another
+               switch. A yearly event is always one day long, so turning this
+               on turns "Lasts several days" off, and the other way round
+               (js/event-form.js). -->
+          <div class="form-check form-switch">
+            <input id="ev-yearly" class="form-check-input" type="checkbox" role="switch">
+            <label for="ev-yearly" class="form-check-label" data-i18n="cal.yearly"></label>
+          </div>
           <!-- Emoji (REQUIRED): a button that opens a drop-down menu
                (Bootstrap "dropdown") with a grid of emoji to tap, a small
                field to type any other emoji, and "none". js/event-form.js
