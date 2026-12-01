@@ -252,6 +252,18 @@ html {
   flex: none;                    /* the badge is never squeezed or cut */
 }
 
+/* DRAG AND DROP (SortableJS, app.js). While an event is dragged:
+   - its place on the row it came from is faded ("sortable-ghost");
+   - the copy under your finger ("sortable-fallback") gets a white
+     background and a shadow, so it stands out over the rows. */
+.sortable-ghost {
+  opacity: 0.3;
+}
+.sortable-fallback {
+  background-color: var(--bs-body-bg);
+  box-shadow: 0 0.25rem 0.75rem rgba(0, 0, 0, 0.25);
+}
+
 /* Event TEXT: always the same grey as the dates, whoever it belongs to
    (set once in core/css/base.css). */
 .event-chip { color: var(--color-both); }

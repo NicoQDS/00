@@ -25,7 +25,8 @@
  *     6. runs the "Today" button and keeps the year in the top bar up to date;
  *     7. reloads the data when you come back to the app, so you see the
  *        other person's changes (SPEC.md §3.7).
- *   Drag and drop, search and settings come
+ *     8. lets you DRAG an event to another day (long-press, then drag).
+ *   Search and settings come
  *   in the next steps.
  *
  * WHO USES IT
@@ -47,8 +48,8 @@ import { requirePage, isNetworkError } from '../../../core/js/supabase.js';
 import { lang, t, applyTranslations, formatDate } from '../../../core/js/i18n.js';
 import { showView, renderMenu, el, withRetry, showToast, updateOnlineButtons } from '../../../core/js/ui.js';
 import { APPS } from '../../../core/js/apps.js';
-import { today, addDays, isWeekend, weekday, parts, sameDayInYear } from '../../../core/js/dates.js';
-import { loadPlaces, loadDays, saveDayPlace, loadEvents, loadYearlyEvents } from './db.js';
+import { today, addDays, isWeekend, weekday, parts, sameDayInYear, makeDate, daysBetween } from '../../../core/js/dates.js';
+import { loadPlaces, loadDays, saveDayPlace, loadEvents, loadYearlyEvents, saveEvent } from './db.js';
 import { openEventForm } from './event-form.js';
 import { holidayName } from './holidays.js';
 import './strings.js'; // adds the calendar's texts (runs that file once)
@@ -434,8 +435,9 @@ function dayRow(date) {
         textContent: formatDate(date, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }),
       }),
       // The day's events (filled in by drawEvents()), one per line, stacked
-      // under each other (see .event-list in calendar.css).
-      el('span', { className: 'event-list' }),
+      // under each other (see .event-list in calendar.css). They can be
+      // picked up and dragged to another day (makeDraggable()).
+      makeDraggable(el('span', { className: 'event-list' })),
       ...(holiday
         ? [el('span', { className: 'holiday-name small text-body-secondary', textContent: holiday })]
         : []),
@@ -715,6 +717,8 @@ async function choosePlace(placeId) {
  */
 function listenToTaps() {
   rowList.addEventListener('click', (event) => {
+    // Letting go of a dragged event is not a tap: ignore it.
+    if (justDragged) return;
     // A tap on an event opens that event; a tap anywhere else on the row
     // opens the day sheet.
     const chip = event.target.closest('.event-chip');
@@ -738,6 +742,153 @@ function listenToTaps() {
   addEventButton.addEventListener('click', () => openNewEvent(openDate));
   // When the sheet has finished closing, forget which day it was for.
   daySheet.addEventListener('hidden.bs.offcanvas', () => { openDate = null; });
+}
+
+// ===========================================================================
+// DRAG AND DROP (docs/calendar.md §3.4, "Moving an event to another day")
+// ===========================================================================
+
+/*
+ * HOW IT WORKS
+ *   SortableJS (a library, loaded by index.html as window.Sortable) lets you
+ *   pick up an element with the finger or the mouse and move it around.
+ *   It's made for re-ordering lists, but here we only borrow the "pick up
+ *   and drag" part:
+ *     - every row's event list is a Sortable (makeDraggable());
+ *     - nothing can actually be dropped INTO a list ("put: false", "sort:
+ *       false"), so when you let go the event jumps back by itself;
+ *     - at that moment (onEnd) we look at which day row is under your finger
+ *       and move the event there in the database (moveEvent()). Then the rows
+ *       are redrawn from the data, as after any other change.
+ */
+
+// True for a moment after letting go of a dragged event: the browser may
+// also send a "click" then, which must not open the event form.
+let justDragged = false;
+
+/*
+ * makeDraggable(list) — turns one row's event list into a Sortable, and
+ * gives the list back (so dayRow() can use it directly). The options:
+ *   draggable  — what can be picked up: the events (".event-chip");
+ *   delay      — hold for 300 ms (0.3 s) before it's picked up: a long-press.
+ *                A short tap still opens the event, and…
+ *   touchStartThreshold — …if the finger moves more than 5 pixels before the
+ *                0.3 s are over, it's a normal swipe: the list scrolls;
+ *   forceFallback — Sortable draws the dragged copy itself (instead of the
+ *                browser), so finger and mouse behave the same, and we
+ *                always know where the pointer is when you let go;
+ *   fallbackOnBody — that copy lives on the page itself, so it's never cut
+ *                off by its row's edges;
+ *   scroll     — dragging near the top or bottom edge scrolls the list
+ *                (scrollSensitivity = how close, in pixels; scrollSpeed =
+ *                how fast).
+ */
+function makeDraggable(list) {
+  new window.Sortable(list, {
+    group: { name: 'events', pull: true, put: false },
+    sort: false,
+    draggable: '.event-chip',
+    delay: 300,
+    touchStartThreshold: 5,
+    forceFallback: true,
+    fallbackOnBody: true,
+    scroll: true,
+    scrollSensitivity: 60,
+    scrollSpeed: 15,
+    onEnd: dropped,
+  });
+  return list;
+}
+
+/*
+ * dropped(sortableEvent) — runs when you let go of a dragged event.
+ * Finds the day row under the finger / mouse: document.elementFromPoint(x, y)
+ * gives the element at that spot on screen. For a finger the spot is in
+ * "changedTouches" (the finger that just left the screen), for a mouse it's
+ * on the event itself.
+ */
+function dropped(sortableEvent) {
+  justDragged = true;
+  setTimeout(() => { justDragged = false; }, 0); // right after the possible "click"
+  const pointer = sortableEvent.originalEvent?.changedTouches?.[0] ?? sortableEvent.originalEvent;
+  if (!pointer || pointer.clientX === undefined) return;
+  const row = document.elementFromPoint(pointer.clientX, pointer.clientY)?.closest('#day-list [data-date]');
+  const fromRow = sortableEvent.from.closest('[data-date]');
+  if (!row || !fromRow) return; // let go outside the list: nothing happens
+  moveEvent(Number(sortableEvent.item.dataset.eventId), fromRow.dataset.date, row.dataset.date);
+}
+
+/*
+ * movedDates(event, fromDate, toDate) — the event's new { date, end_date }
+ * after dragging it from the row of "fromDate" to the row of "toDate":
+ *   - normal and multi-day events move by the same number of days, start and
+ *     end together, so they keep their length (you can pick up a multi-day
+ *     event on any of its days);
+ *   - a yearly event gets the new day and month, but keeps its start year,
+ *     so it still shows in every year it showed before. Only exception:
+ *     29 February in a start year that has no 29 February: then the start
+ *     year goes back to the previous leap year (at most 7 years earlier).
+ */
+function movedDates(event, fromDate, toDate) {
+  if (event.yearly) {
+    const { month, day } = parts(toDate);
+    let { year } = parts(event.date);
+    while (sameDayInYear(makeDate(year, month, day), year) !== makeDate(year, month, day)) year -= 1;
+    return { date: makeDate(year, month, day), end_date: null };
+  }
+  const shift = daysBetween(fromDate, toDate);
+  return {
+    date: addDays(event.date, shift),
+    end_date: event.end_date ? addDays(event.end_date, shift) : null,
+  };
+}
+
+/*
+ * moveEvent(id, fromDate, toDate) — moves an event dragged from one day's
+ * row to another's, then shows "Spostato a lun 5 gen — Annulla".
+ * Dropping it on the same day does nothing.
+ * "Annulla" moves it back to where it was (saving again).
+ */
+async function moveEvent(id, fromDate, toDate) {
+  const event = events.get(id);
+  if (!event || fromDate === toDate) return;
+  if (!(await saveMove(event, movedDates(event, fromDate, toDate)))) return;
+  const when = formatDate(toDate, { weekday: 'short', day: 'numeric', month: 'short' });
+  showToast(t('cal.moved').replace('{date}', when), {
+    actionLabel: t('cal.undo'),
+    onAction: () => {
+      const now = events.get(id);
+      if (now) saveMove(now, { date: event.date, end_date: event.end_date });
+    },
+  });
+}
+
+/*
+ * saveMove(event, dates) — saves the event's new { date, end_date }.
+ * The event is shown on its new day AT ONCE (no waiting for the database);
+ * then:
+ *   - saved → keep exactly what the database stored;
+ *   - the other person deleted it meanwhile → remove it, "This event no
+ *     longer exists" (docs/calendar.md §3.9);
+ *   - any other problem → put it back where it was, and show the error.
+ * Gives back true if it was saved.
+ */
+async function saveMove(event, dates) {
+  const moved = { ...event, ...dates };
+  eventSaved(event, moved);
+  try {
+    eventSaved(moved, await saveEvent(dates, event.id));
+    return true;
+  } catch (error) {
+    if (error?.code === 'gone') {
+      eventDeleted(moved);
+      showToast(t('cal.eventGone'), { danger: true });
+    } else {
+      eventSaved(moved, event);
+      showToast(t(isNetworkError(error) ? 'errOffline' : 'errGeneric'), { danger: true });
+    }
+    return false;
+  }
 }
 
 // ===========================================================================

@@ -78,6 +78,7 @@ const SHELL_FILES = [
   // The icon font file, with the exact address the icons' CSS asks for.
   'https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/fonts/bootstrap-icons.woff2?e34853135f9e39acf64315236852cd5a',
   'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js',
+  'https://cdn.jsdelivr.net/npm/sortablejs@1.15.7/Sortable.min.js',
   // The Montserrat font: its CSS, and the font file for our alphabet ("latin",
   // which includes à è é ì ò ù). The CSS asks for this file by itself.
   'https://cdn.jsdelivr.net/npm/@fontsource-variable/montserrat@5.2.8/index.css',

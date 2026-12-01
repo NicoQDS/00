@@ -54,6 +54,8 @@ addStrings({
     'cal.confirmDelete': 'Eliminare questo evento?',
     'cal.yesDelete': 'Sì, elimina',
     'cal.eventGone': 'Questo evento non esiste più.', // the other person deleted it meanwhile
+    'cal.moved': 'Spostato a {date}',  // after drag and drop; {date} = e.g. "lun 5 gen"
+    'cal.undo': 'Annulla',             // button on that message: puts the event back
     'cal.noEvents': 'Nessun evento',
   },
   en: {
@@ -88,6 +90,8 @@ addStrings({
     'cal.confirmDelete': 'Delete this event?',
     'cal.yesDelete': 'Yes, delete',
     'cal.eventGone': 'This event no longer exists.',
+    'cal.moved': 'Moved to {date}',
+    'cal.undo': 'Undo',
     'cal.noEvents': 'No events',
   },
 });
