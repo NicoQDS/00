@@ -289,8 +289,8 @@ function setYearlyEvents(rows) {
  * The list is one <ul> with one row (<li>) per day. Before it and after it
  * there's an invisible "sentinel" element: when one of them comes close to
  * the screen, more days are added on that side (see watchScrolling()).
- * There are no separate month rows: the month is in each date, and the 1st
- * of every month has a blue line on top (calendar.css) to mark the change.
+ * Before the 1st of every month there's a blue month row ("DIC-2026",
+ * monthRow()), which stays stuck at the top while you scroll that month.
  * "list-group-flush" = Bootstrap list without outer borders or rounded corners.
  */
 const topSentinel = el('div', { 'aria-hidden': 'true' });
@@ -386,9 +386,8 @@ function drawEvents(date) {
  *   - on holidays, the holiday's name in small grey letters (with its usual
  *     capitals, e.g. "Sant'Ambrogio");
  * The row gets extra class names that calendar.css uses to colour it:
- * is-weekend (grey), is-holiday (yellow), is-today (all its text in magenta),
- * is-month-start (blue line on top of the 1st of each month), and
- * is-year-start (that line in magenta on 1 January).
+ * is-weekend (green), is-holiday (light green) and is-today (all its text
+ * in magenta).
  * Weekends and holidays are also said in words (the day name, the holiday
  * name). Today is shown by its colour on screen, and screen readers are told
  * "this is today" by aria-current="date" (see step 3).
@@ -405,8 +404,6 @@ function dayRow(date) {
   if (isWeekend(date)) classes.push('is-weekend');
   if (holiday) classes.push('is-holiday');
   if (isToday) classes.push('is-today');
-  if (date.endsWith('-01')) classes.push('is-month-start');  // "2026-12-01" = the 1st
-  if (date.endsWith('-01-01')) classes.push('is-year-start'); // "2027-01-01" = 1 January
 
   // 2. Put it all together.
   //    data-date lets other code find the row of a given day
@@ -429,11 +426,18 @@ function dayRow(date) {
       // First: the night place badge (filled in by drawPlace()).
       el('span', { className: 'place-slot' }),
       // The date is small and grey ("small text-body-secondary"); on
-      // today's row it turns magenta.
-      el('span', {
-        className: 'day-date small text-body-secondary',
-        textContent: formatDate(date, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }),
-      }),
+      // today's row it turns magenta. Only day and weekday ("05 lun"; the
+      // day always with 2 digits, taken straight from "2026-01-05"): the
+      // month and year are in the month row above. Screen readers, which
+      // don't see that row, get the full date from a hidden text instead
+      // ("visually-hidden"), and skip the short one (aria-hidden).
+      el('span', { className: 'day-date small text-body-secondary' }, [
+        el('span', { 'aria-hidden': 'true', textContent: `${date.slice(8)} ${formatDate(date, { weekday: 'short' })}` }),
+        el('span', {
+          className: 'visually-hidden',
+          textContent: formatDate(date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
+        }),
+      ]),
       // The day's events (filled in by drawEvents()), one per line, stacked
       // under each other (see .event-list in calendar.css). They can be
       // picked up and dragged to another day (makeDraggable()).
@@ -446,6 +450,39 @@ function dayRow(date) {
 }
 
 /*
+ * monthRow(date) — the blue row that comes before the 1st of every month
+ * ("date" is that 1st). It shows only the month and year, e.g. "DIC-2026".
+ * While you scroll it stays stuck at the top of the list, just below the top
+ * bar, until the next month's row takes its place ("position: sticky" in
+ * calendar.css): so you always see which month you're looking at.
+ * It's not a day: no data-date, so taps, drag and drop and the "Today"
+ * button ignore it. data-month (e.g. "2026-12") lets updateYear() read the
+ * year when this row is the one at the top.
+ */
+function monthRow(date) {
+  const month = formatDate(date, { month: 'short' }).replace('.', '');
+  return el('li', {
+    className: 'list-group-item month-row',
+    'data-month': date.slice(0, 7),
+    textContent: `${month}-${date.slice(0, 4)}`,
+  });
+}
+
+/*
+ * yearRow(date) — the magenta row with just the year ("2027"), before
+ * January's month row ("date" is 1 January). Unlike the month rows it
+ * doesn't stay stuck at the top: it scrolls away with the days.
+ * data-month, like the month rows, lets updateYear() read its year.
+ */
+function yearRow(date) {
+  return el('li', {
+    className: 'list-group-item year-row',
+    'data-month': date.slice(0, 7),
+    textContent: date.slice(0, 4),
+  });
+}
+
+/*
  * addDaysToList(from, to, side) — draws every day from "from" to "to"
  * (both included) and adds them to the list:
  *   side = 'end'   → after the days already there (going into the future);
@@ -455,8 +492,16 @@ function dayRow(date) {
  * The rows show what's already known about each day (if anything).
  */
 function addDaysToList(from, to, side) {
+  // Before the 1st of every month comes its month row (monthRow()), and
+  // before 1 January also the year row (yearRow()):
+  // "isFirst" = the day string ends with "-01", e.g. "2026-12-01";
+  // "isNewYear" = it ends with "-01-01", e.g. "2027-01-01".
+  const isFirst = (date) => date.endsWith('-01');
+  const isNewYear = (date) => date.endsWith('-01-01');
   if (side === 'end') {
     for (let date = from; date <= to; date = addDays(date, 1)) {
+      if (isNewYear(date)) rowList.append(yearRow(date));
+      if (isFirst(date)) rowList.append(monthRow(date));
       rowList.append(dayRow(date));
       drawPlace(date);
       drawEvents(date);
@@ -464,6 +509,10 @@ function addDaysToList(from, to, side) {
   } else {
     for (let date = to; date >= from; date = addDays(date, -1)) {
       rowList.prepend(dayRow(date));
+      // Going backwards, the month row goes on top of its 1st (after it),
+      // then the year row on top of January's month row.
+      if (isFirst(date)) rowList.prepend(monthRow(date));
+      if (isNewYear(date)) rowList.prepend(yearRow(date));
       drawPlace(date);
       drawEvents(date);
     }
@@ -942,7 +991,9 @@ function listenForReturn() {
  * turned sideways).
  */
 function measureHeader() {
-  document.documentElement.style.setProperty('--cal-header-h', `${header.offsetHeight}px`);
+  // getBoundingClientRect() = its size as drawn on screen (including the
+  // "zoom" in calendar.css, which offsetHeight would leave out).
+  document.documentElement.style.setProperty('--cal-header-h', `${header.getBoundingClientRect().height}px`);
 }
 
 /*
@@ -954,8 +1005,10 @@ function measureHeader() {
  */
 function updateYear() {
   const y = header.offsetHeight + 20; // a little below the top bar
-  const row = document.elementFromPoint(window.innerWidth / 2, y)?.closest('[data-date]');
-  if (row) pageTitle.textContent = row.dataset.date.slice(0, 4);
+  // (a day row has data-date "2026-12-05", a month row data-month "2026-12":
+  // both start with the year)
+  const row = document.elementFromPoint(window.innerWidth / 2, y)?.closest('[data-date], [data-month]');
+  if (row) pageTitle.textContent = (row.dataset.date ?? row.dataset.month).slice(0, 4);
   // ("?." = "only if there is one": if nothing is found, nothing happens.)
 }
 

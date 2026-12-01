@@ -26,6 +26,20 @@
   --cal-header-h: 3.5rem;
 }
 
+/* SIZE OF THE CALENDAR: everything 5% smaller than the other 00 pages
+   (85.5% = 95% of the 90% set in core/css/base.css): day list, day sheet
+   and event form. Bootstrap measures sizes in "rem" (= this size), so this
+   one number shrinks them all.
+   The top bar (☰, year, Today) keeps its usual size: "zoom" enlarges it back
+   by the same 5% (1 / 0.95 = 1.0526). To change the calendar's size, change
+   both numbers together. */
+html {
+  font-size: 85.5%;
+}
+#cal-header {
+  zoom: 1.0526;
+}
+
 /* Stop the browser from moving the page by itself when app.js adds earlier
    days at the top: app.js corrects the scroll position on its own, and the
    two corrections together would make the page jump. */
@@ -38,7 +52,8 @@ html {
    Less space above and below the text than Bootstrap's usual list rows
    (0.25rem instead of 0.5rem), so more days fit on the screen. */
 .day-row {
-  scroll-margin-top: var(--cal-header-h);
+  /* room for the top bar AND the month row stuck under it */
+  scroll-margin-top: calc(var(--cal-header-h) + var(--cal-month-h));
   padding-top: 0.25rem;
   padding-bottom: 0.25rem;
   border-left: 0;
@@ -77,25 +92,42 @@ html {
   color: var(--color-holiday-text) !important;
 }
 
-/* FIRST DAY OF A MONTH: a blue line on top of the row, so you see where
-   each month starts. It's 2 pixels thick (the normal lines between rows are
-   1 pixel). To make it thicker or thinner, change "2px" below.
-   (Bootstrap removes the top border of list rows; this rule comes later and
-   puts it back for these rows only.)
-   The row above already ends with a grey line, so the blue line is moved up
-   by that grey line's thickness (negative margin-top) to cover it, instead
-   of showing grey + blue. z-index keeps it drawn above the grey. */
-.day-row.is-month-start {
-  border-top: 2px solid var(--color-month-start);
-  margin-top: calc(-1 * var(--bs-list-group-border-width));
-  z-index: 1;
+/* MONTH ROW ("DIC-2026"), before the 1st of every month (monthRow() in
+   app.js): blue background, white bold capitals.
+   "position: sticky" + "top": while you scroll down, the row stops just
+   below the top bar and stays there, until the next month's row arrives and
+   covers it. So the top of the list always says which month you're in.
+   z-index keeps it above the day rows sliding under it.
+   Its height is fixed (--cal-month-h), so day rows can leave room for it
+   (scroll-margin-top in .day-row). */
+:root {
+  --cal-month-h: 1.6rem;
+}
+.month-row {
+  position: sticky;
+  top: var(--cal-header-h);
+  z-index: 2;
+}
+/* The look shared by month rows and the year row. */
+.month-row,
+.year-row {
+  height: var(--cal-month-h);
+  padding: 0 0.75rem;
+  display: flex;
+  align-items: center;           /* text in the vertical middle */
+  background-color: var(--color-month-start);
+  color: var(--color-place-text);
+  font-weight: 700;
+  font-size: 0.8rem;
+  text-transform: uppercase;     /* "dic" → "DIC" */
+  border: 0;
+  border-radius: 0 !important;
 }
 
-/* FIRST DAY OF A YEAR (1 January): the same line, but magenta instead of
-   blue, so the change of year stands out. Written after the month rule, so
-   on 1 January this colour wins. */
-.day-row.is-year-start {
-  border-top-color: var(--color-year-start);
+/* YEAR ROW ("2027"), before January's month row (yearRow() in app.js):
+   like a month row, but magenta, and it scrolls away (not sticky). */
+.year-row {
+  background-color: var(--color-year-start);
 }
 
 /* TODAY's row: no frame and no label; instead ALL its text (date,
@@ -143,13 +175,15 @@ html {
 
 /* THE DATE on each row sits in a box of the same width on every row, so the
    events right after it start in a straight column.
-   9.4em = a little more than the widest date ("mon, 20 sept 2027" in
-   English, "dom 24 mag 2026" in Italian, measured in Montserrat); "em" =
+   3.8em = a little more than the widest date ("30 mer" in Italian,
+   "30 Wed" in English: only day and weekday, the month is in the month
+   row); "em" =
    relative to the text size, so it grows and shrinks with the text.
    min-width: a date that's somehow wider just pushes the badge a little. */
 .day-date {
   display: inline-block;
-  min-width: 9.4em;
+  min-width: 3.8em;
+  font-variant-numeric: tabular-nums; /* all digits equally wide, so the days line up */
 }
 
 /* PLACE BADGE ("ca", "bo", "afk", …) on the day rows and in the day

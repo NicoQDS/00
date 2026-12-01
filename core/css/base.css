@@ -43,8 +43,8 @@
   --color-holiday-text: #173D2B;    /* all the text of holiday rows: dark green */
   --color-weekend: #05723EC9;         /* weekend rows: green (white text on it) */
   --color-today: #FF00FF;           /* all the text of today's row: magenta */
-  --color-month-start: #3D8BFD;     /* line on top of the 1st day of each month: blue */
-  --color-year-start: var(--color-today); /* line on top of 1 January: the same magenta as today */
+  --color-month-start: #3D8BFD;     /* month row ("DIC-2026") before each 1st: blue */
+  --color-year-start: var(--color-today); /* year row ("2027") before January: the same magenta as today */
   --color-weekend-text: #FFFFFF;    /* all the text of weekend rows: white */
   --color-place-text: #FFFFFF;      /* text on the night-place badges (va, mi, 🏖): white */
 }
