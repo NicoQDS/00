@@ -149,6 +149,18 @@
     </div>
   </div>
 
+  <!-- BACKUP REMINDER (docs/calendar.md §3.7): a small banner at the bottom
+       of the screen when the last backup made on this phone is more than 30
+       days old (or there's none). js/backup.js shows it. -->
+  <!-- (d-flex is on the inner <div>: on the banner itself it would override "hidden".) -->
+  <div id="backup-banner" class="alert alert-warning py-2 px-3 mb-0 backup-banner" role="status" hidden>
+    <div class="d-flex align-items-center gap-2">
+      <span class="small flex-grow-1" data-i18n="cal.backupReminder"></span>
+      <button id="backup-banner-download" type="button" class="btn btn-sm btn-warning" data-needs-online data-i18n="cal.backupNow"></button>
+      <button id="backup-banner-close" type="button" class="btn-close" data-i18n-aria="close"></button>
+    </div>
+  </div>
+
   <!-- THE SEARCH PANEL (docs/calendar.md §3.6): slides down from the top
        ("offcanvas-top"). A search field, then the results, filled in by
        js/search.js while you type. Tapping a result closes the panel and
@@ -187,6 +199,30 @@
           <button id="set-add-place" type="button" class="btn btn-primary w-100" data-needs-online>
             <i class="bi bi-plus-lg me-1" aria-hidden="true"></i><span data-i18n="cal.addPlace"></span>
           </button>
+
+          <!-- BACKUP (docs/calendar.md §3.7), run by js/backup.js. -->
+          <h3 class="h6 text-body-secondary mt-4" data-i18n="cal.backup"></h3>
+          <!-- "Last backup on this phone: …" -->
+          <p id="backup-last" class="small text-body-secondary mb-2"></p>
+          <div class="d-flex flex-column gap-2">
+            <button id="backup-download" type="button" class="btn btn-outline-primary" data-needs-online>
+              <i class="bi bi-download me-1" aria-hidden="true"></i><span data-i18n="cal.downloadBackup"></span>
+            </button>
+            <button id="backup-restore" type="button" class="btn btn-outline-danger" data-needs-online>
+              <i class="bi bi-upload me-1" aria-hidden="true"></i><span data-i18n="cal.restoreBackup"></span>
+            </button>
+          </div>
+          <!-- The phone's "choose a file" window; opened by the button above. -->
+          <input id="backup-file" type="file" accept=".json,application/json" hidden>
+          <!-- Restore: what the file contains, and "are you sure?". -->
+          <div id="restore-confirm" class="alert alert-warning mt-3 mb-0" hidden>
+            <p id="restore-summary" class="mb-2"></p>
+            <p class="mb-2 fw-semibold" data-i18n="cal.restoreWarning"></p>
+            <div class="d-flex gap-2">
+              <button id="restore-yes" type="button" class="btn btn-danger" data-needs-online data-i18n="cal.yesRestore"></button>
+              <button id="restore-no" type="button" class="btn btn-outline-secondary" data-i18n="cal.cancel"></button>
+            </div>
+          </div>
         </div>
 
         <!-- 2. ONE PLACE. "novalidate" = our own messages, not the browser's. -->

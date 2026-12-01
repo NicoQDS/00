@@ -109,6 +109,53 @@ export async function deletePlace(id) {
   check(await client.from('cal_places').delete().eq('id', id));
 }
 
+// ===========================================================================
+// BACKUP & RESTORE (docs/calendar.md §3.7)
+// ===========================================================================
+
+// Supabase sends at most 1000 rows per answer, so long tables are read in
+// pages of this size.
+const PAGE_SIZE = 1000;
+
+/*
+ * loadAll(table, columns, key) — EVERY row of a table, however many.
+ * It asks for rows 0–999, then 1000–1999, … (".range(from, to)"), sorted by
+ * "key" so no row is skipped or read twice, until a page comes back
+ * incomplete (= that was the last one).
+ */
+async function loadAll(table, columns, key) {
+  const rows = [];
+  for (let from = 0; ; from += PAGE_SIZE) {
+    const page = check(await client.from(table).select(columns).order(key).range(from, from + PAGE_SIZE - 1));
+    rows.push(...page);
+    if (page.length < PAGE_SIZE) return rows;
+  }
+}
+
+/*
+ * loadBackupData() — all the calendar's data, for a backup file:
+ * { places, days, events }, with exactly the columns the restore function
+ * (cal_restore_backup in supabase/calendar.sql) expects.
+ */
+export async function loadBackupData() {
+  const [places, days, events] = await Promise.all([
+    loadAll('cal_places', 'id, name, color, is_vacation, sort', 'id'),
+    loadAll('cal_days', 'date, place_id, updated_by, updated_at', 'date'),
+    loadAll('cal_events', 'id, date, end_date, yearly, time, emoji, title, owner, created_by, updated_at', 'id'),
+  ]);
+  return { places, days, events };
+}
+
+/*
+ * restoreBackup(payload) — REPLACES all calendar data with the backup's.
+ * "rpc" = call a function that lives in the database: cal_restore_backup
+ * does everything in one transaction, so it either fully works or changes
+ * nothing (supabase/calendar.sql, part 6).
+ */
+export async function restoreBackup(payload) {
+  check(await client.rpc('cal_restore_backup', { payload }));
+}
+
 /*
  * loadDays(from, to) — the night place of every day from "from" to "to"
  * (both "YYYY-MM-DD", both included).

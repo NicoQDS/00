@@ -28,9 +28,9 @@
  *     8. lets you DRAG an event to another day (long-press, then drag);
  *     9. SEARCH (search.js): tapping a result jumps to its day (jumpTo());
  *    10. ⚙️ SETTINGS (settings.js): the places; after a change everything is
- *        reloaded (refresh()).
- *   Backup comes
- *   in the next steps.
+ *        reloaded (refresh());
+ *    11. BACKUP & RESTORE (backup.js), also in Settings, and the reminder
+ *        banner.
  *
  * WHO USES IT
  *   Loaded by apps/calendar/index.html. Uses the shared files in core/js/,
@@ -56,6 +56,7 @@ import { loadPlaces, loadDays, saveDayPlace, loadEvents, loadYearlyEvents, saveE
 import { openEventForm } from './event-form.js';
 import { initSearch } from './search.js';
 import { initSettings } from './settings.js';
+import { initBackup } from './backup.js';
 import { holidayName } from './holidays.js';
 import './strings.js'; // adds the calendar's texts (runs that file once)
 
@@ -1181,6 +1182,7 @@ async function start() {
   searchButton.hidden = false;
   initSettings({ getPlaces: () => placeList, placeBadge, onChanged: refresh });
   settingsButton.hidden = false;
+  initBackup({ onChanged: refresh });
 }
 
 start();
