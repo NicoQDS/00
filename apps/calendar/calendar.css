@@ -239,16 +239,37 @@ html {
    This keeps every row short and stops a long word from pushing the page
    wider than the screen. */
 .event-list .event-chip {
+  display: flex;                 /* text then N / C badge, side by side */
+  align-items: baseline;         /* badge letter level with the text */
+}
+.event-list .event-text {
   white-space: nowrap;           /* never wrap onto a second line */
   overflow: hidden;              /* hide what doesn't fit… */
   text-overflow: ellipsis;       /* …and show "…" instead */
+  min-width: 0;                  /* lets the text shrink, so the badge stays */
+}
+.event-list .owner-badge {
+  flex: none;                    /* the badge is never squeezed or cut */
 }
 
-/* Owner colours of the event TEXT (set once in core/css/base.css):
-   Nico green, Cri light blue, both the same grey as the dates. */
-.owner-nico { color: var(--color-nico); }
-.owner-cri  { color: var(--color-cri); }
-.owner-both { color: var(--color-both); }
+/* Event TEXT: always the same grey as the dates, whoever it belongs to
+   (set once in core/css/base.css). */
+.event-chip { color: var(--color-both); }
+
+/* OWNER BADGE after a personal event: a small square with "N" (Nico, green
+   like the BO badge) or "C" (Cri, light blue like the CA badge), white bold
+   letters like the place badges. Shared events have no badge.
+   "em" = relative to the event text, so it grows with it. */
+.owner-badge {
+  color: var(--color-place-text);
+  font-weight: 700;
+  font-size: 0.75em;
+  padding: 0.2em 0.35em;
+  margin-left: 0.3em;            /* a little space after the text */
+  vertical-align: text-bottom;
+}
+.owner-badge.owner-nico { background-color: var(--color-nico); }
+.owner-badge.owner-cri  { background-color: var(--color-cri); }
 
 /* EMOJI DROP-DOWN in the event form: a grid of 7 emoji per row, each a
    large tap target (2.6rem square), and never wider than the screen. */

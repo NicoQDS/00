@@ -36,7 +36,7 @@ The Excel file is only a reference for how the calendar works. **No data will be
 - It **opens on the current week**: this week's **Monday** is the first row. **All the text of today's row is magenta**.
 - **Weeks start on Monday.**
 - **Weekends** and **holidays** have their own highlight. Holidays are yellow, as in the sheet.
-- Each row shows, on one line, **at the start** the night place (as a small coloured badge), then the date (e.g. `lun 5 gen 2026` / `Mon 5 Jan 2026`), the day's events (as **text coloured by owner**, e.g. `🍽️ · Cena · 20:30`: emoji, title and time separated by middle dots; one event per line), and the holiday name (e.g. `Sant'Ambrogio`).
+- Each row shows, on one line, **at the start** the night place (as a small coloured badge), then the date (e.g. `lun 5 gen 2026` / `Mon 5 Jan 2026`), the day's events (grey text, personal ones with an **N / C badge**, e.g. `🍽️ · Cena · 20:30`: emoji, title and time separated by middle dots; one event per line), and the holiday name (e.g. `Sant'Ambrogio`).
 - There are no separate month rows (the month is in each date): the **1st of each month** has a blue line on top to mark where a new month starts. On **1 January** the line is **magenta** instead (a new year beats a new month).
 - More days load when you scroll up or down (past and future, across years).
 - A "Today" button jumps back to the current day.
@@ -72,7 +72,7 @@ The Excel file is only a reference for how the calendar works. **No data will be
   - **emoji** (**required**, a single emoji such as 🚁 🍽️ 💻 🎂, picked from a drop-down grid in the form or typed)
   - **title** (optional, free text, max 200 characters; without a title the event shows just its emoji)
   - **owner** (required): `Nico`, `Cri` or `Both`; a new event starts as **Both**
-- **Owner colours:** the event's **text** (same size as the date) is **green** for Nico, **light blue** for Cri, **grey like the date** for Both (exact values in §6.3). There is no owner letter on screen; screen readers hear the owner's name before each event.
+- **Owner badge:** the event's **text** (same size as the date) is **grey like the date** for everyone. A personal event ends with a small badge: **N** on green (same as the BO place) for Nico, **C** on light blue (same as CA) for Cri; shared events have none (exact values in §6.3). Screen readers hear the owner's name before each event.
 - A day can have any number of events, one per line. Events lasting several days come first (top line); then events with a time, sorted by time; events without a time follow in creation order.
 - Events can be added, edited and deleted. Deleting asks for confirmation inside the app (no browser `confirm()`).
 
@@ -157,7 +157,7 @@ The shared rules are in `../SPEC.md` (§3.4 offline/ghost screen, §3.6 dates, �
 ```
 
 - The day sheet closes with its **close button (✕)** or by **tapping outside it** (Bootstrap's standard behaviour). No swipe-to-close.
-- The owner is shown on screen by the text colour (as chosen by the owners), and in words for screen readers. Drag and drop is never the only way to do something (the date field in the form does the same).
+- The owner is shown on screen by the N / C badge, and in words for screen readers. Drag and drop is never the only way to do something (the date field in the form does the same).
 
 ## 5. Data model (Supabase / Postgres)
 
@@ -219,7 +219,7 @@ Besides the shared libraries (`../SPEC.md` §6.1), the calendar uses **SortableJ
 |---|---|
 | Header (☰, year, vacation counter, search, settings) | `navbar` with `sticky-top` |
 | Day rows | `list-group` / `list-group-item`, `badge` for the night place; events are plain text buttons |
-| Owner colours | text colour classes: `.owner-nico`, `.owner-cri`, `.owner-both` |
+| Owner badge | `.owner-badge` + `.owner-nico` / `.owner-cri` (badge background); event text `--color-both` |
 | Day sheet | `offcanvas offcanvas-bottom` (a panel that slides up from the bottom) |
 | Event form, confirmations | `modal` (`modal-fullscreen-sm-down` on phones) |
 | Forms (event, places) | `form-control`, `form-select`, `form-check form-switch`, `form-label`, `btn`, `input-group` |

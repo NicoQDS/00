@@ -36,10 +36,9 @@
   --color-page-outside: #E9ECEF;    /* desktop only: the area beside the phone-width page */
 
   /* --- Calendar (docs/calendar.md §6.3) --- */
-  --color-nico: #00EB7BAB;          /* Nico's event text: green, slightly see-through
-                                       (the last 2 digits, AB, = about 67% opacity) */
-  --color-cri: #7FD3F7;             /* Cri's events: light blue */
-  --color-both: var(--bs-secondary-color); /* shared events: the same grey as the dates */
+  --color-nico: #2EC07A;            /* Nico's "N" badge before his events: green (same as BO) */
+  --color-cri: #7FD3F7;             /* Cri's "C" badge before her events: light blue (same as CA) */
+  --color-both: var(--bs-secondary-color); /* ALL event text: the same grey as the dates */
   --color-holiday: #A8D5B5;         /* holiday rows: light green */
   --color-holiday-text: #173D2B;    /* all the text of holiday rows: dark green */
   --color-weekend: #05723EC9;         /* weekend rows: green (white text on it) */

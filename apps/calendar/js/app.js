@@ -326,12 +326,15 @@ function drawPlace(date) {
 // The owner's name, read aloud by screen readers before each event (on
 // screen the owner is shown by the text colour).
 const OWNER_NAME = { nico: 'cal.ownerNico', cri: 'cal.ownerCri', both: 'cal.ownerBoth' };
+// The letter on the owner badge of a personal event (shared events have none).
+const OWNER_LETTER = { nico: 'N', cri: 'C' };
 
 /*
  * eventChip(event) — one event, as plain coloured text: emoji and title (if any) then the time (if any), all
  * separated by middle dots, e.g. "🍽️ · Cena · 20:30", or just "🎂".
- * The text colour comes from the owner (class owner-nico / owner-cri /
- * owner-both in calendar.css: green, light blue, orange). A hidden label
+ * The text is grey for everyone; a personal event ends with a small badge,
+ * "N" (Nico, green) or "C" (Cri, light blue): class owner-badge in
+ * calendar.css. Shared events ("both") have no badge. A hidden label
  * ("visually-hidden", a Bootstrap class) tells screen readers whose it is.
  * It's a real <button> (styled to look like text), so it can be tapped or
  * reached with the keyboard; data-event-id tells listenToTaps() which event
@@ -340,16 +343,27 @@ const OWNER_NAME = { nico: 'cal.ownerNico', cri: 'cal.ownerCri', both: 'cal.owne
 function eventChip(event) {
   return el('button', {
     type: 'button',
-    className: `event-chip owner-${event.owner}`,
+    className: 'event-chip',
     'data-event-id': event.id,
   }, [
     el('span', { className: 'visually-hidden', textContent: `${t(OWNER_NAME[event.owner])}: ` }),
-    event.emoji,
-    // Between the emoji and the title, a middle dot: "🍽️ · Cena".
-    ...(event.title ? [` · ${event.title}`] : []),
-    // The time (if any) comes last, after another middle dot:
-    // "🍽️ · Cena · 20:30" (or "🎂 · 20:30" when there's no title).
-    ...(event.time ? [` · ${event.time.slice(0, 5)}`] : []),
+    // The text, in its own <span> so that on the rows it alone is cut with
+    // "…" when too long, and the badge after it always stays visible.
+    el('span', { className: 'event-text' }, [
+      event.emoji,
+      // Between the emoji and the title, a middle dot: "🍽️ · Cena".
+      ...(event.title ? [` · ${event.title}`] : []),
+      // The time (if any) comes last, after another middle dot:
+      // "🍽️ · Cena · 20:30" (or "🎂 · 20:30" when there's no title).
+      ...(event.time ? [` · ${event.time.slice(0, 5)}`] : []),
+    ]),
+    // The N / C badge at the END (aria-hidden: screen readers already hear
+    // the name above).
+    ...(event.owner === 'both' ? [] : [el('span', {
+      className: `badge owner-badge owner-${event.owner}`,
+      textContent: OWNER_LETTER[event.owner],
+      'aria-hidden': 'true',
+    })]),
   ]);
 }
 
