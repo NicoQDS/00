@@ -72,6 +72,7 @@ const SHELL_FILES = [
   'apps/calendar/js/holidays.js',
   'apps/calendar/js/strings.js',
   'apps/calendar/js/search.js',
+  'apps/calendar/js/settings.js',
   // Libraries (same addresses as in the HTML pages)
   'https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css',
   'https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js',

@@ -26,8 +26,10 @@
  *     7. reloads the data when you come back to the app, so you see the
  *        other person's changes (SPEC.md §3.7).
  *     8. lets you DRAG an event to another day (long-press, then drag);
- *     9. SEARCH (search.js): tapping a result jumps to its day (jumpTo()).
- *   Settings come
+ *     9. SEARCH (search.js): tapping a result jumps to its day (jumpTo());
+ *    10. ⚙️ SETTINGS (settings.js): the places; after a change everything is
+ *        reloaded (refresh()).
+ *   Backup comes
  *   in the next steps.
  *
  * WHO USES IT
@@ -53,6 +55,7 @@ import { today, addDays, isWeekend, weekday, parts, sameDayInYear, makeDate, day
 import { loadPlaces, loadDays, saveDayPlace, loadEvents, loadYearlyEvents, saveEvent } from './db.js';
 import { openEventForm } from './event-form.js';
 import { initSearch } from './search.js';
+import { initSettings } from './settings.js';
 import { holidayName } from './holidays.js';
 import './strings.js'; // adds the calendar's texts (runs that file once)
 
@@ -71,6 +74,7 @@ const header = document.getElementById('cal-header');
 const pageTitle = document.getElementById('page-title');
 const todayButton = document.getElementById('btn-today');
 const searchButton = document.getElementById('btn-search');
+const settingsButton = document.getElementById('btn-settings');
 const dayList = document.getElementById('day-list');
 const daySheet = document.getElementById('day-sheet');
 const daySheetTitle = document.getElementById('day-sheet-title');
@@ -1175,6 +1179,8 @@ async function start() {
   todayButton.addEventListener('click', () => scrollToToday(true));
   initSearch({ eventChip, onPick: jumpTo });
   searchButton.hidden = false;
+  initSettings({ getPlaces: () => placeList, placeBadge, onChanged: refresh });
+  settingsButton.hidden = false;
 }
 
 start();

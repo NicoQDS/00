@@ -25,6 +25,23 @@ addStrings({
     'cal.search': 'Cerca eventi',      // the 🔍 button and the title of the search panel
     'cal.searchPlaceholder': 'Parte del titolo…', // grey hint inside the search field
     'cal.noResults': 'Nessun evento trovato.',
+    // Settings (places)
+    'cal.settings': 'Impostazioni',
+    'cal.places': 'Luoghi',
+    'cal.addPlace': 'Aggiungi luogo',
+    'cal.newPlace': 'Nuovo luogo',       // title of the form when adding
+    'cal.editPlace': 'Modifica luogo',   // title of the form when changing
+    'cal.placeName': 'Nome',
+    'cal.placeNameRequired': 'Scrivi un nome.',
+    'cal.placeNameTaken': 'Esiste già un luogo con questo nome.',
+    'cal.placeColor': 'Colore',
+    'cal.countsVacation': 'Conta come vacanza',
+    'cal.moveUp': 'Sposta su',
+    'cal.moveDown': 'Sposta giù',
+    'cal.confirmDeletePlace': 'Eliminare questo luogo?',
+    'cal.placeUsed': 'Questo luogo è usato in {n} giorni: scegli quale mettere al suo posto.',
+    'cal.placeUsedOne': 'Questo luogo è usato in 1 giorno: scegli quale mettere al suo posto.',
+    'cal.replaceWith': 'Sostituisci con',
     'cal.dayList': 'Elenco dei giorni',
     'cal.nightPlace': 'Dove dormiamo', // title of the place list in the day sheet
     // What screen readers say for the 🏖 counter in the top bar. {year} and {n}
@@ -67,6 +84,22 @@ addStrings({
     'cal.search': 'Search events',
     'cal.searchPlaceholder': 'Part of the title…',
     'cal.noResults': 'No events found.',
+    'cal.settings': 'Settings',
+    'cal.places': 'Places',
+    'cal.addPlace': 'Add place',
+    'cal.newPlace': 'New place',
+    'cal.editPlace': 'Edit place',
+    'cal.placeName': 'Name',
+    'cal.placeNameRequired': 'Write a name.',
+    'cal.placeNameTaken': 'A place with this name already exists.',
+    'cal.placeColor': 'Colour',
+    'cal.countsVacation': 'Counts as vacation',
+    'cal.moveUp': 'Move up',
+    'cal.moveDown': 'Move down',
+    'cal.confirmDeletePlace': 'Delete this place?',
+    'cal.placeUsed': 'This place is used on {n} days: choose which place to put there instead.',
+    'cal.placeUsedOne': 'This place is used on 1 day: choose which place to put there instead.',
+    'cal.replaceWith': 'Replace with',
     'cal.dayList': 'List of days',
     'cal.nightPlace': 'Where we sleep',
     'cal.vacationDays': 'Holiday days in {year}: {n}',

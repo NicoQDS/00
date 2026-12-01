@@ -81,6 +81,11 @@
             data-needs-online hidden>
       <i class="bi bi-search" aria-hidden="true"></i>
     </button>
+    <!-- SETTINGS (docs/calendar.md §3.2): opens the settings window below. -->
+    <button id="btn-settings" type="button" class="btn border-0 px-2" data-bs-toggle="modal"
+            data-bs-target="#settings-modal" data-i18n-aria="cal.settings" hidden>
+      <i class="bi bi-gear" aria-hidden="true"></i>
+    </button>
     <button id="btn-today" type="button" class="btn btn-outline-primary btn-sm me-1"
             data-i18n-aria="cal.goToToday" hidden>
       <i class="bi bi-calendar-check me-1" aria-hidden="true"></i><span class="text-lowercase" data-i18n="cal.today"></span>
@@ -158,6 +163,76 @@
       <input id="search-input" class="form-control mb-3" type="search" autocomplete="off"
              data-i18n-placeholder="cal.searchPlaceholder" data-i18n-aria="cal.search">
       <div id="search-results" class="list-group" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <!-- SETTINGS (docs/calendar.md §3.2): a pop-up window with two "pages",
+       one shown at a time by js/settings.js:
+         1. the list of places (tap one to change it, ↑ ↓ to reorder,
+            "+ Add place");
+         2. the form to add or change one place (name, colour, counts as
+            vacation), with Delete. -->
+  <div id="settings-modal" class="modal fade" tabindex="-1" aria-labelledby="settings-title" aria-hidden="true">
+    <div class="modal-dialog modal-fullscreen-sm-down">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 id="settings-title" class="modal-title h5" data-i18n="cal.settings"></h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" data-i18n-aria="close"></button>
+        </div>
+
+        <!-- 1. THE LIST OF PLACES -->
+        <div id="set-list-view" class="modal-body">
+          <h3 class="h6 text-body-secondary" data-i18n="cal.places"></h3>
+          <div id="set-places" class="list-group mb-3"></div>
+          <button id="set-add-place" type="button" class="btn btn-primary w-100" data-needs-online>
+            <i class="bi bi-plus-lg me-1" aria-hidden="true"></i><span data-i18n="cal.addPlace"></span>
+          </button>
+        </div>
+
+        <!-- 2. ONE PLACE. "novalidate" = our own messages, not the browser's. -->
+        <!-- (The flex layout is on the inner <div>: Bootstrap's "d-flex" would
+             override "hidden" if it were on the form itself.) -->
+        <form id="set-place-form" class="modal-body" novalidate hidden>
+          <div class="d-flex flex-column gap-3">
+          <h3 id="set-form-title" class="h6 mb-0"></h3>
+          <!-- Name: the text on the badge (at most 50 characters, like the
+               database; shown in capitals on the badge). -->
+          <div>
+            <label for="set-name" class="form-label" data-i18n="cal.placeName"></label>
+            <input id="set-name" class="form-control" type="text" maxlength="50" autocomplete="off">
+            <div class="invalid-feedback" data-i18n="cal.placeNameRequired"></div>
+          </div>
+          <!-- Colour: type="color" = the phone's own colour picker. -->
+          <div>
+            <label for="set-color" class="form-label" data-i18n="cal.placeColor"></label>
+            <input id="set-color" class="form-control form-control-color" type="color">
+          </div>
+          <div class="form-check form-switch">
+            <input id="set-vacation" class="form-check-input" type="checkbox" role="switch">
+            <label for="set-vacation" class="form-check-label" data-i18n="cal.countsVacation"></label>
+          </div>
+          <!-- Delete, asked inside the window (never the browser's confirm()).
+               If some days use this place, you choose another place for
+               them first (#set-replace-box). -->
+          <div id="set-confirm" class="alert alert-danger mb-0" hidden>
+            <p id="set-confirm-text" class="mb-2"></p>
+            <div id="set-replace-box" class="mb-2" hidden>
+              <label for="set-replace" class="form-label" data-i18n="cal.replaceWith"></label>
+              <select id="set-replace" class="form-select"></select>
+            </div>
+            <div class="d-flex gap-2">
+              <button id="set-delete-yes" type="button" class="btn btn-danger" data-needs-online data-i18n="cal.yesDelete"></button>
+              <button id="set-delete-no" type="button" class="btn btn-outline-secondary" data-i18n="cal.cancel"></button>
+            </div>
+          </div>
+          <div class="d-flex gap-2">
+            <button id="set-delete" type="button" class="btn btn-outline-danger me-auto" data-needs-online data-i18n="cal.delete"></button>
+            <button id="set-back" type="button" class="btn btn-outline-secondary" data-i18n="cal.cancel"></button>
+            <button id="set-save" type="submit" class="btn btn-primary" data-needs-online data-i18n="cal.save"></button>
+          </div>
+          </div>
+        </form>
+      </div>
     </div>
   </div>
 

@@ -59,6 +59,57 @@ export async function loadPlaces() {
 }
 
 /*
+ * savePlace(fields, id) — saves a place (⚙️ Settings, docs/calendar.md §3.2)
+ * and gives back the saved row.
+ *   id empty → a NEW place; id given → that place is changed.
+ * fields = { name, color, is_vacation } (and "sort" for a new place).
+ * A name that another place already has is refused by the database (the
+ * "unique" rule in supabase/calendar.sql): error code '23505'.
+ */
+export async function savePlace(fields, id) {
+  const query = id
+    ? client.from('cal_places').update(fields).eq('id', id)
+    : client.from('cal_places').insert(fields);
+  return check(await query.select('id, name, color, is_vacation, sort').single());
+}
+
+/*
+ * savePlaceSort(id, sort) — gives a place a new position in the list
+ * (smaller = higher up). Used by ↑ ↓ in Settings.
+ */
+export async function savePlaceSort(id, sort) {
+  check(await client.from('cal_places').update({ sort }).eq('id', id));
+}
+
+/*
+ * countPlaceDays(id) — on how many days that place is used.
+ * { count: 'exact', head: true } = "just count the rows, don't send them".
+ */
+export async function countPlaceDays(id) {
+  const { count, error } = await client
+    .from('cal_days').select('date', { count: 'exact', head: true }).eq('place_id', id);
+  if (error) throw error;
+  return count;
+}
+
+/*
+ * replacePlace(oldId, newId) — every day with place "oldId" gets "newId"
+ * instead. Done before deleting a place that is still used (the database
+ * refuses to delete a place some day still points to).
+ */
+export async function replacePlace(oldId, newId) {
+  check(await client.from('cal_days').update({ place_id: newId }).eq('place_id', oldId));
+}
+
+/*
+ * deletePlace(id) — deletes a place for good (only possible when no day
+ * uses it any more).
+ */
+export async function deletePlace(id) {
+  check(await client.from('cal_places').delete().eq('id', id));
+}
+
+/*
  * loadDays(from, to) — the night place of every day from "from" to "to"
  * (both "YYYY-MM-DD", both included).
  * Only days with a place have a row in the database (docs/calendar.md §5),
