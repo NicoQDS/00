@@ -5,7 +5,7 @@
 -- WHAT THIS FILE IS
 --   Everything the calendar stores in Supabase:
 --     1. cal_places   — the list of night places (ca, bo, afk, ...)
---     2. cal_days     — per-day info: where we sleep that night + a marker emoji
+--     2. cal_days     — per-day info: where we sleep that night
 --     3. cal_events   — the events (one-day, several days, or yearly)
 --     4. automatic "last changed" stamps on days and events
 --     5. table rights + security rules (RLS): only people with calendar access
@@ -17,7 +17,7 @@
 --   - Run AFTER supabase/00-core.sql: the security rules here use has_app(),
 --     which that file creates.
 --   - The app talks to these tables from apps/calendar/js/db.js.
---   - The design is described in docs/calendar.md §5 (data) and §3.8 (backup).
+--   - The design is described in docs/calendar.md §5 (data) and §3.7 (backup).
 --
 -- WHERE TO RUN IT
 --   Supabase dashboard → "SQL Editor" → "New query" → paste ALL of this file →
@@ -80,35 +80,29 @@ comment on table public.cal_places is
 
 
 -- -----------------------------------------------------------------------------
--- 2. TABLE: cal_days — per-day place and marker
+-- 2. TABLE: cal_days — per-day place
 -- -----------------------------------------------------------------------------
--- One row per day, but ONLY for days that have a place or a marker set. Days with
--- nothing set have no row (they simply show as empty). When you clear both the
--- place and the marker, the app deletes the row. docs/calendar.md §5.
+-- One row per day, but ONLY for days that have a place set. Days with no place
+-- have no row (they simply show as empty). When you clear the place, the app
+-- deletes the row. docs/calendar.md §5.
 create table if not exists public.cal_days (
   -- The day itself, e.g. 2026-03-14. It is the key: one row per day at most.
   date         date primary key,
 
-  -- Where we sleep that night (the id of a row in cal_places), or empty.
+  -- Where we sleep that night (the id of a row in cal_places). Required: a
+  -- day without a place has no row at all.
   -- "on delete restrict": a place that is still used by some day can't be
   -- deleted (the app must ask to replace it first, §3.2).
-  place_id     bigint references public.cal_places (id) on delete restrict,
-
-  -- Optional emoji shown next to the date (📌 💕 💻 ...). Up to 32 characters,
-  -- because some emoji are made of several invisible pieces.
-  marker_emoji text check (char_length(marker_emoji) between 1 and 32),
+  place_id     bigint not null references public.cal_places (id) on delete restrict,
 
   -- Who last changed this day, and when. Filled in automatically (part 4).
   -- Not shown in the app in v1 (docs/calendar.md §7).
   updated_by   uuid default auth.uid() references auth.users (id) on delete set null,
-  updated_at   timestamptz not null default now(),
-
-  -- A row must have at least a place or a marker; otherwise it should not exist.
-  check (place_id is not null or marker_emoji is not null)
+  updated_at   timestamptz not null default now()
 );
 
 comment on table public.cal_days is
-  'Per-day night place and marker emoji; a row exists only when something is set (docs/calendar.md §5).';
+  'Per-day night place; a row exists only when a place is set (docs/calendar.md §5).';
 
 
 -- -----------------------------------------------------------------------------
@@ -131,8 +125,8 @@ create table if not exists public.cal_events (
   -- Optional time of day, e.g. 20:30. Empty = no time.
   time        time,
 
-  -- The emoji of the event (🚁 🍽️ 🎂 ...): REQUIRED. Up to 32 characters, as
-  -- for the day marker.
+  -- The emoji of the event (🚁 🍽️ 🎂 ...): REQUIRED. Up to 32 characters,
+  -- because some emoji are made of several invisible pieces.
   emoji       text not null check (char_length(emoji) between 1 and 32),
 
   -- The text of the event: OPTIONAL (empty = just the emoji), at most 200
@@ -263,7 +257,7 @@ create policy "cal_events: calendar users"
 -- -----------------------------------------------------------------------------
 -- 6. FUNCTION: cal_restore_backup(payload) — restore a backup file
 -- -----------------------------------------------------------------------------
--- Called by ⚙️ Settings → "Restore from backup" (docs/calendar.md §3.8), through
+-- Called by ⚙️ Settings → "Restore from backup" (docs/calendar.md §3.7), through
 -- Supabase's "rpc" call in apps/calendar/js/db.js.
 --
 -- What it does: REPLACES all calendar data (places, days, events) with the
@@ -281,7 +275,7 @@ create policy "cal_events: calendar users"
 --     "format": 1,                        backup format version, must be 1
 --     "created_at": "2026-11-29T10:00:00Z",
 --     "places": [ { "id", "name", "color", "is_vacation", "sort" }, ... ],
---     "days":   [ { "date", "place_id", "marker_emoji", "updated_by", "updated_at" }, ... ],
+--     "days":   [ { "date", "place_id", "updated_by", "updated_at" }, ... ],
 --     "events": [ { "id", "date", "end_date", "yearly", "time", "emoji", "title",
 --                   "owner", "created_by", "updated_at" }, ... ]
 --   }
@@ -338,12 +332,12 @@ begin
   -- For "updated_by" / "created_by": keep the person only if their account still
   -- exists (an account may have been re-created since the backup); otherwise
   -- leave it empty, instead of failing the whole restore.
-  insert into public.cal_days (date, place_id, marker_emoji, updated_by, updated_at)
-  select d.date, d.place_id, d.marker_emoji,
+  insert into public.cal_days (date, place_id, updated_by, updated_at)
+  select d.date, d.place_id,
          (select u.id from auth.users u where u.id = d.updated_by),
          coalesce(d.updated_at, now())
   from jsonb_to_recordset(coalesce(payload->'days', '[]'::jsonb))
-       as d(date date, place_id bigint, marker_emoji text,
+       as d(date date, place_id bigint,
             updated_by uuid, updated_at timestamptz);
 
   insert into public.cal_events

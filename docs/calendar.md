@@ -21,7 +21,6 @@ The Excel file is only a reference for how the calendar works. **No data will be
 | A | Date (`ddd, d mmm yyyy`); today and weekends highlighted, holidays in yellow | Day row with highlighting |
 | B | **Where we sleep that night**: `Cartabbia`, `Boffalora`, `Vacanza`, `-` (one value per day, shared) | Night place |
 | B2 | Vacation counter (count of `Vacanza` days) | Vacation counter in the header |
-| C | Optional emoji marker for the day (📌 💕 💻 🚁 🛵) | Day marker |
 | D | Events as free text separated by ` / `, often `emoji + text + time`, with a `Cri@` / `Nico@` prefix. Trips and guests are repeated over several days (e.g. "Luca", 🪸, 🐈‍⬛) | Structured events with owner, time, emoji, and an optional end date |
 
 ## 2. Who can use it
@@ -102,24 +101,21 @@ Two ways, both available:
    - Dropping on the same day does nothing (the order inside a day always follows the time).
 - Drag and drop uses the **SortableJS** library, because the browser's built-in drag and drop does not work with touch on phones (see §6.1).
 
-### 3.5 Day marker
-- An optional single emoji per day (like column C: 📌 💕 💻 🚁 🛵), shown next to the date.
-
-### 3.6 Holidays
+### 3.5 Holidays
 - Computed in the browser; nothing is stored in the database.
 - **Italian national holidays:** 1 Jan Capodanno · 6 Jan Epifania · Pasqua (Easter Sunday, computed) · Lunedì dell'Angelo (Easter Monday, computed) · 25 Apr Liberazione · 1 May Festa del Lavoro · 2 Jun Festa della Repubblica · 15 Aug Ferragosto · 1 Nov Ognissanti · 8 Dec Immacolata · 25 Dec Natale · 26 Dec Santo Stefano
 - **Local holiday:** 7 Dec Sant'Ambrogio (patron saint of Milan).
 - The holiday name is shown on the day row (in the selected language), and the row is highlighted yellow.
 - The list lives in `apps/calendar/js/holidays.js`, with a comment showing how to add or remove one.
 
-### 3.7 Search
+### 3.6 Search
 - A search icon in the header opens a search field.
 - Searches **event titles** across all dates (case-insensitive, partial match).
 - Results are listed by date. A multi-day event appears once, with its date range. Tapping a result scrolls the day list to that day and highlights it.
 - A **yearly event** appears once in the results, on its occurrence **closest in time to today**, past or future (e.g. a birthday 10 days ago shows last week's date, not next year's). If both are equally close, the future one is used.
 
 
-### 3.8 Backup & restore
+### 3.7 Backup & restore
 The free Supabase plan keeps **no automatic backups**, so the calendar has its own.
 - **⚙️ Settings → "Download backup"** saves one file to the phone: `calendario-backup-YYYY-MM-DD.json`. It contains all places, days and events, plus the date it was made, the app id (`calendar`) and a format version number.
 - **⚙️ Settings → "Restore from backup"** lets you choose such a file and **replaces all current calendar data** with its contents:
@@ -130,7 +126,7 @@ The free Supabase plan keeps **no automatic backups**, so the calendar has its o
 - **Reminder:** Settings shows the date of the last backup made on this phone. If it is more than **30 days** old (or never), a small banner on the main screen suggests making one.
 - Only calendar data is in this file. Other 00 apps have their own backup (if they need one).
 
-### 3.9 Calendar-specific loading, dates and saving
+### 3.8 Calendar-specific loading, dates and saving
 The shared rules are in `../SPEC.md` (§3.4 offline/ghost screen, §3.6 dates, §3.7 saving). For the calendar:
 - **Ghost rows** look like real day rows: date, place badge and a couple of event bars, plus a ghost header. The day sheet and the search results use the same ghost style while they load.
 - **Dates:** event days are `date` columns and event times are `time` columns (no time zone), so an event saved at 23:30 never jumps to another day. All date maths (adding days, moving a multi-day event, Easter, yearly events) uses `core/js/dates.js`.
@@ -143,7 +139,6 @@ The shared rules are in `../SPEC.md` (§3.4 offline/ghost screen, §3.6 dates, �
    header: ☰ menu · year · 🏖 vacation counter · 🔍 search · ⚙️ settings
         ├─ tap a day ──> Day sheet (panel sliding up from the bottom)
         │                 ├─ Night place picker (incl. "none")
-        │                 ├─ Day marker emoji
         │                 ├─ Events list (tap to edit)
         │                 └─ + Add event ──> Event form
         │                                     (date, "lasts several days" + end date,
@@ -175,8 +170,7 @@ cal_places (
 
 cal_days (
   date         date primary key,
-  place_id     bigint references cal_places(id) on delete restrict,
-  marker_emoji text,
+  place_id     bigint not null references cal_places(id) on delete restrict,
   updated_by   uuid references auth.users,
   updated_at   timestamptz not null default now()
 )
@@ -199,12 +193,12 @@ create index on cal_events (date);
 create index on cal_events (end_date);
 ```
 
-- A `cal_days` row exists only when a place or marker is set (sparse). Days with no row show as empty. Clearing both place and marker deletes the row.
+- A `cal_days` row exists only when a place is set (sparse). Days with no row show as empty. Clearing the place deletes the row.
 - Loading a range of days fetches every event that **overlaps** it:
   `not yearly and date <= range_end and coalesce(end_date, date) >= range_start`.
 - **Yearly events** are loaded separately, all at once, when the app starts (`where yearly`), and placed on each year's matching day in the browser (§3.4).
 - **Row Level Security** is enabled on every `cal_` table. Select/insert/update/delete are allowed only when `has_app('calendar')` is true (the shared helper from `../SPEC.md` §5).
-- **`cal_restore_backup(payload jsonb)`**: used by Restore (§3.8). It first checks `has_app('calendar')`, then, in one transaction, deletes all calendar events, days and places, inserts the ones from the backup (keeping their ids), and resets the id counters so new rows don't clash. If any step fails, the whole restore is cancelled.
+- **`cal_restore_backup(payload jsonb)`**: used by Restore (§3.7). It first checks `has_app('calendar')`, then, in one transaction, deletes all calendar events, days and places, inserts the ones from the backup (keeping their ids), and resets the id counters so new rows don't clash. If any step fails, the whole restore is cancelled.
 - Ids use `generated by default` (not `always`) so a restore can put back the original ids.
 - `supabase/calendar.sql` contains these tables, their RLS policies, `cal_restore_backup()` and the seed places. It is run **after** `supabase/00-core.sql`.
 

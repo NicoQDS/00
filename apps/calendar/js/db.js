@@ -59,12 +59,12 @@ export async function loadPlaces() {
 }
 
 /*
- * loadDays(from, to) — the saved information of every day from "from" to "to"
+ * loadDays(from, to) — the night place of every day from "from" to "to"
  * (both "YYYY-MM-DD", both included).
- * Only days with something set have a row in the database (docs/calendar.md
- * §5), so days with nothing set are simply missing from the answer.
+ * Only days with a place have a row in the database (docs/calendar.md §5),
+ * so days without one are simply missing from the answer.
  * Returns a list like:
- *   [{ date: '2026-12-05', place_id: 3, marker_emoji: null }, …]
+ *   [{ date: '2026-12-05', place_id: 3 }, …]
  * Called for the days on screen when the calendar opens, when more days are
  * added while scrolling, and when it refreshes.
  */
@@ -72,7 +72,7 @@ export async function loadDays(from, to) {
   return check(
     await client
       .from('cal_days')
-      .select('date, place_id, marker_emoji')
+      .select('date, place_id')
       .gte('date', from)
       .lte('date', to),
   );
@@ -85,24 +85,16 @@ export async function loadDays(from, to) {
  * Called when you tap a place in the day sheet.
  *
  * Setting a place uses "upsert" = "update the day's row if it exists,
- * otherwise insert a new one". Only the place column is sent, so a marker
- * emoji already saved on that day stays as it is.
- *
- * Clearing a place takes two steps, because the database only keeps a day's
- * row while it has a place OR a marker (a rule in supabase/calendar.sql):
- *   1. delete the row if it has no marker (then nothing is left on that day);
- *   2. otherwise (it has a marker) just empty its place.
- * Both steps are safe to run in any case: step 2 finds no row if step 1
- * deleted it. This way it's right even if the other person has just added
- * or removed a marker on the same day.
+ * otherwise insert a new one".
+ * Clearing a place deletes the day's row: the database only keeps a row
+ * for days that have a place (a rule in supabase/calendar.sql).
  */
 export async function saveDayPlace(date, placeId) {
   if (placeId !== null) {
     check(await client.from('cal_days').upsert({ date, place_id: placeId }, { onConflict: 'date' }));
     return;
   }
-  check(await client.from('cal_days').delete().eq('date', date).is('marker_emoji', null));
-  check(await client.from('cal_days').update({ place_id: null }).eq('date', date));
+  check(await client.from('cal_days').delete().eq('date', date));
 }
 
 // ===========================================================================
@@ -161,7 +153,7 @@ export async function loadYearlyEvents() {
  * shows exactly what was stored.
  * If the event was deleted by the other person in the meantime, the update
  * changes nothing: then it throws an error with code 'gone', which the form
- * turns into "This event no longer exists" (docs/calendar.md §3.9).
+ * turns into "This event no longer exists" (docs/calendar.md §3.8).
  */
 export async function saveEvent(fields, id) {
   if (!id) {

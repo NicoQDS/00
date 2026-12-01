@@ -4,7 +4,7 @@
  * =============================================================================
  *
  * WHAT THIS FILE IS
- *   The list of holidays (docs/calendar.md §3.6): the Italian national ones plus
+ *   The list of holidays (docs/calendar.md §3.5): the Italian national ones plus
  *   Sant'Ambrogio (Milan). They're computed here in the browser; nothing is
  *   stored in the database. A holiday's row is yellow and shows its name.
  *

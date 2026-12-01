@@ -102,7 +102,7 @@ const YEAR_END = `${YEAR}-12-31`;
 const places = new Map();
 let placeList = [];
 
-// The saved days, by date: '2026-12-05' → { place_id: 3, marker_emoji: null }.
+// The saved days, by date: '2026-12-05' → { date: '2026-12-05', place_id: 3 }.
 // It holds the days drawn on screen AND every day of the current year (for
 // the vacation counter). Days with nothing saved are simply not in here.
 const days = new Map();
@@ -741,10 +741,9 @@ async function choosePlace(placeId) {
     await saveDayPlace(date, placeId);
 
     // 3. Remember the new state of the day, exactly as the database now has it:
-    //    a day without place and without marker has no row any more.
-    const marker = before?.marker_emoji ?? null;
-    if (placeId === null && marker === null) days.delete(date);
-    else days.set(date, { date, place_id: placeId, marker_emoji: marker });
+    //    a day without a place has no row any more.
+    if (placeId === null) days.delete(date);
+    else days.set(date, { date, place_id: placeId });
     drawPlace(date);
     updateVacationCounter();
   } catch (error) {
@@ -919,7 +918,7 @@ async function moveEvent(id, fromDate, toDate) {
  * then:
  *   - saved → keep exactly what the database stored;
  *   - the other person deleted it meanwhile → remove it, "This event no
- *     longer exists" (docs/calendar.md §3.9);
+ *     longer exists" (docs/calendar.md §3.8);
  *   - any other problem → put it back where it was, and show the error.
  * Gives back true if it was saved.
  */

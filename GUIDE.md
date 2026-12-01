@@ -187,7 +187,6 @@ The app then opens full-screen from its icon, like a normal app.
 | Go back to today | Tap **Today** |
 | Set where you sleep | Tap the day → choose the **place** (or "none" to clear it) |
 | See how many vacation days you've had this year | Look at **🏖** in the top bar: it counts the days of the current year whose place is **🏖** (or any place set to count as vacation) |
-| Add a day marker | Tap the day → pick an **emoji** |
 | Add an event | Tap the day → **+ Add event** → fill in time, emoji, title, owner (Nico / Cri / Both) → **Save** |
 | Make an event last several days | In the event form switch on **"Lasts several days"** and choose the **end date** |
 | Add a birthday or anniversary | In the event form switch on **"Repeats every year"**. It then appears on that date every year. Changing, moving or deleting it changes **every year** |
