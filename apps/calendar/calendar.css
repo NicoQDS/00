@@ -92,6 +92,23 @@ html {
   color: var(--color-holiday-text) !important;
 }
 
+/* SEARCH PANEL: taller than Bootstrap's usual top panel, so more results
+   fit (80% of the screen height, "vh" = viewport height). */
+#search-panel {
+  --bs-offcanvas-height: 80vh;
+}
+
+/* FOUND DAY: after tapping a search result, the day's row flashes with a
+   blue frame that fades away in 2 seconds ("animation" = a change over
+   time, described by the @keyframes below: from a 3px frame to none). */
+.day-row.is-found {
+  animation: found-flash 2s ease-out;
+}
+@keyframes found-flash {
+  from { box-shadow: inset 0 0 0 3px var(--color-month-start); }
+  to   { box-shadow: inset 0 0 0 3px transparent; }
+}
+
 /* PAST DAYS: their text (date, events, holiday name) keeps its colour but
    is paler, so you see at a glance which days are over. "opacity: 0.5" =
    half see-through: it fades whatever colour the text has (grey, white on
@@ -250,6 +267,11 @@ html {
    2.8em of its own text wide (see .place-badge above): 2.8 × 0.7em. */
 .place-slot {
   min-width: calc(2.8 * 0.7em);
+  /* Space between the badge and the date = the space between the screen's
+     left edge and the badge (the row's padding, Bootstrap's
+     --bs-list-group-item-padding-x). The row's "gap" already gives 0.5rem,
+     this margin adds the rest. */
+  margin-right: calc(var(--bs-list-group-item-padding-x) - 0.5rem);
 }
 
 /* EVENTS on each row, after the date (docs/calendar.md §3.4).

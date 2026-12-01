@@ -138,7 +138,8 @@ The shared rules are in `../SPEC.md` (§3.4 offline/ghost screen, §3.6 dates, �
 (00 front door: login) ──> Calendar day list
    header: ☰ menu · year · 🏖 vacation counter · 🔍 search · ⚙️ settings
         ├─ tap a day ──> Day sheet (panel sliding up from the bottom)
-        │                 ├─ Night place picker (incl. "none")
+        │                 ├─ tap on the place badge's spot: ONLY the night place picker (incl. "none")
+        │                 │  tap anywhere else on the row: only the events below
         │                 ├─ Events list (tap to edit)
         │                 └─ + Add event ──> Event form
         │                                     (date, "lasts several days" + end date,

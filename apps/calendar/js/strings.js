@@ -22,6 +22,9 @@ addStrings({
   it: {
     'cal.today': 'Oggi',          // the "Today" button in the top bar
     'cal.goToToday': 'Vai a oggi', // what screen readers say for the "Today" button
+    'cal.search': 'Cerca eventi',      // the 🔍 button and the title of the search panel
+    'cal.searchPlaceholder': 'Parte del titolo…', // grey hint inside the search field
+    'cal.noResults': 'Nessun evento trovato.',
     'cal.dayList': 'Elenco dei giorni',
     'cal.nightPlace': 'Dove dormiamo', // title of the place list in the day sheet
     // What screen readers say for the 🏖 counter in the top bar. {year} and {n}
@@ -61,6 +64,9 @@ addStrings({
   en: {
     'cal.today': 'Today',
     'cal.goToToday': 'Go to today',
+    'cal.search': 'Search events',
+    'cal.searchPlaceholder': 'Part of the title…',
+    'cal.noResults': 'No events found.',
     'cal.dayList': 'List of days',
     'cal.nightPlace': 'Where we sleep',
     'cal.vacationDays': 'Holiday days in {year}: {n}',

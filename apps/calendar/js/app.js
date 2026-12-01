@@ -25,8 +25,9 @@
  *     6. runs the "Today" button and keeps the year in the top bar up to date;
  *     7. reloads the data when you come back to the app, so you see the
  *        other person's changes (SPEC.md §3.7).
- *     8. lets you DRAG an event to another day (long-press, then drag).
- *   Search and settings come
+ *     8. lets you DRAG an event to another day (long-press, then drag);
+ *     9. SEARCH (search.js): tapping a result jumps to its day (jumpTo()).
+ *   Settings come
  *   in the next steps.
  *
  * WHO USES IT
@@ -51,6 +52,7 @@ import { APPS } from '../../../core/js/apps.js';
 import { today, addDays, isWeekend, weekday, parts, sameDayInYear, makeDate, daysBetween } from '../../../core/js/dates.js';
 import { loadPlaces, loadDays, saveDayPlace, loadEvents, loadYearlyEvents, saveEvent } from './db.js';
 import { openEventForm } from './event-form.js';
+import { initSearch } from './search.js';
 import { holidayName } from './holidays.js';
 import './strings.js'; // adds the calendar's texts (runs that file once)
 
@@ -68,10 +70,13 @@ const DAYS_PER_LOAD = 60;
 const header = document.getElementById('cal-header');
 const pageTitle = document.getElementById('page-title');
 const todayButton = document.getElementById('btn-today');
+const searchButton = document.getElementById('btn-search');
 const dayList = document.getElementById('day-list');
 const daySheet = document.getElementById('day-sheet');
 const daySheetTitle = document.getElementById('day-sheet-title');
 const placePicker = document.getElementById('place-picker');
+const placeSection = document.getElementById('place-section');
+const eventsSection = document.getElementById('events-section');
 const sheetEvents = document.getElementById('sheet-events');
 const addEventButton = document.getElementById('btn-add-event');
 const vacationCounter = document.getElementById('vacation-counter');
@@ -596,15 +601,21 @@ let openDate = null;
 let saving = false;
 
 /*
- * openDaySheet(date) — shows the day sheet for that day: its date (and
- * holiday) as the title, and the list of places to choose from.
+ * openDaySheet(date, withPlaces) — shows the day sheet for that day, with
+ * its date (and holiday) as the title, and ONE of two things:
+ *   withPlaces true  → the places to choose from (you tapped the place
+ *                      badge's spot on the row);
+ *   withPlaces false → the day's events and "+ Add event" (you tapped
+ *                      anywhere else on the row).
  * The sheet is a Bootstrap "offcanvas" (offcanvas-bottom = it slides up from
  * the bottom; written in apps/calendar/index.html). Bootstrap does the
  * sliding, the dark background, and closing with ✕ or a tap outside it.
  * Called when you tap a day row.
  */
-function openDaySheet(date) {
+function openDaySheet(date, withPlaces) {
   openDate = date;
+  placeSection.hidden = !withPlaces;
+  eventsSection.hidden = withPlaces;
   const holiday = holidayName(date);
   daySheetTitle.textContent =
     formatDate(date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
@@ -775,16 +786,24 @@ function listenToTaps() {
       openEditEvent(Number(chip.dataset.eventId));
       return;
     }
+    // A tap on the place badge's spot opens the sheet with ONLY the places
+    // to choose from; anywhere else on the row, only the day's events.
+    // The spot is everything left of the date (the badge, the margin before
+    // it and the space after it, the whole height of the row), so it's easy
+    // to hit with a finger even on days without a badge.
     const row = event.target.closest('[data-date]');
-    if (row) openDaySheet(row.dataset.date);
+    if (!row) return;
+    const dateLeft = row.querySelector('.day-date').getBoundingClientRect().left;
+    openDaySheet(row.dataset.date, event.clientX < dateLeft);
   });
   rowList.addEventListener('keydown', (event) => {
     // Enter / Space on an event button already "clicks" it (handled above).
     if (event.target.closest('.event-chip')) return;
+    // With a keyboard: Enter = the day's events, P = the places.
     const row = event.target.closest('[data-date]');
-    if (row && (event.key === 'Enter' || event.key === ' ')) {
+    if (row && (event.key === 'Enter' || event.key === ' ' || event.key === 'p')) {
       event.preventDefault(); // stop Space from scrolling the page
-      openDaySheet(row.dataset.date);
+      openDaySheet(row.dataset.date, event.key === 'p');
     }
   });
   // "+ Add event" in the day sheet.
@@ -1024,8 +1043,46 @@ function scrollToToday(smooth) {
   // weekday() is 1 on Monday … 7 on Sunday, so going back (weekday - 1) days
   // from today lands on this week's Monday (0 days back if today is Monday).
   const monday = addDays(TODAY, 1 - weekday(TODAY));
-  const row = dayList.querySelector(`[data-date="${monday}"]`);
+  showDay(monday, smooth);
+}
+
+/*
+ * showDay(date, smooth) — scrolls the list so that day is the first row at
+ * the top, and gives back its row.
+ * If that day isn't drawn yet (e.g. a search result years ago), the list is
+ * started again around it (DAYS_BEFORE_AT_START before, DAYS_AFTER_AT_START
+ * after, like when the calendar opens) instead of drawing every day in
+ * between, which could be thousands of rows. Scrolling then adds more days
+ * on both sides as usual.
+ * Used by the "Today" button and by search.
+ */
+function showDay(date, smooth) {
+  if (date < firstDrawn || date > lastDrawn) {
+    rowList.replaceChildren();
+    firstDrawn = addDays(date, -DAYS_BEFORE_AT_START);
+    lastDrawn = addDays(date, DAYS_AFTER_AT_START);
+    addDaysToList(firstDrawn, lastDrawn, 'end');
+    fetchDays(firstDrawn, lastDrawn);
+    smooth = false; // a whole new list: jump, don't glide
+  }
+  const row = rowList.querySelector(`[data-date="${date}"]`);
   row.scrollIntoView({ block: 'start', behavior: smooth ? 'smooth' : 'instant' });
+  return row;
+}
+
+/*
+ * jumpTo(date) — after tapping a search result: shows that day and makes
+ * its row flash for a moment (class is-found, calendar.css), so you see
+ * which day it is.
+ * Removing the class and reading offsetWidth in between restarts the flash
+ * if the same row is found twice in a row (the browser would otherwise
+ * think nothing changed).
+ */
+function jumpTo(date) {
+  const row = showDay(date, true);
+  row.classList.remove('is-found');
+  void row.offsetWidth;
+  row.classList.add('is-found');
 }
 
 /*
@@ -1116,6 +1173,8 @@ async function start() {
   listenForReturn();
   todayButton.hidden = false;
   todayButton.addEventListener('click', () => scrollToToday(true));
+  initSearch({ eventChip, onPick: jumpTo });
+  searchButton.hidden = false;
 }
 
 start();

@@ -144,6 +144,21 @@ export async function loadYearlyEvents() {
 }
 
 /*
+ * searchEvents(text) — the events whose title contains "text", upper/lower
+ * case ignored (docs/calendar.md §3.6), ordered by date, at most 100.
+ * "ilike" = the database's "contains, ignoring case": the % signs around the
+ * text mean "anything before / anything after". The characters % and _ have
+ * a special meaning there, so a backslash in front of them (and of a
+ * backslash itself) makes them count as normal characters.
+ */
+export async function searchEvents(text) {
+  const pattern = `%${text.replace(/[\\%_]/g, '\\$&')}%`;
+  return check(
+    await client.from('cal_events').select(EVENT_COLUMNS).ilike('title', pattern).order('date').limit(100),
+  );
+}
+
+/*
  * saveEvent(fields, id) — saves an event and gives back the saved row.
  *   id empty → a NEW event is added ("insert");
  *   id given → that event is changed ("update").

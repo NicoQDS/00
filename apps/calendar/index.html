@@ -74,6 +74,13 @@
     <span id="vacation-counter" class="ms-auto text-nowrap" hidden>
       <span aria-hidden="true">🏖</span> <span id="vacation-count"></span>
     </span>
+    <!-- SEARCH (docs/calendar.md §3.6): opens the search panel below.
+         Needs the internet, so it's disabled while offline (data-needs-online). -->
+    <button id="btn-search" type="button" class="btn border-0 px-2" data-bs-toggle="offcanvas"
+            data-bs-target="#search-panel" aria-controls="search-panel" data-i18n-aria="cal.search"
+            data-needs-online hidden>
+      <i class="bi bi-search" aria-hidden="true"></i>
+    </button>
     <button id="btn-today" type="button" class="btn btn-outline-primary btn-sm me-1"
             data-i18n-aria="cal.goToToday" hidden>
       <i class="bi bi-calendar-check me-1" aria-hidden="true"></i><span class="text-lowercase" data-i18n="cal.today"></span>
@@ -117,16 +124,40 @@
     </div>
     <div class="offcanvas-body">
       <!-- Night place (§3.2): one button per place, plus "nessuno". -->
-      <h3 id="place-picker-title" class="h6 text-body-secondary" data-i18n="cal.nightPlace"></h3>
-      <div id="place-picker" class="list-group" role="group" aria-labelledby="place-picker-title"></div>
+      <!-- The sheet shows ONE of the two sections below (js/app.js,
+           openDaySheet): the places when you tapped the place badge's spot
+           on the row, otherwise the events. -->
+      <div id="place-section">
+        <h3 id="place-picker-title" class="h6 text-body-secondary" data-i18n="cal.nightPlace"></h3>
+        <div id="place-picker" class="list-group" role="group" aria-labelledby="place-picker-title"></div>
+      </div>
 
       <!-- Events of the day (§3.4): one button per event (tap to edit it),
            filled by js/app.js (drawSheetEvents), then "+ Add event". -->
-      <h3 id="sheet-events-title" class="h6 text-body-secondary mt-4" data-i18n="cal.events"></h3>
-      <div id="sheet-events" class="list-group mb-2" aria-labelledby="sheet-events-title"></div>
-      <button id="btn-add-event" type="button" class="btn btn-primary w-100" data-needs-online>
-        <i class="bi bi-plus-lg me-1" aria-hidden="true"></i><span data-i18n="cal.addEvent"></span>
-      </button>
+      <div id="events-section">
+        <h3 id="sheet-events-title" class="h6 text-body-secondary" data-i18n="cal.events"></h3>
+        <div id="sheet-events" class="list-group mb-2" aria-labelledby="sheet-events-title"></div>
+        <button id="btn-add-event" type="button" class="btn btn-primary w-100" data-needs-online>
+          <i class="bi bi-plus-lg me-1" aria-hidden="true"></i><span data-i18n="cal.addEvent"></span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- THE SEARCH PANEL (docs/calendar.md §3.6): slides down from the top
+       ("offcanvas-top"). A search field, then the results, filled in by
+       js/search.js while you type. Tapping a result closes the panel and
+       jumps to that day. -->
+  <div id="search-panel" class="offcanvas offcanvas-top" tabindex="-1" aria-labelledby="search-panel-title">
+    <div class="offcanvas-header border-bottom">
+      <h2 id="search-panel-title" class="offcanvas-title h6 mb-0" data-i18n="cal.search"></h2>
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-i18n-aria="close"></button>
+    </div>
+    <div class="offcanvas-body">
+      <!-- type="search": the phone's keyboard shows a "search" key. -->
+      <input id="search-input" class="form-control mb-3" type="search" autocomplete="off"
+             data-i18n-placeholder="cal.searchPlaceholder" data-i18n-aria="cal.search">
+      <div id="search-results" class="list-group" aria-live="polite"></div>
     </div>
   </div>
 
