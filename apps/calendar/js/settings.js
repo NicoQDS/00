@@ -125,15 +125,19 @@ function moveButton(icon, label, disabled, onclick) {
 
 /*
  * move(from, to) — swaps a place with its neighbour (↑ or ↓).
- * Each place's "sort" number is its position (1, 2, 3…): the two places
- * simply exchange their numbers.
+ * The two places swap spots in the list, then every place gets its new
+ * position as its "sort" number (1, 2, 3…). Only the places whose number
+ * really changes are saved. Renumbering the whole list (instead of only
+ * swapping two numbers) also repairs gaps (2, 3, 4 after a delete) and
+ * duplicates, which would otherwise mix up the order.
  */
 async function move(from, to) {
-  const places = getPlaces();
-  await run(() => Promise.all([
-    savePlaceSort(places[from].id, to + 1),
-    savePlaceSort(places[to].id, from + 1),
-  ]));
+  const places = [...getPlaces()]; // a copy, so the real list isn't changed here
+  [places[from], places[to]] = [places[to], places[from]];
+  await run(() => Promise.all(places
+    .map((place, i) => ({ place, sort: i + 1 }))
+    .filter(({ place, sort }) => place.sort !== sort)
+    .map(({ place, sort }) => savePlaceSort(place.id, sort))));
   showList();
 }
 
