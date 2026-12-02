@@ -716,6 +716,10 @@ function drawPlacePicker() {
   const current = days.get(openDate)?.place_id ?? null;
   const choices = [...placeList.map((place) => ({ id: place.id, label: placeBadge(place) })),
     { id: null, label: el('span', { textContent: t('cal.noPlace') }) }];
+  // Which button has the keyboard focus now (-1 = none). Redrawing throws the
+  // old buttons away, and the focus would fall back to the page itself, where
+  // Escape no longer reaches the sheet (it wouldn't close). See the end.
+  const focused = [...placePicker.children].indexOf(document.activeElement);
 
   placePicker.replaceChildren(...choices.map(({ id, label }) => el('button', {
     type: 'button',
@@ -730,7 +734,21 @@ function drawPlacePicker() {
 
   updateOnlineButtons();
   if (saving) for (const button of placePicker.querySelectorAll('button')) button.disabled = true;
+
+  // Give the focus back: to the same button, or, if that one is disabled
+  // (a disabled button can't hold the focus), to the sheet itself.
+  // The sheet stays the "keyboard home" while saving, so after saving we
+  // also go back to the button that was tapped (lastPicked).
+  if (focused >= 0 || (document.activeElement === daySheet && lastPicked >= 0)) {
+    const button = placePicker.children[focused >= 0 ? focused : lastPicked];
+    if (button && !button.disabled) button.focus();
+    else daySheet.focus();
+    lastPicked = focused >= 0 ? focused : -1;
+  }
 }
+
+// The place button whose focus was moved to the sheet while saving (-1 = none).
+let lastPicked = -1;
 
 /*
  * choosePlace(placeId) — saves the tapped choice for the open day
