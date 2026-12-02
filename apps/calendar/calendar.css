@@ -67,9 +67,9 @@ html {
 }
 
 /* WEEKEND rows: ALL the text (date, events, holiday name) is white, so it
-   reads well on the green background. Not on holidays (white on yellow is
-   unreadable) nor on today's row (that stays magenta).
-   The events have their owner colour and the date its Bootstrap grey (which
+   reads well on the green background. Not on holidays (they have their own
+   dark green text) nor on today's row (that stays magenta).
+   The events and the date have Bootstrap's grey (which
    uses !important), so those are listed too, with !important. */
 .day-row.is-weekend:not(.is-holiday):not(.is-today),
 .day-row.is-weekend:not(.is-holiday):not(.is-today) .text-body-secondary,
@@ -77,8 +77,8 @@ html {
   color: var(--color-weekend-text) !important;
 }
 
-/* HOLIDAY rows: yellow, like in the Excel sheet. Written after the weekend
-   rule, so a holiday on a Sunday is yellow too. */
+/* HOLIDAY rows: light green. Written after the weekend rule, so a holiday
+   on a Sunday is light green too. */
 .day-row.is-holiday {
   background-color: var(--color-holiday);
 }

@@ -18,7 +18,7 @@ The Excel file is only a reference for how the calendar works. **No data will be
 
 | Column | Content | App equivalent |
 |---|---|---|
-| A | Date (`ddd, d mmm yyyy`); today and weekends highlighted, holidays in yellow | Day row with highlighting |
+| A | Date (`ddd, d mmm yyyy`); today and weekends highlighted, holidays in light green | Day row with highlighting |
 | B | **Where we sleep that night**: `Cartabbia`, `Boffalora`, `Vacanza`, `-` (one value per day, shared) | Night place |
 | B2 | Vacation counter (count of `Vacanza` days) | Vacation counter in the header |
 | D | Events as free text separated by ` / `, often `emoji + text + time`, with a `Cri@` / `Nico@` prefix. Trips and guests are repeated over several days (e.g. "Luca", 🪸, 🐈‍⬛) | Structured events with owner, time, emoji, and an optional end date |
@@ -34,8 +34,8 @@ The Excel file is only a reference for how the calendar works. **No data will be
 - A vertical, scrolling list with **one row per day**, like the spreadsheet.
 - It **opens on the current week**: this week's **Monday** is the first row. **All the text of today's row is magenta**.
 - **Weeks start on Monday.**
-- **Weekends** and **holidays** have their own highlight. Holidays are yellow, as in the sheet.
-- Each row shows, on one line, **at the start** the night place (as a small coloured badge), then the date (only day, always 2 digits, and weekday, e.g. `05 lun` / `05 Mon`: month and year are in the month row; on days before today all the row's text is **paler**, same colours), the day's events (grey text, personal ones with an **N / C badge**, e.g. `🍽️ · Cena · 20:30`: emoji, title and time separated by middle dots; one event per line), and the holiday name (e.g. `Sant'Ambrogio`).
+- **Weekends** and **holidays** have their own highlight. Weekends are green with white text; holidays are light green with dark green text.
+- Each row shows, on one line, **at the start** the night place (as a small coloured badge), then the date (only day, always 2 digits, and weekday, e.g. `05 lun` / `05 Mon`: month and year are in the month row; on days before today all the row's text is **paler**, same colours), the day's events (grey text, white on weekend rows, personal ones with an **N / C badge**, e.g. `🍽️ · Cena · 20:30`: emoji, title and time separated by middle dots; one event per line), and the holiday name (e.g. `Sant'Ambrogio`).
 - Before the **1st of each month** there is a **month row**: blue background, only the month and year in white capitals (e.g. `DIC-2026`). Before January's month row there is also a **year row**: **magenta**, with just the year (e.g. `2027`); it scrolls away normally. While scrolling, the current month's row **stays stuck at the top** of the list, just below the top bar, until the next month's row replaces it.
 - More days load when you scroll up or down (past and future, across years).
 - A "Today" button jumps back to the current day.
@@ -105,7 +105,7 @@ Two ways, both available:
 - Computed in the browser; nothing is stored in the database.
 - **Italian national holidays:** 1 Jan Capodanno · 6 Jan Epifania · Pasqua (Easter Sunday, computed) · Lunedì dell'Angelo (Easter Monday, computed) · 25 Apr Liberazione · 1 May Festa del Lavoro · 2 Jun Festa della Repubblica · 15 Aug Ferragosto · 1 Nov Ognissanti · 8 Dec Immacolata · 25 Dec Natale · 26 Dec Santo Stefano
 - **Local holiday:** 7 Dec Sant'Ambrogio (patron saint of Milan).
-- The holiday name is shown on the day row (in the selected language), and the row is highlighted yellow.
+- The holiday name is shown on the day row (in the selected language), and the row is highlighted light green.
 - The list lives in `apps/calendar/js/holidays.js`, with a comment showing how to add or remove one.
 
 ### 3.6 Search
@@ -225,16 +225,18 @@ Besides the shared libraries (`../SPEC.md` §6.1), the calendar uses **SortableJ
 ### 6.3 Calendar colours
 Defined, like every 00 colour, in the single colour block at the top of **`core/css/base.css`** (`../SPEC.md` §6.3), in the "Calendar" group:
 
-| Variable | Used for | Starting value (from the Excel sheet) |
+| Variable | Used for | Value |
 |---|---|---|
-| `--color-nico` | Nico's event text | `#00EB7BAB` green, slightly see-through (67%) |
-| `--color-cri` | Cri's events | `#7FD3F7` light blue |
-| `--color-both` | Shared events | the same grey as the dates (Bootstrap's `--bs-secondary-color`) |
-| `--color-holiday` | Holiday rows | `#FFE599` yellow |
-| `--color-weekend` | Weekend rows | `#2EC07A` green |
+| `--color-nico` | Nico's "N" badge | `#2EC07A` green (same as BO) |
+| `--color-cri` | Cri's "C" badge | `#7FD3F7` light blue (same as CA) |
+| `--color-both` | All event text | the same grey as the dates (Bootstrap's `--bs-secondary-color`) |
+| `--color-holiday` | Holiday rows | `#A8D5B5` light green |
+| `--color-holiday-text` | All the text of holiday rows | `#173D2B` dark green |
+| `--color-weekend` | Weekend rows | `#05723EC9` green, slightly see-through |
+| `--color-weekend-text` | All the text of weekend rows | `#FFFFFF` white |
 | `--color-today` | All the text of today's row | `#FF00FF` magenta |
-| `--color-month-start` | Line on top of the 1st day of each month | `#3D8BFD` blue |
-| `--color-year-start` | Line on top of 1 January (replaces the blue month line) | same as `--color-today` (`#FF00FF` magenta) |
+| `--color-month-start` | Month row (`DIC-2026`) before each 1st | `#3D8BFD` blue |
+| `--color-year-start` | Year row (`2027`) before January | same as `--color-today` (`#FF00FF` magenta) |
 | `--color-place-text` | Text on the night-place badges | `#FFFFFF` white |
 
 - **Place colours** are different: they are data, chosen per place in **⚙️ Settings → Places**. Their starting values are in the seed data of `supabase/calendar.sql` (§3.2).
@@ -267,12 +269,12 @@ supabase/calendar.sql  cal_ tables, RLS policies, cal_restore_backup(), seed pla
 
 ## 8. Acceptance checklist (calendar v1 is done when…)
 
-- [ ] Opening 00 after login shows the calendar on today.
-- [ ] The day list shows today, weekends and holidays (incl. Sant'Ambrogio) highlighted, weeks starting Monday and week numbers.
+- [ ] Opening 00 after login shows the calendar on this week's Monday.
+- [ ] The day list shows today, weekends and holidays (incl. Sant'Ambrogio) highlighted, weeks starting Monday.
 - [ ] Either user can set or clear a day's night place; the other sees it after reopening the app.
 - [ ] The vacation counter matches the number of vacation days in the year.
-- [ ] Events can be created, edited and deleted with time, emoji, title and owner, and are coloured green (Nico) / light blue (Cri) / grey (both).
-- [ ] A multi-day event shows on every day of its range with a `n/total` label.
+- [ ] Events can be created, edited and deleted with time, emoji, title and owner; the text is grey, personal events end with an N (Nico) / C (Cri) badge.
+- [ ] A multi-day event shows on every day of its range.
 - [ ] A yearly event shows on the same day in every year from its start year (on 28 Feb when 29 Feb doesn't exist); editing, moving or deleting it affects every year; search shows its occurrence closest to today.
 - [ ] An event can be moved by changing its date and by long-press drag and drop; "Undo" puts it back.
 - [ ] An event saved late in the evening stays on the correct day.
