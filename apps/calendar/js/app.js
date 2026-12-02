@@ -882,7 +882,16 @@ function makeDraggable(list) {
  */
 function dropped(sortableEvent) {
   justDragged = true;
-  setTimeout(() => { justDragged = false; }, 0); // right after the possible "click"
+  setTimeout(() => { // right after the possible "click"
+    justDragged = false;
+    // SortableJS (with forceFallback) swallows the NEXT click anywhere on the
+    // page after a drag, to stop it opening things. When letting go makes no
+    // click (dropped on another row), that next click would be the "Annulla"
+    // tap. justDragged above already does that job, so we "use up" Sortable's
+    // swallowed click now with a fake click on the page itself (no button
+    // listens to it).
+    document.dispatchEvent(new MouseEvent('click'));
+  }, 0);
   const pointer = sortableEvent.originalEvent?.changedTouches?.[0] ?? sortableEvent.originalEvent;
   if (!pointer || pointer.clientX === undefined) return;
   const row = document.elementFromPoint(pointer.clientX, pointer.clientY)?.closest('#day-list [data-date]');
