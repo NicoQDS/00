@@ -35,7 +35,7 @@ The Excel file is only a reference for how the calendar works. **No data will be
 - It **opens on the current week**: this week's **Monday** is the first row. **All the text of today's row is magenta**.
 - **Weeks start on Monday.**
 - **Weekends** and **holidays** have their own highlight. Weekends are green with white text; holidays are light green with dark green text.
-- Each row shows, on one line, **at the start** the night place (as a small coloured badge), then the date (only day, always 2 digits, and weekday, e.g. `05 lun` / `05 Mon`: month and year are in the month row; on days before today all the row's text is **paler**, same colours), the day's events (grey text, white on weekend rows, personal ones with an **N / C badge**, e.g. `🍽️ · Cena · 20:30`: emoji, title and time separated by middle dots; one event per line), and the holiday name (e.g. `Sant'Ambrogio`).
+- Each row shows, on one line, **at the start** the night place (as a small coloured badge), then the date (only day, always 2 digits, and weekday, e.g. `05 lun` / `05 Mon`: month and year are in the month row; on days before today all the row's text is **paler**, same colours), the day's events (grey text, white on weekend rows, personal ones with an **N / C badge**, e.g. `🍽️ · Cena · 20:30`: emoji, title and time separated by middle dots; one event per line), the holiday name (e.g. `Sant'Ambrogio`), and **at the right end** the home / office icons (§3.9).
 - Before the **1st of each month** there is a **month row**: blue background, only the month and year in white capitals (e.g. `DIC-2026`). Before January's month row there is also a **year row**: **magenta**, with just the year (e.g. `2027`); it scrolls away normally. While scrolling, the current month's row **stays stuck at the top** of the list, just below the top bar, until the next month's row replaces it.
 - More days load when you scroll **down** (future, across years).
 - **Past switch:** a **clock button** (🕘) in the top bar, an on/off switch.
@@ -123,7 +123,7 @@ Two ways, both available:
 
 ### 3.7 Backup & restore
 The free Supabase plan keeps **no automatic backups**, so the calendar has its own.
-- **⚙️ Settings → "Download backup"** saves one file to the phone: `calendario-backup-YYYY-MM-DD.json`. It contains all places, days and events, plus the date it was made, the app id (`calendar`) and a format version number.
+- **⚙️ Settings → "Download backup"** saves one file to the phone: `calendario-backup-YYYY-MM-DD.json`. It contains all places, days, events and home / office statuses (`work`; older backups without it still restore), plus the date it was made, the app id (`calendar`) and a format version number.
 - **⚙️ Settings → "Restore from backup"** lets you choose such a file and **replaces all current calendar data** with its contents:
   1. The app checks the file is a valid calendar backup (and shows an error if not, without changing anything).
   2. It shows what the file contains (number of events, places and days, and the backup date) and asks for confirmation.
@@ -137,6 +137,13 @@ The shared rules are in `../SPEC.md` (§3.4 offline/ghost screen, §3.6 dates, �
 - **Ghost rows** look like real day rows: date, place badge and a couple of event bars, plus a ghost header. The day sheet and the search results use the same ghost style while they load.
 - **Dates:** event days are `date` columns and event times are `time` columns (no time zone), so an event saved at 23:30 never jumps to another day. All date maths (adding days, moving a multi-day event, Easter, yearly events) uses `core/js/dates.js`.
 - If you try to edit or move an event that the other person has **deleted** in the meantime, the app shows *"This event no longer exists"* and refreshes the day.
+
+### 3.9 Home / office (per day and person)
+- Each person has their **own** status per day: **from home** (pushpin, `bi-pin-angle-fill`) or **at the office** (location pin, `bi-geo-alt-fill`), or nothing.
+- On the day row, at the **right end**: Nico's icon in **green** (`--color-nico`), then Cri's in **light blue** (`--color-cri`), each only if set. Screen readers hear e.g. "Nico: Da casa".
+- **Tapping the right end of a row** (from the icons' spot to the right edge, also on days with nothing set) opens the day sheet with only **"Dove lavoro"**: *Da casa*, *In ufficio*, *nessuno*. Keyboard: **W** on a row.
+- You set **only your own** status: the app knows who you are from your name in `members` (`Nico` / `Cri`). An account with another name sees a short note instead of the buttons.
+- Choosing saves and **closes the sheet**; if saving fails, the sheet stays open with the red message. *nessuno* clears your status.
 
 ## 4. Screens & user flow
 
@@ -200,14 +207,23 @@ cal_events (
 )
 create index on cal_events (date);
 create index on cal_events (end_date);
+
+cal_work (
+  date        date not null,
+  person      text not null check (person in ('nico','cri')),
+  mode        text not null check (mode in ('home','office')),
+  updated_at  timestamptz not null default now(),
+  primary key (date, person)
+)
 ```
 
 - A `cal_days` row exists only when a place is set (sparse). Days with no row show as empty. Clearing the place deletes the row.
+- `cal_work` is sparse too: one row per day and person, only when set; *nessuno* deletes it (§3.9).
 - Loading a range of days fetches every event that **overlaps** it:
   `not yearly and date <= range_end and coalesce(end_date, date) >= range_start`.
 - **Yearly events** are loaded separately, all at once, when the app starts (`where yearly`), and placed on each year's matching day in the browser (§3.4).
 - **Row Level Security** is enabled on every `cal_` table. Select/insert/update/delete are allowed only when `has_app('calendar')` is true (the shared helper from `../SPEC.md` §5).
-- **`cal_restore_backup(payload jsonb)`**: used by Restore (§3.7). It first checks `has_app('calendar')`, then, in one transaction, deletes all calendar events, days and places, inserts the ones from the backup (keeping their ids), and resets the id counters so new rows don't clash. If any step fails, the whole restore is cancelled.
+- **`cal_restore_backup(payload jsonb)`**: used by Restore (§3.7). It first checks `has_app('calendar')`, then, in one transaction, deletes all calendar events, home / office statuses, days and places, inserts the ones from the backup (keeping their ids), and resets the id counters so new rows don't clash. If any step fails, the whole restore is cancelled.
 - Ids use `generated by default` (not `always`) so a restore can put back the original ids.
 - `supabase/calendar.sql` contains these tables, their RLS policies, `cal_restore_backup()` and the seed places. It is run **after** `supabase/00-core.sql`.
 
@@ -281,6 +297,7 @@ supabase/calendar.sql  cal_ tables, RLS policies, cal_restore_backup(), seed pla
 - [ ] Days before this week appear only while the clock (past) switch is on, loading 60 at a time when scrolling up; turning it off hides them again; with it off, pulling down at the top of the list reloads the page.
 - [ ] The day list shows today, weekends and holidays (incl. Sant'Ambrogio) highlighted, weeks starting Monday.
 - [ ] Either user can set or clear a day's night place; the other sees it after reopening the app.
+- [ ] Tapping the right end of a row sets your own home / office status; the row shows Nico's icon in green and Cri's in light blue; the other sees it after reopening the app.
 - [ ] The vacation counter matches the number of vacation days in the year.
 - [ ] Events can be created, edited and deleted with time, emoji, title and owner; the text is grey, personal events end with an N (Nico) / C (Cri) badge.
 - [ ] A multi-day event shows on every day of its range.

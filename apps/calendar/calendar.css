@@ -130,7 +130,8 @@ html {
    (0 = invisible, 1 = normal). */
 .day-row.is-past .day-date,
 .day-row.is-past .event-list,
-.day-row.is-past .holiday-name {
+.day-row.is-past .holiday-name,
+.day-row.is-past .work-slot {
   opacity: 0.5;
 }
 
@@ -286,6 +287,23 @@ html {
      this margin adds the rest. */
   margin-right: calc(var(--bs-list-group-item-padding-x) - 0.5rem);
 }
+
+/* HOME / OFFICE icons at the right end of each row (drawWork() in app.js,
+   docs/calendar.md §3.9): Nico's then Cri's. "margin-left: auto" pushes
+   them to the right edge. The minimum width keeps a spot to tap even on
+   days with nothing set (app.js opens the picker for taps from here to the
+   right edge). Each icon has its person's colour, set on the icon itself
+   so the weekend / holiday / today text colours don't change it. */
+.work-slot {
+  flex: none;
+  margin-left: auto;
+  min-width: 2.6em;
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.3em;
+}
+.work-nico { color: var(--color-nico); }
+.work-cri  { color: var(--color-cri); }
 
 /* EVENTS on each row, after the date (docs/calendar.md §3.4).
    One event per line: the events are stacked under each other

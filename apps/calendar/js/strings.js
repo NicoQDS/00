@@ -62,7 +62,12 @@ addStrings({
     // What screen readers say for the 🏖 counter in the top bar. {year} and {n}
     // are replaced by the year and the number of vacation days.
     'cal.vacationDays': 'Giorni di vacanza nel {year}: {n}',
-    'cal.noPlace': 'nessuno',          // the choice that clears a day's place
+    'cal.noPlace': 'nessuno',          // the choice that clears a day's place (and home / office)
+    // Home / office (day sheet, and screen readers on the rows)
+    'cal.work': 'Dove lavoro',
+    'cal.workHome': 'Da casa',
+    'cal.workOffice': 'In ufficio',
+    'cal.workNoPerson': 'Il tuo account non è collegato a Nico o Cri.',
     // Events (day sheet and event form)
     'cal.events': 'Eventi',
     'cal.addEvent': 'Aggiungi evento',
@@ -135,6 +140,10 @@ addStrings({
     'cal.nightPlace': 'Where we sleep',
     'cal.vacationDays': 'Holiday days in {year}: {n}',
     'cal.noPlace': 'none',
+    'cal.work': 'Where I work',
+    'cal.workHome': 'From home',
+    'cal.workOffice': 'At the office',
+    'cal.workNoPerson': 'Your account is not linked to Nico or Cri.',
     'cal.events': 'Events',
     'cal.addEvent': 'Add event',
     'cal.newEvent': 'New event',

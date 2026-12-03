@@ -122,11 +122,14 @@ const PAGE_SIZE = 1000;
  * It asks for rows 0–999, then 1000–1999, … (".range(from, to)"), sorted by
  * "key" so no row is skipped or read twice, until a page comes back
  * incomplete (= that was the last one).
+ * "key" may be several columns ("date, person") when one alone isn't unique.
  */
 async function loadAll(table, columns, key) {
   const rows = [];
   for (let from = 0; ; from += PAGE_SIZE) {
-    const page = check(await client.from(table).select(columns).order(key).range(from, from + PAGE_SIZE - 1));
+    let query = client.from(table).select(columns);
+    for (const column of key.split(',')) query = query.order(column.trim());
+    const page = check(await query.range(from, from + PAGE_SIZE - 1));
     rows.push(...page);
     if (page.length < PAGE_SIZE) return rows;
   }
@@ -134,16 +137,18 @@ async function loadAll(table, columns, key) {
 
 /*
  * loadBackupData() — all the calendar's data, for a backup file:
- * { places, days, events }, with exactly the columns the restore function
+ * { places, days, events, work }, with exactly the columns the restore function
  * (cal_restore_backup in supabase/calendar.sql) expects.
  */
 export async function loadBackupData() {
-  const [places, days, events] = await Promise.all([
+  const [places, days, events, work] = await Promise.all([
     loadAll('cal_places', 'id, name, color, is_vacation, sort', 'id'),
     loadAll('cal_days', 'date, place_id, updated_by, updated_at', 'date'),
     loadAll('cal_events', 'id, date, end_date, yearly, time, emoji, title, owner, maybe, created_by, updated_at', 'id'),
+    // (the key is two columns, so it's sorted by both: "date, person")
+    loadAll('cal_work', 'date, person, mode, updated_at', 'date, person'),
   ]);
-  return { places, days, events };
+  return { places, days, events, work };
 }
 
 /*
@@ -193,6 +198,55 @@ export async function saveDayPlace(date, placeId) {
     return;
   }
   check(await client.from('cal_days').delete().eq('date', date));
+}
+
+// ===========================================================================
+// WORKING FROM HOME / AT THE OFFICE (cal_work, docs/calendar.md §3.9)
+// ===========================================================================
+
+/*
+ * loadMyPerson() — who is logged in, as the calendar knows them: 'nico' or
+ * 'cri' (from their name in the members table, see supabase/00-core.sql;
+ * the security rules only return your OWN row there). null when the name is
+ * neither (then you can't set a home / office status).
+ * Called once when the calendar opens.
+ */
+export async function loadMyPerson() {
+  const { name } = check(await client.from('members').select('name').single());
+  const person = name.trim().toLowerCase();
+  return person === 'nico' || person === 'cri' ? person : null;
+}
+
+/*
+ * loadWork(from, to) — every home / office status from "from" to "to"
+ * (both "YYYY-MM-DD", both included). Days (and people) without a status
+ * have no row, so they're simply missing from the answer.
+ * Returns a list like:
+ *   [{ date: '2026-12-05', person: 'nico', mode: 'home' }, …]
+ */
+export async function loadWork(from, to) {
+  return check(
+    await client
+      .from('cal_work')
+      .select('date, person, mode')
+      .gte('date', from)
+      .lte('date', to),
+  );
+}
+
+/*
+ * saveWork(date, person, mode) — sets where that person works that day.
+ *   mode = 'home' or 'office' → saved ("upsert": change the row if it exists,
+ *          otherwise add it; a row is one day + one person);
+ *   mode = null               → no status: the row is deleted.
+ * Called when you tap a choice in the day sheet.
+ */
+export async function saveWork(date, person, mode) {
+  if (mode !== null) {
+    check(await client.from('cal_work').upsert({ date, person, mode }, { onConflict: 'date,person' }));
+    return;
+  }
+  check(await client.from('cal_work').delete().eq('date', date).eq('person', person));
 }
 
 // ===========================================================================

@@ -17,7 +17,7 @@
  * THE FILE
  *   Plain text in JSON format (the way JavaScript writes data as text):
  *     { "app": "calendar", "format": 1, "created_at": "2026-12-01T10:00:00Z",
- *       "places": [...], "days": [...], "events": [...] }
+ *       "places": [...], "days": [...], "events": [...], "work": [...] }
  *   "format" is a version number: if the shape of the file ever changes, it
  *   goes up, and the restore function in the database learns the new one.
  *

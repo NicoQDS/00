@@ -52,7 +52,9 @@ import { lang, t, applyTranslations, formatDate } from '../../../core/js/i18n.js
 import { showView, renderMenu, el, withRetry, showToast, updateOnlineButtons } from '../../../core/js/ui.js';
 import { APPS } from '../../../core/js/apps.js';
 import { today, addDays, isWeekend, weekday, parts, sameDayInYear, makeDate, daysBetween } from '../../../core/js/dates.js';
-import { loadPlaces, loadDays, saveDayPlace, loadEvents, loadYearlyEvents, saveEvent } from './db.js';
+import {
+  loadPlaces, loadDays, saveDayPlace, loadEvents, loadYearlyEvents, saveEvent, loadMyPerson, loadWork, saveWork,
+} from './db.js';
 import { openEventForm } from './event-form.js';
 import { initSearch } from './search.js';
 import { initSettings } from './settings.js';
@@ -89,6 +91,8 @@ const daySheet = document.getElementById('day-sheet');
 const daySheetTitle = document.getElementById('day-sheet-title');
 const placePicker = document.getElementById('place-picker');
 const placeSection = document.getElementById('place-section');
+const workPicker = document.getElementById('work-picker');
+const workSection = document.getElementById('work-section');
 const eventsSection = document.getElementById('events-section');
 const sheetEvents = document.getElementById('sheet-events');
 const addEventButton = document.getElementById('btn-add-event');
@@ -135,6 +139,14 @@ const days = new Map();
 // events (yearly: true), which show up on the same day of every year.
 const events = new Map();
 
+// Where Nico and Cri work, by day and person: '2026-12-05|nico' → 'home'
+// (or 'office'). Like "days": a missing entry = nothing set (§3.9).
+const work = new Map();
+
+// Who is logged in: 'nico', 'cri', or null (a name the calendar doesn't
+// know: then the home / office picker can't be used). Set by start().
+let me = null;
+
 /*
  * setPlaces(list) — keeps the places just loaded from the database.
  * Called at the start and on every refresh.
@@ -159,6 +171,20 @@ function setDays(from, to, rows) {
   for (const row of rows) days.set(row.date, row);
   for (let date = from; date <= to; date = addDays(date, 1)) drawPlace(date);
   updateVacationCounter();
+}
+
+/*
+ * setWork(from, to, rows) — like setDays(), for the home / office statuses:
+ * forgets what it knew about "from"–"to", keeps the rows just loaded, and
+ * redraws the icons of those days.
+ */
+function setWork(from, to, rows) {
+  for (const key of work.keys()) {
+    const date = key.slice(0, 10); // '2026-12-05|nico' → '2026-12-05'
+    if (date >= from && date <= to) work.delete(key);
+  }
+  for (const row of rows) work.set(`${row.date}|${row.person}`, row.mode);
+  for (let date = from; date <= to; date = addDays(date, 1)) drawWork(date);
 }
 
 /*
@@ -202,10 +228,11 @@ function updateVacationCounter() {
  * the badges appear a moment later).
  */
 function fetchDays(from, to) {
-  withRetry(() => Promise.all([loadDays(from, to), loadEvents(from, to)]))
-    .then(([dayRows, eventRows]) => {
+  withRetry(() => Promise.all([loadDays(from, to), loadEvents(from, to), loadWork(from, to)]))
+    .then(([dayRows, eventRows, workRows]) => {
       setDays(from, to, dayRows);
       setEvents(from, to, eventRows);
+      setWork(from, to, workRows);
     })
     .catch(() => showToast(t('errGeneric'), { danger: true }));
 }
@@ -347,6 +374,39 @@ function drawPlace(date) {
   slot.replaceChildren(...(place ? [placeBadge(place)] : []));
 }
 
+/*
+ * workIcon(person, mode) — the home (pushpin) or office (location pin) icon, in that
+ * person's colour (green = Nico, light blue = Cri, calendar.css).
+ */
+function workIcon(person, mode) {
+  return el('i', {
+    className: `bi ${mode === 'home' ? 'bi-pin-angle-fill' : 'bi-geo-alt-fill'} work-${person}`,
+    'aria-hidden': 'true',
+  });
+}
+
+/*
+ * drawWork(date) — puts the home / office icons on a day's row (at its right
+ * end), if that row is on the page: Nico's first, then Cri's, each only if
+ * set. Screen readers get it in words ("Nico: Da casa").
+ * Called after loading and after you choose in the day sheet.
+ */
+function drawWork(date) {
+  const slot = rowList.querySelector(`[data-date="${date}"] .work-slot`);
+  if (!slot) return;
+  slot.replaceChildren(...['nico', 'cri'].flatMap((person) => {
+    const mode = work.get(`${date}|${person}`);
+    if (!mode) return [];
+    return [
+      workIcon(person, mode),
+      el('span', {
+        className: 'visually-hidden',
+        textContent: `${t(OWNER_NAME[person])}: ${t(mode === 'home' ? 'cal.workHome' : 'cal.workOffice')}`,
+      }),
+    ];
+  }));
+}
+
 // The owner's name, read aloud by screen readers before each event (on
 // screen the owner is shown by the text colour).
 const OWNER_NAME = { nico: 'cal.ownerNico', cri: 'cal.ownerCri', both: 'cal.ownerBoth' };
@@ -449,7 +509,8 @@ function dayRow(date) {
     // One line, from left to right: the empty "slot" where drawPlace() puts
     // the night place badge (first, so the badges line up in a column), the
     // date (in a fixed-width box, "day-date" in calendar.css, so the events
-    // after it line up too), the events, then the holiday's name (if any).
+    // after it line up too), the events, the holiday's name (if any), then
+    // the home / office icons (drawWork()).
     // "day-line" (calendar.css) keeps it all on one line, shortening a
     // holiday name that doesn't fit with "…".
     el('div', { className: 'day-line' }, [
@@ -475,6 +536,9 @@ function dayRow(date) {
       ...(holiday
         ? [el('span', { className: 'holiday-name small text-body-secondary', textContent: holiday })]
         : []),
+      // Last, at the right end: where Nico and Cri work (filled in by
+      // drawWork()). Tapping there opens the home / office picker.
+      el('span', { className: 'work-slot' }),
     ]),
   ]);
 }
@@ -538,6 +602,7 @@ function addDaysToList(from, to, side) {
       rowList.append(dayRow(date));
       drawPlace(date);
       drawEvents(date);
+      drawWork(date);
     }
   } else {
     // If the list started mid-month, its top row is that extra month row
@@ -551,6 +616,7 @@ function addDaysToList(from, to, side) {
       if (isNewYear(date)) rowList.prepend(yearRow(date));
       drawPlace(date);
       drawEvents(date);
+      drawWork(date);
     }
     // The new first day is mid-month too: give it its month row on top.
     if (!isFirst(from)) rowList.prepend(monthRow(from));
@@ -697,30 +763,35 @@ function listenForPull() {
 // The day whose sheet is open (a day string), or null when it's closed.
 let openDate = null;
 
-// True while a place is being saved, so a second tap can't save twice.
+// True while a place (or home / office) is being saved, so a second tap
+// can't save twice.
 let saving = false;
 
 /*
- * openDaySheet(date, withPlaces) — shows the day sheet for that day, with
- * its date (and holiday) as the title, and ONE of two things:
- *   withPlaces true  → the places to choose from (you tapped the place
+ * openDaySheet(date, section) — shows the day sheet for that day, with
+ * its date (and holiday) as the title, and ONE of three things:
+ *   section 'places' → the places to choose from (you tapped the place
  *                      badge's spot on the row);
- *   withPlaces false → the day's events and "+ Add event" (you tapped
+ *   section 'work'   → home / office / none, for you (you tapped the right
+ *                      end of the row);
+ *   section 'events' → the day's events and "+ Add event" (you tapped
  *                      anywhere else on the row).
  * The sheet is a Bootstrap "offcanvas" (offcanvas-bottom = it slides up from
  * the bottom; written in apps/calendar/index.html). Bootstrap does the
  * sliding, the dark background, and closing with ✕ or a tap outside it.
  * Called when you tap a day row.
  */
-function openDaySheet(date, withPlaces) {
+function openDaySheet(date, section) {
   openDate = date;
-  placeSection.hidden = !withPlaces;
-  eventsSection.hidden = withPlaces;
+  placeSection.hidden = section !== 'places';
+  workSection.hidden = section !== 'work';
+  eventsSection.hidden = section !== 'events';
   const holiday = holidayName(date);
   daySheetTitle.textContent =
     formatDate(date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
     + (holiday ? ` · ${holiday}` : '');
   drawPlacePicker();
+  drawWorkPicker();
   drawSheetEvents();
   window.bootstrap.Offcanvas.getOrCreateInstance(daySheet).show();
 }
@@ -806,51 +877,81 @@ function openEditEvent(id) {
 }
 
 /*
- * drawPlacePicker() — (re)draws the list of places in the open day sheet:
- * one button per place (with its coloured badge), then "nessuno" to clear
- * it. The day's current place is marked with ✓ and aria-pressed="true"
- * (which tells screen readers "this one is selected").
+ * drawChoices(picker, choices, current, onPick) — (re)draws a list of
+ * choices in the open day sheet (the places, or home / office): one button
+ * per choice ({ id, label }), calling onPick(id) when tapped. The current
+ * choice is marked with ✓ and aria-pressed="true" (which tells screen
+ * readers "this one is selected").
  * The buttons have data-needs-online, so they're disabled while offline
  * (updateOnlineButtons() in core/js/ui.js), and they're also disabled while
  * a choice is being saved.
- * Called when the sheet opens, after a choice is saved, and after a refresh.
  */
-function drawPlacePicker() {
-  const current = days.get(openDate)?.place_id ?? null;
-  const choices = [...placeList.map((place) => ({ id: place.id, label: placeBadge(place) })),
-    { id: null, label: el('span', { textContent: t('cal.noPlace') }) }];
+function drawChoices(picker, choices, current, onPick) {
   // Which button has the keyboard focus now (-1 = none). Redrawing throws the
   // old buttons away, and the focus would fall back to the page itself, where
   // Escape no longer reaches the sheet (it wouldn't close). See the end.
-  const focused = [...placePicker.children].indexOf(document.activeElement);
+  const focused = [...picker.children].indexOf(document.activeElement);
 
-  placePicker.replaceChildren(...choices.map(({ id, label }) => el('button', {
+  picker.replaceChildren(...choices.map(({ id, label }) => el('button', {
     type: 'button',
     className: 'list-group-item list-group-item-action d-flex align-items-center gap-2 py-3',
     'aria-pressed': String(id === current),
     'data-needs-online': '',
-    onclick: () => choosePlace(id),
+    onclick: () => onPick(id),
   }, [
     label,
     ...(id === current ? [el('i', { className: 'bi bi-check-lg ms-auto', 'aria-hidden': 'true' })] : []),
   ])));
 
   updateOnlineButtons();
-  if (saving) for (const button of placePicker.querySelectorAll('button')) button.disabled = true;
+  if (saving) for (const button of picker.querySelectorAll('button')) button.disabled = true;
 
   // Give the focus back: to the same button, or, if that one is disabled
   // (a disabled button can't hold the focus), to the sheet itself.
   // The sheet stays the "keyboard home" while saving, so after saving we
   // also go back to the button that was tapped (lastPicked).
   if (focused >= 0 || (document.activeElement === daySheet && lastPicked >= 0)) {
-    const button = placePicker.children[focused >= 0 ? focused : lastPicked];
+    const button = picker.children[focused >= 0 ? focused : lastPicked];
     if (button && !button.disabled) button.focus();
     else daySheet.focus();
     lastPicked = focused >= 0 ? focused : -1;
   }
 }
 
-// The place button whose focus was moved to the sheet while saving (-1 = none).
+/*
+ * drawPlacePicker() — the places in the open day sheet: one button per
+ * place (with its coloured badge), then "nessuno" to clear it.
+ * Called when the sheet opens, after a choice is saved, and after a refresh.
+ */
+function drawPlacePicker() {
+  const current = days.get(openDate)?.place_id ?? null;
+  const choices = [...placeList.map((place) => ({ id: place.id, label: placeBadge(place) })),
+    { id: null, label: el('span', { textContent: t('cal.noPlace') }) }];
+  drawChoices(placePicker, choices, current, choosePlace);
+}
+
+/*
+ * drawWorkPicker() — home / office / "nessuno" in the open day sheet, for
+ * the person logged in (their icons in their colour). If the calendar
+ * doesn't know who you are (me is null), a short note instead.
+ * Called when the sheet opens, after a choice is saved, and after a refresh.
+ */
+function drawWorkPicker() {
+  if (!me) {
+    workPicker.replaceChildren(el('div', { className: 'text-body-secondary small', textContent: t('cal.workNoPerson') }));
+    return;
+  }
+  const label = (mode, key) => el('span', { className: 'd-flex align-items-center gap-2' },
+    [workIcon(me, mode), t(key)]);
+  const choices = [
+    { id: 'home', label: label('home', 'cal.workHome') },
+    { id: 'office', label: label('office', 'cal.workOffice') },
+    { id: null, label: el('span', { textContent: t('cal.noPlace') }) },
+  ];
+  drawChoices(workPicker, choices, work.get(`${openDate}|${me}`) ?? null, chooseWork);
+}
+
+// The button whose focus was moved to the sheet while saving (-1 = none).
 let lastPicked = -1;
 
 /*
@@ -898,6 +999,37 @@ async function choosePlace(placeId) {
 }
 
 /*
+ * chooseWork(mode) — like choosePlace(), for home / office: saves your
+ * choice for the open day ('home', 'office', or null for "nessuno"), then
+ * shows it on the row and closes the sheet. If it fails: a red message, and
+ * the sheet stays open so you can tap again.
+ * Called by the home / office buttons of the day sheet.
+ */
+async function chooseWork(mode) {
+  if (saving) return; // a choice is still being saved: ignore the tap
+  const date = openDate;
+  const key = `${date}|${me}`;
+  // Already chosen: nothing to save, just close the sheet.
+  if ((work.get(key) ?? null) === mode) return closeDaySheet();
+
+  saving = true;
+  drawWorkPicker();
+  try {
+    await saveWork(date, me, mode);
+    // Remember it exactly as the database now has it (none = no row).
+    if (mode === null) work.delete(key);
+    else work.set(key, mode);
+    drawWork(date);
+    if (openDate === date) closeDaySheet();
+  } catch (error) {
+    showToast(t(isNetworkError(error) ? 'errOffline' : 'errGeneric'), { danger: true });
+  } finally {
+    saving = false;
+    if (openDate === date) drawWorkPicker();
+  }
+}
+
+/*
  * listenToTaps() — opens a day's sheet when you tap its row (or press Enter
  * or Space on it with a keyboard), and the event form when you tap an
  * event.
@@ -917,23 +1049,31 @@ function listenToTaps() {
       return;
     }
     // A tap on the place badge's spot opens the sheet with ONLY the places
-    // to choose from; anywhere else on the row, only the day's events.
-    // The spot is everything left of the date (the badge, the margin before
-    // it and the space after it, the whole height of the row), so it's easy
-    // to hit with a finger even on days without a badge.
+    // to choose from; on the home / office spot, only home / office;
+    // anywhere else on the row, only the day's events.
+    // The place spot is everything left of the date (the badge, the margin
+    // before it and the space after it, the whole height of the row), and
+    // the home / office spot everything from its icons to the right edge, so
+    // both are easy to hit with a finger even on days with nothing set.
     const row = event.target.closest('[data-date]');
     if (!row) return;
     const dateLeft = row.querySelector('.day-date').getBoundingClientRect().left;
-    openDaySheet(row.dataset.date, event.clientX < dateLeft);
+    const workLeft = row.querySelector('.work-slot').getBoundingClientRect().left;
+    let section = 'events';
+    if (event.clientX < dateLeft) section = 'places';
+    else if (event.clientX >= workLeft) section = 'work';
+    openDaySheet(row.dataset.date, section);
   });
   rowList.addEventListener('keydown', (event) => {
     // Enter / Space on an event button already "clicks" it (handled above).
     if (event.target.closest('.event-chip')) return;
-    // With a keyboard: Enter = the day's events, P = the places.
+    // With a keyboard: Enter = the day's events, P = the places,
+    // W = home / office ("work").
     const row = event.target.closest('[data-date]');
-    if (row && (event.key === 'Enter' || event.key === ' ' || event.key === 'p')) {
+    const section = { Enter: 'events', ' ': 'events', p: 'places', w: 'work' }[event.key];
+    if (row && section) {
       event.preventDefault(); // stop Space from scrolling the page
-      openDaySheet(row.dataset.date, event.key === 'p');
+      openDaySheet(row.dataset.date, section);
     }
   });
   // "+ Add event" in the day sheet.
@@ -1112,14 +1252,17 @@ async function saveMove(event, dates) {
 async function refresh() {
   const [from, to] = loadRange();
   try {
-    const [placeRows, dayRows, eventRows, yearlyRows] = await withRetry(() =>
-      Promise.all([loadPlaces(), loadDays(from, to), loadEvents(from, to), loadYearlyEvents()]));
+    const [placeRows, dayRows, eventRows, yearlyRows, workRows] = await withRetry(() =>
+      Promise.all([loadPlaces(), loadDays(from, to), loadEvents(from, to), loadYearlyEvents(),
+        loadWork(from, to)]));
     setPlaces(placeRows);
     setDays(from, to, dayRows);
     setEvents(from, to, eventRows);
     setYearlyEvents(yearlyRows);
+    setWork(from, to, workRows);
     if (openDate && !saving) {
       drawPlacePicker();
+      drawWorkPicker();
       drawSheetEvents();
     }
   } catch {
@@ -1288,14 +1431,18 @@ async function start() {
   const [loadFrom, loadTo] = loadRange();
   let dayRows = [];
   let eventRows = [];
+  let workRows = [];
   try {
-    // (the yearly events, all of them, come with the normal ones)
-    const [placeRows, loadedDays, loadedEvents, yearlyRows] = await withRetry(() =>
+    // (the yearly events, all of them, come with the normal ones; and who
+    // is logged in, for the home / office picker)
+    const [placeRows, loadedDays, loadedEvents, yearlyRows, loadedWork, myPerson] = await withRetry(() =>
       Promise.all([loadPlaces(), loadDays(loadFrom, loadTo), loadEvents(loadFrom, loadTo),
-        loadYearlyEvents()]));
+        loadYearlyEvents(), loadWork(loadFrom, loadTo), loadMyPerson()]));
     setPlaces(placeRows);
     dayRows = loadedDays;
     eventRows = [...loadedEvents, ...yearlyRows];
+    workRows = loadedWork;
+    me = myPerson;
   } catch {
     // Not a connection problem (e.g. the database refused): show the days
     // anyway, without places, and say something went wrong.
@@ -1306,6 +1453,7 @@ async function start() {
   dayList.append(topSentinel, rowList, bottomSentinel);
   for (const row of dayRows) days.set(row.date, row);
   for (const event of eventRows) events.set(event.id, event);
+  for (const row of workRows) work.set(`${row.date}|${row.person}`, row.mode);
   addDaysToList(firstDrawn, lastDrawn, 'end');
 
   updateVacationCounter();

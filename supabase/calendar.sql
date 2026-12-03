@@ -7,6 +7,7 @@
 --     1. cal_places   — the list of night places (ca, bo, afk, ...)
 --     2. cal_days     — per-day info: where we sleep that night
 --     3. cal_events   — the events (one-day, several days, or yearly)
+--        cal_work     — per day and person: working from home or at the office
 --     4. automatic "last changed" stamps on days and events
 --     5. table rights + security rules (RLS): only people with calendar access
 --     6. cal_restore_backup() — puts back a backup file in one safe step
@@ -175,6 +176,32 @@ alter table public.cal_events add constraint cal_events_title_check
 
 
 -- -----------------------------------------------------------------------------
+-- 3b. TABLE: cal_work — working from home or at the office
+-- -----------------------------------------------------------------------------
+-- docs/calendar.md §3.9. One row per day PER PERSON, but only when that person
+-- set where they work that day. "None" deletes the row (like cal_days).
+create table if not exists public.cal_work (
+  -- The day, e.g. 2026-03-14.
+  date        date not null,
+
+  -- Whose status it is: 'nico' or 'cri'. Decides the colour of the icon.
+  person      text not null check (person in ('nico', 'cri')),
+
+  -- 'home' = working from home, 'office' = at the office.
+  mode        text not null check (mode in ('home', 'office')),
+
+  -- When it last changed (filled in automatically, part 4).
+  updated_at  timestamptz not null default now(),
+
+  -- At most one status per person per day.
+  primary key (date, person)
+);
+
+comment on table public.cal_work is
+  'Per day and person: working from home or at the office (docs/calendar.md §3.9).';
+
+
+-- -----------------------------------------------------------------------------
 -- 4. AUTOMATIC "LAST CHANGED" STAMPS (triggers)
 -- -----------------------------------------------------------------------------
 -- A "trigger" is a small function the database runs by itself every time a row
@@ -220,6 +247,12 @@ create trigger cal_days_stamp
   before update on public.cal_days
   for each row execute function public.cal_days_stamp();
 
+-- cal_work only needs "when": the same function as for events does exactly that.
+drop trigger if exists cal_work_stamp on public.cal_work;
+create trigger cal_work_stamp
+  before update on public.cal_work
+  for each row execute function public.cal_events_stamp();
+
 
 -- -----------------------------------------------------------------------------
 -- 5. TABLE RIGHTS + SECURITY RULES (RLS)
@@ -230,16 +263,17 @@ create trigger cal_days_stamp
 --   b) RLS:   ...but only if has_app('calendar') is true for them, i.e. they have
 --      a row (their id, 'calendar') in app_access. Anyone else sees no rows and
 --      can't change anything, even when calling Supabase directly.
-revoke all on table public.cal_places, public.cal_days, public.cal_events
+revoke all on table public.cal_places, public.cal_days, public.cal_events, public.cal_work
   from anon, authenticated;
 grant select, insert, update, delete
-  on table public.cal_places, public.cal_days, public.cal_events
+  on table public.cal_places, public.cal_days, public.cal_events, public.cal_work
   to authenticated;
 
--- Turn RLS on for the three tables.
+-- Turn RLS on for the four tables.
 alter table public.cal_places enable row level security;
 alter table public.cal_days   enable row level security;
 alter table public.cal_events enable row level security;
+alter table public.cal_work   enable row level security;
 
 -- One rule per table, for ALL actions (read, add, change, delete):
 --   "using"      decides which existing rows you can see / change / delete;
@@ -271,6 +305,14 @@ create policy "cal_events: calendar users"
   using      ((select public.has_app('calendar')))
   with check ((select public.has_app('calendar')));
 
+drop policy if exists "cal_work: calendar users" on public.cal_work;
+create policy "cal_work: calendar users"
+  on public.cal_work
+  for all
+  to authenticated
+  using      ((select public.has_app('calendar')))
+  with check ((select public.has_app('calendar')));
+
 
 -- -----------------------------------------------------------------------------
 -- 6. FUNCTION: cal_restore_backup(payload) — restore a backup file
@@ -297,8 +339,10 @@ create policy "cal_events: calendar users"
 --     "events": [ { "id", "date", "end_date", "yearly", "time", "emoji", "title",
 --                   "owner", "maybe", "created_by", "updated_at" }, ... ]
 --   }
+--     "work":   [ { "date", "person", "mode", "updated_at" }, ... ]
 --   "maybe" may be missing (backups made before it existed): it then counts as
---   false, so old backup files can still be restored.
+--   false, so old backup files can still be restored. "work" may be missing
+--   too (same reason): then no home / office status is restored.
 --   The app's "Download backup" must write exactly this shape. If the format
 --   ever changes, increase "format" and teach this function the new version.
 --
@@ -334,6 +378,7 @@ begin
   --    "where true" = every row (written out on purpose: Supabase can refuse a
   --    delete without any "where", as a safety net against accidents).
   delete from public.cal_events where true;
+  delete from public.cal_work   where true;
   delete from public.cal_days   where true;
   delete from public.cal_places where true;
 
@@ -372,6 +417,11 @@ begin
        as e(id bigint, date date, end_date date, yearly boolean, time time,
             emoji text, title text, owner text, maybe boolean, created_by uuid,
             updated_at timestamptz);
+
+  insert into public.cal_work (date, person, mode, updated_at)
+  select w.date, w.person, w.mode, coalesce(w.updated_at, now())
+  from jsonb_to_recordset(coalesce(payload->'work', '[]'::jsonb))
+       as w(date date, person text, mode text, updated_at timestamptz);
 
   -- 5. Reset the automatic id counters. The restored rows used their old ids, so
   --    the counter must continue AFTER the biggest one; otherwise the next new
