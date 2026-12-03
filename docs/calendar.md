@@ -34,7 +34,7 @@ The Excel file is only a reference for how the calendar works. **No data will be
 - A vertical, scrolling list with **one row per day**, like the spreadsheet.
 - It **opens on the current week**: this week's **Monday** is the first row. **All the text of today's row is magenta**.
 - **Weeks start on Monday.**
-- **Weekends** and **holidays** have their own highlight. Weekends are green with white text; holidays are light green with dark green text.
+- **Weekends** and **holidays** have their own highlight. Weekends are turquoise with white text; holidays are light yellow with dark green text.
 - Each row shows, on one line, **at the start** the night place (as a small coloured badge), then the date (only day, always 2 digits, and weekday, e.g. `05 lun` / `05 Mon`: month and year are in the month row; on days before today all the row's text is **paler**, same colours), the day's events (grey text, white on weekend rows, personal ones with an **N / C badge**, e.g. `🍽️ · Cena · 20:30`: emoji, title and time separated by middle dots; one event per line), the holiday name (e.g. `Sant'Ambrogio`), and **at the right end** the home / office icons (§3.9).
 - Before the **1st of each month** there is a **month row**: blue background, only the month and year in white capitals (e.g. `DIC-2026`). Before January's month row there is also a **year row**: **magenta**, with just the year (e.g. `2027`); it scrolls away normally. While scrolling, the current month's row **stays stuck at the top** of the list, just below the top bar, until the next month's row replaces it.
 - More days load when you scroll **down** (future, across years).
@@ -76,7 +76,7 @@ The Excel file is only a reference for how the calendar works. **No data will be
   - **emoji** (**required**, exactly **one** emoji such as 🚁 🍽️ 💻 🎂, typed with the phone's emoji keyboard or pasted into a small field on the same line as the title; anything else — text, two emoji — is refused with a red message)
   - **title** (optional, free text, max 200 characters; without a title the event shows just its emoji)
   - **owner** (required): `Nico`, `Cri` or `Both`; a new event starts as **Both**
-  - **maybe** (optional switch, off by default): the event is not sure to happen. Its text is shown in **dark red** (`#7F0000`, the most readable red on all row colours), on every kind of row (weekend, holiday, today too); the N / C badge keeps its colours. Screen readers hear "maybe" after the owner's name.
+  - **maybe** (optional switch, off by default): the event is not sure to happen. Its text is shown in **red** (`rgb(255, 0, 0)`), on every kind of row (weekend, holiday, today too); the N / C badge keeps its colours. Screen readers hear "maybe" after the owner's name.
 - **Owner badge:** the event's **text** (same size as the date) is **grey like the date** for everyone. A personal event ends with a small badge: **N** on green (same as the BO place) for Nico, **C** on light blue (same as CA) for Cri; shared events have none (exact values in §6.3). Screen readers hear the owner's name before each event.
 - A day can have any number of events, one per line. Events lasting several days come first (top line); then events with a time, sorted by time; events without a time follow in creation order.
 - Events can be added, edited and deleted. Deleting asks for confirmation inside the app (no browser `confirm()`).
@@ -112,7 +112,7 @@ Two ways, both available:
 - Computed in the browser; nothing is stored in the database.
 - **Italian national holidays:** 1 Jan Capodanno · 6 Jan Epifania · Pasqua (Easter Sunday, computed) · Lunedì dell'Angelo (Easter Monday, computed) · 25 Apr Liberazione · 1 May Festa del Lavoro · 2 Jun Festa della Repubblica · 15 Aug Ferragosto · 1 Nov Ognissanti · 8 Dec Immacolata · 25 Dec Natale · 26 Dec Santo Stefano
 - **Local holiday:** 7 Dec Sant'Ambrogio (patron saint of Milan).
-- The holiday name is shown on the day row (in the selected language), and the row is highlighted light green.
+- The holiday name is shown on the day row (in the selected language), and the row is highlighted light yellow.
 - The list lives in `apps/calendar/js/holidays.js`, with a comment showing how to add or remove one.
 
 ### 3.6 Search
@@ -255,9 +255,9 @@ Defined, like every 00 colour, in the single colour block at the top of **`core/
 | `--color-nico` | Nico's "N" badge | `#2EC07A` green (same as BO) |
 | `--color-cri` | Cri's "C" badge | `#7FD3F7` light blue (same as CA) |
 | `--color-both` | All event text | the same grey as the dates (Bootstrap's `--bs-secondary-color`) |
-| `--color-holiday` | Holiday rows | `#A8D5B5` light green |
+| `--color-holiday` | Holiday rows | `#FFE61A66` light yellow (yellow at 40%) |
 | `--color-holiday-text` | All the text of holiday rows | `#173D2B` dark green |
-| `--color-weekend` | Weekend rows | `#05723EC9` green, slightly see-through |
+| `--color-weekend` | Weekend rows | `rgba(20, 182, 209, 0.69)` turquoise, slightly see-through |
 | `--color-weekend-text` | All the text of weekend rows | `#FFFFFF` white |
 | `--color-today` | All the text of today's row | `#FF00FF` magenta |
 | `--color-month-start` | Month row (`DIC-2026`) before each 1st | `#3D8BFD` blue |

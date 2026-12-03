@@ -61,13 +61,13 @@ html {
   border-radius: 0 !important;                   /* square rows, edge to edge */
 }
 
-/* WEEKEND rows: light grey background. */
+/* WEEKEND rows: turquoise background (--color-weekend). */
 .day-row.is-weekend {
   background-color: var(--color-weekend);
 }
 
 /* WEEKEND rows: ALL the text (date, events, holiday name) is white, so it
-   reads well on the green background. Not on holidays (they have their own
+   stands out on the turquoise background. Not on holidays (they have their own
    dark green text) nor on today's row (that stays magenta).
    The events and the date have Bootstrap's grey (which
    uses !important), so those are listed too, with !important. */
@@ -77,8 +77,8 @@ html {
   color: var(--color-weekend-text) !important;
 }
 
-/* HOLIDAY rows: light green. Written after the weekend rule, so a holiday
-   on a Sunday is light green too. */
+/* HOLIDAY rows: light yellow. Written after the weekend rule, so a holiday
+   on a Sunday is light yellow too. */
 .day-row.is-holiday {
   background-color: var(--color-holiday);
 }
@@ -372,7 +372,7 @@ html {
    chip), so it beats the weekend / holiday / today colours the chip would
    otherwise inherit, and the N / C badge keeps its own colours. */
 .event-chip.is-maybe .event-text {
-  color: #7F0000;                /* very dark red: the most readable red on every row colour */
+  color: rgb(255, 0, 0);
 }
 
 /* PAST SWITCH (clock button in the top bar, togglePast() in app.js): while
