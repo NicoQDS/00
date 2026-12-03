@@ -179,7 +179,8 @@ html {
    holiday name have their own grey (Bootstrap's "text-body-secondary", which uses
    !important = "this wins over normal rules"), so it needs !important too. */
 .day-row.is-today,
-.day-row.is-today .text-body-secondary {
+.day-row.is-today .text-body-secondary,
+.day-row.is-today .event-chip {   /* the events have their own grey: listed too */
   color: var(--color-today) !important;
 }
 
