@@ -257,6 +257,7 @@ Defined, like every 00 colour, in the single colour block at the top of **`core/
 | `--color-both` | All event text | the same grey as the dates (Bootstrap's `--bs-secondary-color`) |
 | `--color-holiday` | Holiday rows | `#FFE61A66` light yellow (yellow at 40%) |
 | `--color-holiday-text` | All the text of holiday rows | `#173D2B` dark green |
+| `--color-header` | The calendar's top bar | `#268EBB` blue |
 | `--color-weekend` | Weekend rows | `rgb(127, 211, 247)` light blue (same as the CA place) |
 | `--color-today` | All the text of today's row | `#FF00FF` magenta |
 | `--color-month-start` | Month row (`DIC-2026`) before each 1st | `#3D8BFD` blue |

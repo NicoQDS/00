@@ -38,6 +38,27 @@ html {
 }
 #cal-header {
   zoom: 1.0526;
+  background-color: var(--color-header);  /* the top bar's blue (core/css/base.css) */
+  /* Everything in the bar is white: the text (year, 🏖 counter)… */
+  color: #fff;
+  --bs-navbar-brand-color: #fff;          /* …the year (Bootstrap's "navbar-brand")… */
+  --bs-navbar-brand-hover-color: #fff;
+}
+/* …and the buttons (☰, search, settings, past, "oggi"): white icons and
+   text, a white border on "oggi", and a see-through white background under
+   the finger / pointer. "#cal-header .btn" beats Bootstrap's own button
+   colours (btn-outline-primary on "oggi"). */
+#cal-header .btn {
+  --bs-btn-color: #fff;
+  --bs-btn-border-color: #fff;
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: rgba(255, 255, 255, 0.15);
+  --bs-btn-hover-border-color: #fff;
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: rgba(255, 255, 255, 0.25);
+  --bs-btn-active-border-color: #fff;
+  --bs-btn-disabled-color: #fff;
+  --bs-btn-disabled-border-color: #fff;
 }
 
 /* Stop the browser from moving the page by itself when app.js adds earlier
@@ -370,11 +391,11 @@ html {
 }
 
 /* PAST SWITCH (clock button in the top bar, togglePast() in app.js): while
-   it's on, the button is blue on a light blue background, so you can see
+   it's on, the button has a see-through white background, so you can see
    the past is switched on. */
 #btn-past.active {
-  color: var(--bs-primary);
-  background-color: var(--bs-primary-bg-subtle);
+  color: #fff;
+  background-color: rgba(255, 255, 255, 0.3);
 }
 
 /* PULL TO RELOAD (listenForPull() in app.js).
