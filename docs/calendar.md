@@ -34,7 +34,7 @@ The Excel file is only a reference for how the calendar works. **No data will be
 - A vertical, scrolling list with **one row per day**, like the spreadsheet.
 - It **opens on the current week**: this week's **Monday** is the first row. **All the text of today's row is magenta**.
 - **Weeks start on Monday.**
-- **Weekends** and **holidays** have their own highlight. Weekends are turquoise with the normal grey text; holidays are light yellow with dark green text.
+- **Weekends** and **holidays** have their own highlight. Weekends are light blue with the normal grey text; holidays are light yellow with dark green text.
 - Each row shows, on one line, **at the start** the night place (as a small coloured badge), then the date (only day, always 2 digits, and weekday, e.g. `05 lun` / `05 Mon`: month and year are in the month row; on days before today all the row's text is **paler**, same colours), the day's events (grey text, personal ones with an **N / C badge**, e.g. `🍽️ · Cena · 20:30`: emoji, title and time separated by middle dots; one event per line), the holiday name (e.g. `Sant'Ambrogio`), and **at the right end** the home / office icons (§3.9).
 - Before the **1st of each month** there is a **month row**: blue background, only the month and year in white capitals (e.g. `DIC-2026`). Before January's month row there is also a **year row**: **magenta**, with just the year (e.g. `2027`); it scrolls away normally. While scrolling, the current month's row **stays stuck at the top** of the list, just below the top bar, until the next month's row replaces it.
 - More days load when you scroll **down** (future, across years).
@@ -141,7 +141,7 @@ The shared rules are in `../SPEC.md` (§3.4 offline/ghost screen, §3.6 dates, �
 
 ### 3.9 Home / office (per day and person)
 - Each person has their **own** status per day: **from home** (pushpin, `bi-pin-angle-fill`) or **at the office** (location pin, `bi-geo-alt-fill`), or nothing.
-- On the day row, at the **right end**: Nico's icon in **green** (`--color-nico`), then Cri's in **light blue** (`--color-cri`), each only if set. Screen readers hear e.g. "Nico: Da casa".
+- On the day row, at the **right end**: Nico's icon in **green** (`--color-nico`), then Cri's in **blue** (`--color-cri`), each only if set. Screen readers hear e.g. "Nico: Da casa".
 - **Tapping the right end of a row** (from the icons' spot to the right edge, also on days with nothing set) opens the day sheet with only **"Dove lavoro"**: *Da casa*, *In ufficio*, *nessuno*. Keyboard: **W** on a row.
 - You set **only your own** status: the app knows who you are from your name in `members` (`Nico` / `Cri`). An account with another name sees a short note instead of the buttons.
 - Choosing saves and **closes the sheet**; if saving fails, the sheet stays open with the red message. *nessuno* clears your status.
@@ -253,11 +253,11 @@ Defined, like every 00 colour, in the single colour block at the top of **`core/
 | Variable | Used for | Value |
 |---|---|---|
 | `--color-nico` | Nico's "N" badge | `#2EC07A` green (same as BO) |
-| `--color-cri` | Cri's "C" badge | `#7FD3F7` light blue (same as CA) |
+| `--color-cri` | Cri's "C" badge and home / office icons | `#268EBB` blue |
 | `--color-both` | All event text | the same grey as the dates (Bootstrap's `--bs-secondary-color`) |
 | `--color-holiday` | Holiday rows | `#FFE61A66` light yellow (yellow at 40%) |
 | `--color-holiday-text` | All the text of holiday rows | `#173D2B` dark green |
-| `--color-weekend` | Weekend rows | `rgba(20, 182, 209, 0.69)` turquoise, slightly see-through |
+| `--color-weekend` | Weekend rows | `rgb(127, 211, 247)` light blue (same as the CA place) |
 | `--color-today` | All the text of today's row | `#FF00FF` magenta |
 | `--color-month-start` | Month row (`DIC-2026`) before each 1st | `#3D8BFD` blue |
 | `--color-year-start` | Year row (`2027`) before January | same as `--color-today` (`#FF00FF` magenta) |

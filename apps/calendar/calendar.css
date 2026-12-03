@@ -61,7 +61,7 @@ html {
   border-radius: 0 !important;                   /* square rows, edge to edge */
 }
 
-/* WEEKEND rows: turquoise background (--color-weekend). The text keeps the
+/* WEEKEND rows: light blue background (--color-weekend). The text keeps the
    normal grey of the other rows (no rule of its own). */
 .day-row.is-weekend {
   background-color: var(--color-weekend);
