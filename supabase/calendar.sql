@@ -164,6 +164,15 @@ create index if not exists cal_events_end_date_idx on public.cal_events (end_dat
 -- Existing events get the default (false = not "maybe").
 alter table public.cal_events add column if not exists maybe boolean not null default false;
 
+-- The title became OPTIONAL (an event can be just an emoji). A database made
+-- before that still has "title not null" and a check that refuses an empty
+-- title: remove both, then put back the check in its new form (empty title
+-- allowed, otherwise 1–200 characters). Safe to run again.
+alter table public.cal_events alter column title drop not null;
+alter table public.cal_events drop constraint if exists cal_events_title_check;
+alter table public.cal_events add constraint cal_events_title_check
+  check (title is null or char_length(title) between 1 and 200);
+
 
 -- -----------------------------------------------------------------------------
 -- 4. AUTOMATIC "LAST CHANGED" STAMPS (triggers)
