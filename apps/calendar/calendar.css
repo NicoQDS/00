@@ -339,6 +339,7 @@ html {
   min-width: 0;                  /* lets the text shrink, so emoji and badge stay */
 }
 .event-list .event-emoji,
+.event-list .event-dot,
 .event-list .owner-badge {
   flex: none;                    /* emoji and badge are never squeezed or cut */
 }
@@ -363,6 +364,7 @@ html {
    chip), so it beats the weekend / holiday / today colours the chip would
    otherwise inherit, and the N / C badge keeps its own colours. */
 .event-chip.is-maybe .event-emoji,
+.event-chip.is-maybe .event-dot,
 .event-chip.is-maybe .event-text {
   color: rgb(255, 0, 0);
 }
@@ -404,6 +406,11 @@ html {
 }
 #pull-indicator.is-ready {
   color: var(--bs-primary);
+}
+
+/* The middle dot between the emoji and the N / C badge ("🍽️ · N Cena"). */
+.event-dot {
+  margin-left: 0.3em;
 }
 
 /* OWNER BADGE of a personal event, between the emoji and the text: a small square with "N" (Nico, green
