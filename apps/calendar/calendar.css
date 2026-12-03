@@ -60,6 +60,16 @@ html {
   --bs-btn-disabled-color: #fff;
   --bs-btn-disabled-border-color: #fff;
 }
+/* "Oggi" is the exception: a white button with blue text (the bar's blue),
+   slightly see-through white under the finger / pointer. */
+#cal-header #btn-today {
+  --bs-btn-color: var(--color-header);
+  --bs-btn-bg: #fff;
+  --bs-btn-hover-color: var(--color-header);
+  --bs-btn-hover-bg: rgba(255, 255, 255, 0.85);
+  --bs-btn-active-color: var(--color-header);
+  --bs-btn-active-bg: rgba(255, 255, 255, 0.7);
+}
 
 /* Stop the browser from moving the page by itself when app.js adds earlier
    days at the top: app.js corrects the scroll position on its own, and the
