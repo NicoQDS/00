@@ -91,6 +91,7 @@ addStrings({
     'cal.save': 'Salva',
     'cal.cancel': 'Annulla',
     'cal.delete': 'Elimina',
+    'cal.duplicate': 'Duplica evento', // the copy button in the event form
     'cal.confirmDelete': 'Eliminare questo evento?',
     'cal.yesDelete': 'Sì, elimina',
     'cal.eventGone': 'Questo evento non esiste più.', // the other person deleted it meanwhile
@@ -164,6 +165,7 @@ addStrings({
     'cal.save': 'Save',
     'cal.cancel': 'Cancel',
     'cal.delete': 'Delete',
+    'cal.duplicate': 'Duplicate event',
     'cal.confirmDelete': 'Delete this event?',
     'cal.yesDelete': 'Yes, delete',
     'cal.eventGone': 'This event no longer exists.',

@@ -389,8 +389,15 @@
           </div>
         </div>
         <div class="modal-footer">
-          <!-- "Delete" only appears when changing an existing event. -->
-          <button id="ev-delete" type="button" class="btn btn-outline-danger me-auto" data-needs-online data-i18n="cal.delete"></button>
+          <!-- "Delete" and "Duplicate" only appear when changing an existing
+               event. Duplicate (a copy icon) turns the form into a NEW event
+               with the same fields: change what you need (e.g. the date) and
+               tap Save (js/event-form.js). -->
+          <button id="ev-delete" type="button" class="btn btn-outline-danger" data-needs-online data-i18n="cal.delete"></button>
+          <button id="ev-duplicate" type="button" class="btn btn-outline-secondary me-auto"
+                  data-i18n-aria="cal.duplicate">
+            <i class="bi bi-copy" aria-hidden="true"></i>
+          </button>
           <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal" data-i18n="cal.cancel"></button>
           <button id="ev-save" type="submit" class="btn btn-primary" data-needs-online data-i18n="cal.save"></button>
         </div>

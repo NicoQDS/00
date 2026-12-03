@@ -80,6 +80,7 @@ The Excel file is only a reference for how the calendar works. **No data will be
 - **Owner badge:** the event's **text** (same size as the date) is **grey like the date** for everyone. A personal event ends with a small badge: **N** on green (same as the BO place) for Nico, **C** on light blue (same as CA) for Cri; shared events have none (exact values in §6.3). Screen readers hear the owner's name before each event.
 - A day can have any number of events, one per line. Events lasting several days come first (top line); then events with a time, sorted by time; events without a time follow in creation order.
 - Events can be added, edited and deleted. Deleting asks for confirmation inside the app (no browser `confirm()`).
+- **Duplicate:** in the form of an existing event, a copy button (next to Delete) turns the form into a **new** event with the same fields. Change what you need (usually the date) and tap Save: a new event is added, the original stays as it was. Cancel = no copy.
 
 #### Multi-day events
 - New events are one day long. In the event form, a **"Lasts several days"** switch shows the **end date** field.

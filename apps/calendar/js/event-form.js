@@ -49,6 +49,7 @@ const fieldMaybe = document.getElementById('ev-maybe');       // "Maybe" switch 
 const fieldEmoji = document.getElementById('ev-emoji');       // the small emoji field
 const emojiError = document.getElementById('ev-emoji-error'); // its red message
 const deleteButton = document.getElementById('ev-delete');
+const duplicateButton = document.getElementById('ev-duplicate');
 const saveButton = document.getElementById('ev-save');
 const confirmBox = document.getElementById('ev-confirm-delete');
 const confirmYes = document.getElementById('ev-delete-yes');
@@ -86,9 +87,11 @@ let endTouched = false;
 export function openEventForm({ event = null, date, owner, onSaved, onDeleted }) {
   current = { event, onSaved, onDeleted };
 
-  // 1. Title of the window, and the Delete button only for existing events.
+  // 1. Title of the window, and the Delete / Duplicate buttons only for
+  //    existing events.
   titleEl.textContent = t(event ? 'cal.editEvent' : 'cal.newEvent');
   deleteButton.hidden = !event;
+  duplicateButton.hidden = !event;
   confirmBox.hidden = true;
 
   // 2. Fill in the fields. The database gives times as "20:30:00": the
@@ -289,6 +292,21 @@ form.addEventListener('submit', async (submitEvent) => {
   } finally {
     setBusy(false);
   }
+});
+
+/*
+ * DUPLICATE — turns the open form into a NEW event with the same fields
+ * (emoji, title, date, time, switches, owner). Nothing is saved yet: change
+ * what you need (usually the date) and tap Save, which then adds a new
+ * event and leaves the original as it was. Cancel = no copy.
+ */
+duplicateButton.addEventListener('click', () => {
+  current.event = null; // from now on Save adds instead of changing
+  titleEl.textContent = t('cal.newEvent');
+  deleteButton.hidden = true;
+  duplicateButton.hidden = true;
+  confirmBox.hidden = true;
+  fieldDate.focus(); // the field you most likely want to change
 });
 
 /*
