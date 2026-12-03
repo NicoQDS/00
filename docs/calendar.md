@@ -34,8 +34,8 @@ The Excel file is only a reference for how the calendar works. **No data will be
 - A vertical, scrolling list with **one row per day**, like the spreadsheet.
 - It **opens on the current week**: this week's **Monday** is the first row. **All the text of today's row is magenta**.
 - **Weeks start on Monday.**
-- **Weekends** and **holidays** have their own highlight. Weekends are turquoise with white text; holidays are light yellow with dark green text.
-- Each row shows, on one line, **at the start** the night place (as a small coloured badge), then the date (only day, always 2 digits, and weekday, e.g. `05 lun` / `05 Mon`: month and year are in the month row; on days before today all the row's text is **paler**, same colours), the day's events (grey text, white on weekend rows, personal ones with an **N / C badge**, e.g. `🍽️ · Cena · 20:30`: emoji, title and time separated by middle dots; one event per line), the holiday name (e.g. `Sant'Ambrogio`), and **at the right end** the home / office icons (§3.9).
+- **Weekends** and **holidays** have their own highlight. Weekends are turquoise with the normal grey text; holidays are light yellow with dark green text.
+- Each row shows, on one line, **at the start** the night place (as a small coloured badge), then the date (only day, always 2 digits, and weekday, e.g. `05 lun` / `05 Mon`: month and year are in the month row; on days before today all the row's text is **paler**, same colours), the day's events (grey text, personal ones with an **N / C badge**, e.g. `🍽️ · Cena · 20:30`: emoji, title and time separated by middle dots; one event per line), the holiday name (e.g. `Sant'Ambrogio`), and **at the right end** the home / office icons (§3.9).
 - Before the **1st of each month** there is a **month row**: blue background, only the month and year in white capitals (e.g. `DIC-2026`). Before January's month row there is also a **year row**: **magenta**, with just the year (e.g. `2027`); it scrolls away normally. While scrolling, the current month's row **stays stuck at the top** of the list, just below the top bar, until the next month's row replaces it.
 - More days load when you scroll **down** (future, across years).
 - **Past switch:** a **clock button** (🕘) in the top bar, an on/off switch.
@@ -77,7 +77,7 @@ The Excel file is only a reference for how the calendar works. **No data will be
   - **title** (optional, free text, max 200 characters; without a title the event shows just its emoji)
   - **owner** (required): `Nico`, `Cri` or `Both`; a new event starts as **Both**
   - **maybe** (optional switch, off by default): the event is not sure to happen. Its text is shown in **red** (`rgb(255, 0, 0)`), on every kind of row (weekend, holiday, today too); the N / C badge keeps its colours. Screen readers hear "maybe" after the owner's name.
-- **Owner badge:** the event's **text** (same size as the date) is **grey like the date** for everyone. A personal event ends with a small badge: **N** on green (same as the BO place) for Nico, **C** on light blue (same as CA) for Cri; shared events have none (exact values in §6.3). Screen readers hear the owner's name before each event.
+- **Owner badge:** the event's **text** (same size as the date) is **grey like the date** for everyone. A personal event has a small badge **between the emoji and the text** (`🍽️ N Cena · 20:30`, in place of the first dot): **N** on green (same as the BO place) for Nico, **C** on light blue (same as CA) for Cri; shared events have none (exact values in §6.3). Screen readers hear the owner's name before each event.
 - A day can have any number of events, one per line. Events lasting several days come first (top line); then events with a time, sorted by time; events without a time follow in creation order.
 - Events can be added, edited and deleted. Deleting asks for confirmation inside the app (no browser `confirm()`).
 - **Duplicate:** in the form of an existing event, a copy button (next to Delete) turns the form into a **new** event with the same fields. Change what you need (usually the date) and tap Save: a new event is added, the original stays as it was. Cancel = no copy.
@@ -258,7 +258,6 @@ Defined, like every 00 colour, in the single colour block at the top of **`core/
 | `--color-holiday` | Holiday rows | `#FFE61A66` light yellow (yellow at 40%) |
 | `--color-holiday-text` | All the text of holiday rows | `#173D2B` dark green |
 | `--color-weekend` | Weekend rows | `rgba(20, 182, 209, 0.69)` turquoise, slightly see-through |
-| `--color-weekend-text` | All the text of weekend rows | `#FFFFFF` white |
 | `--color-today` | All the text of today's row | `#FF00FF` magenta |
 | `--color-month-start` | Month row (`DIC-2026`) before each 1st | `#3D8BFD` blue |
 | `--color-year-start` | Year row (`2027`) before January | same as `--color-today` (`#FF00FF` magenta) |
@@ -300,7 +299,7 @@ supabase/calendar.sql  cal_ tables, RLS policies, cal_restore_backup(), seed pla
 - [ ] Either user can set or clear a day's night place; the other sees it after reopening the app.
 - [ ] Tapping the right end of a row sets your own home / office status; the row shows Nico's icon in green and Cri's in light blue; the other sees it after reopening the app.
 - [ ] The vacation counter matches the number of vacation days in the year.
-- [ ] Events can be created, edited and deleted with time, emoji, title and owner; the text is grey, personal events end with an N (Nico) / C (Cri) badge.
+- [ ] Events can be created, edited and deleted with time, emoji, title and owner; the text is grey, personal events have an N (Nico) / C (Cri) badge between the emoji and the text.
 - [ ] A multi-day event shows on every day of its range.
 - [ ] A yearly event shows on the same day in every year from its start year (on 28 Feb when 29 Feb doesn't exist); editing, moving or deleting it affects every year; search shows its occurrence closest to today.
 - [ ] An event can be moved by changing its date and by long-press drag and drop; "Undo" puts it back.

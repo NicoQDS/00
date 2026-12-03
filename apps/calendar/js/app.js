@@ -414,10 +414,11 @@ const OWNER_NAME = { nico: 'cal.ownerNico', cri: 'cal.ownerCri', both: 'cal.owne
 const OWNER_LETTER = { nico: 'N', cri: 'C' };
 
 /*
- * eventChip(event) — one event, as plain coloured text: emoji and title (if any) then the time (if any), all
- * separated by middle dots, e.g. "🍽️ · Cena · 20:30", or just "🎂".
- * The text is grey for everyone; a personal event ends with a small badge,
- * "N" (Nico, green) or "C" (Cri, light blue): class owner-badge in
+ * eventChip(event) — one event, as plain coloured text: emoji, then the
+ * title (if any) and the time (if any), e.g. "🍽️ · Cena · 20:30", or just
+ * "🎂". The text is grey for everyone. A personal event has a small badge
+ * BETWEEN the emoji and the text (in place of the first dot): "🍽️ N Cena",
+ * with "N" (Nico, green) or "C" (Cri, light blue): class owner-badge in
  * calendar.css. Shared events ("both") have no badge. A hidden label
  * ("visually-hidden", a Bootstrap class) tells screen readers whose it is.
  * It's a real <button> (styled to look like text), so it can be tapped or
@@ -425,6 +426,7 @@ const OWNER_LETTER = { nico: 'N', cri: 'C' };
  * it is.
  */
 function eventChip(event) {
+  const personal = event.owner !== 'both';
   return el('button', {
     type: 'button',
     // is-maybe: a "maybe" event, shown in red (calendar.css).
@@ -437,23 +439,25 @@ function eventChip(event) {
       className: 'visually-hidden',
       textContent: `${t(OWNER_NAME[event.owner])}${event.maybe ? ` (${t('cal.maybeSr')})` : ''}: `,
     }),
-    // The text, in its own <span> so that on the rows it alone is cut with
-    // "…" when too long, and the badge after it always stays visible.
-    el('span', { className: 'event-text' }, [
-      event.emoji,
-      // Between the emoji and the title, a middle dot: "🍽️ · Cena".
-      ...(event.title ? [` · ${event.title}`] : []),
-      // The time (if any) comes last, after another middle dot:
-      // "🍽️ · Cena · 20:30" (or "🎂 · 20:30" when there's no title).
-      ...(event.time ? [` · ${event.time.slice(0, 5)}`] : []),
-    ]),
-    // The N / C badge at the END (aria-hidden: screen readers already hear
-    // the name above).
-    ...(event.owner === 'both' ? [] : [el('span', {
+    // First the emoji, in its own <span> so it never gets cut.
+    el('span', { className: 'event-emoji', textContent: event.emoji }),
+    // Then the N / C badge of a personal event (aria-hidden: screen readers
+    // already hear the name above).
+    ...(personal ? [el('span', {
       className: `badge owner-badge owner-${event.owner}`,
       textContent: OWNER_LETTER[event.owner],
       'aria-hidden': 'true',
-    })]),
+    })] : []),
+    // Then the text, in its own <span> so that on the rows it alone is cut
+    // with "…" when too long, and the emoji and badge always stay visible.
+    // The pieces are joined by middle dots; a shared event (no badge) also
+    // has a dot right after the emoji: "🍽️ · Cena · 20:30", while a personal
+    // one has the badge there instead: "🍽️ N Cena · 20:30".
+    el('span', { className: 'event-text' }, [
+      [...(personal ? [] : ['']), event.title, event.time?.slice(0, 5)]
+        .filter((part) => part !== null && part !== undefined)
+        .join(' · '),
+    ]),
   ]);
 }
 

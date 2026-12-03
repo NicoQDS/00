@@ -61,20 +61,10 @@ html {
   border-radius: 0 !important;                   /* square rows, edge to edge */
 }
 
-/* WEEKEND rows: turquoise background (--color-weekend). */
+/* WEEKEND rows: turquoise background (--color-weekend). The text keeps the
+   normal grey of the other rows (no rule of its own). */
 .day-row.is-weekend {
   background-color: var(--color-weekend);
-}
-
-/* WEEKEND rows: ALL the text (date, events, holiday name) is white, so it
-   stands out on the turquoise background. Not on holidays (they have their own
-   dark green text) nor on today's row (that stays magenta).
-   The events and the date have Bootstrap's grey (which
-   uses !important), so those are listed too, with !important. */
-.day-row.is-weekend:not(.is-holiday):not(.is-today),
-.day-row.is-weekend:not(.is-holiday):not(.is-today) .text-body-secondary,
-.day-row.is-weekend:not(.is-holiday):not(.is-today) .event-chip {
-  color: var(--color-weekend-text) !important;
 }
 
 /* HOLIDAY rows: light yellow. Written after the weekend rule, so a holiday
@@ -339,17 +329,18 @@ html {
    This keeps every row short and stops a long word from pushing the page
    wider than the screen. */
 .event-list .event-chip {
-  display: flex;                 /* text then N / C badge, side by side */
+  display: flex;                 /* emoji, N / C badge, text, side by side */
   align-items: baseline;         /* badge letter level with the text */
 }
 .event-list .event-text {
   white-space: nowrap;           /* never wrap onto a second line */
   overflow: hidden;              /* hide what doesn't fit… */
   text-overflow: ellipsis;       /* …and show "…" instead */
-  min-width: 0;                  /* lets the text shrink, so the badge stays */
+  min-width: 0;                  /* lets the text shrink, so emoji and badge stay */
 }
+.event-list .event-emoji,
 .event-list .owner-badge {
-  flex: none;                    /* the badge is never squeezed or cut */
+  flex: none;                    /* emoji and badge are never squeezed or cut */
 }
 
 /* DRAG AND DROP (SortableJS, app.js). While an event is dragged:
@@ -371,6 +362,7 @@ html {
 /* "MAYBE" EVENTS: the text is red. Set on the text itself (not the whole
    chip), so it beats the weekend / holiday / today colours the chip would
    otherwise inherit, and the N / C badge keeps its own colours. */
+.event-chip.is-maybe .event-emoji,
 .event-chip.is-maybe .event-text {
   color: rgb(255, 0, 0);
 }
@@ -414,7 +406,7 @@ html {
   color: var(--bs-primary);
 }
 
-/* OWNER BADGE after a personal event: a small square with "N" (Nico, green
+/* OWNER BADGE of a personal event, between the emoji and the text: a small square with "N" (Nico, green
    like the BO badge) or "C" (Cri, light blue like the CA badge), white bold
    letters like the place badges. Shared events have no badge.
    "em" = relative to the event text, so it grows with it. */
@@ -423,7 +415,7 @@ html {
   font-weight: 700;
   font-size: 0.75em;
   padding: 0.2em 0.35em;
-  margin-left: 0.3em;            /* a little space after the text */
+  margin: 0 0.3em;               /* a little space after the emoji and before the text */
   vertical-align: text-bottom;
 }
 .owner-badge.owner-nico { background-color: var(--color-nico); }
