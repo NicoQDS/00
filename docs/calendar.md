@@ -153,6 +153,7 @@ The shared rules are in `../SPEC.md` (§3.4 offline/ghost screen, §3.6 dates, �
 ```
 
 - The day sheet closes with its **close button (✕)** or by **tapping outside it** (Bootstrap's standard behaviour). No swipe-to-close.
+- Choosing a night place in the day sheet saves it and **closes the sheet** (if saving fails, the sheet stays open so you can tap again).
 - The owner is shown on screen by the N / C badge, and in words for screen readers. Drag and drop is never the only way to do something (the date field in the form does the same).
 
 ## 5. Data model (Supabase / Postgres)

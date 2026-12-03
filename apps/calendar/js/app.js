@@ -675,12 +675,20 @@ function eventDeleted(event) {
 }
 
 /*
+ * closeDaySheet() — slides the day sheet away (if it is open).
+ * Used after choosing a night place and before opening the event form.
+ */
+function closeDaySheet() {
+  window.bootstrap.Offcanvas.getInstance(daySheet)?.hide();
+}
+
+/*
  * openForm(options) — closes the day sheet (if open: a panel and a pop-up
  * on top of each other would fight over the keyboard focus), then opens the
  * event form with these options (see openEventForm in event-form.js).
  */
 function openForm(options) {
-  window.bootstrap.Offcanvas.getInstance(daySheet)?.hide();
+  closeDaySheet();
   openEventForm({ ...options, onSaved: eventSaved, onDeleted: eventDeleted });
 }
 
@@ -754,17 +762,19 @@ let lastPicked = -1;
  * choosePlace(placeId) — saves the tapped choice for the open day
  * (a place id, or null for "nessuno"), then shows it.
  *   - While saving, the buttons are disabled (no double saves).
- *   - If it works: the row's badge and the ✓ in the sheet update. The sheet
- *     stays open (later it will also hold the day's events); close it with ✕
- *     or by tapping outside.
- *   - If it fails: a red message explains why, and nothing changes, so you
- *     can simply tap again (SPEC.md §3.7).
+ *   - If it works: the row's badge updates and the day sheet closes (the
+ *     choice is done, so there's nothing left to do in it).
+ *   - Tapping the place that is already chosen just closes the sheet too.
+ *   - If it fails: a red message explains why, nothing changes and the sheet
+ *     stays open, so you can simply tap again (SPEC.md §3.7).
  * Called by the buttons of the day sheet.
  */
 async function choosePlace(placeId) {
+  if (saving) return; // a choice is still being saved: ignore the tap
   const date = openDate;
   const before = days.get(date);
-  if (saving || (before?.place_id ?? null) === placeId) return; // already chosen: nothing to do
+  // Already chosen: nothing to save, just close the sheet.
+  if ((before?.place_id ?? null) === placeId) return closeDaySheet();
 
   // 1. Disable the buttons while the database saves the choice.
   saving = true;
@@ -780,6 +790,8 @@ async function choosePlace(placeId) {
     else days.set(date, { date, place_id: placeId });
     drawPlace(date);
     updateVacationCounter();
+    // 3b. Done: close the sheet (only if it still shows this day).
+    if (openDate === date) closeDaySheet();
   } catch (error) {
     // 4. It didn't work: say why, in plain words.
     showToast(t(isNetworkError(error) ? 'errOffline' : 'errGeneric'), { danger: true });
