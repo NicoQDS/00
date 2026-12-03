@@ -85,6 +85,13 @@
             data-bs-target="#settings-modal" data-i18n-aria="cal.settings" hidden>
       <i class="bi bi-gear" aria-hidden="true"></i>
     </button>
+    <!-- PAST switch (docs/calendar.md §3.1), off when the page opens: the
+         list starts on this week's Monday. On: scrolling up shows earlier
+         days (js/app.js, togglePast()). aria-pressed = on / off. -->
+    <button id="btn-past" type="button" class="btn border-0 px-2"
+            aria-pressed="false" data-i18n-aria="cal.showPast" hidden>
+      <i class="bi bi-clock-history" aria-hidden="true"></i>
+    </button>
     <button id="btn-today" type="button" class="btn btn-outline-primary btn-sm me-1"
             data-i18n-aria="cal.goToToday" hidden>
       <i class="bi bi-calendar-check me-1" aria-hidden="true"></i><span class="text-lowercase" data-i18n="cal.today"></span>
@@ -106,10 +113,15 @@
     </div>
 
     <!-- 2. THE DAY LIST (docs/calendar.md §3.1). Empty here: js/app.js adds one
-            row per day, and more days when you scroll near the top or the
-            bottom. -->
+            row per day, and more days when you scroll near the bottom
+            (or the top, with the "past" switch on). -->
     <div id="view-ready" class="view" hidden>
       <div id="day-list" data-i18n-aria="cal.dayList" role="region"></div>
+      <!-- "Pull to reload" arrow: shown only while you pull the list down at
+           the very top (listenForPull() in js/app.js). -->
+      <div id="pull-indicator" aria-hidden="true" hidden>
+        <i class="bi bi-arrow-clockwise"></i>
+      </div>
     </div>
   </main>
 

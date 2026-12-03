@@ -63,17 +63,25 @@ import './strings.js'; // adds the calendar's texts (runs that file once)
 // This app's id, exactly as in core/js/apps.js and in the database.
 const APP_ID = 'calendar';
 
-// How many days are drawn when the page opens: this many BEFORE today…
+// When the page opens the list starts on this week's Monday: earlier days
+// only appear while the "past" switch is on (docs/calendar.md §3.1).
+// After a jump to a PAST day (search), this many days before it are drawn…
 const DAYS_BEFORE_AT_START = 30;
-// …and this many AFTER today.
+// …and this many after today (or after the day jumped to).
 const DAYS_AFTER_AT_START = 90;
-// How many more days are added each time you scroll near the top or bottom.
+// How many more days are added when you scroll near the bottom (or, with
+// the "past" switch on, near the top).
 const DAYS_PER_LOAD = 60;
+// How far (in pixels) you must pull the list down, at the very top, to
+// reload the page.
+const PULL_TO_RELOAD = 80;
 
 // The elements of the page we work with (found once, by their id).
 const header = document.getElementById('cal-header');
 const pageTitle = document.getElementById('page-title');
 const todayButton = document.getElementById('btn-today');
+const pastButton = document.getElementById('btn-past');
+const pullIndicator = document.getElementById('pull-indicator');
 const searchButton = document.getElementById('btn-search');
 const settingsButton = document.getElementById('btn-settings');
 const dayList = document.getElementById('day-list');
@@ -94,6 +102,10 @@ let lastDrawn = null;
 
 // Today's day string, worked out once when the page opens.
 const TODAY = today();
+// The Monday of this week: the first day shown when the page opens.
+// weekday() is 1 on Monday … 7 on Sunday, so going back (weekday - 1) days
+// from today lands on this week's Monday (0 days back if today is Monday).
+const MONDAY = addDays(TODAY, 1 - weekday(TODAY));
 
 // The current calendar year (e.g. "2026") and its first and last day: the
 // vacation counter counts the days of this year (docs/calendar.md §3.3).
@@ -299,6 +311,7 @@ function setYearlyEvents(rows) {
  * The list is one <ul> with one row (<li>) per day. Before it and after it
  * there's an invisible "sentinel" element: when one of them comes close to
  * the screen, more days are added on that side (see watchScrolling()).
+ * At the top, only while the "past" switch is on (togglePast()).
  * Before the 1st of every month there's a blue month row ("DIC-2026",
  * monthRow()), which stays stuck at the top while you scroll that month.
  * "list-group-flush" = Bootstrap list without outer borders or rounded corners.
@@ -516,6 +529,9 @@ function addDaysToList(from, to, side) {
   const isFirst = (date) => date.endsWith('-01');
   const isNewYear = (date) => date.endsWith('-01-01');
   if (side === 'end') {
+    // An empty list that doesn't start on a 1st (e.g. on this week's Monday)
+    // still gets its month row on top, so you can see which month it is.
+    if (!rowList.firstElementChild && !isFirst(from)) rowList.append(monthRow(from));
     for (let date = from; date <= to; date = addDays(date, 1)) {
       if (isNewYear(date)) rowList.append(yearRow(date));
       if (isFirst(date)) rowList.append(monthRow(date));
@@ -524,6 +540,9 @@ function addDaysToList(from, to, side) {
       drawEvents(date);
     }
   } else {
+    // If the list started mid-month, its top row is that extra month row
+    // (see above): remove it, the loop below adds the real one on the 1st.
+    if (!isFirst(addDays(to, 1))) rowList.firstElementChild?.remove();
     for (let date = to; date >= from; date = addDays(date, -1)) {
       rowList.prepend(dayRow(date));
       // Going backwards, the month row goes on top of its 1st (after it),
@@ -533,6 +552,8 @@ function addDaysToList(from, to, side) {
       drawPlace(date);
       drawEvents(date);
     }
+    // The new first day is mid-month too: give it its month row on top.
+    if (!isFirst(from)) rowList.prepend(monthRow(from));
   }
   // (Comparing day strings with <= and >= works because "YYYY-MM-DD" text
   //  sorts in the same order as the days themselves.)
@@ -554,7 +575,7 @@ function loadLater() {
 /*
  * loadEarlier() — adds the previous DAYS_PER_LOAD days at the top, then
  * loads their saved places from the database.
- * Runs when you scroll near the beginning of the list.
+ * Runs when you scroll near the top, while the "past" switch is on.
  *
  * Adding rows ABOVE what you're looking at would push it down the screen.
  * To keep it still, we measure how much taller the page became and scroll
@@ -579,8 +600,32 @@ function loadEarlier() {
   fetchDays(from, to);
 }
 
+// true while the "past" switch is on (togglePast()).
+let pastOn = false;
+
 /*
- * watchScrolling() — adds more days when you scroll near either end.
+ * togglePast() — the "past" switch (clock button) in the top bar.
+ *   OFF (when the page opens): the list starts on this week's Monday, and
+ *       pulling down at the top reloads the page (listenForPull()).
+ *   ON: scrolling up (laptop) or dragging the list down (phone) shows
+ *       earlier days, DAYS_PER_LOAD at a time.
+ * Turning it on adds the first earlier days at once (the top sentinel may
+ * already be on screen, and the browser only reports it when it ARRIVES).
+ * Turning it off starts the list over on this week's Monday, as when the
+ * page opens. aria-pressed tells screen readers whether it's on; "active"
+ * is Bootstrap's look for a pressed button.
+ */
+function togglePast() {
+  pastOn = !pastOn;
+  pastButton.setAttribute('aria-pressed', String(pastOn));
+  pastButton.classList.toggle('active', pastOn);
+  if (pastOn) loadEarlier();
+  else scrollToToday(false);
+}
+
+/*
+ * watchScrolling() — adds more days when you scroll near either end (near
+ * the top only while the "past" switch is on).
  *
  * It uses an "IntersectionObserver": a browser feature that calls our function
  * whenever a watched element comes into (or near) the visible part of the
@@ -592,13 +637,57 @@ function watchScrolling() {
   const observer = new IntersectionObserver((entries) => {
     for (const entry of entries) {
       if (!entry.isIntersecting) continue; // it moved away: nothing to do
-      if (entry.target === topSentinel) loadEarlier();
-      else loadLater();
+      if (entry.target === bottomSentinel) loadLater();
+      else if (pastOn) loadEarlier();
     }
   }, { rootMargin: '800px 0px' });
 
   observer.observe(topSentinel);
   observer.observe(bottomSentinel);
+}
+
+/*
+ * listenForPull() — "pull to reload": when the list is scrolled to the very
+ * top and you drag it down by at least PULL_TO_RELOAD pixels, the page
+ * reloads (fresh data, and the newest version of the app).
+ * Only while the "past" switch is off: when it's on, dragging down scrolls
+ * into the past instead.
+ * The phone's own pull-to-refresh doesn't exist in an installed app, so we
+ * do it ourselves (and switch the browser's own off in calendar.css, so a
+ * browser tab doesn't reload twice).
+ * While pulling, a round arrow (#pull-indicator) slides down and turns; once
+ * it's far enough it turns blue: letting go then reloads.
+ * Only touches on the day list count (not on the top bar, the day sheet or
+ * pop-ups, which are outside it).
+ */
+function listenForPull() {
+  let startY = null; // where the finger went down (null = not a pull)
+  let pulled = 0;    // how far it has been dragged down so far
+
+  dayList.addEventListener('touchstart', (touchEvent) => {
+    // Only a drag that starts with the list at the very top is a pull, and
+    // not one that starts on an event (that's drag and drop, makeDraggable()).
+    const onEvent = touchEvent.target.closest('.event-chip');
+    startY = !pastOn && window.scrollY <= 0 && !onEvent ? touchEvent.touches[0].clientY : null;
+    pulled = 0;
+  }, { passive: true });
+
+  dayList.addEventListener('touchmove', (touchEvent) => {
+    if (startY === null) return;
+    pulled = Math.max(0, touchEvent.touches[0].clientY - startY);
+    const ready = pulled >= PULL_TO_RELOAD;
+    pullIndicator.hidden = pulled === 0;
+    // Follows the finger (at half speed, at most to the reload point).
+    pullIndicator.style.transform =
+      `translate(-50%, ${Math.min(pulled, PULL_TO_RELOAD) / 2}px) rotate(${pulled * 3}deg)`;
+    pullIndicator.classList.toggle('is-ready', ready);
+  }, { passive: true });
+
+  dayList.addEventListener('touchend', () => {
+    if (startY !== null && pulled >= PULL_TO_RELOAD) window.location.reload();
+    startY = null;
+    pullIndicator.hidden = true;
+  });
 }
 
 // ===========================================================================
@@ -1090,10 +1179,23 @@ function updateYear() {
  * Used when the page opens, and by the "Today" button.
  */
 function scrollToToday(smooth) {
-  // weekday() is 1 on Monday … 7 on Sunday, so going back (weekday - 1) days
-  // from today lands on this week's Monday (0 days back if today is Monday).
-  const monday = addDays(TODAY, 1 - weekday(TODAY));
-  showDay(monday, smooth);
+  // With the "past" switch off, days before this week (e.g. after a search
+  // for a past day) are hidden again: the list starts over on this week's
+  // Monday, as when the page opens.
+  if (!pastOn && firstDrawn < MONDAY) restartList(MONDAY, addDays(TODAY, DAYS_AFTER_AT_START));
+  showDay(MONDAY, smooth);
+}
+
+/*
+ * restartList(from, to) — throws the drawn days away and draws only the
+ * days from "from" to "to", then loads their places from the database.
+ */
+function restartList(from, to) {
+  rowList.replaceChildren();
+  firstDrawn = from;
+  lastDrawn = to;
+  addDaysToList(from, to, 'end');
+  fetchDays(from, to);
 }
 
 /*
@@ -1101,18 +1203,19 @@ function scrollToToday(smooth) {
  * the top, and gives back its row.
  * If that day isn't drawn yet (e.g. a search result years ago), the list is
  * started again around it (DAYS_BEFORE_AT_START before, DAYS_AFTER_AT_START
- * after, like when the calendar opens) instead of drawing every day in
- * between, which could be thousands of rows. Scrolling then adds more days
- * on both sides as usual.
+ * after) instead of drawing every day in between, which could be thousands
+ * of rows. With the "past" switch off, days before this week's Monday are
+ * only drawn when the day itself is in the past (you asked for it);
+ * otherwise the list starts no earlier than that Monday. Scrolling then adds
+ * more days as usual.
  * Used by the "Today" button and by search.
  */
 function showDay(date, smooth) {
   if (date < firstDrawn || date > lastDrawn) {
-    rowList.replaceChildren();
-    firstDrawn = addDays(date, -DAYS_BEFORE_AT_START);
-    lastDrawn = addDays(date, DAYS_AFTER_AT_START);
-    addDaysToList(firstDrawn, lastDrawn, 'end');
-    fetchDays(firstDrawn, lastDrawn);
+    const before = addDays(date, -DAYS_BEFORE_AT_START);
+    // (Day strings compare correctly as text: "earlier" = smaller.)
+    const from = pastOn || date < MONDAY || before > MONDAY ? before : MONDAY;
+    restartList(from, addDays(date, DAYS_AFTER_AT_START));
     smooth = false; // a whole new list: jump, don't glide
   }
   const row = rowList.querySelector(`[data-date="${date}"]`);
@@ -1180,7 +1283,7 @@ async function start() {
   //    current year (loadRange). The ghost rows stay until they arrive; with
   //    no connection, withRetry() shows the banner and keeps trying
   //    (Promise.all = do both at the same time, wait for both).
-  firstDrawn = addDays(TODAY, -DAYS_BEFORE_AT_START);
+  firstDrawn = MONDAY;
   lastDrawn = addDays(TODAY, DAYS_AFTER_AT_START);
   const [loadFrom, loadTo] = loadRange();
   let dayRows = [];
@@ -1215,14 +1318,17 @@ async function start() {
   updateYear();
 
   // 7. From now on: more days while scrolling, the year follows the scroll,
-  //    taps open the day sheet, data refreshes when you come back, and the
-  //    "Today" button works.
+  //    taps open the day sheet, data refreshes when you come back, pulling
+  //    down at the top reloads, and the "Today" and "past" buttons work.
   watchScrolling();
   listenToScroll();
   listenToTaps();
   listenForReturn();
+  listenForPull();
   todayButton.hidden = false;
   todayButton.addEventListener('click', () => scrollToToday(true));
+  pastButton.hidden = false;
+  pastButton.addEventListener('click', togglePast);
   initSearch({ eventChip, onPick: jumpTo });
   searchButton.hidden = false;
   initSettings({ getPlaces: () => placeList, placeBadge, onChanged: refresh });

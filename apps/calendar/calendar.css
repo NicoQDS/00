@@ -356,6 +356,45 @@ html {
   color: rgb(255, 0, 0);
 }
 
+/* PAST SWITCH (clock button in the top bar, togglePast() in app.js): while
+   it's on, the button is blue on a light blue background, so you can see
+   the past is switched on. */
+#btn-past.active {
+  color: var(--bs-primary);
+  background-color: var(--bs-primary-bg-subtle);
+}
+
+/* PULL TO RELOAD (listenForPull() in app.js).
+   The browser's own pull-to-refresh is switched off ("overscroll-behavior"),
+   so in a browser tab the page doesn't reload twice; app.js does it.
+   The arrow: a round white button that slides down just under the top bar,
+   in the middle; it turns blue once you've pulled far enough. */
+html {
+  overscroll-behavior-y: none;
+}
+#pull-indicator {
+  position: fixed;
+  top: calc(var(--cal-header-h) + 0.5rem);
+  left: 50%;
+  z-index: 3;                    /* above the stuck month row */
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  background-color: var(--bs-body-bg);
+  box-shadow: 0 0.125rem 0.5rem rgba(0, 0, 0, 0.25);
+  color: var(--bs-secondary-color);
+}
+#pull-indicator[hidden] {
+  display: none;                 /* "hidden" must win over display: flex */
+}
+#pull-indicator.is-ready {
+  color: var(--bs-primary);
+}
+
 /* OWNER BADGE after a personal event: a small square with "N" (Nico, green
    like the BO badge) or "C" (Cri, light blue like the CA badge), white bold
    letters like the place badges. Shared events have no badge.
