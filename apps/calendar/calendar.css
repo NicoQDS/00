@@ -38,39 +38,25 @@ html {
 }
 #cal-header {
   zoom: 1.0526;
-  background-color: var(--color-header);  /* the top bar's blue (core/css/base.css) */
-  /* Everything in the bar is white: the text (year, 🏖 counter)… */
-  color: #fff;
-  --bs-navbar-brand-color: #fff;          /* …the year (Bootstrap's "navbar-brand")… */
-  --bs-navbar-brand-hover-color: #fff;
+  background-color: var(--bs-body-bg);    /* white */
+  /* Everything in the bar is grey (the grey of the dates): the text
+     (year, 🏖 counter)… */
+  color: var(--bs-secondary-color);
+  --bs-navbar-brand-color: var(--bs-secondary-color);   /* …the year (Bootstrap's "navbar-brand")… */
+  --bs-navbar-brand-hover-color: var(--bs-secondary-color);
 }
-/* …and the buttons (☰, search, settings, past, "oggi"): white icons and
-   text, a white border on "oggi", and a see-through white background under
-   the finger / pointer. "#cal-header .btn" beats Bootstrap's own button
-   colours (btn-outline-primary on "oggi"). */
-#cal-header .btn {
-  --bs-btn-color: #fff;
-  --bs-btn-border-color: #fff;
-  --bs-btn-hover-color: #fff;
-  --bs-btn-hover-bg: rgba(255, 255, 255, 0.15);
-  --bs-btn-hover-border-color: #fff;
-  --bs-btn-active-color: #fff;
-  --bs-btn-active-bg: rgba(255, 255, 255, 0.25);
-  --bs-btn-active-border-color: #fff;
-  --bs-btn-disabled-color: #fff;
-  --bs-btn-disabled-border-color: #fff;
+/* …and the buttons (☰, search, settings, past): grey icons, and a light grey
+   background under the finger / pointer. "#cal-header .btn" beats
+   Bootstrap's own button colours. Not "oggi": it keeps Bootstrap's blue
+   outline (btn-outline-primary in index.html). */
+#cal-header .btn:not(#btn-today) {
+  --bs-btn-color: var(--bs-secondary-color);
+  --bs-btn-hover-color: var(--bs-secondary-color);
+  --bs-btn-hover-bg: var(--bs-secondary-bg);
+  --bs-btn-active-color: var(--bs-secondary-color);
+  --bs-btn-active-bg: var(--bs-tertiary-bg);
+  --bs-btn-disabled-color: var(--bs-secondary-color);
 }
-/* "Oggi" is the exception: a white button with blue text (the bar's blue),
-   slightly see-through white under the finger / pointer. */
-#cal-header #btn-today {
-  --bs-btn-color: var(--color-header);
-  --bs-btn-bg: #fff;
-  --bs-btn-hover-color: var(--color-header);
-  --bs-btn-hover-bg: rgba(255, 255, 255, 0.85);
-  --bs-btn-active-color: var(--color-header);
-  --bs-btn-active-bg: rgba(255, 255, 255, 0.7);
-}
-
 /* Stop the browser from moving the page by itself when app.js adds earlier
    days at the top: app.js corrects the scroll position on its own, and the
    two corrections together would make the page jump. */
@@ -401,11 +387,10 @@ html {
 }
 
 /* PAST SWITCH (clock button in the top bar, togglePast() in app.js): while
-   it's on, the button has a see-through white background, so you can see
-   the past is switched on. */
+   it's on, the button has a light grey background, so you can see the past
+   is switched on. */
 #btn-past.active {
-  color: #fff;
-  background-color: rgba(255, 255, 255, 0.3);
+  background-color: var(--bs-secondary-bg);
 }
 
 /* PULL TO RELOAD (listenForPull() in app.js).
