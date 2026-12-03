@@ -354,10 +354,16 @@ const OWNER_LETTER = { nico: 'N', cri: 'C' };
 function eventChip(event) {
   return el('button', {
     type: 'button',
-    className: 'event-chip',
+    // is-maybe: a "maybe" event, shown in red (calendar.css).
+    className: event.maybe ? 'event-chip is-maybe' : 'event-chip',
     'data-event-id': event.id,
   }, [
-    el('span', { className: 'visually-hidden', textContent: `${t(OWNER_NAME[event.owner])}: ` }),
+    // Screen readers hear the owner (and "maybe", since red alone can't be
+    // heard) before the event.
+    el('span', {
+      className: 'visually-hidden',
+      textContent: `${t(OWNER_NAME[event.owner])}${event.maybe ? ` (${t('cal.maybeSr')})` : ''}: `,
+    }),
     // The text, in its own <span> so that on the rows it alone is cut with
     // "…" when too long, and the badge after it always stays visible.
     el('span', { className: 'event-text' }, [

@@ -141,7 +141,7 @@ export async function loadBackupData() {
   const [places, days, events] = await Promise.all([
     loadAll('cal_places', 'id, name, color, is_vacation, sort', 'id'),
     loadAll('cal_days', 'date, place_id, updated_by, updated_at', 'date'),
-    loadAll('cal_events', 'id, date, end_date, yearly, time, emoji, title, owner, created_by, updated_at', 'id'),
+    loadAll('cal_events', 'id, date, end_date, yearly, time, emoji, title, owner, maybe, created_by, updated_at', 'id'),
   ]);
   return { places, days, events };
 }
@@ -201,7 +201,7 @@ export async function saveDayPlace(date, placeId) {
 
 // The columns of an event that the app uses (all of them except the
 // automatic "who created it" and "when it last changed").
-const EVENT_COLUMNS = 'id, date, end_date, yearly, time, emoji, title, owner';
+const EVENT_COLUMNS = 'id, date, end_date, yearly, time, emoji, title, owner, maybe';
 
 /*
  * loadEvents(from, to) — every normal (not yearly) event that touches the
@@ -260,7 +260,7 @@ export async function searchEvents(text) {
  * saveEvent(fields, id) — saves an event and gives back the saved row.
  *   id empty → a NEW event is added ("insert");
  *   id given → that event is changed ("update").
- * fields = { date, end_date, yearly, time, emoji, title, owner }
+ * fields = { date, end_date, yearly, time, emoji, title, owner, maybe }
  * (end_date, time and title may be null).
  * ".select(...)" asks the database to send back the saved row, so the app
  * shows exactly what was stored.

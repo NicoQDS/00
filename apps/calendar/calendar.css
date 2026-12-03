@@ -349,6 +349,13 @@ html {
    (set once in core/css/base.css). */
 .event-chip { color: var(--color-both); }
 
+/* "MAYBE" EVENTS: the text is red. Set on the text itself (not the whole
+   chip), so it beats the weekend / holiday / today colours the chip would
+   otherwise inherit, and the N / C badge keeps its own colours. */
+.event-chip.is-maybe .event-text {
+  color: rgb(255, 0, 0);
+}
+
 /* OWNER BADGE after a personal event: a small square with "N" (Nico, green
    like the BO badge) or "C" (Cri, light blue like the CA badge), white bold
    letters like the place badges. Shared events have no badge.

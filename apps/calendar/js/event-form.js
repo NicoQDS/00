@@ -6,7 +6,7 @@
  *
  * WHAT THIS FILE IS
  *   The event form (docs/calendar.md §3.4): title, date, time, "lasts several
- *   days" switch with its end date, emoji (picked from a drop-down grid, or
+ *   days" switch with its end date, "maybe" switch, emoji (picked from a drop-down grid, or
  *   typed) and owner (Nico / Cri / Both). It:
  *     - fills the form with an event (to change it) or with a day (new event);
  *     - checks it (a date and an emoji are required; the title is optional);
@@ -44,6 +44,7 @@ const fieldMulti = document.getElementById('ev-multi');       // "Lasts several 
 const endBox = document.getElementById('ev-end-box');         // the end date part (hidden when the switch is off)
 const fieldEnd = document.getElementById('ev-end-date');
 const fieldYearly = document.getElementById('ev-yearly');     // "Repeats every year" switch
+const fieldMaybe = document.getElementById('ev-maybe');       // "Maybe" switch (shown in red)
 const fieldEmoji = document.getElementById('ev-emoji');   // the chosen emoji (inside the menu)
 const emojiButton = document.getElementById('ev-emoji-button');
 const emojiGrid = document.getElementById('ev-emoji-grid');
@@ -115,6 +116,7 @@ export function openEventForm({ event = null, date, owner, onSaved, onDeleted })
   fieldMulti.checked = Boolean(event?.end_date);
   fieldEnd.value = event?.end_date ?? '';
   fieldYearly.checked = Boolean(event?.yearly);
+  fieldMaybe.checked = Boolean(event?.maybe);
   lastStart = fieldDate.value;
   endTouched = false;
   fieldEnd.classList.remove('is-invalid');
@@ -234,7 +236,7 @@ function setBusy(value) {
 
 /*
  * readForm() — the form's contents, ready for the database:
- * { date, end_date, yearly, time, emoji, title, owner }. An empty time or title
+ * { date, end_date, yearly, time, emoji, title, owner, maybe }. An empty time or title
  * becomes null ("nothing"), and spaces around the title and emoji are removed.
  * end_date is null ("one day only") when the switch is off, or when the end
  * is the same day as the start.
@@ -249,6 +251,7 @@ function readForm() {
     time: fieldTime.value || null,
     emoji: fieldEmoji.value.trim() || null,
     owner: form.elements['ev-owner'].value,
+    maybe: fieldMaybe.checked,
   };
 }
 

@@ -71,6 +71,7 @@ The Excel file is only a reference for how the calendar works. **No data will be
   - **emoji** (**required**, a single emoji such as 🚁 🍽️ 💻 🎂, picked from a drop-down grid in the form or typed)
   - **title** (optional, free text, max 200 characters; without a title the event shows just its emoji)
   - **owner** (required): `Nico`, `Cri` or `Both`; a new event starts as **Both**
+  - **maybe** (optional switch, off by default): the event is not sure to happen. Its text is shown in **red** (`rgb(255, 0, 0)`), on every kind of row (weekend, holiday, today too); the N / C badge keeps its colours. Screen readers hear "maybe" after the owner's name.
 - **Owner badge:** the event's **text** (same size as the date) is **grey like the date** for everyone. A personal event ends with a small badge: **N** on green (same as the BO place) for Nico, **C** on light blue (same as CA) for Cri; shared events have none (exact values in §6.3). Screen readers hear the owner's name before each event.
 - A day can have any number of events, one per line. Events lasting several days come first (top line); then events with a time, sorted by time; events without a time follow in creation order.
 - Events can be added, edited and deleted. Deleting asks for confirmation inside the app (no browser `confirm()`).
@@ -186,6 +187,7 @@ cal_events (
   emoji       text not null,           -- required (1–32 characters)
   title       text check (title is null or length(title) between 1 and 200),  -- optional
   owner       text not null check (owner in ('nico','cri','both')),
+  maybe       boolean not null default false,  -- true = not sure it will happen (shown in red)
   created_by  uuid references auth.users,
   updated_at  timestamptz not null default now(),
   check (end_date is null or end_date >= date),

@@ -324,6 +324,12 @@
             <input id="ev-yearly" class="form-check-input" type="checkbox" role="switch">
             <label for="ev-yearly" class="form-check-label" data-i18n="cal.yearly"></label>
           </div>
+          <!-- "Maybe": not sure it will happen. The event is then shown in
+               red (calendar.css, .is-maybe). -->
+          <div class="form-check form-switch">
+            <input id="ev-maybe" class="form-check-input" type="checkbox" role="switch">
+            <label for="ev-maybe" class="form-check-label" data-i18n="cal.maybe"></label>
+          </div>
           <!-- Emoji (REQUIRED): a button that opens a drop-down menu
                (Bootstrap "dropdown") with a grid of emoji to tap, a small
                field to type any other emoji, and "none". js/event-form.js

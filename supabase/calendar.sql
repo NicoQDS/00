@@ -136,6 +136,9 @@ create table if not exists public.cal_events (
   -- Whose event it is: 'nico', 'cri' or 'both'. Decides the colour.
   owner       text not null check (owner in ('nico', 'cri', 'both')),
 
+  -- true = "maybe": not sure it will happen. Shown in red.
+  maybe       boolean not null default false,
+
   -- Who created it (filled in automatically) and when it last changed (part 4).
   created_by  uuid default auth.uid() references auth.users (id) on delete set null,
   updated_at  timestamptz not null default now(),
@@ -154,6 +157,12 @@ comment on table public.cal_events is
 -- events of a range of days quickly without reading every event.
 create index if not exists cal_events_date_idx     on public.cal_events (date);
 create index if not exists cal_events_end_date_idx on public.cal_events (end_date);
+
+-- Columns added after the table was first created. "create table if not
+-- exists" above skips an existing table, so a database made before them gets
+-- them here ("if not exists" = does nothing when the column is already there).
+-- Existing events get the default (false = not "maybe").
+alter table public.cal_events add column if not exists maybe boolean not null default false;
 
 
 -- -----------------------------------------------------------------------------
@@ -277,8 +286,10 @@ create policy "cal_events: calendar users"
 --     "places": [ { "id", "name", "color", "is_vacation", "sort" }, ... ],
 --     "days":   [ { "date", "place_id", "updated_by", "updated_at" }, ... ],
 --     "events": [ { "id", "date", "end_date", "yearly", "time", "emoji", "title",
---                   "owner", "created_by", "updated_at" }, ... ]
+--                   "owner", "maybe", "created_by", "updated_at" }, ... ]
 --   }
+--   "maybe" may be missing (backups made before it existed): it then counts as
+--   false, so old backup files can still be restored.
 --   The app's "Download backup" must write exactly this shape. If the format
 --   ever changes, increase "format" and teach this function the new version.
 --
@@ -341,15 +352,16 @@ begin
             updated_by uuid, updated_at timestamptz);
 
   insert into public.cal_events
-         (id, date, end_date, yearly, time, emoji, title, owner, created_by, updated_at)
+         (id, date, end_date, yearly, time, emoji, title, owner, maybe, created_by, updated_at)
   select e.id, e.date, e.end_date,
          coalesce(e.yearly, false),
          e.time, e.emoji, e.title, e.owner,
+         coalesce(e.maybe, false),
          (select u.id from auth.users u where u.id = e.created_by),
          coalesce(e.updated_at, now())
   from jsonb_to_recordset(coalesce(payload->'events', '[]'::jsonb))
        as e(id bigint, date date, end_date date, yearly boolean, time time,
-            emoji text, title text, owner text, created_by uuid,
+            emoji text, title text, owner text, maybe boolean, created_by uuid,
             updated_at timestamptz);
 
   -- 5. Reset the automatic id counters. The restored rows used their old ids, so
