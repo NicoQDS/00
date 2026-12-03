@@ -73,7 +73,7 @@ The Excel file is only a reference for how the calendar works. **No data will be
   - **end date** (optional): leave empty for a normal **one-day event** (the default). Set it to make the event span **several days**.
   - **repeats every year** (optional switch, off by default): for birthdays, anniversaries and similar (see *Yearly events* below).
   - **time** (optional, `HH:MM`)
-  - **emoji** (**required**, a single emoji such as 🚁 🍽️ 💻 🎂, picked from a drop-down grid in the form or typed)
+  - **emoji** (**required**, exactly **one** emoji such as 🚁 🍽️ 💻 🎂, typed with the phone's emoji keyboard or pasted into a small field on the same line as the title; anything else — text, two emoji — is refused with a red message)
   - **title** (optional, free text, max 200 characters; without a title the event shows just its emoji)
   - **owner** (required): `Nico`, `Cri` or `Both`; a new event starts as **Both**
   - **maybe** (optional switch, off by default): the event is not sure to happen. Its text is shown in **red** (`rgb(255, 0, 0)`), on every kind of row (weekend, holiday, today too); the N / C badge keeps its colours. Screen readers hear "maybe" after the owner's name.

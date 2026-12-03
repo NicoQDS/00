@@ -74,7 +74,7 @@ addStrings({
     'cal.newEvent': 'Nuovo evento',     // title of the form when adding
     'cal.editEvent': 'Modifica evento', // title of the form when changing
     'cal.eventTitle': 'Titolo',
-    'cal.emojiRequired': "Scegli un'emoji.",
+    'cal.emojiRequired': "Inserisci una sola emoji.",
     'cal.date': 'Data',
     'cal.time': 'Ora',
     'cal.multiDay': 'Dura più giorni',  // switch that shows the end date
@@ -84,8 +84,6 @@ addStrings({
     'cal.maybe': 'Forse',              // switch: not sure it will happen (shown in red)
     'cal.maybeSr': 'forse',            // read by screen readers before a "maybe" event
     'cal.emoji': 'Emoji',
-    'cal.otherEmoji': 'altra…',     // field in the emoji menu to type any emoji
-    'cal.noEmoji': 'nessuna',       // removes the emoji
     'cal.owner': 'Di chi è',
     'cal.ownerNico': 'Nico',
     'cal.ownerCri': 'Cri',
@@ -149,7 +147,7 @@ addStrings({
     'cal.newEvent': 'New event',
     'cal.editEvent': 'Edit event',
     'cal.eventTitle': 'Title',
-    'cal.emojiRequired': 'Choose an emoji.',
+    'cal.emojiRequired': 'Enter exactly one emoji.',
     'cal.date': 'Date',
     'cal.time': 'Time',
     'cal.multiDay': 'Lasts several days',
@@ -159,8 +157,6 @@ addStrings({
     'cal.maybe': 'Maybe',
     'cal.maybeSr': 'maybe',
     'cal.emoji': 'Emoji',
-    'cal.otherEmoji': 'other…',
-    'cal.noEmoji': 'none',
     'cal.owner': 'Whose',
     'cal.ownerNico': 'Nico',
     'cal.ownerCri': 'Cri',

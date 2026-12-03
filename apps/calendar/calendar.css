@@ -428,25 +428,15 @@ html {
 .owner-badge.owner-nico { background-color: var(--color-nico); }
 .owner-badge.owner-cri  { background-color: var(--color-cri); }
 
-/* EMOJI DROP-DOWN in the event form: a grid of 7 emoji per row, each a
-   large tap target (2.6rem square), and never wider than the screen. */
-.emoji-menu {
-  width: min(21rem, calc(100vw - 2rem));
+/* EMOJI FIELD in the event form: small (room for one emoji), next to the
+   title field; the emoji a bit bigger than normal text. */
+.emoji-field {
+  flex: none;
+  width: 4.5rem;
 }
-.emoji-grid {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 0.15rem;
-}
-.emoji-choice {
-  border: 0;
-  border-radius: 0.375rem;
-  background: none;
+.emoji-field input {
   font-size: 1.4rem;
-  line-height: 1;
-  height: 2.6rem;
-}
-.emoji-choice:hover,
-.emoji-choice:focus-visible {
-  background-color: var(--bs-secondary-bg);   /* light grey under the finger / pointer */
+  line-height: 1.2;
+  padding-top: 0.2rem;
+  padding-bottom: 0.2rem;
 }

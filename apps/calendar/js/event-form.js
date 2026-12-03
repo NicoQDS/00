@@ -5,11 +5,12 @@
  * =============================================================================
  *
  * WHAT THIS FILE IS
- *   The event form (docs/calendar.md §3.4): title, date, time, "lasts several
- *   days" switch with its end date, "maybe" switch, emoji (picked from a drop-down grid, or
- *   typed) and owner (Nico / Cri / Both). It:
+ *   The event form (docs/calendar.md §3.4), from top to bottom: emoji
+ *   (one, typed with the phone's emoji keyboard) and title on one line, date, time, "lasts
+ *   several days" switch with its end date, "repeats every year" and
+ *   "maybe" switches, and owner (Nico / Cri / Both). It:
  *     - fills the form with an event (to change it) or with a day (new event);
- *     - checks it (a date and an emoji are required; the title is optional);
+ *     - checks it (a date and exactly one emoji are required; the title is optional);
  *     - saves it in the database (db.js) and tells app.js what changed;
  *     - deletes an event, after asking "Delete this event?" inside the form.
  *   If saving fails, the form stays open with everything you typed, and a
@@ -45,28 +46,13 @@ const endBox = document.getElementById('ev-end-box');         // the end date pa
 const fieldEnd = document.getElementById('ev-end-date');
 const fieldYearly = document.getElementById('ev-yearly');     // "Repeats every year" switch
 const fieldMaybe = document.getElementById('ev-maybe');       // "Maybe" switch (shown in red)
-const fieldEmoji = document.getElementById('ev-emoji');   // the chosen emoji (inside the menu)
-const emojiButton = document.getElementById('ev-emoji-button');
-const emojiGrid = document.getElementById('ev-emoji-grid');
-const emojiNone = document.getElementById('ev-emoji-none');
+const fieldEmoji = document.getElementById('ev-emoji');       // the small emoji field
+const emojiError = document.getElementById('ev-emoji-error'); // its red message
 const deleteButton = document.getElementById('ev-delete');
 const saveButton = document.getElementById('ev-save');
 const confirmBox = document.getElementById('ev-confirm-delete');
 const confirmYes = document.getElementById('ev-delete-yes');
 const confirmNo = document.getElementById('ev-delete-no');
-
-// THE EMOJI IN THE DROP-DOWN MENU, in this order.
-// To add, remove or reorder emoji, edit this list (any emoji works; copy it
-// from e.g. https://emojipedia.org). Any other emoji can still be typed in
-// the small field under the grid.
-const EMOJIS = [
-  '📌', '💕', '❤️', '🎂', '🎉', '🎁', '🎄',
-  '🍽️', '🍕', '☕', '🍷', '🛒', '🏠', '🧹',
-  '💻', '💼', '📞', '📚', '💰', '✉️', '📝',
-  '🚁', '🛵', '🚗', '🚆', '✈️', '🧳', '🏖',
-  '🏥', '🦷', '💊', '💇', '🏋️', '⚽', '🏊',
-  '🚴', '⛷️', '🎬', '🎵', '👶', '🐈‍⬛', '🐶',
-];
 
 // What the form is currently working on (set by openEventForm):
 //   current.event     — the event being changed, or null for a new one;
@@ -111,7 +97,6 @@ export function openEventForm({ event = null, date, owner, onSaved, onDeleted })
   fieldDate.value = event?.date ?? date;
   fieldTime.value = event?.time ? event.time.slice(0, 5) : '';
   fieldEmoji.value = event?.emoji ?? '';
-  showEmoji();
   // Multi-day: the switch is on only for an event that has an end date.
   fieldMulti.checked = Boolean(event?.end_date);
   fieldEnd.value = event?.end_date ?? '';
@@ -124,8 +109,8 @@ export function openEventForm({ event = null, date, owner, onSaved, onDeleted })
   const chosenOwner = event?.owner ?? owner;
   for (const radio of form.elements['ev-owner']) radio.checked = radio.value === chosenOwner;
 
-  // 3. Forget the red "Choose an emoji" mark from a previous use, and show it.
-  emojiButton.classList.remove('is-invalid');
+  // 3. Forget the red emoji mark from a previous use, and show the form.
+  showEmojiError(false);
   setBusy(false);
   window.bootstrap.Modal.getOrCreateInstance(modalEl).show();
 }
@@ -179,48 +164,37 @@ fieldDate.addEventListener('change', () => {
 });
 
 // ===========================================================================
-// THE EMOJI DROP-DOWN MENU
+// THE EMOJI FIELD
 // ===========================================================================
 
+// Splits text into what you SEE as characters ("graphemes"): an emoji made
+// of several invisible pieces (👍🏽, 👨‍👩‍👧, 🇮🇹) counts as one.
+const graphemes = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
+
 /*
- * showEmoji() — shows the chosen emoji on the button that opens the menu,
- * or "—" when there is none.
- * Called when the form opens and every time the emoji changes.
+ * isOneEmoji(text) — true if the text (spaces around it ignored) is exactly
+ * ONE emoji: one visible character, and that character is an emoji.
+ * "\p{Extended_Pictographic}" = the emoji pictures (😀 🍽️ ❤️ …);
+ * "\p{Regional_Indicator}" = the letters that make flags (🇮🇹);
+ * "\u20E3" = the keycap frame of 1️⃣ #️⃣.
  */
-function showEmoji() {
-  emojiButton.textContent = fieldEmoji.value.trim() || '—';
-  if (fieldEmoji.value.trim()) emojiButton.classList.remove('is-invalid'); // chosen: no red mark
+function isOneEmoji(text) {
+  const parts = [...graphemes.segment(text.trim())];
+  return parts.length === 1 && /\p{Extended_Pictographic}|\p{Regional_Indicator}|\u20E3/u.test(parts[0].segment);
 }
 
 /*
- * pickEmoji(emoji) — chooses an emoji ('' = none), shows it on the button
- * and closes the menu.
- * Called when you tap an emoji in the grid, or "none".
+ * showEmojiError(show) — turns the emoji field red and shows "Enter one
+ * emoji" under it (show = true), or removes both (false).
  */
-function pickEmoji(emoji) {
-  fieldEmoji.value = emoji;
-  showEmoji();
-  window.bootstrap.Dropdown.getOrCreateInstance(emojiButton).hide();
+function showEmojiError(show) {
+  fieldEmoji.classList.toggle('is-invalid', show);
+  emojiError.classList.toggle('d-block', show); // the message sits outside the field's box
 }
 
-// Build the grid once: one button per emoji of the list above.
-emojiGrid.append(...EMOJIS.map((emoji) => {
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.className = 'emoji-choice';
-  button.textContent = emoji;
-  button.addEventListener('click', () => pickEmoji(emoji));
-  return button;
-}));
-emojiNone.addEventListener('click', () => pickEmoji(''));
-// Typing an emoji in the small field shows it on the button straight away.
-fieldEmoji.addEventListener('input', showEmoji);
-// Enter in that field closes the menu (instead of saving the whole form).
-fieldEmoji.addEventListener('keydown', (keyEvent) => {
-  if (keyEvent.key === 'Enter') {
-    keyEvent.preventDefault();
-    window.bootstrap.Dropdown.getOrCreateInstance(emojiButton).hide();
-  }
+// As soon as the field holds one emoji, the red mark goes away.
+fieldEmoji.addEventListener('input', () => {
+  if (isOneEmoji(fieldEmoji.value)) showEmojiError(false);
 });
 
 /*
@@ -282,14 +256,14 @@ form.addEventListener('submit', async (submitEvent) => {
   submitEvent.preventDefault();
   if (busy) return;
 
-  // 1. Check: an emoji is required (docs/calendar.md §3.4); the title is
-  //    optional. Bootstrap's "is-invalid" class gives the emoji field a red
-  //    border and shows the message under it ("Choose an emoji").
+  // 1. Check: exactly one emoji is required (docs/calendar.md §3.4); the
+  //    title is optional. Bootstrap's "is-invalid" class gives the emoji
+  //    field a red border, and the message under the line says why.
   //    (A date is always there: the field starts filled and a phone's date
   //    picker can't be emptied; if it somehow is, we don't save either.)
-  if (!fieldEmoji.value.trim()) {
-    emojiButton.classList.add('is-invalid');
-    emojiButton.focus();
+  if (!isOneEmoji(fieldEmoji.value)) {
+    showEmojiError(true);
+    fieldEmoji.focus();
     return;
   }
   if (!fieldDate.value) {
