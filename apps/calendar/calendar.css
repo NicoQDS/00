@@ -372,7 +372,7 @@ html {
    chip), so it beats the weekend / holiday / today colours the chip would
    otherwise inherit, and the N / C badge keeps its own colours. */
 .event-chip.is-maybe .event-text {
-  color: rgb(255, 0, 0);
+  color: #7F0000;                /* very dark red: the most readable red on every row colour */
 }
 
 /* PAST SWITCH (clock button in the top bar, togglePast() in app.js): while
