@@ -11,7 +11,7 @@
  *     2. builds the ☰ menu;
  *     3. draws the DAY LIST (§3.1): one row per day, with weekends, holidays
  *        and today highlighted, and the 1st of each month marked.
- *        It opens on this week's Monday and adds more days
+ *        It opens on today and adds more days
  *        when you scroll near the top or the bottom;
  *     4. shows each day's NIGHT PLACE (§3.2) as a coloured badge, loaded from
  *        the database, and lets you change it in the DAY SHEET (the panel
@@ -51,7 +51,7 @@ import { requirePage, isNetworkError } from '../../../core/js/supabase.js';
 import { lang, t, applyTranslations, formatDate } from '../../../core/js/i18n.js';
 import { showView, renderMenu, el, withRetry, showToast, updateOnlineButtons } from '../../../core/js/ui.js';
 import { APPS } from '../../../core/js/apps.js';
-import { today, addDays, isWeekend, weekday, parts, sameDayInYear, makeDate, daysBetween } from '../../../core/js/dates.js';
+import { today, addDays, isWeekend, parts, sameDayInYear, makeDate, daysBetween } from '../../../core/js/dates.js';
 import {
   loadPlaces, loadDays, saveDayPlace, loadEvents, loadYearlyEvents, saveEvent, loadMyPerson, loadWork, saveWork,
 } from './db.js';
@@ -65,12 +65,12 @@ import './strings.js'; // adds the calendar's texts (runs that file once)
 // This app's id, exactly as in core/js/apps.js and in the database.
 const APP_ID = 'calendar';
 
-// When the page opens the list starts on this week's Monday: earlier days
+// When the page opens the list starts on today: earlier days
 // only appear while the "past" switch is on (docs/calendar.md §3.1).
 // After a jump to a PAST day (search), this many days before it are drawn…
 const DAYS_BEFORE_AT_START = 30;
 // …and this many after today (or after the day jumped to).
-const DAYS_AFTER_AT_START = 90;
+const DAYS_AFTER_AT_START = 40;
 // How many more days are added when you scroll near the bottom (or, with
 // the "past" switch on, near the top).
 const DAYS_PER_LOAD = 60;
@@ -106,10 +106,6 @@ let lastDrawn = null;
 
 // Today's day string, worked out once when the page opens.
 const TODAY = today();
-// The Monday of this week: the first day shown when the page opens.
-// weekday() is 1 on Monday … 7 on Sunday, so going back (weekday - 1) days
-// from today lands on this week's Monday (0 days back if today is Monday).
-const MONDAY = addDays(TODAY, 1 - weekday(TODAY));
 
 // The current calendar year (e.g. "2026") and its first and last day: the
 // vacation counter counts the days of this year (docs/calendar.md §3.3).
@@ -597,7 +593,7 @@ function addDaysToList(from, to, side) {
   const isFirst = (date) => date.endsWith('-01');
   const isNewYear = (date) => date.endsWith('-01-01');
   if (side === 'end') {
-    // An empty list that doesn't start on a 1st (e.g. on this week's Monday)
+    // An empty list that doesn't start on a 1st (e.g. on today)
     // still gets its month row on top, so you can see which month it is.
     if (!rowList.firstElementChild && !isFirst(from)) rowList.append(monthRow(from));
     for (let date = from; date <= to; date = addDays(date, 1)) {
@@ -675,13 +671,13 @@ let pastOn = false;
 
 /*
  * togglePast() — the "past" switch (clock button) in the top bar.
- *   OFF (when the page opens): the list starts on this week's Monday, and
+ *   OFF (when the page opens): the list starts on today, and
  *       pulling down at the top reloads the page (listenForPull()).
  *   ON: scrolling up (laptop) or dragging the list down (phone) shows
  *       earlier days, DAYS_PER_LOAD at a time.
  * Turning it on adds the first earlier days at once (the top sentinel may
  * already be on screen, and the browser only reports it when it ARRIVES).
- * Turning it off starts the list over on this week's Monday, as when the
+ * Turning it off starts the list over on today, as when the
  * page opens. aria-pressed tells screen readers whether it's on; "active"
  * is Bootstrap's look for a pressed button.
  */
@@ -1318,19 +1314,17 @@ function updateYear() {
 }
 
 /*
- * scrollToToday(smooth) — scrolls the list so the MONDAY OF THIS WEEK is the
- * first row at the top (just below the top bar; see scroll-margin-top in
- * calendar.css). So you always see the whole current week, with today a few
- * rows down (or at the top, on a Monday).
+ * scrollToToday(smooth) — scrolls the list so TODAY is the first row at the
+ * top (just below the top bar; see scroll-margin-top in calendar.css).
  * smooth = true makes it glide instead of jumping.
  * Used when the page opens, and by the "Today" button.
  */
 function scrollToToday(smooth) {
-  // With the "past" switch off, days before this week (e.g. after a search
-  // for a past day) are hidden again: the list starts over on this week's
-  // Monday, as when the page opens.
-  if (!pastOn && firstDrawn < MONDAY) restartList(MONDAY, addDays(TODAY, DAYS_AFTER_AT_START));
-  showDay(MONDAY, smooth);
+  // With the "past" switch off, days before today (e.g. after a search
+  // for a past day) are hidden again: the list starts over on today, as
+  // when the page opens.
+  if (!pastOn && firstDrawn < TODAY) restartList(TODAY, addDays(TODAY, DAYS_AFTER_AT_START));
+  showDay(TODAY, smooth);
 }
 
 /*
@@ -1351,9 +1345,9 @@ function restartList(from, to) {
  * If that day isn't drawn yet (e.g. a search result years ago), the list is
  * started again around it (DAYS_BEFORE_AT_START before, DAYS_AFTER_AT_START
  * after) instead of drawing every day in between, which could be thousands
- * of rows. With the "past" switch off, days before this week's Monday are
+ * of rows. With the "past" switch off, days before today are
  * only drawn when the day itself is in the past (you asked for it);
- * otherwise the list starts no earlier than that Monday. Scrolling then adds
+ * otherwise the list starts no earlier than today. Scrolling then adds
  * more days as usual.
  * Used by the "Today" button and by search.
  */
@@ -1361,7 +1355,7 @@ function showDay(date, smooth) {
   if (date < firstDrawn || date > lastDrawn) {
     const before = addDays(date, -DAYS_BEFORE_AT_START);
     // (Day strings compare correctly as text: "earlier" = smaller.)
-    const from = pastOn || date < MONDAY || before > MONDAY ? before : MONDAY;
+    const from = pastOn || date < TODAY || before > TODAY ? before : TODAY;
     restartList(from, addDays(date, DAYS_AFTER_AT_START));
     smooth = false; // a whole new list: jump, don't glide
   }
@@ -1430,7 +1424,7 @@ async function start() {
   //    current year (loadRange). The ghost rows stay until they arrive; with
   //    no connection, withRetry() shows the banner and keeps trying
   //    (Promise.all = do both at the same time, wait for both).
-  firstDrawn = MONDAY;
+  firstDrawn = TODAY;
   lastDrawn = addDays(TODAY, DAYS_AFTER_AT_START);
   const [loadFrom, loadTo] = loadRange();
   let dayRows = [];
