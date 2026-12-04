@@ -63,7 +63,7 @@ and described in this file. An app's spec only describes what is specific to it.
 #### Updates (so phones never get stuck on an old version)
 - `sw.js` has one constant, `APP_VERSION` (e.g. `"1.0.0"`), for the whole of 00. **It must be increased on every release** of any app; a comment at the top of `sw.js` says so.
 - The cache name includes `APP_VERSION`. When the new service worker activates, it **deletes the caches of older versions**.
-- HTML pages are fetched **network-first**: the newest version is used when there is a connection, and the cached one only when offline.
+- All files (own and libraries) are served **cache-first**: the app opens from the cached copy without waiting for the network. Updates arrive as a whole new version: the browser checks `sw.js` in the background on every open; when `APP_VERSION` changed, the new version downloads all its files and the page offers "Reload".
 - When a new version has been downloaded, a message appears: *"New version available — Reload"*. Tapping it reloads the page on the new version.
 
 ### 3.4 Loading & offline state ("ghost" screen)

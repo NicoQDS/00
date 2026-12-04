@@ -20,18 +20,24 @@
  *   SPEC.md §3.3. It is registered by core/js/ui.js (on every page).
  *
  * HOW IT ANSWERS REQUESTS
- *   - Our own files (HTML, CSS, JS, icons): "network first" — get the newest
- *     version from the internet; only if that fails (offline), use the saved
- *     copy. So a change is visible as soon as it's online.
- *   - Libraries from jsDelivr: "cache first" — they have a fixed version number
- *     in their address and never change, so the saved copy is always right.
+ *   - Our own files (HTML, CSS, JS, icons) AND the libraries from jsDelivr:
+ *     "cache first" — answer with the saved copy, so the app opens fast, without
+ *     waiting for the internet. Only a file that isn't saved yet is fetched
+ *     from the internet (and then saved).
  *   - Supabase (the data): never touched here; data is always live.
+ *   So a published change is NOT picked up file by file: it arrives only as a
+ *   whole new version, when APP_VERSION goes up (see below). That's why you
+ *   must increase APP_VERSION on every publish.
  *
  * HOW UPDATES WORK
- *   The browser checks this file regularly. When it changes (APP_VERSION goes
- *   up), the browser installs the new service worker next to the old one. The
- *   page then shows "New version available — Reload" (core/js/ui.js). Tapping
- *   it switches to the new one and deletes the old saved copies.
+ *   Every time the app opens (and when you come back to it), the browser checks
+ *   this file online, in the background, while the app already runs from the
+ *   saved copies. When it changed (APP_VERSION went up), the browser installs
+ *   the new service worker next to the old one, which downloads ALL the files
+ *   of the new version in the background (all or nothing: never a mix of old
+ *   and new files). The page then shows "New version available — Reload"
+ *   (core/js/ui.js). Tapping it switches to the new one and deletes the old
+ *   saved copies.
  *
  * NOTE: a service worker can't use "import" from our other files, and it has no
  * page (no document, no window); it works only with requests and caches.
@@ -39,7 +45,7 @@
  */
 
 // The version of 00. Increase it on every release, e.g. '1.0.0' → '1.0.1'.
-const APP_VERSION = '1.1.0';
+const APP_VERSION = '1.2.0';
 
 // The name of this version's cache (its box of saved copies).
 const CACHE_NAME = `00-v${APP_VERSION}`;
@@ -140,48 +146,26 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
   if (url.hostname.endsWith('supabase.co')) return;
 
-  if (url.origin === self.location.origin) {
-    event.respondWith(networkFirst(request));
-  } else if (url.hostname === 'cdn.jsdelivr.net') {
+  // Our own files and the libraries: saved copy first (see "HOW IT ANSWERS
+  // REQUESTS" above). Any other address: we don't touch it.
+  if (url.origin === self.location.origin || url.hostname === 'cdn.jsdelivr.net') {
     event.respondWith(cacheFirst(request));
   }
   // Anything else: not handled, the browser fetches it normally.
 });
 
 /*
- * networkFirst(request) — try the internet; save a copy of what we get;
- * if offline, answer with the saved copy.
- * cache: 'no-cache' = always ask the server whether the file changed. Without
- * it, the browser may answer from its own short-term memory with an OLD copy
- * (which we'd then save), so a new version would show up only minutes later.
- * If the file didn't change, the server just says "unchanged" (fast).
- * (We pass request.url, the address, because a page request can't be copied
- * with different options.)
- * ignoreSearch: a saved page also matches when its address has extra "?…"
- * parts (e.g. "index.html?x=1").
- */
-async function networkFirst(request) {
-  const cache = await caches.open(CACHE_NAME);
-  try {
-    const response = await fetch(request.url, { cache: 'no-cache' });
-    if (response.ok) cache.put(request, response.clone()); // clone: a response can be read only once
-    return response;
-  } catch (error) {
-    const saved = await cache.match(request, { ignoreSearch: true });
-    if (saved) return saved;
-    throw error; // nothing saved either: let the page see the failure
-  }
-}
-
-/*
  * cacheFirst(request) — answer with the saved copy if we have one; otherwise
- * fetch it from the internet and save it for next time. Used for libraries,
- * whose content never changes for a given version number (incl. the icon font
- * file, which the icons' CSS requests by itself).
+ * fetch it from the internet and save it for next time. Used for our own files
+ * (saved when this version was installed) and for the libraries, whose content
+ * never changes for a given version number (incl. the icon font file, which
+ * the icons' CSS requests by itself).
+ * ignoreSearch: a saved page also matches when its address has extra "?…"
+ * parts (e.g. "index.html?x=1", as when you come back from a login e-mail).
  */
 async function cacheFirst(request) {
   const cache = await caches.open(CACHE_NAME);
-  const saved = await cache.match(request);
+  const saved = await cache.match(request, { ignoreSearch: true });
   if (saved) return saved;
   const response = await fetch(request);
   if (response.ok) cache.put(request, response.clone());
