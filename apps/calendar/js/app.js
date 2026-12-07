@@ -326,6 +326,9 @@ function placeBadge(place) {
   // circle (.place-house in calendar.css), still in their colour. This must
   // stay AFTER the colour line: the house is painted with --place-color.
   if (key === 'ca' || key === 'bo') badge.classList.add('place-house');
+  // A vacation place (is_vacation in the database, e.g. "afk") is drawn as a
+  // little suitcase (.place-vacation in calendar.css), still in its colour.
+  else if (place.is_vacation) badge.classList.add('place-vacation');
   return badge;
 }
 
@@ -471,15 +474,18 @@ function drawEvents(date) {
 }
 
 /*
- * dayRow(date) — builds the row of one day (an <li>). It shows, on one line:
- *   - at the start, the night place badge (filled in by drawPlace());
- *   - the date, e.g. "lun 5 gen 2026";
+ * dayRow(date) — builds the row of one day (an <li>), drawn as a Bootstrap
+ * "card" (a white box with a thin border and rounded corners). It shows, on
+ * one line:
+ *   - at the start (left), a coloured block with the date, e.g. "05 · lun";
  *   - the day's events, as text coloured by owner (filled in by drawEvents());
  *   - on holidays, the holiday's name in small grey letters (with its usual
  *     capitals, e.g. "Sant'Ambrogio");
- * The row gets extra class names that calendar.css uses to colour it:
- * is-weekend (blue stripe left of the date), is-holiday (light yellow) and
- * is-today (all its text in magenta).
+ *   - at the end (right), the icons that are not emoji: the night place
+ *     badge (drawPlace()), then the home / office icons (drawWork()).
+ * The row gets extra class names that calendar.css uses to colour the date
+ * block: is-weekend (light blue), is-holiday (light yellow) and is-today
+ * (all its text in magenta). Other days have a light grey date block.
  * Weekends and holidays are also said in words (the day name, the holiday
  * name). Today is shown by its colour on screen, and screen readers are told
  * "this is today" by aria-current="date" (see step 3).
@@ -491,8 +497,8 @@ function dayRow(date) {
   const holiday = holidayName(date);
   const isToday = date === TODAY;
 
-  // 1. The class names: Bootstrap's "list-group-item" plus our highlights.
-  const classes = ['list-group-item', 'day-row'];
+  // 1. The class names: Bootstrap's "card" plus our highlights.
+  const classes = ['card', 'day-row'];
   if (isWeekend(date)) classes.push('is-weekend');
   if (holiday) classes.push('is-holiday');
   if (isToday) classes.push('is-today');
@@ -509,19 +515,15 @@ function dayRow(date) {
     tabIndex: 0,
     ...(isToday ? { 'aria-current': 'date' } : {}),
   }, [
-    // One line, from left to right: the empty "slot" where drawPlace() puts
-    // the night place badge, the weekend stripe, the date, the events, the
-    // holiday's name (if any), then the home / office icons (drawWork()).
+    // One line, from left to right: the coloured date block, the events,
+    // the holiday's name (if any), then the "slot" where drawPlace() puts
+    // the night place badge, then the home / office icons (drawWork()).
     // "day-line" (calendar.css) is a grid with the same fixed columns on
     // every row, so all of these line up from one day to the next.
     el('div', { className: 'day-line' }, [
-      // First: the night place badge (filled in by drawPlace()).
-      el('span', { className: 'place-slot' }),
-      // The weekend stripe: an empty column, coloured blue only on
-      // Saturdays and Sundays (calendar.css). aria-hidden: nothing to read
-      // aloud (the day name already says it's a weekend).
-      el('span', { className: 'day-stripe', 'aria-hidden': 'true' }),
-      // The date is grey ("text-body-secondary"); on
+      // First (left): the date, in its coloured block. Its background
+      // colour (grey / weekend blue / holiday yellow) comes from
+      // calendar.css. The text is grey ("text-body-secondary"); on
       // today's row it turns magenta. Only day and weekday ("05 · lun", with
       // a middle dot "·" between them, which sits at mid height; the
       // day always with 2 digits, taken straight from "2026-01-05"): the
@@ -542,6 +544,9 @@ function dayRow(date) {
       ...(holiday
         ? [el('span', { className: 'holiday-name text-body-secondary', textContent: holiday })]
         : []),
+      // At the right: the night place badge (filled in by drawPlace()).
+      // Tapping there opens the place picker.
+      el('span', { className: 'place-slot' }),
       // Last, at the right end: where Nico and Cri work (filled in by
       // drawWork()). Tapping there opens the home / office picker.
       el('span', { className: 'work-slot' }),
@@ -1061,17 +1066,15 @@ function listenToTaps() {
     // A tap on the place badge's spot opens the sheet with ONLY the places
     // to choose from; on the home / office spot, only home / office;
     // anywhere else on the row, only the day's events.
-    // The place spot is everything left of the date (the badge, the margin
-    // before it and the space after it, the whole height of the row), and
-    // the home / office spot everything from its icons to the right edge, so
-    // both are easy to hit with a finger even on days with nothing set.
+    // The place spot and the home / office spot are the two columns at the
+    // right end of the card; each has a fixed width and the whole height of
+    // the row (calendar.css), so both are easy to hit with a finger even on
+    // days with nothing set. closest() = "is the tap inside this spot?".
     const row = event.target.closest('[data-date]');
     if (!row) return;
-    const dateLeft = row.querySelector('.day-date').getBoundingClientRect().left;
-    const workLeft = row.querySelector('.work-slot').getBoundingClientRect().left;
     let section = 'events';
-    if (event.clientX < dateLeft) section = 'places';
-    else if (event.clientX >= workLeft) section = 'work';
+    if (event.target.closest('.place-slot')) section = 'places';
+    else if (event.target.closest('.work-slot')) section = 'work';
     openDaySheet(row.dataset.date, section);
   });
   rowList.addEventListener('keydown', (event) => {

@@ -74,49 +74,48 @@ html {
   overflow-anchor: none;
 }
 
-/* DAY ROW: when the "Today" button scrolls to a row, leave room above it for
-   the top bar, so the row isn't hidden behind it.
-   No space above and below at the row itself (padding-top/bottom 0): each
-   piece inside the row has its own small space instead (see .day-line
-   below), so the weekend stripe can run from the very top of the row to the
-   very bottom. */
+/* DAY ROW = a Bootstrap "card" (white box, thin border, rounded corners;
+   dayRow() in app.js). Each card has a small gap above it and a small
+   margin left and right, so the days look like separate cards.
+   When the "Today" button scrolls to a row, leave room above it for the
+   top bar, so the row isn't hidden behind it.
+   No space inside the card itself (padding 0): each piece inside has its
+   own small space instead (see .day-line below), so the coloured date
+   block can fill the card from its very top to its very bottom.
+   "overflow: hidden" cuts the date block's colour along the card's rounded
+   corners. */
 .day-row {
   /* room for the top bar AND the month row stuck under it */
   scroll-margin-top: calc(var(--cal-header-h) + var(--cal-month-h));
-  padding-top: 0;
-  padding-bottom: 0;
-  border-left: 0;
-  border-right: 0;
-  border-radius: 0 !important;                   /* square rows, edge to edge */
+  margin: 0.25rem 0.5rem 0;      /* top, left and right, bottom */
+  padding: 0;
+  overflow: hidden;
 }
 
-/* WEEKEND STRIPE: on Saturdays and Sundays the stripe column (just left of
-   the date, see .day-line below) is coloured blue (--color-weekend, set in
-   core/css/base.css). On other days it's the same empty column, just with no
-   colour, so the dates line up on every row.
-   To change the stripe's thickness, change "3px" in .day-line's
-   grid-template-columns; its colour, --color-weekend. */
-.day-row.is-weekend .day-stripe {
-  background-color: var(--color-weekend);
+/* THE DATE BLOCK (left side of the card): light grey on normal days
+   (Bootstrap's --bs-tertiary-bg). A 3px line on its right side separates
+   the date from the events: on normal days in Bootstrap's border grey
+   (--bs-border-color), the same as the card's own border. To change its
+   thickness, change "3px" here and in .day-line's date column. */
+.day-date {
+  background-color: var(--bs-tertiary-bg);
+  border-right: 3px solid var(--bs-border-color);
 }
-/* WEEKEND rows: the whole row has a light blue background
-   (--color-weekend-bg). A holiday on a weekend is light yellow instead:
-   the holiday rule below is written AFTER this one, so it wins. */
-.day-row.is-weekend {
+/* WEEKENDS: the date block is light blue (--color-weekend-bg) and its line
+   darker blue (--color-weekend), both set in core/css/base.css. A holiday
+   on a weekend looks like a holiday instead: the holiday rule below is
+   written AFTER this one, so it wins. */
+.day-row.is-weekend .day-date {
   background-color: var(--color-weekend-bg);
+  border-right-color: var(--color-weekend);
 }
 
-/* HOLIDAY rows: light yellow. Written after the weekend rule, so a holiday
-   on a Sunday is light yellow too. */
-.day-row.is-holiday {
+/* HOLIDAYS: the date block is light yellow (--color-holiday) and its line
+   dark yellow (--color-holiday-stripe). Written after the weekend rule, so
+   a holiday on a Sunday is yellow too. */
+.day-row.is-holiday .day-date {
+  border-right-color: var(--color-holiday-stripe);
   background-color: var(--color-holiday);
-}
-/* HOLIDAY STRIPE: like weekends, the stripe column left of the date is
-   coloured, but dark yellow (--color-holiday-stripe, set in
-   core/css/base.css). Written after the weekend stripe rule, so a holiday
-   on a Saturday or Sunday gets the yellow stripe, not the blue one. */
-.day-row.is-holiday .day-stripe {
-  background-color: var(--color-holiday-stripe);
 }
 
 /* HOLIDAY rows: ALL the text (date, events, holiday name) is dark green.
@@ -161,10 +160,11 @@ html {
 /* PAST DAYS: their text (date, events, holiday name) keeps its colour but
    is paler, so you see at a glance which days are over. "opacity: 0.5" =
    half see-through: it fades whatever colour the text has (grey, dark green
-   on holidays). The row's background, the weekend stripe and the place
-   badge stay as they are. To make it paler or less pale, change 0.5
+   on holidays). The date block's background colour and the place badge
+   stay as they are (that's why only the text INSIDE the date block is
+   faded: "> *"). To make it paler or less pale, change 0.5
    (0 = invisible, 1 = normal). */
-.day-row.is-past .day-date,
+.day-row.is-past .day-date > *,
 .day-row.is-past .event-list,
 .day-row.is-past .holiday-name,
 .day-row.is-past .work-slot {
@@ -229,12 +229,16 @@ html {
    every row, so things line up by construction (nothing is measured or
    nudged by hand). From left to right:
 
-     place badge | stripe | date   | events          | holiday name | home/office
-     3.25rem-20px| 3px    | 4.4em  | all the rest    | max 40%      | 2.6em
+     date block   | events        | holiday name | place badge | home/office
+     4.4em+1rem+3px| all the rest  | max 40%      | 1.6rem      | 2.6em + 0.5rem
 
-   - The place column = 3.25rem minus 20px: the row badge is a small circle
-     (see .place-badge:empty), so the empty space after it was cut from about
-     25px to 5px.
+   - The date column = 4.4em for the text, plus 1rem for the space left and
+     right of it inside its coloured block, plus the 3px line on its right
+     (see .day-date).
+   - The place column is just wide enough for the small badge, with a
+     little room around it so it's easy to tap.
+   - The home / office column = 2.6em for two icons plus 0.5rem of space
+     before the card's right edge.
 
    - Each piece is put in ITS column by name (grid-column below), so a day
      without a holiday or without events keeps every other column in place.
@@ -256,48 +260,52 @@ html {
   --day-line-h: 1.35rem;         /* the height of one text line on the rows */
   display: grid;
   grid-template-columns:
-    [place] calc(3.25rem - 20px)  /* 20px less since the badge is a small circle */
-    [stripe] 3px
-    [date] 4.4em
+    [date] calc(4.4em + 1rem + 3px)
     [events] minmax(0, 1fr)
     [holiday] fit-content(40%)
-    [work] 2.6em;
+    [place] 1.6rem
+    [work] calc(2.6em + 0.5rem);
   align-items: start;
   font-size: 0.875em;
   line-height: var(--day-line-h);
 }
-/* The space above and below each piece (the row itself has none, see
-   .day-row). Not on the stripe: it fills the whole height of the row
-   ("align-self: stretch"). */
+/* The space above and below each piece (the card itself has none, see
+   .day-row). */
 .day-line > * {
   padding-top: 0.25rem;
   padding-bottom: 0.25rem;
 }
-.day-stripe {
-  grid-column: stripe;
-  align-self: stretch;
-  padding: 0;                    /* written after ".day-line > *", so it wins */
-}
 
-/* THE PLACE SLOT (first column): the badge sits in the middle of the first
-   text line ("height" = one line, then centred). On days without a place
-   the column is simply empty, and the dates still line up. */
-.place-slot {
-  grid-column: place;
-  height: calc(var(--day-line-h) + 0.5rem);   /* one line + the space above and below */
-  display: flex;
-  align-items: center;
-}
-
-/* THE DATE ("07 sab"): 3px after the stripe (padding-left), with all
-   digits equally wide so the days line up. 4.4em (in the grid above) is a
-   little more than the widest date ("30 mer" in Italian, "30 Wed" in
-   English); "em" = relative to the text size, so it grows with the text. */
+/* THE DATE BLOCK ("07 · sab"), left side of the card: its colour (see
+   .day-date near the top of this file) fills the whole height of the card
+   ("align-self: stretch"), with 0.5rem of space left and right of the
+   text. All digits are equally wide so the days line up. 4.4em (in the grid
+   above) is a little more than the widest date ("30 · mer" in Italian,
+   "30 · Wed" in English); "em" = relative to the text size, so it grows
+   with the text. */
 .day-date {
   grid-column: date;
-  padding-left: 3px;
+  align-self: stretch;
+  padding-left: 0.5rem;
+  padding-right: 0.5rem;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
+}
+
+/* THE PLACE SLOT (right side, before the home / office icons): it fills
+   the whole height of the card ("align-self: stretch"), so the whole
+   column is easy to tap. Inside, it's a small grid with ONE row as tall as
+   the first text line (+ the space above and below it): the badge sits in
+   the middle of that row, so it's level with the date and the first event.
+   On days without a place the column is simply empty. */
+.place-slot {
+  grid-column: place;
+  align-self: stretch;
+  padding: 0;                    /* written after ".day-line > *", so it wins */
+  display: grid;
+  grid-template-rows: calc(var(--day-line-h) + 0.5rem);   /* one line + the space above and below */
+  align-items: center;
+  justify-items: center;
 }
 
 /* THE HOLIDAY NAME, in its own column: on one line, cut with "…" if it
@@ -362,16 +370,23 @@ html {
   background-color: #fff;
   border: 1px solid var(--bs-gray-400);
 }
-/* CA and BO (app.js adds "place-house"): a little house instead of the
-   circle. The "mask" is the house shape (Bootstrap Icons "house-fill"):
-   only the part of the badge inside the house is shown, so the house is
+/* CA and BO (app.js adds "place-house") and vacation places (app.js adds
+   "place-vacation"): a little picture instead of the circle. The "mask" is
+   the picture's shape (Bootstrap Icons "house-fill" / "suitcase2-fill"):
+   only the part of the badge inside the shape is shown, so the picture is
    painted in the badge's own colour (--place-color) and keeps the same
    size as the circles. Only for the empty (row / picker) badges. */
-.place-badge.place-house:empty {
+.place-badge.place-house:empty,
+.place-badge.place-vacation:empty {
   border-radius: 0;
-  --house: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8.707 1.5a1 1 0 0 0-1.414 0L.646 8.146a.5.5 0 0 0 .708.708L8 2.207l6.646 6.647a.5.5 0 0 0 .708-.708L13 5.793V2.5a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5v1.293z'/%3E%3Cpath d='m8 3.293 6 6V13.5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 13.5V9.293z'/%3E%3C/svg%3E");
-  -webkit-mask: var(--house) center / contain no-repeat;  /* older iPhones */
-  mask: var(--house) center / contain no-repeat;
+  -webkit-mask: var(--icon) center / contain no-repeat;  /* older iPhones */
+  mask: var(--icon) center / contain no-repeat;
+}
+.place-badge.place-house {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8.707 1.5a1 1 0 0 0-1.414 0L.646 8.146a.5.5 0 0 0 .708.708L8 2.207l6.646 6.647a.5.5 0 0 0 .708-.708L13 5.793V2.5a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5v1.293z'/%3E%3Cpath d='m8 3.293 6 6V13.5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 13.5V9.293z'/%3E%3C/svg%3E");
+}
+.place-badge.place-vacation {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M6.5 0a.5.5 0 0 0-.5.5V3H4.5A1.5 1.5 0 0 0 3 4.5v9a1.5 1.5 0 0 0 1.003 1.416A1 1 0 1 0 6 15h4a1 1 0 1 0 1.996-.084A1.5 1.5 0 0 0 13 13.5v-9A1.5 1.5 0 0 0 11.5 3H10V.5a.5.5 0 0 0-.5-.5zM9 3H7V1h2zM4 7V6h8v1z'/%3E%3C/svg%3E");
 }
 
 /* THE DAY SHEET (panel from the bottom): as tall as its content (Bootstrap's
@@ -410,13 +425,18 @@ html {
    docs/calendar.md §3.9): Nico's then Cri's, in the last column of the
    grid (.day-line), pushed to its right end. The column is there even on
    days with nothing set, so there's always a spot to tap (app.js opens the
-   picker for taps from here to the right edge). Each icon has its person's
-   colour, set on the icon itself so the weekend / holiday / today text
-   colours don't change it. */
+   picker for taps anywhere in this column: it fills the whole height of
+   the card, "align-self: stretch", with the icons at its top, level with
+   the date). 0.5rem of space before the card's right edge. Each icon has
+   its person's colour, set on the icon itself so the weekend / holiday /
+   today text colours don't change it. */
 .work-slot {
   grid-column: work;
+  align-self: stretch;
+  padding-right: 0.5rem;
   display: flex;
   justify-content: flex-end;
+  align-items: flex-start;
   gap: 0.3em;
 }
 .work-nico { color: var(--color-nico); }
