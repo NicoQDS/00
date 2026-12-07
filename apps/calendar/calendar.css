@@ -18,7 +18,8 @@
  * =============================================================================
  */
 
-/* --cal-header-h = the height of the top bar (☰, year, Today). It's measured
+/* --cal-header-h = where the top bar (☰, year, Today) ends: its height plus
+   the small gap above it. It's measured
    by app.js and written here, because "Today" must stop with today's row just
    BELOW the top bar, and the bar's height depends on the phone's font size.
    3.5rem is only a first guess until app.js measures it. */
@@ -38,29 +39,83 @@ html {
 }
 #cal-header {
   zoom: 1.0526;
-  background-color: var(--bs-body-bg);    /* white */
-  /* Everything in the bar is grey (the grey of the dates): the text
-     (year)… */
-  color: var(--bs-secondary-color);
-  --bs-navbar-brand-color: var(--color-dark-plus);   /* …the title "00-Calendar" (Bootstrap's "navbar-brand")… */
-  --bs-navbar-brand-hover-color: var(--color-dark-plus);
+  background-color: var(--color-dark-plus);    /* darkest blue / dark green (core/css/base.css) */
+  /* Everything in the bar is white, to show on the dark background: the
+     text (year)… */
+  color: #fff;
+  --bs-navbar-brand-color: #fff;   /* …the title "00-Calendar" (Bootstrap's "navbar-brand")… */
+  --bs-navbar-brand-hover-color: #fff;
   --bs-navbar-brand-font-size: 1rem;                   /* …title "00-Calendar" text size (Bootstrap default 1.25rem)… */
 }
-/* …and the buttons (☰, search, settings, past): grey icons, and a light grey
-   background under the finger / pointer. "#cal-header .btn" beats
-   Bootstrap's own button colours. Not "oggi": it keeps Bootstrap's blue
-   outline (btn-outline-primary in index.html). */
-#cal-header .btn:not(#btn-today) {
-  --bs-btn-color: var(--bs-secondary-color);
-  --bs-btn-hover-color: var(--bs-secondary-color);
-  --bs-btn-hover-bg: var(--bs-secondary-bg);
-  --bs-btn-active-color: var(--bs-secondary-color);
-  --bs-btn-active-bg: var(--bs-tertiary-bg);
-  --bs-btn-disabled-color: var(--bs-secondary-color);
+/* THE TOP BAR IS A CARD too, like the day and month cards: thin grey
+   border, rounded corners, the same small gap above it and margin left and
+   right. "top: 0.25rem" keeps that gap above it while it's stuck at the top
+   of the screen (Bootstrap's "sticky-top" would put it at 0).
+   It's also lower than a normal Bootstrap bar: less space above and below
+   the buttons (Bootstrap default 0.5rem around the bar, ~0.5rem inside the
+   ☰ button).
+   "box-shadow" paints page-coloured (white) "shadows" around it, so the day
+   cards scrolling under it don't show in the gaps (the same trick as the
+   stuck month card, see .month-row below). */
+#cal-header {
+  top: 0.25rem;
+  margin: 0.25rem 0.5rem 0;      /* top, left and right, bottom */
+  border: var(--bs-border-width) solid var(--color-dark-plus);   /* same as its background */
+  border-radius: var(--bs-border-radius);
+  --bs-navbar-padding-y: 0.125rem;
+  box-shadow:
+    0 0 0 0.25rem var(--bs-body-bg),
+    -0.25rem 0 0 0.25rem var(--bs-body-bg),
+    0.25rem 0 0 0.25rem var(--bs-body-bg);
 }
-/* The ☰ icon (opens the app menu): 1.35rem (Bootstrap's btn-lg gives 1.25rem). */
-#cal-header .bi-list {
-  font-size: 1.35rem;
+/* …and the buttons (☰, Today and ⋮): only a white icon, no frame, and a see-through white
+   background under the finger / pointer (15% white, 25% while pressed).
+   "#cal-header .btn" beats Bootstrap's own button colours. */
+#cal-header .btn {
+  --bs-btn-color: #fff;
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: rgba(255, 255, 255, 0.15);
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: rgba(255, 255, 255, 0.25);
+  --bs-btn-disabled-color: #fff;
+}
+/* ALL THREE ICONS (☰, Today, ⋮) the same size: 1.25rem (Bootstrap's
+   buttons use 1rem). Little space above and below them (0.125rem instead
+   of Bootstrap's 0.375rem), so the bigger icons don't make the bar taller. */
+#cal-header .btn {
+  --bs-btn-font-size: 1.25rem;
+  --bs-btn-padding-y: 0.125rem;
+}
+/* Space between the bar's left end and the ☰ icon: half of the usual
+   1.25rem (= the bar's 0.5rem inner space + ☰'s 0.75rem space on its left).
+   Now 0.25rem ("ps-1" on the bar in index.html) + 0.375rem (below): total
+   0.625rem. */
+#cal-header .btn[data-bs-target="#app-menu"] {
+  padding-left: 0.375rem;
+}
+/* The same on the right: space between the ⋮ icon and the bar's right
+   end, half of the usual 1.25rem (= the bar's 0.5rem inner space + 0.25rem
+   outside the ⋮ menu + ⋮'s 0.5rem space on its right). Now 0.25rem ("pe-1"
+   on the bar in index.html) + 0.375rem (below): total 0.625rem. */
+#btn-more {
+  padding-right: 0.375rem;
+}
+/* Space between the Today icon and the ⋮ icon: half of the usual 1.5rem
+   (= Today's 0.5rem space on its right + the bar's 0.5rem gap + ⋮'s 0.5rem
+   space on its left). Each part shrinks to 0.25rem: total 0.75rem. */
+#btn-today {
+  margin-right: -0.25rem;        /* takes 0.25rem off the bar's 0.5rem gap */
+}
+/* The two smaller spaces (Today's right, ⋮'s left) are "pe-1" and "ps-1"
+   (0.25rem) in index.html, because Bootstrap's spacing classes win over
+   rules written here. */
+/* On phones (screens without a mouse, "hover: none") the browser keeps the
+   "finger over it" look after a tap, so a tapped button looked stuck
+   pressed. There: no background for "over it", only while pressed. */
+@media (hover: none) {
+  #cal-header .btn {
+    --bs-btn-hover-bg: transparent;
+  }
 }
 /* The items in the ⋮ menu (search, settings, past) keep Bootstrap's colours,
    with text at 90% of the usual size (Bootstrap default 1rem). */

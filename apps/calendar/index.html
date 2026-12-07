@@ -60,13 +60,13 @@
        - The buttons after the title ("Today", which scrolls the list
          back to today, and the ⋮ menu with search, settings and past) sit at
          the right end of the bar: "me-auto" on the title pushes them there. -->
-  <header id="cal-header" class="navbar sticky-top border-bottom px-2 justify-content-start gap-2">
-    <button type="button" class="btn btn-lg border-0" data-bs-toggle="offcanvas"
+  <header id="cal-header" class="navbar sticky-top ps-1 pe-1 justify-content-start gap-2">
+    <button type="button" class="btn border-0" data-bs-toggle="offcanvas"
             data-bs-target="#app-menu" aria-controls="app-menu" data-i18n-aria="menu">
       <i class="bi bi-list" aria-hidden="true"></i>
     </button>
     <h1 id="page-title" class="navbar-brand h5 mb-0 me-auto"></h1>
-    <button id="btn-today" type="button" class="btn btn-outline-primary btn-sm"
+    <button id="btn-today" type="button" class="btn border-0 ps-2 pe-1"
             data-i18n-aria="cal.goToToday" hidden>
       <!-- Icon only; screen readers still get the "go to today" label above. -->
       <i class="bi bi-calendar-check" aria-hidden="true"></i>
@@ -75,8 +75,8 @@
          search, settings and the past switch. "dropdown-menu-end" lines the menu up
          with the right edge of the screen. The ⋮ button stays hidden until
          js/app.js has everything ready, then it shows it. -->
-    <div class="dropdown me-1">
-      <button id="btn-more" type="button" class="btn border-0 px-2" data-bs-toggle="dropdown"
+    <div class="dropdown">
+      <button id="btn-more" type="button" class="btn border-0 ps-1" data-bs-toggle="dropdown"
               aria-expanded="false" data-i18n-aria="cal.more" hidden>
         <i class="bi bi-three-dots-vertical" aria-hidden="true"></i>
       </button>

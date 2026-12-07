@@ -1314,7 +1314,9 @@ function listenForReturn() {
 function measureHeader() {
   // getBoundingClientRect() = its size as drawn on screen (including the
   // "zoom" in calendar.css, which offsetHeight would leave out).
-  document.documentElement.style.setProperty('--cal-header-h', `${header.getBoundingClientRect().height}px`);
+  // ".bottom" = where the bar ends, counted from the top of the screen: its
+  // height PLUS the small gap above it (the bar is a card, see calendar.css).
+  document.documentElement.style.setProperty('--cal-header-h', `${header.getBoundingClientRect().bottom}px`);
 }
 
 /*
