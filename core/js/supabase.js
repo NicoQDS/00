@@ -41,7 +41,7 @@ import { withRetry } from './ui.js';
 // "https://nicoqds.github.io/00/" online or "http://localhost:8000/" when testing.
 // import.meta.url is the address of THIS file (…/core/js/supabase.js), so going
 // up two folders ('../../') gives the root. This works wherever 00 is hosted.
-export const ROOT_URL = new URL('../../', import.meta.url).href;
+const ROOT_URL = new URL('../../', import.meta.url).href;
 
 // true when config.js has been filled in (a real https address and a key).
 export const isConfigured =

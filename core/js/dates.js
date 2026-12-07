@@ -128,20 +128,6 @@ export function isWeekend(date) {
 }
 
 /*
- * isoWeek(date) — the ISO week number (1 to 53), the one used in Italy and
- * most of Europe (e.g. "Sett. 12"). Rules: weeks start on Monday, and week 1
- * is the week that contains the year's first Thursday.
- * How it works: move to the Thursday of the same week (that Thursday decides
- * which year the week belongs to), then count how many weeks that Thursday is
- * after 1 January of its year.
- */
-export function isoWeek(date) {
-  const thursday = addDays(date, 4 - weekday(date));
-  const yearStart = makeDate(parts(thursday).year, 1, 1);
-  return Math.floor(daysBetween(yearStart, thursday) / 7) + 1;
-}
-
-/*
  * daysBetween(from, to) — how many days from "from" to "to".
  * Example: daysBetween("2026-01-01", "2026-01-05") → 4. Negative if "to" is
  * earlier. 86 400 000 = the number of milliseconds in one day.

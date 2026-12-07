@@ -150,7 +150,7 @@ function dateLabel(event, date) {
  * Example: today 2026-12-01, birthday 1990-11-25 → 2026-11-25 (6 days ago),
  * not 2027-11-25.
  */
-export function closestOccurrence(event, from) {
+function closestOccurrence(event, from) {
   const startYear = parts(event.date).year;
   const year = parts(from).year;
   const candidates = [year - 1, year, year + 1]

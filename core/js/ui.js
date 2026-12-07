@@ -18,7 +18,6 @@
  * =============================================================================
  */
 
-import { APPS } from './apps.js';
 import { lang, setLang, t } from './i18n.js';
 import { appUrl, logOut, isNetworkError } from './supabase.js';
 

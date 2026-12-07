@@ -75,7 +75,7 @@ export function setLang(newLang) {
  * 'it-IT' (Italian, Italy) or 'en-GB' (English, UK: day before month).
  * Used when showing day and month names (Intl.DateTimeFormat).
  */
-export function locale() {
+function locale() {
   return lang === 'en' ? 'en-GB' : 'it-IT';
 }
 
@@ -118,7 +118,6 @@ const strings = {
     notConfiguredText: 'Inserisci Project URL e chiave in core/js/config.js (GUIDE.md, passo 2.7).',
     blockedTitle: 'Account non abilitato',
     blockedText: 'Questo account non ha accesso a nessuna app di 00. Chiedi di essere aggiunto (GUIDE.md, passo 2.5).',
-    loggedInAs: 'Accesso come',
     menu: 'Menu',
     close: 'Chiudi',
     apps: 'App',
@@ -155,7 +154,6 @@ const strings = {
     notConfiguredText: 'Fill in the Project URL and key in core/js/config.js (GUIDE.md, step 2.7).',
     blockedTitle: 'Account not enabled',
     blockedText: 'This account has no access to any app of 00. Ask to be added (GUIDE.md, step 2.5).',
-    loggedInAs: 'Logged in as',
     menu: 'Menu',
     close: 'Close',
     apps: 'Apps',
