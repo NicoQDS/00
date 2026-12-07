@@ -492,8 +492,8 @@ function drawEvents(date) {
  *   - at the end (right), in one area next to each other, the icons that
  *     are not emoji: the home / office icons (drawWork()), then, always the
  *     last one on the right, the night place badge (drawPlace()).
- * The row gets extra class names that calendar.css uses to colour the date
- * block: is-weekend (light blue), is-holiday (the whole card light yellow)
+ * The row gets extra class names that calendar.css uses to colour the
+ * card: is-weekend (the whole card light blue), is-holiday (the whole card light yellow)
  * and is-today (all its text in magenta). Other days have no colour.
  * Weekends and holidays are also said in words (the day name, the holiday
  * name). Today is shown by its colour on screen, and screen readers are told

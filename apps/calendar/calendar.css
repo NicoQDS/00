@@ -102,12 +102,15 @@ html {
 .day-date {
   border-right: 3px solid var(--bs-border-color);
 }
-/* WEEKENDS: the date block is light blue (--color-weekend-bg) and its line
-   darker blue (--color-weekend), both set in core/css/base.css. A holiday
-   on a weekend looks like a holiday instead: the holiday rule below is
-   written AFTER this one, so it wins. */
-.day-row.is-weekend .day-date {
+/* WEEKENDS: the WHOLE card is light blue (--color-weekend-bg) and the line
+   right of the date darker blue (--color-weekend), both set in
+   core/css/base.css. The date block has no colour of its own, so it shows
+   the card's blue. A holiday on a weekend looks like a holiday instead:
+   the holiday rules below are written AFTER these, so they win. */
+.day-row.is-weekend {
   background-color: var(--color-weekend-bg);
+}
+.day-row.is-weekend .day-date {
   border-right-color: var(--color-weekend);
 }
 
