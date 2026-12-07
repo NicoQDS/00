@@ -788,6 +788,12 @@ let openDate = null;
 // can't save twice.
 let saving = false;
 
+// How many changes this phone has saved so far (a place, home / office, an
+// event). refresh() compares it before and after loading: if it moved, the
+// loaded data was read BEFORE that change and would put the old state back
+// on screen, so refresh() throws it away and loads again.
+let localChanges = 0;
+
 /*
  * openDaySheet(date, section) — shows the day sheet for that day, with
  * its date (and holiday) as the title, and ONE of two things:
@@ -844,6 +850,7 @@ function drawSheetEvents() {
  * (it may have moved to another date).
  */
 function eventSaved(oldEvent, saved) {
+  localChanges += 1;
   if (oldEvent) {
     events.delete(oldEvent.id);
     redrawEventDays(oldEvent);
@@ -857,6 +864,7 @@ function eventSaved(oldEvent, saved) {
  * gone): forget it and redraw its days.
  */
 function eventDeleted(event) {
+  localChanges += 1;
   events.delete(event.id);
   redrawEventDays(event);
 }
@@ -1013,6 +1021,7 @@ async function choosePlace(placeId) {
     //    a day without a place has no row any more.
     if (placeId === null) days.delete(date);
     else days.set(date, { date, place_id: placeId });
+    localChanges += 1;
     drawPlace(date);
     // (The sheet stays open: "finally" below redraws the ✓ on the new choice.)
   } catch (error) {
@@ -1046,6 +1055,7 @@ async function chooseWork(mode) {
     // Remember it exactly as the database now has it (none = no row).
     if (mode === null) work.delete(key);
     else work.set(key, mode);
+    localChanges += 1;
     drawWork(date);
   } catch (error) {
     showToast(t(isNetworkError(error) ? 'errOffline' : 'errGeneric'), { danger: true });
@@ -1271,10 +1281,13 @@ async function saveMove(event, dates) {
  */
 async function refresh() {
   const [from, to] = loadRange();
+  const changesBefore = localChanges;
   try {
     const [placeRows, dayRows, eventRows, yearlyRows, workRows] = await withRetry(() =>
       Promise.all([loadPlaces(), loadDays(from, to), loadEvents(from, to), loadYearlyEvents(),
         loadWork(from, to)]));
+    // Something was saved meanwhile: this data is older than the screen.
+    if (localChanges !== changesBefore) return refresh();
     setPlaces(placeRows);
     setDays(from, to, dayRows);
     setEvents(from, to, eventRows);
