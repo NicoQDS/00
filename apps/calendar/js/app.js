@@ -330,7 +330,21 @@ function drawPlace(date) {
   const place = places.get(days.get(date)?.place_id);
   // replaceChildren() swaps whatever was inside for the new content
   // (or empties it, when there's no place).
-  slot.replaceChildren(...(place ? [placeBadge(place)] : []));
+  slot.replaceChildren(...(place ? [rowBadge(place)] : []));
+}
+
+/*
+ * rowBadge(place) — the badge for the day rows: only the colour, no text.
+ * The name is kept as a hidden label (read out by screen readers) and as a
+ * tooltip. The day sheet's place picker keeps the name (placeBadge), so you
+ * can still tell the places apart when choosing one.
+ */
+function rowBadge(place) {
+  const badge = placeBadge(place);
+  badge.textContent = '';
+  badge.setAttribute('aria-label', place.name);
+  badge.title = place.name;
+  return badge;
 }
 
 /*
