@@ -93,13 +93,13 @@ html {
   overflow: hidden;
 }
 
-/* THE DATE BLOCK (left side of the card): light grey on normal days
-   (Bootstrap's --bs-tertiary-bg). A 3px line on its right side separates
-   the date from the events: on normal days in Bootstrap's border grey
-   (--bs-border-color), the same as the card's own border. To change its
-   thickness, change "3px" here and in .day-line's date column. */
+/* THE DATE BLOCK (left side of the card): on normal weekdays it has no
+   background colour at all (it shows the card's own white). A 3px line on
+   its right side separates the date from the events: on normal days in
+   Bootstrap's border grey (--bs-border-color), the same as the card's own
+   border. To change its thickness, change "3px" here and in .day-line's
+   date column. */
 .day-date {
-  background-color: var(--bs-tertiary-bg);
   border-right: 3px solid var(--bs-border-color);
 }
 /* WEEKENDS: the date block is light blue (--color-weekend-bg) and its line
@@ -111,12 +111,18 @@ html {
   border-right-color: var(--color-weekend);
 }
 
-/* HOLIDAYS: the date block is light yellow (--color-holiday) and its line
-   dark yellow (--color-holiday-stripe). Written after the weekend rule, so
-   a holiday on a Sunday is yellow too. */
+/* HOLIDAYS: the WHOLE card is light yellow (--color-holiday), and the line
+   right of the date is dark yellow (--color-holiday-stripe). The date block
+   itself gets no colour of its own ("transparent" = see-through): the
+   yellow is half see-through, so painting it on the date block too would
+   make that part darker than the rest of the card. Written after the
+   weekend rule, so a holiday on a Sunday is yellow too. */
+.day-row.is-holiday {
+  background-color: var(--color-holiday);
+}
 .day-row.is-holiday .day-date {
   border-right-color: var(--color-holiday-stripe);
-  background-color: var(--color-holiday);
+  background-color: transparent;
 }
 
 /* HOLIDAY rows: ALL the text (date, events, holiday name) is dark green.
