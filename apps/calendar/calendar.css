@@ -58,15 +58,7 @@ html {
   --bs-btn-active-bg: var(--bs-tertiary-bg);
   --bs-btn-disabled-color: var(--bs-secondary-color);
 }
-/* The ⋮ button is darkest blue instead of grey. "#cal-header #btn-more"
-   beats the grey rule just above. */
-#cal-header #btn-more {
-  --bs-btn-color: var(--color-dark-plus);
-  --bs-btn-hover-color: var(--color-dark-plus);
-  --bs-btn-active-color: var(--color-dark-plus);
-  --bs-btn-disabled-color: var(--color-dark-plus);
-}
-/* The items in its menu (search, settings, past) keep Bootstrap's colours,
+/* The items in the ⋮ menu (search, settings, past) keep Bootstrap's colours,
    with text at 90% of the usual size (Bootstrap default 1rem). */
 #cal-header .dropdown-menu {
   --bs-dropdown-font-size: 0.9rem;
