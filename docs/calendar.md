@@ -264,7 +264,7 @@ Defined, like every 00 colour, in the single colour block at the top of **`core/
 | `--color-place-text` | Text on the night-place badges | `#FFFFFF` white |
 
 - **Main colours per person:** `--color-dark-plus`, `--color-dark`, `--color-light` are Cri's blues (#03618A, #268EBB, #D6F3FF); when Nico is logged in they become #12834D, #2EC07A, #B7E1CD (`:root[data-person="nico"]` in `core/css/base.css`). The weekend background is `var(--color-light)`.
-- **Place colours:** CA = `--color-place-ca` (Cri's dark plus #03618A) and BO = `--color-place-bo` (Nico's dark plus #12834D), the same for everyone, set in `core/css/base.css`. Other places (e.g. vacation) keep their colour from the database.
+- **Place colours:** CA = `--color-place-ca` (Cri's dark #268EBB) and BO = `--color-place-bo` (Nico's dark #2EC07A), the same for everyone, set in `core/css/base.css`. Other places (e.g. vacation) keep their colour from the database.
 
 ### 6.4 Files
 
