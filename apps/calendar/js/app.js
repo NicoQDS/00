@@ -556,7 +556,8 @@ function dayRow(date) {
 
 /*
  * monthRow(date) — the blue row that comes before the 1st of every month
- * ("date" is that 1st). It shows only the month and year, e.g. "DIC-2026".
+ * ("date" is that 1st). Like the days, it's a Bootstrap "card" (rounded
+ * box), but with only one part: the text. It shows only the month and year, e.g. "DIC-2026".
  * While you scroll it stays stuck at the top of the list, just below the top
  * bar, until the next month's row takes its place ("position: sticky" in
  * calendar.css): so you always see which month you're looking at.
@@ -566,7 +567,7 @@ function dayRow(date) {
 function monthRow(date) {
   const month = formatDate(date, { month: 'short' }).replace('.', '');
   return el('li', {
-    className: 'list-group-item month-row',
+    className: 'card month-row',
     'data-month': date.slice(0, 7),
     textContent: `${month}-${date.slice(0, 4)}`,
   });
@@ -574,12 +575,13 @@ function monthRow(date) {
 
 /*
  * yearRow(date) — the magenta row with just the year ("2027"), before
- * January's month row ("date" is 1 January). Unlike the month rows it
+ * January's month row ("date" is 1 January). A one-part card, like the
+ * month row. Unlike the month rows it
  * doesn't stay stuck at the top: it scrolls away with the days.
  */
 function yearRow(date) {
   return el('li', {
-    className: 'list-group-item year-row',
+    className: 'card year-row',
     'data-month': date.slice(0, 7),
     textContent: date.slice(0, 4),
   });

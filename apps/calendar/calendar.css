@@ -187,12 +187,19 @@ html {
   top: var(--cal-header-h);
   z-index: 2;
 }
-/* The look shared by month rows and the year row. */
+/* The look shared by month rows and the year row: a Bootstrap "card"
+   (rounded corners, set in app.js) with only one part, the text. Same gap
+   above and same margin left and right as the day cards (.day-row), so
+   they all line up. No border: the coloured background is the edge.
+   "flex-direction: row" because Bootstrap's cards stack their content
+   top to bottom, which would put the text in the horizontal middle. */
 .month-row,
 .year-row {
   height: var(--cal-month-h);
+  margin: 0.25rem 0.5rem 0;      /* top, left and right, bottom */
   padding: 0 0.75rem;
   display: flex;
+  flex-direction: row;
   align-items: center;           /* text in the vertical middle */
   background-color: var(--color-month-start);
   color: var(--color-place-text);
@@ -200,7 +207,6 @@ html {
   font-size: 0.8rem;
   text-transform: uppercase;     /* "dic" → "DIC" */
   border: 0;
-  border-radius: 0 !important;
 }
 
 /* YEAR ROW ("2027"), before January's month row (yearRow() in app.js):
