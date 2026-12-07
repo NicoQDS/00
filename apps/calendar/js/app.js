@@ -78,7 +78,6 @@ const PULL_TO_RELOAD = 80;
 
 // The elements of the page we work with (found once, by their id).
 const header = document.getElementById('cal-header');
-const pageTitle = document.getElementById('page-title');
 const todayButton = document.getElementById('btn-today');
 const pastButton = document.getElementById('btn-past');
 const pullIndicator = document.getElementById('pull-indicator');
@@ -1333,10 +1332,10 @@ function jumpTo(date) {
  * start() — runs once when the page opens.
  */
 async function start() {
-  // 1. Texts in the chosen language. The top bar always shows "00-Calendar".
+  // 1. Texts in the chosen language. The top bar shows no title (the empty
+  //    title only pushes the buttons to the right).
   applyTranslations();
   const app = APPS.find((a) => a.id === APP_ID);
-  pageTitle.textContent = '00-Calendar';
   document.title = `${app.name[lang]} · 00`;
 
   // 2. The access check. If you may not be here, the browser moves to another
