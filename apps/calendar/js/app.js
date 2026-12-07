@@ -20,7 +20,7 @@
  *        coloured by owner;
  *        tapping one (or "+ Add event" in the day sheet) opens the event
  *        form (event-form.js);
- *     6. runs the "Today" button and keeps the year in the top bar up to date;
+ *     6. runs the "Today" button;
  *     7. reloads the data when you come back to the app, so you see the
  *        other person's changes (SPEC.md §3.7).
  *     8. lets you DRAG an event to another day (long-press, then drag);
@@ -516,8 +516,7 @@ function dayRow(date) {
  * bar, until the next month's row takes its place ("position: sticky" in
  * calendar.css): so you always see which month you're looking at.
  * It's not a day: no data-date, so taps, drag and drop and the "Today"
- * button ignore it. data-month (e.g. "2026-12") lets updateYear() read the
- * year when this row is the one at the top.
+ * button ignore it.
  */
 function monthRow(date) {
   const month = formatDate(date, { month: 'short' }).replace('.', '');
@@ -532,7 +531,6 @@ function monthRow(date) {
  * yearRow(date) — the magenta row with just the year ("2027"), before
  * January's month row ("date" is 1 January). Unlike the month rows it
  * doesn't stay stuck at the top: it scrolls away with the days.
- * data-month, like the month rows, lets updateYear() read its year.
  */
 function yearRow(date) {
   return el('li', {
@@ -1262,22 +1260,6 @@ function measureHeader() {
 }
 
 /*
- * updateYear() — shows in the top bar the year of the days you're looking at.
- * How: it asks the browser which element is on screen just below the top bar
- * (document.elementFromPoint), then finds the day row it
- * belongs to (closest('[data-date]')) and takes the year from its date.
- * Runs at the start and while you scroll.
- */
-function updateYear() {
-  const y = header.offsetHeight + 20; // a little below the top bar
-  // (a day row has data-date "2026-12-05", a month row data-month "2026-12":
-  // both start with the year)
-  const row = document.elementFromPoint(window.innerWidth / 2, y)?.closest('[data-date], [data-month]');
-  if (row) pageTitle.textContent = (row.dataset.date ?? row.dataset.month).slice(0, 4);
-  // ("?." = "only if there is one": if nothing is found, nothing happens.)
-}
-
-/*
  * scrollToToday(smooth) — scrolls the list so TODAY is the first row at the
  * top (just below the top bar; see scroll-margin-top in calendar.css).
  * smooth = true makes it glide instead of jumping.
@@ -1343,25 +1325,6 @@ function jumpTo(date) {
   row.classList.add('is-found');
 }
 
-/*
- * listenToScroll() — calls updateYear() while you scroll.
- * Scrolling fires very many events per second; requestAnimationFrame()
- * runs our update at most once per screen refresh, which is plenty and keeps
- * scrolling smooth. { passive: true } promises the browser we won't block the
- * scrolling, which also helps it stay smooth.
- */
-function listenToScroll() {
-  let waiting = false;
-  window.addEventListener('scroll', () => {
-    if (waiting) return;
-    waiting = true;
-    requestAnimationFrame(() => {
-      updateYear();
-      waiting = false;
-    });
-  }, { passive: true });
-}
-
 // ===========================================================================
 // START
 // ===========================================================================
@@ -1370,11 +1333,10 @@ function listenToScroll() {
  * start() — runs once when the page opens.
  */
 async function start() {
-  // 1. Texts in the chosen language. Until the days are drawn, the top bar
-  //    shows the app's name ("Calendario"); then it shows the year.
+  // 1. Texts in the chosen language. The top bar always shows "00-Calendar".
   applyTranslations();
   const app = APPS.find((a) => a.id === APP_ID);
-  pageTitle.textContent = app.name[lang];
+  pageTitle.textContent = '00-Calendar';
   document.title = `${app.name[lang]} · 00`;
 
   // 2. The access check. If you may not be here, the browser moves to another
@@ -1423,13 +1385,11 @@ async function start() {
   measureHeader();
   window.addEventListener('resize', measureHeader);
   scrollToToday(false);
-  updateYear();
 
-  // 7. From now on: more days while scrolling, the year follows the scroll,
+  // 7. From now on: more days while scrolling,
   //    taps open the day sheet, data refreshes when you come back, pulling
   //    down at the top reloads, and the "Today" and "past" buttons work.
   watchScrolling();
-  listenToScroll();
   listenToTaps();
   listenForReturn();
   listenForPull();
