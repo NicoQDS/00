@@ -475,8 +475,8 @@ function drawEvents(date) {
  *   - on holidays, the holiday's name in small grey letters (with its usual
  *     capitals, e.g. "Sant'Ambrogio");
  * The row gets extra class names that calendar.css uses to colour it:
- * is-weekend (green), is-holiday (light green) and is-today (all its text
- * in magenta).
+ * is-weekend (blue stripe left of the date), is-holiday (light yellow) and
+ * is-today (all its text in magenta).
  * Weekends and holidays are also said in words (the day name, the holiday
  * name). Today is shown by its colour on screen, and screen readers are told
  * "this is today" by aria-current="date" (see step 3).
@@ -507,22 +507,24 @@ function dayRow(date) {
     ...(isToday ? { 'aria-current': 'date' } : {}),
   }, [
     // One line, from left to right: the empty "slot" where drawPlace() puts
-    // the night place badge (first, so the badges line up in a column), the
-    // date (in a fixed-width box, "day-date" in calendar.css, so the events
-    // after it line up too), the events, the holiday's name (if any), then
-    // the home / office icons (drawWork()).
-    // "day-line" (calendar.css) keeps it all on one line, shortening a
-    // holiday name that doesn't fit with "…".
+    // the night place badge, the weekend stripe, the date, the events, the
+    // holiday's name (if any), then the home / office icons (drawWork()).
+    // "day-line" (calendar.css) is a grid with the same fixed columns on
+    // every row, so all of these line up from one day to the next.
     el('div', { className: 'day-line' }, [
       // First: the night place badge (filled in by drawPlace()).
       el('span', { className: 'place-slot' }),
-      // The date is small and grey ("small text-body-secondary"); on
+      // The weekend stripe: an empty column, coloured blue only on
+      // Saturdays and Sundays (calendar.css). aria-hidden: nothing to read
+      // aloud (the day name already says it's a weekend).
+      el('span', { className: 'day-stripe', 'aria-hidden': 'true' }),
+      // The date is grey ("text-body-secondary"); on
       // today's row it turns magenta. Only day and weekday ("05 lun"; the
       // day always with 2 digits, taken straight from "2026-01-05"): the
       // month and year are in the month row above. Screen readers, which
       // don't see that row, get the full date from a hidden text instead
       // ("visually-hidden"), and skip the short one (aria-hidden).
-      el('span', { className: 'day-date small text-body-secondary' }, [
+      el('span', { className: 'day-date text-body-secondary' }, [
         el('span', { 'aria-hidden': 'true', textContent: `${date.slice(8)} ${formatDate(date, { weekday: 'short' })}` }),
         el('span', {
           className: 'visually-hidden',
@@ -534,7 +536,7 @@ function dayRow(date) {
       // picked up and dragged to another day (makeDraggable()).
       makeDraggable(el('span', { className: 'event-list' })),
       ...(holiday
-        ? [el('span', { className: 'holiday-name small text-body-secondary', textContent: holiday })]
+        ? [el('span', { className: 'holiday-name text-body-secondary', textContent: holiday })]
         : []),
       // Last, at the right end: where Nico and Cri work (filled in by
       // drawWork()). Tapping there opens the home / office picker.

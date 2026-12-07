@@ -66,22 +66,34 @@ html {
 
 /* DAY ROW: when the "Today" button scrolls to a row, leave room above it for
    the top bar, so the row isn't hidden behind it.
-   Less space above and below the text than Bootstrap's usual list rows
-   (0.25rem instead of 0.5rem), so more days fit on the screen. */
+   No space above and below at the row itself (padding-top/bottom 0): each
+   piece inside the row has its own small space instead (see .day-line
+   below), so the weekend stripe can run from the very top of the row to the
+   very bottom. */
 .day-row {
   /* room for the top bar AND the month row stuck under it */
   scroll-margin-top: calc(var(--cal-header-h) + var(--cal-month-h));
-  padding-top: 0.25rem;
-  padding-bottom: 0.25rem;
+  padding-top: 0;
+  padding-bottom: 0;
   border-left: 0;
   border-right: 0;
   border-radius: 0 !important;                   /* square rows, edge to edge */
 }
 
-/* WEEKEND rows: light blue background (--color-weekend). The text keeps the
-   normal grey of the other rows (no rule of its own). */
-.day-row.is-weekend {
+/* WEEKEND STRIPE: on Saturdays and Sundays the stripe column (just left of
+   the date, see .day-line below) is coloured blue (--color-weekend, set in
+   core/css/base.css). On other days it's the same empty column, just with no
+   colour, so the dates line up on every row.
+   To change the stripe's thickness, change "6px" in .day-line's
+   grid-template-columns; its colour, --color-weekend. */
+.day-row.is-weekend .day-stripe {
   background-color: var(--color-weekend);
+}
+/* WEEKEND rows: the whole row has a light blue background
+   (--color-weekend-bg). A holiday on a weekend is light yellow instead:
+   the holiday rule below is written AFTER this one, so it wins. */
+.day-row.is-weekend {
+  background-color: var(--color-weekend-bg);
 }
 
 /* HOLIDAY rows: light yellow. Written after the weekend rule, so a holiday
@@ -91,8 +103,8 @@ html {
 }
 
 /* HOLIDAY rows: ALL the text (date, events, holiday name) is dark green.
-   Not on today's row (that stays magenta). Same !important reason as the
-   weekend rule above. */
+   Not on today's row (that stays magenta). !important because the date's
+   grey comes from Bootstrap's "text-body-secondary", which uses !important. */
 .day-row.is-holiday:not(.is-today),
 .day-row.is-holiday:not(.is-today) .text-body-secondary,
 .day-row.is-holiday:not(.is-today) .event-chip {
@@ -131,8 +143,8 @@ html {
 
 /* PAST DAYS: their text (date, events, holiday name) keeps its colour but
    is paler, so you see at a glance which days are over. "opacity: 0.5" =
-   half see-through: it fades whatever colour the text has (grey, white on
-   weekends, dark green on holidays). The row's background and the place
+   half see-through: it fades whatever colour the text has (grey, dark green
+   on holidays). The row's background, the weekend stripe and the place
    badge stay as they are. To make it paler or less pale, change 0.5
    (0 = invisible, 1 = normal). */
 .day-row.is-past .day-date,
@@ -196,45 +208,92 @@ html {
   cursor: pointer;
 }
 
-/* A DAY ROW'S LINE (place badge, date, events, holiday name) kept on ONE
-   line: it's a flexible row ("flex"), and only the holiday name gives up
-   space: a name that doesn't fit is cut with "…" (on narrow phones; the
-   full name is in the day sheet's title). The other pieces never shrink
-   ("flex: none"). */
+/* A DAY ROW'S LINE: a GRID, i.e. a table with the SAME fixed columns on
+   every row, so things line up by construction (nothing is measured or
+   nudged by hand). From left to right:
+
+     place badge | stripe | date   | events          | holiday name | home/office
+     3.25rem     | 6px    | 4.4em  | all the rest    | max 40%      | 2.6em
+
+   - The place column = the badge (2.5rem, see .place-badge) + 0.75rem of
+     space before the stripe. Change both together.
+
+   - Each piece is put in ITS column by name (grid-column below), so a day
+     without a holiday or without events keeps every other column in place.
+   - "minmax(0, 1fr)" = the events take all the free space but may shrink
+     (a long title is then cut with "…"); "fit-content(40%)" = the holiday
+     name takes only the space it needs, but never more than 40% of the row,
+     so the events keep room; a longer name is cut with "…" (the full name is
+     in the day sheet's title).
+   - align-items: start = every piece starts at the TOP of the row, so the
+     date, the badge and the first event are always on the same line, also
+     when several events are stacked under each other.
+   - line-height: ONE fixed line height for everything on the row (a "rem"
+     value, so it doesn't change with each piece's own text size): every
+     piece's first line is the same box, with its text in the middle of it.
+   - font-size 0.875em = the old "small" text: date, events and holiday all
+     use it (the holiday is made a bit smaller below).
+   To change a column's width, change only its number here. */
 .day-line {
+  --day-line-h: 1.35rem;         /* the height of one text line on the rows */
+  display: grid;
+  grid-template-columns:
+    [place] 3.25rem
+    [stripe] 6px
+    [date] 4.4em
+    [events] minmax(0, 1fr)
+    [holiday] fit-content(40%)
+    [work] 2.6em;
+  align-items: start;
+  font-size: 0.875em;
+  line-height: var(--day-line-h);
+}
+/* The space above and below each piece (the row itself has none, see
+   .day-row). Not on the stripe: it fills the whole height of the row
+   ("align-self: stretch"). */
+.day-line > * {
+  padding-top: 0.25rem;
+  padding-bottom: 0.25rem;
+}
+.day-stripe {
+  grid-column: stripe;
+  align-self: stretch;
+  padding: 0;                    /* written after ".day-line > *", so it wins */
+}
+
+/* THE PLACE SLOT (first column): the badge sits in the middle of the first
+   text line ("height" = one line, then centred). On days without a place
+   the column is simply empty, and the dates still line up. */
+.place-slot {
+  grid-column: place;
+  height: calc(var(--day-line-h) + 0.5rem);   /* one line + the space above and below */
   display: flex;
-  align-items: baseline;
-  gap: 0.5rem;
-  min-width: 0;
+  align-items: center;
 }
-.day-line > .day-date,
-.day-line > .place-slot {
-  flex: none;
+
+/* THE DATE ("07 sab"): 2px after the stripe (padding-left), with all
+   digits equally wide so the days line up. 4.4em (in the grid above) is a
+   little more than the widest date ("30 mer" in Italian, "30 Wed" in
+   English); "em" = relative to the text size, so it grows with the text. */
+.day-date {
+  grid-column: date;
+  padding-left: 2px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
+
+/* THE HOLIDAY NAME, in its own column: on one line, cut with "…" if it
+   doesn't fit, ending at the right end of the row; lighter and a bit
+   smaller than the rest (but on the same line height, so it stays level). */
 .holiday-name {
-  min-width: 6em;                /* always keeps at least this much space (about
-                                    "Sant'Ambr…"), so a long event can't hide it */
-  flex: 1 1 0;                   /* takes only the space LEFT OVER after the events
-                                    (starts from 0 and grows), so events come first */
+  grid-column: holiday;
+  padding-left: 0.5rem;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  text-align: right;             /* ends at the right end of the row */
+  text-align: right;
   font-weight: 300;              /* lighter than the rest (Montserrat "light") */
-  font-size: 0.75em;             /* smaller than the date (0.875em, "small") */
-}
-
-/* THE DATE on each row sits in a box of the same width on every row, so the
-   events right after it start in a straight column.
-   3.8em = a little more than the widest date ("30 mer" in Italian,
-   "30 Wed" in English: only day and weekday, the month is in the month
-   row); "em" =
-   relative to the text size, so it grows and shrinks with the text.
-   min-width: a date that's somehow wider just pushes the badge a little. */
-.day-date {
-  display: inline-block;
-  min-width: 3.8em;
-  font-variant-numeric: tabular-nums; /* all digits equally wide, so the days line up */
+  font-size: 0.85em;
 }
 
 /* PLACE BADGE ("ca", "bo", "afk", …) on the day rows and in the day
@@ -250,27 +309,20 @@ html {
   color: var(--color-place-text);
   font-weight: 700;              /* bold */
   text-transform: uppercase;
-  font-size: 0.7em;              /* about 10px (0.7 × the row's 14.4px); "em" so it still
+  font-size: 0.7rem;             /* about 10px; "rem" so it's the same size on the
+                                    rows, in the day sheet and in Settings, and still
                                     grows with the phone's "larger text" setting */
-  /* About 3px of space around the text. Top and bottom differ a little
-     (0.36em / 0.24em) because Montserrat's capitals sit slightly high in
-     their line: this puts "CA" exactly in the middle of the coloured box
-     (measured on screen). */
-  padding: 0.36em 0.3em 0.24em;
-  width: 2.8em;                  /* fits 3 bold capitals ("AFK", the widest today);
+  /* The badge is a box of fixed size (width × height) with the name in its
+     middle (line-height = height centres it top-to-bottom). */
+  width: 2.5rem;                 /* fits 3 bold capitals ("AFK", the widest today);
                                     a longer name would be cut with "…" */
+  height: 1.1rem;
+  line-height: 1.1rem;
+  padding: 0 0.2rem;
   text-align: center;
   overflow: hidden;
   text-overflow: ellipsis;
-  /* Cutting long names ("overflow: hidden") makes the browser sit the badge
-     on its bottom edge instead of on the text line, so it looks raised.
-     "text-bottom" lines its bottom up with the bottom of the date's letters. */
-  vertical-align: text-bottom;
-  /* The uneven padding above moves the letters down by 0.06em; this lifts
-     the whole badge by the same amount, so its letters stay level with the
-     date's numbers and its middle lines up with them (measured on screen). */
-  position: relative;
-  top: -0.06em;
+  vertical-align: middle;        /* next to text (day sheet, Settings): centred on it */
 }
 
 /* THE DAY SHEET (panel from the bottom): as tall as its content (Bootstrap's
@@ -283,29 +335,15 @@ html {
   margin: 0 auto;
 }
 
-/* THE PLACE SLOT, at the start of each line, keeps the width of one
-   badge even on days without a night place, so the dates after it line up.
-   The badge's text is 0.7em of the row's (about 10px), and the badge is
-   2.8em of its own text wide (see .place-badge above): 2.8 × 0.7em. */
-.place-slot {
-  min-width: calc(2.8 * 0.7em);
-  /* Space between the badge and the date = the space between the screen's
-     left edge and the badge (the row's padding, Bootstrap's
-     --bs-list-group-item-padding-x). The row's "gap" already gives 0.5rem,
-     this margin adds the rest. */
-  margin-right: calc(var(--bs-list-group-item-padding-x) - 0.5rem);
-}
-
 /* HOME / OFFICE icons at the right end of each row (drawWork() in app.js,
-   docs/calendar.md §3.9): Nico's then Cri's. "margin-left: auto" pushes
-   them to the right edge. The minimum width keeps a spot to tap even on
-   days with nothing set (app.js opens the picker for taps from here to the
-   right edge). Each icon has its person's colour, set on the icon itself
-   so the weekend / holiday / today text colours don't change it. */
+   docs/calendar.md §3.9): Nico's then Cri's, in the last column of the
+   grid (.day-line), pushed to its right end. The column is there even on
+   days with nothing set, so there's always a spot to tap (app.js opens the
+   picker for taps from here to the right edge). Each icon has its person's
+   colour, set on the icon itself so the weekend / holiday / today text
+   colours don't change it. */
 .work-slot {
-  flex: none;
-  margin-left: auto;
-  min-width: 2.6em;
+  grid-column: work;
   display: flex;
   justify-content: flex-end;
   gap: 0.3em;
@@ -315,10 +353,13 @@ html {
 
 /* EVENTS on each row, after the date (docs/calendar.md §3.4).
    One event per line: the events are stacked under each other
-   ("flex-direction: column"), the first one on the day's own line. The
-   list may shrink ("min-width: 0") but never below its longest event. */
+   ("flex-direction: column"), the first one on the day's own line. They
+   sit in the "events" column of the grid (.day-line), 0.5rem after the
+   date. The list may shrink ("min-width: 0"); a title that doesn't fit is
+   cut with "…" (see below). Same text size as the date (set on .day-line). */
 .event-list {
-  font-size: 0.875em;            /* same size as the date ("small") */
+  grid-column: events;
+  padding-left: 0.5rem;
   display: flex;
   flex-direction: column;
   align-items: flex-start;       /* each event only as wide as its text (easier to tap the right one) */

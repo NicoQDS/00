@@ -41,7 +41,8 @@
   --color-both: var(--bs-secondary-color); /* ALL event text: the same grey as the dates */
   --color-holiday: #FFE61A66;       /* holiday rows: light yellow (yellow at 40%) */
   --color-holiday-text: #173D2B;    /* all the text of holiday rows: dark green */
-  --color-weekend: rgb(127, 211, 247); /* weekend rows: light blue (= #7FD3F7, same as the CA place), normal grey text */
+  --color-weekend: #268ebb; /* weekend rows: 6px blue line left of the date (darker than the CA place) */
+  --color-weekend-bg: #00b2ff29; /* weekend rows: light blue background (bright blue at 16%) */
   --color-today: #FF00FF;           /* all the text of today's row: magenta */
   --color-month-start: #3D8BFD;     /* month row ("DIC-2026") before each 1st: blue */
   --color-year-start: var(--color-today); /* year row ("2027") before January: the same magenta as today */
