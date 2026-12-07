@@ -51,7 +51,7 @@
   --color-holiday-text: #173D2B;    /* all the text of holiday rows: dark green */
   --color-holiday-stripe: #FFD000;  /* holiday rows: 3px dark yellow line left of the date */
   --color-weekend: var(--color-dark); /* weekend rows: 3px blue line left of the date (darker than the CA place) */
-  --color-weekend-bg: #00b2ff29; /* weekend rows: light blue background (bright blue at 16%) */
+  --color-weekend-bg: var(--color-light); /* weekend rows: background in the light main colour */
   --color-today: #FF00FF;           /* all the text of today's row: magenta */
   --color-month-start: var(--color-dark-plus); /* month row ("DIC-2026") before each 1st: darkest blue */
   --color-year-start: #FFD000;      /* year row ("2027") before January: yellow background */
@@ -61,13 +61,12 @@
 /* The blues above are Cri's main colours. When NICO is logged in, the page
    gets data-person="nico" on <html> (set by apps/calendar/js/app.js once it
    knows who you are), and these lines swap the three main colours for his
-   green, plus the weekend background. Everything that points to them (title, month rows, weekend line…)
+   green. Everything that points to them (title, month rows, weekend line…)
    follows automatically. */
 :root[data-person="nico"] {
-  --color-dark-plus: #2EC07A;
+  --color-dark-plus: #12834D;       /* dark green */
   --color-dark: #2EC07A;
-  --color-light: #2EC07A;
-  --color-weekend-bg: #2EC07A29;   /* weekend rows: light green background (his green at 16%) */
+  --color-light: #2EC07A78;         /* his green at 47% */
 }
 
 
