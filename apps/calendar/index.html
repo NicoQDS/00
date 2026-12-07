@@ -310,19 +310,26 @@
               <div class="invalid-feedback" data-i18n="cal.endBeforeStart"></div>
             </div>
           </div>
-          <!-- "Repeats every year" (birthdays, anniversaries…): another
-               switch. A yearly event is always one day long, so turning this
-               on turns "Lasts several days" off, and the other way round
-               (js/event-form.js). -->
-          <div class="form-check form-switch">
-            <input id="ev-yearly" class="form-check-input" type="checkbox" role="switch">
-            <label for="ev-yearly" class="form-check-label" data-i18n="cal.yearly"></label>
-          </div>
-          <!-- "Maybe": not sure it will happen. The event is then shown in
-               red (calendar.css, .is-maybe). -->
-          <div class="form-check form-switch">
-            <input id="ev-maybe" class="form-check-input" type="checkbox" role="switch">
-            <label for="ev-maybe" class="form-check-label" data-i18n="cal.maybe"></label>
+          <!-- The next two switches sit side by side on one line
+               ("d-flex" = a row, "flex-wrap" = they drop to two lines only
+               if the screen is too narrow, "column-gap-4" = space between
+               them). "Maybe" is on the left, "Repeats every year" on the right. -->
+          <div class="d-flex flex-wrap column-gap-4">
+            <!-- "Maybe": not sure it will happen. The event is then shown in
+                 red (calendar.css, .is-maybe), so the label is pure red
+                 too (rgb 255 0 0, written straight on the label). -->
+            <div class="form-check form-switch">
+              <input id="ev-maybe" class="form-check-input" type="checkbox" role="switch">
+              <label for="ev-maybe" class="form-check-label" style="color: rgb(255, 0, 0)" data-i18n="cal.maybe"></label>
+            </div>
+            <!-- "Repeats every year" (birthdays, anniversaries…): another
+                 switch. A yearly event is always one day long, so turning this
+                 on turns "Lasts several days" off, and the other way round
+                 (js/event-form.js). -->
+            <div class="form-check form-switch">
+              <input id="ev-yearly" class="form-check-input" type="checkbox" role="switch">
+              <label for="ev-yearly" class="form-check-label" data-i18n="cal.yearly"></label>
+            </div>
           </div>
           <!-- Owner: three buttons, exactly one chosen ("btn-check" turns
                radio buttons into Bootstrap buttons). -->

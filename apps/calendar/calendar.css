@@ -550,3 +550,17 @@ html {
   padding-top: 0.2rem;
   padding-bottom: 0.2rem;
 }
+
+/* EVENT FORM, OWNER BUTTONS: the chosen "Nico" or "Cri" button gets that
+   person's normal colour as background (green for Nico, blue for Cri;
+   --color-nico / --color-cri in core/css/base.css, NOT the darker
+   "dark-plus" shades). "Both" keeps Bootstrap's grey. "btn-check:checked + label"
+   = the label right after the ticked radio button. */
+#ev-owner-nico:checked + .btn {
+  background-color: var(--color-nico);
+  border-color: var(--color-nico);
+}
+#ev-owner-cri:checked + .btn {
+  background-color: var(--color-cri);
+  border-color: var(--color-cri);
+}
