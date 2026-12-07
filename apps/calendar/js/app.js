@@ -1366,6 +1366,9 @@ async function start() {
     eventRows = [...loadedEvents, ...yearlyRows];
     workRows = loadedWork;
     me = myPerson;
+    // Tell the CSS who is logged in, so Nico gets his own main colours
+    // (core/css/base.css, :root[data-person="nico"]). Cri keeps the blues.
+    if (me) document.documentElement.dataset.person = me;
   } catch {
     // Not a connection problem (e.g. the database refused): show the days
     // anyway, without places, and say something went wrong.

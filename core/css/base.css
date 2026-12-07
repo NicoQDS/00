@@ -44,7 +44,8 @@
 
   /* --- Calendar (docs/calendar.md §6.3) --- */
   --color-nico: #2EC07A;            /* Nico's "N" badge before his events: green (same as BO) */
-  --color-cri: var(--color-dark);   /* Cri's "C" badge and home / office icons: blue */
+  --color-cri: #268EBB;             /* Cri's "C" badge and home / office icons: blue (fixed, NOT
+                                       var(--color-dark), so it stays blue when Nico is logged in) */
   --color-both: var(--bs-secondary-color); /* ALL event text: the same grey as the dates */
   --color-holiday: #FFE30042;       /* holiday rows: light yellow (yellow at 26%) */
   --color-holiday-text: #173D2B;    /* all the text of holiday rows: dark green */
@@ -55,6 +56,18 @@
   --color-month-start: var(--color-dark-plus); /* month row ("DIC-2026") before each 1st: darkest blue */
   --color-year-start: #FFD000;      /* year row ("2027") before January: yellow background */
   --color-place-text: #FFFFFF;      /* text on the night-place badges (va, mi, 🏖): white */
+}
+
+/* The blues above are Cri's main colours. When NICO is logged in, the page
+   gets data-person="nico" on <html> (set by apps/calendar/js/app.js once it
+   knows who you are), and these lines swap the three main colours for his
+   green, plus the weekend background. Everything that points to them (title, month rows, weekend line…)
+   follows automatically. */
+:root[data-person="nico"] {
+  --color-dark-plus: #2EC07A;
+  --color-dark: #2EC07A;
+  --color-light: #2EC07A;
+  --color-weekend-bg: #2EC07A29;   /* weekend rows: light green background (his green at 16%) */
 }
 
 
