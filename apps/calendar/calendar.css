@@ -58,6 +58,19 @@ html {
   --bs-btn-active-bg: var(--bs-tertiary-bg);
   --bs-btn-disabled-color: var(--bs-secondary-color);
 }
+/* The ⋮ button and the items in its menu (search, settings, past) are
+   darkest blue instead of grey. "#cal-header #btn-more" beats the grey rule
+   just above. The past item while on keeps Bootstrap's white-on-blue. */
+#cal-header #btn-more {
+  --bs-btn-color: var(--color-dark-plus);
+  --bs-btn-hover-color: var(--color-dark-plus);
+  --bs-btn-active-color: var(--color-dark-plus);
+  --bs-btn-disabled-color: var(--color-dark-plus);
+}
+#cal-header .dropdown-menu {
+  --bs-dropdown-link-color: var(--color-dark-plus);
+  --bs-dropdown-link-hover-color: var(--color-dark-plus);
+}
 /* Stop the browser from moving the page by itself when app.js adds earlier
    days at the top: app.js corrects the scroll position on its own, and the
    two corrections together would make the page jump. */
