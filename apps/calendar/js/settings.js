@@ -13,7 +13,7 @@
  *        deleted (the database refuses it): the form asks which other place
  *        to put on those days, replaces it there, then deletes it.
  *   After every change, app.js reloads its data (onChanged), so the badges,
- *   the day sheet and the vacation counter show the new places at once.
+ *   the day rows and the day sheet show the new places at once.
  *
  * WHO USES IT
  *   apps/calendar/js/app.js calls initSettings() once when the calendar starts.

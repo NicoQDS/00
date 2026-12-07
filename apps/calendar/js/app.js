@@ -20,8 +20,6 @@
  *        coloured by owner;
  *        tapping one (or "+ Add event" in the day sheet) opens the event
  *        form (event-form.js);
- *     5. shows the VACATION COUNTER (§3.3) in the top bar: how many days of
- *        the current year have a place that counts as vacation;
  *     6. runs the "Today" button and keeps the year in the top bar up to date;
  *     7. reloads the data when you come back to the app, so you see the
  *        other person's changes (SPEC.md §3.7).
@@ -96,8 +94,6 @@ const workSection = document.getElementById('work-section');
 const eventsSection = document.getElementById('events-section');
 const sheetEvents = document.getElementById('sheet-events');
 const addEventButton = document.getElementById('btn-add-event');
-const vacationCounter = document.getElementById('vacation-counter');
-const vacationCount = document.getElementById('vacation-count');
 
 // The first and last day currently drawn in the list (day strings).
 // They grow outwards as more days are added.
@@ -106,12 +102,6 @@ let lastDrawn = null;
 
 // Today's day string, worked out once when the page opens.
 const TODAY = today();
-
-// The current calendar year (e.g. "2026") and its first and last day: the
-// vacation counter counts the days of this year (docs/calendar.md §3.3).
-const YEAR = TODAY.slice(0, 4);
-const YEAR_START = `${YEAR}-01-01`;
-const YEAR_END = `${YEAR}-12-31`;
 
 // ===========================================================================
 // THE DATA, AS LOADED FROM THE DATABASE
@@ -125,8 +115,8 @@ const places = new Map();
 let placeList = [];
 
 // The saved days, by date: '2026-12-05' → { date: '2026-12-05', place_id: 3 }.
-// It holds the days drawn on screen AND every day of the current year (for
-// the vacation counter). Days with nothing saved are simply not in here.
+// It holds only the days drawn on screen (loaded as you scroll). Days with
+// nothing saved are simply not in here.
 const days = new Map();
 
 // The loaded events, by id: 7 → { id: 7, date: '2026-12-05', end_date: null,
@@ -166,7 +156,6 @@ function setDays(from, to, rows) {
   }
   for (const row of rows) days.set(row.date, row);
   for (let date = from; date <= to; date = addDays(date, 1)) drawPlace(date);
-  updateVacationCounter();
 }
 
 /*
@@ -185,35 +174,11 @@ function setWork(from, to, rows) {
 
 /*
  * loadRange() — the period to load when the calendar opens or refreshes:
- * from the earliest to the latest of (the days drawn on screen, the whole
- * current year), so both the list and the vacation counter are complete.
- * Returns [from, to] as day strings. (Day strings can be compared like
- * text: "2026-01-01" < "2026-10-31".)
+ * only the days drawn on screen (no more: the app never reads a whole year
+ * at the start). Returns [from, to] as day strings.
  */
 function loadRange() {
-  const from = firstDrawn < YEAR_START ? firstDrawn : YEAR_START;
-  const to = lastDrawn > YEAR_END ? lastDrawn : YEAR_END;
-  return [from, to];
-}
-
-/*
- * updateVacationCounter() — counts the days of the current year whose place
- * "counts as vacation" (the is_vacation switch of the place, chosen in
- * Settings: today only 🏖) and shows the number in the top bar.
- * Called after every load (setDays) and after you change a place.
- * While the places haven't loaded (e.g. the first load failed), it stays
- * hidden: a wrong "0" would be worse than no number.
- */
-function updateVacationCounter() {
-  if (places.size === 0) return;
-  let count = 0;
-  for (const [date, day] of days) {
-    if (date >= YEAR_START && date <= YEAR_END && places.get(day.place_id)?.is_vacation) count += 1;
-  }
-  vacationCount.textContent = count;
-  vacationCounter.setAttribute('aria-label',
-    t('cal.vacationDays').replace('{year}', YEAR).replace('{n}', count));
-  vacationCounter.hidden = false;
+  return [firstDrawn, lastDrawn];
 }
 
 /*
@@ -987,7 +952,6 @@ async function choosePlace(placeId) {
     if (placeId === null) days.delete(date);
     else days.set(date, { date, place_id: placeId });
     drawPlace(date);
-    updateVacationCounter();
     // 3b. Done: close the sheet (only if it still shows this day).
     if (openDate === date) closeDaySheet();
   } catch (error) {
@@ -1245,9 +1209,8 @@ async function saveMove(event, dates) {
 // ===========================================================================
 
 /*
- * refresh() — loads the places, every drawn day and the whole current year
- * again, with their events, and redraws them (badges, events and vacation
- * counter).
+ * refresh() — loads the places and every drawn day again, with their
+ * events, and redraws them (badges and events).
  * Runs when you come back to the app (it becomes visible again), as the spec
  * asks: no live updates, but fresh data each time you look (SPEC.md §6).
  */
@@ -1422,8 +1385,8 @@ async function start() {
   // 3. Build the ☰ menu (with the apps you may use).
   renderMenu(APP_ID, apps);
 
-  // 4. Load the places and the saved days around today and of the whole
-  //    current year (loadRange). The ghost rows stay until they arrive; with
+  // 4. Load the places and the saved days of the first days to draw
+  //    (loadRange). The ghost rows stay until they arrive; with
   //    no connection, withRetry() shows the banner and keeps trying
   //    (Promise.all = do both at the same time, wait for both).
   firstDrawn = TODAY;
@@ -1455,8 +1418,6 @@ async function start() {
   for (const event of eventRows) events.set(event.id, event);
   for (const row of workRows) work.set(`${row.date}|${row.person}`, row.mode);
   addDaysToList(firstDrawn, lastDrawn, 'end');
-
-  updateVacationCounter();
 
   // 6. Show the list (instead of the ghost rows) and jump to this week.
   showView('view-ready');

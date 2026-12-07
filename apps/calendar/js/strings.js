@@ -59,9 +59,6 @@ addStrings({
     'cal.backupNow': 'Scarica',
     'cal.dayList': 'Elenco dei giorni',
     'cal.nightPlace': 'Dove dormiamo', // title of the place list in the day sheet
-    // What screen readers say for the 🏖 counter in the top bar. {year} and {n}
-    // are replaced by the year and the number of vacation days.
-    'cal.vacationDays': 'Giorni di vacanza nel {year}: {n}',
     'cal.noPlace': 'nessuno',          // the choice that clears a day's place (and home / office)
     // Home / office (day sheet, and screen readers on the rows)
     'cal.work': 'Dove lavoro',
@@ -137,7 +134,6 @@ addStrings({
     'cal.backupNow': 'Download',
     'cal.dayList': 'List of days',
     'cal.nightPlace': 'Where we sleep',
-    'cal.vacationDays': 'Holiday days in {year}: {n}',
     'cal.noPlace': 'none',
     'cal.work': 'Where I work',
     'cal.workHome': 'From home',

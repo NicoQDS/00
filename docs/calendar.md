@@ -63,9 +63,8 @@ The Excel file is only a reference for how the calendar works. **No data will be
 - Each place has a **name**, a **colour** and a flag **counts as vacation**.
 - Places can be added, renamed, recoloured, reordered and deleted in Settings. A place still used by some day cannot be deleted; it must be replaced first.
 
-### 3.3 Vacation counter
-- Shown in the header: the number of days **in the current calendar year** whose place counts as vacation.
-- It updates immediately when a place changes.
+### 3.3 Vacation counter (removed)
+- Removed: counting the year's vacation days meant reading every day of the year when the app opens. The app now loads only the days it shows. The **counts as vacation** flag is still saved with each place, but nothing uses it.
 
 ### 3.4 Events
 - Fields:
@@ -150,7 +149,7 @@ The shared rules are in `../SPEC.md` (§3.4 offline/ghost screen, §3.6 dates, �
 
 ```
 (00 front door: login) ──> Calendar day list
-   header: ☰ menu · year · 🏖 vacation counter · 🔍 search · ⚙️ settings
+   header: ☰ menu · year · 🔍 search · ⚙️ settings
         ├─ tap a day ──> Day sheet (panel sliding up from the bottom)
         │                 ├─ tap on the place badge's spot: ONLY the night place picker (incl. "none")
         │                 │  tap anywhere else on the row: only the events below
@@ -237,7 +236,7 @@ Besides the shared libraries (`../SPEC.md` §6.1), the calendar uses **SortableJ
 
 | UI piece | Bootstrap component |
 |---|---|
-| Header (☰, year, vacation counter, search, settings) | `navbar` with `sticky-top` |
+| Header (☰, year, search, settings) | `navbar` with `sticky-top` |
 | Day rows | `list-group` / `list-group-item`, `badge` for the night place; events are plain text buttons |
 | Owner badge | `.owner-badge` + `.owner-nico` / `.owner-cri` (badge background); event text `--color-both` |
 | Day sheet | `offcanvas offcanvas-bottom` (a panel that slides up from the bottom) |
@@ -298,7 +297,6 @@ supabase/calendar.sql  cal_ tables, RLS policies, cal_restore_backup(), seed pla
 - [ ] The day list shows today, weekends and holidays (incl. Sant'Ambrogio) highlighted, weeks starting Monday.
 - [ ] Either user can set or clear a day's night place; the other sees it after reopening the app.
 - [ ] Tapping the right end of a row sets your own home / office status; the row shows Nico's icon in green and Cri's in light blue; the other sees it after reopening the app.
-- [ ] The vacation counter matches the number of vacation days in the year.
 - [ ] Events can be created, edited and deleted with time, emoji, title and owner; the text is grey, personal events have an N (Nico) / C (Cri) badge between the emoji and the text.
 - [ ] A multi-day event shows on every day of its range.
 - [ ] A yearly event shows on the same day in every year from its start year (on 28 Feb when 29 Feb doesn't exist); editing, moving or deleting it affects every year; search shows its occurrence closest to today.
@@ -312,7 +310,6 @@ supabase/calendar.sql  cal_ tables, RLS policies, cal_restore_backup(), seed pla
 ## 9. Decisions on former open questions
 
 - **Recurring yearly events:** included in v1 as *Yearly events* (§3.4). No ages / anniversary numbers.
-- **Vacation counter period:** the calendar year, 1 January – 31 December (§3.3).
 - **Who last changed the night place:** not shown (§7).
 
 No open questions remain.

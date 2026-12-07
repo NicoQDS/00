@@ -57,22 +57,15 @@
          panel to open; aria-controls tells screen readers the same.
        - The title shows the YEAR of the days you're looking at; js/app.js
          fills it in and updates it while you scroll.
-       - The vacation counter (🏖 12) and "Today", which scrolls the list back
-         to this week (js/app.js), sit at the right end of the bar. -->
+       - The buttons after the title (search, settings, past, "Today", which
+         scrolls the list back to today) sit at the right end of the bar:
+         "me-auto" on the title pushes them there. -->
   <header id="cal-header" class="navbar sticky-top border-bottom px-2 justify-content-start gap-2">
     <button type="button" class="btn btn-lg border-0" data-bs-toggle="offcanvas"
             data-bs-target="#app-menu" aria-controls="app-menu" data-i18n-aria="menu">
       <i class="bi bi-list" aria-hidden="true"></i>
     </button>
-    <h1 id="page-title" class="navbar-brand h5 mb-0"></h1>
-    <!-- VACATION COUNTER (docs/calendar.md §3.3): 🏖 + how many days of the
-         current year are vacation days. js/app.js fills in the number and the
-         aria-label (what screen readers say, e.g. "Giorni di vacanza nel
-         2026: 12"), and shows it once the data has loaded.
-         "ms-auto" pushes it and the Today button to the right end. -->
-    <span id="vacation-counter" class="ms-auto text-nowrap" hidden>
-      <span aria-hidden="true">🏖</span> <span id="vacation-count"></span>
-    </span>
+    <h1 id="page-title" class="navbar-brand h5 mb-0 me-auto"></h1>
     <!-- SEARCH (docs/calendar.md §3.6): opens the search panel below.
          Needs the internet, so it's disabled while offline (data-needs-online). -->
     <button id="btn-search" type="button" class="btn border-0 px-2" data-bs-toggle="offcanvas"
