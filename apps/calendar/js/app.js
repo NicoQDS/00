@@ -330,13 +330,11 @@ function placeBadge(place) {
   // The colour goes in "--place-color": calendar.css uses it as the
   // background of text badges and as the border of the empty circles.
   else badge.style.setProperty('--place-color', PLACE_COLOR[key] ?? place.color);
-  // CA and BO (our two homes) are drawn as a little house instead of a
-  // circle (.place-house in calendar.css), still in their colour. This must
-  // stay AFTER the colour line: the house is painted with --place-color.
-  if (key === 'ca' || key === 'bo') badge.classList.add('place-house');
-  // A vacation place (is_vacation in the database, e.g. "afk") is drawn as a
-  // little suitcase (.place-vacation in calendar.css), still in its colour.
-  else if (place.is_vacation) badge.classList.add('place-vacation');
+  // CA and BO (our two homes) and vacation places (is_vacation in the
+  // database, e.g. "afk") are drawn as a location pin instead of a circle
+  // (.place-home in calendar.css), each still in its own colour. This must
+  // stay AFTER the colour line: the pin is painted with --place-color.
+  if (key === 'ca' || key === 'bo' || place.is_vacation) badge.classList.add('place-home');
   return badge;
 }
 
@@ -381,12 +379,12 @@ function placeName(place) {
 }
 
 /*
- * workIcon(person, mode) — the home (pushpin) or office (location pin) icon, in that
+ * workIcon(person, mode) — the home (pushpin) or office (little house) icon, in that
  * person's colour (green = Nico, light blue = Cri, calendar.css).
  */
 function workIcon(person, mode) {
   return el('i', {
-    className: `bi ${mode === 'home' ? 'bi-pin-angle-fill' : 'bi-geo-alt-fill'} work-${person}`,
+    className: `bi ${mode === 'home' ? 'bi-pin-angle-fill' : 'bi-house-fill'} work-${person}`,
     'aria-hidden': 'true',
   });
 }

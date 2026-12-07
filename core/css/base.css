@@ -52,6 +52,7 @@
   --color-holiday: #FFE30042;       /* holiday rows: the whole card in light yellow (yellow at 26%) */
   --color-holiday-text: #173D2B;    /* all the text of holiday rows: dark green */
   --color-holiday-stripe: #FFD000;  /* holiday rows: 3px dark yellow line right of the date block */
+  --color-weekday-border: #CACCCF;  /* normal weekday rows: the card's border and the 3px line right of the date block: grey */
   --color-weekend: var(--color-dark); /* weekend rows: 3px blue line right of the date block (darker than the CA place) */
   --color-weekend-bg: var(--color-light); /* weekend rows: the whole card in the light main colour */
   --color-today: #FF00FF;           /* all the text of today's row: magenta */

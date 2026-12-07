@@ -96,11 +96,14 @@ html {
 /* THE DATE BLOCK (left side of the card): on normal weekdays it has no
    background colour at all (it shows the card's own white). A 3px line on
    its right side separates the date from the events: on normal days in
-   Bootstrap's border grey (--bs-border-color), the same as the card's own
-   border. To change its thickness, change "3px" here and in .day-line's
-   date column. */
+   grey (--color-weekday-border, core/css/base.css), the same as the card's
+   own border (set here too). Weekends and holidays change both below. To
+   change its thickness, change "3px" here and in .day-line's date column. */
+.day-row {
+  border-color: var(--color-weekday-border);
+}
 .day-date {
-  border-right: 3px solid var(--bs-border-color);
+  border-right: 3px solid var(--color-weekday-border);
 }
 /* WEEKENDS: the WHOLE card is light blue (--color-weekend-bg) and the line
    right of the date darker blue (--color-weekend), both set in
@@ -109,6 +112,10 @@ html {
    the holiday rules below are written AFTER these, so they win. */
 .day-row.is-weekend {
   background-color: var(--color-weekend-bg);
+  /* The card's thin border in the logged-in user's dark colour
+     (--color-weekend = --color-dark, NOT the darker --color-dark-plus),
+     the same as the date's line. */
+  border-color: var(--color-weekend);
 }
 .day-row.is-weekend .day-date {
   border-right-color: var(--color-weekend);
@@ -122,6 +129,8 @@ html {
    weekend rule, so a holiday on a Sunday is yellow too. */
 .day-row.is-holiday {
   background-color: var(--color-holiday);
+  /* The card's thin border in the same dark yellow as the date's line. */
+  border-color: var(--color-holiday-stripe);
 }
 .day-row.is-holiday .day-date {
   border-right-color: var(--color-holiday-stripe);
@@ -415,23 +424,19 @@ html {
   background-color: #fff;
   border: 1px solid var(--bs-gray-400);
 }
-/* CA and BO (app.js adds "place-house") and vacation places (app.js adds
-   "place-vacation"): a little picture instead of the circle. The "mask" is
-   the picture's shape (Bootstrap Icons "house-fill" / "suitcase2-fill"):
+/* CA, BO and vacation places (app.js adds "place-home"): a little picture
+   instead of the circle. The "mask" is the picture's shape (Bootstrap Icons
+   "geo-alt-fill"):
    only the part of the badge inside the shape is shown, so the picture is
    painted in the badge's own colour (--place-color) and keeps the same
    size as the circles. Only for the empty (row / picker) badges. */
-.place-badge.place-house:empty,
-.place-badge.place-vacation:empty {
+.place-badge.place-home:empty {
   border-radius: 0;
   -webkit-mask: var(--icon) center / contain no-repeat;  /* older iPhones */
   mask: var(--icon) center / contain no-repeat;
 }
-.place-badge.place-house {
-  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8.707 1.5a1 1 0 0 0-1.414 0L.646 8.146a.5.5 0 0 0 .708.708L8 2.207l6.646 6.647a.5.5 0 0 0 .708-.708L13 5.793V2.5a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5v1.293z'/%3E%3Cpath d='m8 3.293 6 6V13.5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 13.5V9.293z'/%3E%3C/svg%3E");
-}
-.place-badge.place-vacation {
-  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M6.5 0a.5.5 0 0 0-.5.5V3H4.5A1.5 1.5 0 0 0 3 4.5v9a1.5 1.5 0 0 0 1.003 1.416A1 1 0 1 0 6 15h4a1 1 0 1 0 1.996-.084A1.5 1.5 0 0 0 13 13.5v-9A1.5 1.5 0 0 0 11.5 3H10V.5a.5.5 0 0 0-.5-.5zM9 3H7V1h2zM4 7V6h8v1z'/%3E%3C/svg%3E");
+.place-badge.place-home {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 16s6-5.686 6-10A6 6 0 0 0 2 6c0 4.314 6 10 6 10m0-7a3 3 0 1 1 0-6 3 3 0 0 1 0 6'/%3E%3C/svg%3E");
 }
 
 /* THE DAY SHEET (panel from the bottom): as tall as its content (Bootstrap's
