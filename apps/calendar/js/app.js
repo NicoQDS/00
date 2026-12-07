@@ -481,8 +481,9 @@ function drawEvents(date) {
  *   - the day's events, as text coloured by owner (filled in by drawEvents());
  *   - on holidays, the holiday's name in small grey letters (with its usual
  *     capitals, e.g. "Sant'Ambrogio");
- *   - at the end (right), the icons that are not emoji: the night place
- *     badge (drawPlace()), then the home / office icons (drawWork()).
+ *   - at the end (right), in one area next to each other, the icons that
+ *     are not emoji: the night place badge (drawPlace()), then the home /
+ *     office icons (drawWork()).
  * The row gets extra class names that calendar.css uses to colour the date
  * block: is-weekend (light blue), is-holiday (light yellow) and is-today
  * (all its text in magenta). Other days have a light grey date block.
@@ -516,8 +517,8 @@ function dayRow(date) {
     ...(isToday ? { 'aria-current': 'date' } : {}),
   }, [
     // One line, from left to right: the coloured date block, the events,
-    // the holiday's name (if any), then the "slot" where drawPlace() puts
-    // the night place badge, then the home / office icons (drawWork()).
+    // the holiday's name (if any), then the "status" area with the night
+    // place badge (drawPlace()) and the home / office icons (drawWork()).
     // "day-line" (calendar.css) is a grid with the same fixed columns on
     // every row, so all of these line up from one day to the next.
     el('div', { className: 'day-line' }, [
@@ -544,12 +545,14 @@ function dayRow(date) {
       ...(holiday
         ? [el('span', { className: 'holiday-name text-body-secondary', textContent: holiday })]
         : []),
-      // At the right: the night place badge (filled in by drawPlace()).
-      // Tapping there opens the place picker.
-      el('span', { className: 'place-slot' }),
-      // Last, at the right end: where Nico and Cri work (filled in by
-      // drawWork()). Tapping there opens the home / office picker.
-      el('span', { className: 'work-slot' }),
+      // Last, at the right end: ONE area ("status-slot") holding, next to
+      // each other, the night place badge (filled in by drawPlace()) and
+      // where Nico and Cri work (filled in by drawWork()). Tapping anywhere
+      // in this area opens one menu to set all of them (openDaySheet()).
+      el('span', { className: 'status-slot' }, [
+        el('span', { className: 'place-slot' }),
+        el('span', { className: 'work-slot' }),
+      ]),
     ]),
   ]);
 }
@@ -780,11 +783,10 @@ let saving = false;
 
 /*
  * openDaySheet(date, section) — shows the day sheet for that day, with
- * its date (and holiday) as the title, and ONE of three things:
- *   section 'places' → the places to choose from (you tapped the place
- *                      badge's spot on the row);
- *   section 'work'   → home / office / none, for you (you tapped the right
- *                      end of the row);
+ * its date (and holiday) as the title, and ONE of two things:
+ *   section 'status' → in one menu: the night places to choose from, then
+ *                      home / office / none for you (you tapped the area
+ *                      with those icons at the right end of the row);
  *   section 'events' → the day's events and "+ Add event" (you tapped
  *                      anywhere else on the row).
  * The sheet is a Bootstrap "offcanvas" (offcanvas-bottom = it slides up from
@@ -794,8 +796,9 @@ let saving = false;
  */
 function openDaySheet(date, section) {
   openDate = date;
-  placeSection.hidden = section !== 'places';
-  workSection.hidden = section !== 'work';
+  // Night place and home / office are shown together (one menu).
+  placeSection.hidden = section !== 'status';
+  workSection.hidden = section !== 'status';
   eventsSection.hidden = section !== 'events';
   const holiday = holidayName(date);
   daySheetTitle.textContent =
@@ -853,7 +856,7 @@ function eventDeleted(event) {
 
 /*
  * closeDaySheet() — slides the day sheet away (if it is open).
- * Used after choosing a night place and before opening the event form.
+ * Used before opening the event form.
  */
 function closeDaySheet() {
   window.bootstrap.Offcanvas.getInstance(daySheet)?.hide();
@@ -976,9 +979,10 @@ let lastPicked = -1;
  * choosePlace(placeId) — saves the tapped choice for the open day
  * (a place id, or null for "nessuno"), then shows it.
  *   - While saving, the buttons are disabled (no double saves).
- *   - If it works: the row's badge updates and the day sheet closes (the
- *     choice is done, so there's nothing left to do in it).
- *   - Tapping the place that is already chosen just closes the sheet too.
+ *   - If it works: the row's badge updates and the ✓ moves to the new
+ *     choice. The sheet stays open, because the same menu also has home /
+ *     office: you close it yourself (✕ or a tap outside it) when done.
+ *   - Tapping the place that is already chosen does nothing.
  *   - If it fails: a red message explains why, nothing changes and the sheet
  *     stays open, so you can simply tap again (SPEC.md §3.7).
  * Called by the buttons of the day sheet.
@@ -987,8 +991,8 @@ async function choosePlace(placeId) {
   if (saving) return; // a choice is still being saved: ignore the tap
   const date = openDate;
   const before = days.get(date);
-  // Already chosen: nothing to save, just close the sheet.
-  if ((before?.place_id ?? null) === placeId) return closeDaySheet();
+  // Already chosen: nothing to save.
+  if ((before?.place_id ?? null) === placeId) return;
 
   // 1. Disable the buttons while the database saves the choice.
   saving = true;
@@ -1003,8 +1007,7 @@ async function choosePlace(placeId) {
     if (placeId === null) days.delete(date);
     else days.set(date, { date, place_id: placeId });
     drawPlace(date);
-    // 3b. Done: close the sheet (only if it still shows this day).
-    if (openDate === date) closeDaySheet();
+    // (The sheet stays open: "finally" below redraws the ✓ on the new choice.)
   } catch (error) {
     // 4. It didn't work: say why, in plain words.
     showToast(t(isNetworkError(error) ? 'errOffline' : 'errGeneric'), { danger: true });
@@ -1018,16 +1021,16 @@ async function choosePlace(placeId) {
 /*
  * chooseWork(mode) — like choosePlace(), for home / office: saves your
  * choice for the open day ('home', 'office', or null for "nessuno"), then
- * shows it on the row and closes the sheet. If it fails: a red message, and
- * the sheet stays open so you can tap again.
+ * shows it on the row and moves the ✓ (the sheet stays open, like for the
+ * places). If it fails: a red message, so you can tap again.
  * Called by the home / office buttons of the day sheet.
  */
 async function chooseWork(mode) {
   if (saving) return; // a choice is still being saved: ignore the tap
   const date = openDate;
   const key = `${date}|${me}`;
-  // Already chosen: nothing to save, just close the sheet.
-  if ((work.get(key) ?? null) === mode) return closeDaySheet();
+  // Already chosen: nothing to save.
+  if ((work.get(key) ?? null) === mode) return;
 
   saving = true;
   drawWorkPicker();
@@ -1037,7 +1040,6 @@ async function chooseWork(mode) {
     if (mode === null) work.delete(key);
     else work.set(key, mode);
     drawWork(date);
-    if (openDate === date) closeDaySheet();
   } catch (error) {
     showToast(t(isNetworkError(error) ? 'errOffline' : 'errGeneric'), { danger: true });
   } finally {
@@ -1065,27 +1067,24 @@ function listenToTaps() {
       openEditEvent(Number(chip.dataset.eventId));
       return;
     }
-    // A tap on the place badge's spot opens the sheet with ONLY the places
-    // to choose from; on the home / office spot, only home / office;
-    // anywhere else on the row, only the day's events.
-    // The place spot and the home / office spot are the two columns at the
-    // right end of the card; each has a fixed width and the whole height of
-    // the row (calendar.css), so both are easy to hit with a finger even on
-    // days with nothing set. closest() = "is the tap inside this spot?".
+    // A tap on the status area (night place + home / office icons) opens
+    // the sheet with the menu for all of them; anywhere else on the row,
+    // only the day's events.
+    // The status area is the last column at the right end of the card; it
+    // has a fixed width and the whole height of the row (calendar.css), so
+    // it's easy to hit with a finger even on days with nothing set.
+    // closest() = "is the tap inside this area?".
     const row = event.target.closest('[data-date]');
     if (!row) return;
-    let section = 'events';
-    if (event.target.closest('.place-slot')) section = 'places';
-    else if (event.target.closest('.work-slot')) section = 'work';
-    openDaySheet(row.dataset.date, section);
+    openDaySheet(row.dataset.date, event.target.closest('.status-slot') ? 'status' : 'events');
   });
   rowList.addEventListener('keydown', (event) => {
     // Enter / Space on an event button already "clicks" it (handled above).
     if (event.target.closest('.event-chip')) return;
-    // With a keyboard: Enter = the day's events, P = the places,
-    // W = home / office ("work").
+    // With a keyboard: Enter = the day's events, P (place) or W (work) =
+    // the night place + home / office menu.
     const row = event.target.closest('[data-date]');
-    const section = { Enter: 'events', ' ': 'events', p: 'places', w: 'work' }[event.key];
+    const section = { Enter: 'events', ' ': 'events', p: 'status', w: 'status' }[event.key];
     if (row && section) {
       event.preventDefault(); // stop Space from scrolling the page
       openDaySheet(row.dataset.date, section);

@@ -151,10 +151,9 @@
     </div>
     <div class="offcanvas-body">
       <!-- Night place (§3.2): one button per place, plus "nessuno". -->
-      <!-- The sheet shows ONE of the three sections below (js/app.js,
-           openDaySheet): the places when you tapped the place badge's spot
-           on the row, home / office when you tapped the row's right end,
-           otherwise the events. -->
+      <!-- The sheet shows (js/app.js, openDaySheet) EITHER the places AND
+           home / office together, in one menu, when you tapped the icons
+           area at the row's right end, OR otherwise the events. -->
       <div id="place-section">
         <h3 id="place-picker-title" class="h6 text-body-secondary" data-i18n="cal.nightPlace"></h3>
         <div id="place-picker" class="list-group" role="group" aria-labelledby="place-picker-title"></div>
@@ -162,7 +161,8 @@
 
       <!-- Home / office (§3.9): your own status for the day ("Da casa",
            "In ufficio", "nessuno"), filled by js/app.js (drawWorkPicker). -->
-      <div id="work-section">
+      <!-- "mt-3" (Bootstrap) = some space below the places list above it. -->
+      <div id="work-section" class="mt-3">
         <h3 id="work-picker-title" class="h6 text-body-secondary" data-i18n="cal.work"></h3>
         <div id="work-picker" class="list-group" role="group" aria-labelledby="work-picker-title"></div>
       </div>

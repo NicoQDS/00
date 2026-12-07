@@ -85,8 +85,9 @@ html {
    "overflow: hidden" cuts the date block's colour along the card's rounded
    corners. */
 .day-row {
-  /* room for the top bar AND the month row stuck under it */
-  scroll-margin-top: calc(var(--cal-header-h) + var(--cal-month-h));
+  /* room for the top bar AND the month row stuck under it, with the
+     0.25rem gaps above and below that month row */
+  scroll-margin-top: calc(var(--cal-header-h) + var(--cal-month-h) + 0.5rem);
   margin: 0.25rem 0.5rem 0;      /* top, left and right, bottom */
   padding: 0;
   overflow: hidden;
@@ -178,14 +179,31 @@ html {
    covers it. So the top of the list always says which month you're in.
    z-index keeps it above the day rows sliding under it.
    Its height is fixed (--cal-month-h), so day rows can leave room for it
-   (scroll-margin-top in .day-row). */
+   (scroll-margin-top in .day-row).
+   While stuck it keeps the same 0.25rem gap above it as when it scrolls
+   ("+ 0.25rem" in "top"), so it still looks like a card and doesn't touch
+   the top bar. */
 :root {
   --cal-month-h: 1.6rem;
 }
 .month-row {
   position: sticky;
-  top: var(--cal-header-h);
+  top: calc(var(--cal-header-h) + 0.25rem);
   z-index: 2;
+}
+/* While the month card is stuck, the day cards scroll UNDER it: without
+   this they would show in the small gaps around it (above, left, right
+   and below). "box-shadow" paints page-coloured (white) "shadows" around
+   the card, always behind the card itself, filling those gaps:
+   - the first is 0.25rem bigger on every side (above, below, left, right);
+   - the other two are the same, moved 0.25rem left / right, so the sides
+     are covered for 0.5rem (the full side margin).
+   (An extra "::before" box was tried first, but it covered the card.) */
+.month-row {
+  box-shadow:
+    0 0 0 0.25rem var(--bs-body-bg),
+    -0.25rem 0 0 0.25rem var(--bs-body-bg),
+    0.25rem 0 0 0.25rem var(--bs-body-bg);
 }
 /* The look shared by month rows and the year row: a Bootstrap "card"
    (rounded corners, set in app.js) with only one part, the text. Same gap
@@ -269,8 +287,7 @@ html {
     [date] calc(4.4em + 1rem + 3px)
     [events] minmax(0, 1fr)
     [holiday] fit-content(40%)
-    [place] 1.6rem
-    [work] calc(2.6em + 0.5rem);
+    [status] calc(1.6rem + 2.6em + 0.5rem);   /* night place + home / office */
   align-items: start;
   font-size: 0.875em;
   line-height: var(--day-line-h);
@@ -298,16 +315,28 @@ html {
   font-variant-numeric: tabular-nums;
 }
 
-/* THE PLACE SLOT (right side, before the home / office icons): it fills
-   the whole height of the card ("align-self: stretch"), so the whole
-   column is easy to tap. Inside, it's a small grid with ONE row as tall as
-   the first text line (+ the space above and below it): the badge sits in
-   the middle of that row, so it's level with the date and the first event.
-   On days without a place the column is simply empty. */
-.place-slot {
-  grid-column: place;
+/* THE STATUS AREA (last column, right end of the card): the night place
+   badge and the home / office icons, next to each other, pushed to the
+   right end ("justify-content: flex-end"), with 0.5rem of space before the
+   card's right edge. It fills the whole height of the card ("align-self:
+   stretch"), so the whole area is easy to tap: a tap anywhere in it opens
+   one menu for all of them (app.js). On days with nothing set it's simply
+   empty (but still tappable). */
+.status-slot {
+  grid-column: status;
   align-self: stretch;
-  padding: 0;                    /* written after ".day-line > *", so it wins */
+  padding: 0 0.5rem 0 0;         /* written after ".day-line > *", so it wins */
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-start;
+  gap: 0.3em;
+}
+
+/* THE PLACE SLOT (inside the status area, before the home / office icons):
+   a small grid with ONE row as tall as the first text line (+ the space
+   above and below it): the badge sits in the middle of that row, so it's
+   level with the date and the first event. */
+.place-slot {
   display: grid;
   grid-template-rows: calc(var(--day-line-h) + 0.5rem);   /* one line + the space above and below */
   align-items: center;
@@ -427,22 +456,14 @@ html {
   #event-modal.show .modal-dialog { transform: none; }
 }
 
-/* HOME / OFFICE icons at the right end of each row (drawWork() in app.js,
-   docs/calendar.md §3.9): Nico's then Cri's, in the last column of the
-   grid (.day-line), pushed to its right end. The column is there even on
-   days with nothing set, so there's always a spot to tap (app.js opens the
-   picker for taps anywhere in this column: it fills the whole height of
-   the card, "align-self: stretch", with the icons at its top, level with
-   the date). 0.5rem of space before the card's right edge. Each icon has
-   its person's colour, set on the icon itself so the weekend / holiday /
-   today text colours don't change it. */
+/* HOME / OFFICE icons (drawWork() in app.js, docs/calendar.md §3.9):
+   Nico's then Cri's, right after the night place badge, inside the status
+   area (.status-slot above). The 0.25rem space above puts them level with
+   the date. Each icon has its person's colour, set on the icon itself so
+   the weekend / holiday / today text colours don't change it. */
 .work-slot {
-  grid-column: work;
-  align-self: stretch;
-  padding-right: 0.5rem;
+  padding-top: 0.25rem;
   display: flex;
-  justify-content: flex-end;
-  align-items: flex-start;
   gap: 0.3em;
 }
 .work-nico { color: var(--color-nico); }
