@@ -230,11 +230,11 @@ html {
    nudged by hand). From left to right:
 
      place badge | stripe | date   | events          | holiday name | home/office
-     3.25rem-15px| 3px    | 4.4em  | all the rest    | max 40%      | 2.6em
+     3.25rem-20px| 3px    | 4.4em  | all the rest    | max 40%      | 2.6em
 
-   - The place column = 3.25rem minus 15px: the row badge is a small circle
+   - The place column = 3.25rem minus 20px: the row badge is a small circle
      (see .place-badge:empty), so the empty space after it was cut from about
-     25px to 10px.
+     25px to 5px.
 
    - Each piece is put in ITS column by name (grid-column below), so a day
      without a holiday or without events keeps every other column in place.
@@ -256,7 +256,7 @@ html {
   --day-line-h: 1.35rem;         /* the height of one text line on the rows */
   display: grid;
   grid-template-columns:
-    [place] calc(3.25rem - 15px)  /* 15px less since the badge is a small circle */
+    [place] calc(3.25rem - 20px)  /* 20px less since the badge is a small circle */
     [stripe] 3px
     [date] 4.4em
     [events] minmax(0, 1fr)
