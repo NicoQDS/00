@@ -347,16 +347,13 @@ html {
 }
 /* On the day rows the badge has no text (only its colour, rowBadge() in
    app.js). Bootstrap hides empty badges, so show it anyway. It's a CIRCLE:
-   as wide as it is tall (1.4em, the N / C badge's height), fully rounded.
-   Only the ring has the place's colour; inside it is see-through. To make the
-   ring thicker or thinner, change the "2px". */
+   as wide as it is tall (1.4em, the N / C badge's height), fully rounded,
+   filled with the place's colour. */
 .place-badge:empty {
   display: inline-block;
   width: 1.4em;
   padding: 0;
   border-radius: 50%;
-  background-color: transparent;
-  border: 2px solid var(--place-color);
 }
 /* The place "-": an empty circle, white inside with a light grey border
    (app.js adds "place-empty"). "box-sizing: border-box" (Bootstrap's default)
