@@ -79,12 +79,12 @@ html {
 
 /* PHONE TEXT SIZE: phone browsers may make text bigger on their own
    ("text inflation"), so 00 looked bigger on a phone than on a computer.
-   "text-size-adjust: 90%" tells the phone browser to show text at 90%
+   "text-size-adjust: 80%" tells the phone browser to show text at 80%
    instead of enlarging it. Computers ignore this line.
    The "-webkit-" line is the same rule for iPhone Safari. */
 html {
-  -webkit-text-size-adjust: 90%;
-  text-size-adjust: 90%;
+  -webkit-text-size-adjust: 80%;
+  text-size-adjust: 80%;
 }
 body {
   max-width: 480px;
