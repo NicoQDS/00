@@ -324,6 +324,7 @@ html {
    "em" = relative to the badge's own text size, so it scales with the text.
    To make all badges wider or narrower, change the width. */
 .place-badge {
+  background-color: var(--place-color);  /* the place's colour, set by app.js */
   color: var(--color-place-text);
   font-weight: 700;              /* bold */
   text-transform: uppercase;
@@ -346,12 +347,16 @@ html {
 }
 /* On the day rows the badge has no text (only its colour, rowBadge() in
    app.js). Bootstrap hides empty badges, so show it anyway. It's a CIRCLE:
-   as wide as it is tall (1.4em, the N / C badge's height), fully rounded. */
+   as wide as it is tall (1.4em, the N / C badge's height), fully rounded.
+   Only the ring has the place's colour; inside it is see-through. To make the
+   ring thicker or thinner, change the "2px". */
 .place-badge:empty {
   display: inline-block;
   width: 1.4em;
   padding: 0;
   border-radius: 50%;
+  background-color: transparent;
+  border: 2px solid var(--place-color);
 }
 /* The place "-": an empty circle, white inside with a light grey border
    (app.js adds "place-empty"). "box-sizing: border-box" (Bootstrap's default)

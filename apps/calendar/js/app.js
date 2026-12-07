@@ -319,7 +319,9 @@ function placeBadge(place) {
   // The place "-" is an empty circle: white inside, light grey border
   // (.place-empty in calendar.css), so it gets no colour here.
   if (key === '-') badge.classList.add('place-empty');
-  else badge.style.backgroundColor = PLACE_COLOR[key] ?? place.color;
+  // The colour goes in "--place-color": calendar.css uses it as the
+  // background of text badges and as the border of the empty circles.
+  else badge.style.setProperty('--place-color', PLACE_COLOR[key] ?? place.color);
   return badge;
 }
 
