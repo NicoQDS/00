@@ -373,6 +373,28 @@ html {
   margin: 0 auto;
 }
 
+/* THE EVENT FORM ON A PHONE (screens under 576px, Bootstrap's "sm" size):
+   a bottom sheet like the day sheet above, instead of a window at the top.
+   The dialog fills the screen height but is invisible; flex + align-items
+   pushes the white form box to the bottom. The box is as tall as its
+   content, at most 85% of the screen (then its middle part scrolls). */
+@media (max-width: 575.98px) {
+  #event-modal .modal-dialog {
+    margin: 0;
+    height: 100%;
+    display: flex;
+    align-items: flex-end;
+  }
+  #event-modal .modal-content {
+    max-height: 85vh;
+    border-bottom-left-radius: 0;   /* square bottom corners: it touches the screen edge */
+    border-bottom-right-radius: 0;
+  }
+  /* Slide up from below while opening (Bootstrap's default comes down from the top). */
+  #event-modal.fade .modal-dialog { transform: translateY(100%); }
+  #event-modal.show .modal-dialog { transform: none; }
+}
+
 /* HOME / OFFICE icons at the right end of each row (drawWork() in app.js,
    docs/calendar.md §3.9): Nico's then Cri's, in the last column of the
    grid (.day-line), pushed to its right end. The column is there even on

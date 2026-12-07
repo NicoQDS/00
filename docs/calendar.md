@@ -240,7 +240,7 @@ Besides the shared libraries (`../SPEC.md` §6.1), the calendar uses **SortableJ
 | Day rows | `list-group` / `list-group-item`, `badge` for the night place; events are plain text buttons |
 | Owner badge | `.owner-badge` + `.owner-nico` / `.owner-cri` (badge background); event text `--color-both` |
 | Day sheet | `offcanvas offcanvas-bottom` (a panel that slides up from the bottom) |
-| Event form, confirmations | `modal` (`modal-fullscreen-sm-down` on phones) |
+| Event form, confirmations | `modal` (event form: bottom sheet on phones, see calendar.css) |
 | Forms (event, places) | `form-control`, `form-select`, `form-check form-switch`, `form-label`, `btn`, `input-group` |
 | Search results | `list-group` inside an `offcanvas` or a `modal` |
 | Messages / "Undo" | `alert` and `toast` (shared helpers in `core/js/ui.js`) |

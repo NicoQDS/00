@@ -249,12 +249,14 @@
   </div>
 
   <!-- THE EVENT FORM: a pop-up window (Bootstrap "modal") to add or change an
-       event (docs/calendar.md §3.4). "modal-fullscreen-sm-down" = it fills
-       the whole screen on a phone. js/event-form.js fills it in, checks it
-       and saves it. "novalidate" = we show our own messages instead of the
-       browser's built-in ones. -->
+       event (docs/calendar.md §3.4). On a phone it slides up from the bottom
+       like the day sheet (see #event-modal in calendar.css).
+       "modal-dialog-scrollable" = if the form is taller than the window, only
+       the middle part scrolls; title and buttons stay visible.
+       js/event-form.js fills it in, checks it and saves it. "novalidate" = we
+       show our own messages instead of the browser's built-in ones. -->
   <div id="event-modal" class="modal fade" tabindex="-1" aria-labelledby="event-modal-title" aria-hidden="true">
-    <div class="modal-dialog modal-fullscreen-sm-down">
+    <div class="modal-dialog modal-dialog-scrollable">
       <form id="event-form" class="modal-content" novalidate>
         <div class="modal-header">
           <h2 id="event-modal-title" class="modal-title h5"></h2>
