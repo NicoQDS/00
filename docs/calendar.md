@@ -61,7 +61,7 @@ The Excel file is only a reference for how the calendar works. **No data will be
   | `-` | `#ADB5BD` grey | no |
 
 - Each place has a **name**, a **colour** and a flag **counts as vacation**.
-- Places can be added, renamed, recoloured, reordered and deleted in Settings. A place still used by some day cannot be deleted; it must be replaced first.
+- Places are **fixed**: there are no settings for them (no add, rename, recolour, reorder or delete in the app).
 
 ### 3.3 Vacation counter (removed)
 - Removed: counting the year's vacation days meant reading every day of the year when the app opens. The app now loads only the days it shows. The **counts as vacation** flag is still saved with each place, but nothing uses it.
@@ -252,7 +252,7 @@ Defined, like every 00 colour, in the single colour block at the top of **`core/
 | Variable | Used for | Value |
 |---|---|---|
 | `--color-nico` | Nico's "N" badge | `#2EC07A` green (same as BO) |
-| `--color-cri` | Cri's "C" badge and home / office icons | `var(--color-dark)` (#268EBB) blue |
+| `--color-cri` | Cri's "C" badge and home / office icons | `#268EBB` blue (fixed for everyone) |
 | `--color-both` | All event text | the same grey as the dates (Bootstrap's `--bs-secondary-color`) |
 | `--color-holiday` | Holiday rows | `#FFE30042` light yellow (yellow at 26%) |
 | `--color-holiday-text` | All the text of holiday rows | `#173D2B` dark green |
@@ -263,7 +263,8 @@ Defined, like every 00 colour, in the single colour block at the top of **`core/
 | `--color-year-start` | Year row (`2027`) before January | `#FFD000` yellow |
 | `--color-place-text` | Text on the night-place badges | `#FFFFFF` white |
 
-- **Place colours** are different: they are data, chosen per place in **⚙️ Settings → Places**. Their starting values are in the seed data of `supabase/calendar.sql` (§3.2).
+- **Main colours per person:** `--color-dark-plus`, `--color-dark`, `--color-light` are Cri's blues (#03618A, #268EBB, #D6F3FF); when Nico is logged in they become #12834D, #2EC07A, #B7E1CD (`:root[data-person="nico"]` in `core/css/base.css`). The weekend background is `var(--color-light)`.
+- **Place colours:** CA = `--color-place-ca` (Cri's dark plus #03618A) and BO = `--color-place-bo` (Nico's dark plus #12834D), the same for everyone, set in `core/css/base.css`. Other places (e.g. vacation) keep their colour from the database.
 
 ### 6.4 Files
 
@@ -303,7 +304,7 @@ supabase/calendar.sql  cal_ tables, RLS policies, cal_restore_backup(), seed pla
 - [ ] A yearly event shows on the same day in every year from its start year (on 28 Feb when 29 Feb doesn't exist); editing, moving or deleting it affects every year; search shows its occurrence closest to today.
 - [ ] An event can be moved by changing its date and by long-press drag and drop; "Undo" puts it back.
 - [ ] An event saved late in the evening stays on the correct day.
-- [ ] Places can be managed in ⚙️ Settings.
+- [ ] Places are fixed; CA and BO badges have their fixed colours.
 - [ ] Search finds events and jumps to their day.
 - [ ] A backup can be downloaded and restored; an invalid file changes nothing.
 - [ ] A user without `calendar` access is blocked by RLS and is not shown the calendar.

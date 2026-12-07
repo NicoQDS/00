@@ -25,10 +25,8 @@
  *        other person's changes (SPEC.md §3.7).
  *     8. lets you DRAG an event to another day (long-press, then drag);
  *     9. SEARCH (search.js): tapping a result jumps to its day (jumpTo());
- *    10. ⚙️ SETTINGS (settings.js): the places; after a change everything is
- *        reloaded (refresh());
- *    11. BACKUP & RESTORE (backup.js), also in Settings, and the reminder
- *        banner.
+ *    10. ⚙️ SETTINGS: only the BACKUP & RESTORE (backup.js) and the reminder
+ *        banner. The night places are fixed (no settings for them).
  *
  * WHO USES IT
  *   Loaded by apps/calendar/index.html. Uses the shared files in core/js/,
@@ -55,7 +53,6 @@ import {
 } from './db.js';
 import { openEventForm } from './event-form.js';
 import { initSearch } from './search.js';
-import { initSettings } from './settings.js';
 import { initBackup } from './backup.js';
 import { holidayName } from './holidays.js';
 import './strings.js'; // adds the calendar's texts (runs that file once)
@@ -309,13 +306,16 @@ const bottomSentinel = el('div', { 'aria-hidden': 'true' });
 /*
  * placeBadge(place) — a small coloured label with a place's name, e.g.
  * "ca" on light blue. Used on the day rows and in the day sheet.
- * The name is shown as saved in Settings, the same in both languages.
- * The colour is data (each place has its own, chosen in Settings), so it's
- * set here from the database; the text colour comes from calendar.css.
+ * The name is shown as saved in the database, the same in both languages.
+ * The places are fixed (no Settings for them). CA and BO have fixed colours
+ * from core/css/base.css (--color-place-ca / --color-place-bo), the same for
+ * everyone; any other place (e.g. vacation) keeps its colour from the
+ * database. The text colour comes from calendar.css.
  */
+const PLACE_COLOR = { ca: 'var(--color-place-ca)', bo: 'var(--color-place-bo)' };
 function placeBadge(place) {
   const badge = el('span', { className: 'badge place-badge', textContent: place.name });
-  badge.style.backgroundColor = place.color;
+  badge.style.backgroundColor = PLACE_COLOR[place.name.trim().toLowerCase()] ?? place.color;
   return badge;
 }
 
@@ -1399,7 +1399,6 @@ async function start() {
   todayButton.addEventListener('click', () => scrollToToday(true));
   pastButton.addEventListener('click', togglePast);
   initSearch({ eventChip, onPick: jumpTo });
-  initSettings({ getPlaces: () => placeList, placeBadge, onChanged: refresh });
   // Show the ⋮ menu only now: all its items (search, settings, past) work from here.
   moreButton.hidden = false;
   initBackup({ onChanged: refresh });

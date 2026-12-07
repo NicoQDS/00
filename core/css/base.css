@@ -34,7 +34,9 @@
   /* --- Main colours ---
      The app's three main blues. Other colours below point to these with
      var(--color-dark) etc., so changing one line here changes all of them. */
-  --color-dark-plus: #03618A;       /* darkest blue */
+  --color-cri-dark-plus: #03618A;   /* Cri's darkest blue (fixed: also the CA badge) */
+  --color-nico-dark-plus: #12834D;  /* Nico's dark green (fixed: also the BO badge) */
+  --color-dark-plus: var(--color-cri-dark-plus); /* darkest blue */
   --color-dark: #268EBB;            /* medium blue */
   --color-light: #D6F3FF;           /* very light blue */
 
@@ -55,6 +57,8 @@
   --color-today: #FF00FF;           /* all the text of today's row: magenta */
   --color-month-start: var(--color-dark-plus); /* month row ("DIC-2026") before each 1st: darkest blue */
   --color-year-start: #FFD000;      /* year row ("2027") before January: yellow background */
+  --color-place-ca: var(--color-cri-dark-plus);  /* CA night-place badge, for everyone */
+  --color-place-bo: var(--color-nico-dark-plus); /* BO night-place badge, for everyone */
   --color-place-text: #FFFFFF;      /* text on the night-place badges (va, mi, 🏖): white */
 }
 
@@ -64,7 +68,7 @@
    green. Everything that points to them (title, month rows, weekend line…)
    follows automatically. */
 :root[data-person="nico"] {
-  --color-dark-plus: #12834D;       /* dark green */
+  --color-dark-plus: var(--color-nico-dark-plus); /* dark green */
   --color-dark: #2EC07A;
   --color-light: #B7E1CD;           /* very light green */
 }

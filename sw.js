@@ -45,7 +45,7 @@
  */
 
 // The version of 00. Increase it on every release, e.g. '1.0.0' → '1.0.1'.
-const APP_VERSION = '1.2.37';
+const APP_VERSION = '1.2.38';
 
 // The name of this version's cache (its box of saved copies).
 const CACHE_NAME = `00-v${APP_VERSION}`;
@@ -78,7 +78,6 @@ const SHELL_FILES = [
   'apps/calendar/js/holidays.js',
   'apps/calendar/js/strings.js',
   'apps/calendar/js/search.js',
-  'apps/calendar/js/settings.js',
   'apps/calendar/js/backup.js',
   // Libraries (same addresses as in the HTML pages)
   'https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css',
