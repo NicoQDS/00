@@ -22,9 +22,9 @@ addStrings({
   it: {
     'cal.today': 'Oggi',          // the "Today" button in the top bar
     'cal.goToToday': 'Vai a oggi', // what screen readers say for the "Today" button
-    'cal.showPast': 'Mostra giorni passati', // the "past" on/off item in the ⋮ menu
+    'cal.showPast': 'Giorni passati', // the "past" on/off item in the ⋮ menu
     'cal.more': 'Altre opzioni',  // screen readers: the ⋮ menu button in the top bar
-    'cal.search': 'Cerca eventi',      // the 🔍 button and the title of the search panel
+    'cal.search': 'Cerca',      // the 🔍 button and the title of the search panel
     'cal.searchPlaceholder': 'Parte del titolo…', // grey hint inside the search field
     'cal.noResults': 'Nessun evento trovato.',
     // Settings (places)
@@ -85,9 +85,9 @@ addStrings({
   en: {
     'cal.today': 'Today',
     'cal.goToToday': 'Go to today',
-    'cal.showPast': 'Show past days',
+    'cal.showPast': 'Past days',
     'cal.more': 'More options',
-    'cal.search': 'Search events',
+    'cal.search': 'Search',
     'cal.searchPlaceholder': 'Part of the title…',
     'cal.noResults': 'No events found.',
     'cal.settings': 'Settings',
