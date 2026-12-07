@@ -31,18 +31,19 @@ const FIXED_HOLIDAYS = {
   '04-25': { it: 'Festa della Liberazione', en: 'Liberation Day' },
   '05-01': { it: 'Festa del Lavoro', en: 'Labour Day' },
   '06-02': { it: 'Festa della Repubblica', en: 'Republic Day' },
-  '08-15': { it: 'Ferragosto', en: 'Assumption Day' },
-  '11-01': { it: 'Ognissanti', en: 'All Saints\' Day' },
-  '12-07': { it: 'Sant\'Ambrogio', en: 'Saint Ambrose (Milan)' }, // local: Milan's patron saint
-  '12-08': { it: 'Immacolata', en: 'Immaculate Conception' },
-  '12-25': { it: 'Natale', en: 'Christmas Day' },
-  '12-26': { it: 'Santo Stefano', en: 'Saint Stephen\'s Day' },
+  '08-15': { it: 'Ferragosto', en: 'Assumption' },
+  '10-04': { it: 'San Francesco', en: 'Saint Francis' }, // national holiday again from 2026
+  '11-01': { it: 'Ognissanti', en: 'All Saints' },
+  '12-07': { it: 'Sant\'Ambrogio', en: 'Saint Ambrose' }, // local: Milan's patron saint
+  '12-08': { it: 'Immacolata', en: 'Immaculate' },
+  '12-25': { it: 'Natale', en: 'Christmas' },
+  '12-26': { it: 'Santo Stefano', en: 'Saint Stephen\'s' },
 };
 
 // Holidays that move with Easter: how many days after Easter Sunday.
 const EASTER_HOLIDAYS = [
-  { daysAfterEaster: 0, name: { it: 'Pasqua', en: 'Easter Sunday' } },
-  { daysAfterEaster: 1, name: { it: 'Lunedì dell\'Angelo', en: 'Easter Monday' } },
+  { daysAfterEaster: 0, name: { it: 'Pasqua', en: 'Easter' } },
+  { daysAfterEaster: 1, name: { it: 'Lunedì dell\'Angelo', en: 'Angel Monday' } },
 ];
 
 // Easter dates already worked out, one per year (e.g. { 2026: "2026-04-05" }),

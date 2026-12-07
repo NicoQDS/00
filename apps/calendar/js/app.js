@@ -1415,11 +1415,12 @@ function jumpTo(date) {
  * start() — runs once when the page opens.
  */
 async function start() {
-  // 1. Texts in the chosen language. The top bar shows no title (the empty
-  //    title only pushes the buttons to the right).
+  // 1. Texts in the chosen language. The top bar's title is the app's
+  //    name in that language (calendar.css writes it in capitals).
   applyTranslations();
   const app = APPS.find((a) => a.id === APP_ID);
   document.title = `${app.name[lang]} · 00`;
+  document.getElementById('page-title').textContent = app.name[lang];
 
   // 2. The access check. If you may not be here, the browser moves to another
   //    page and the lines below never run. Meanwhile the ghost rows show.
