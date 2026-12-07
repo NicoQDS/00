@@ -134,6 +134,10 @@ create table if not exists public.cal_events (
   -- characters.
   title       text check (title is null or char_length(title) between 1 and 200),
 
+  -- A longer note about the event: OPTIONAL (empty = none), at most 500
+  -- characters. Shown after the title, in small light letters.
+  description text check (description is null or char_length(description) between 1 and 500),
+
   -- Whose event it is: 'nico', 'cri' or 'both'. Decides the colour.
   owner       text not null check (owner in ('nico', 'cri', 'both')),
 
@@ -164,6 +168,9 @@ create index if not exists cal_events_end_date_idx on public.cal_events (end_dat
 -- them here ("if not exists" = does nothing when the column is already there).
 -- Existing events get the default (false = not "maybe").
 alter table public.cal_events add column if not exists maybe boolean not null default false;
+-- The optional description (empty for every existing event).
+alter table public.cal_events add column if not exists description text
+  check (description is null or char_length(description) between 1 and 500);
 
 -- The title became OPTIONAL (an event can be just an emoji). A database made
 -- before that still has "title not null" and a check that refuses an empty
@@ -337,11 +344,12 @@ create policy "cal_work: calendar users"
 --     "places": [ { "id", "name", "color", "is_vacation", "sort" }, ... ],
 --     "days":   [ { "date", "place_id", "updated_by", "updated_at" }, ... ],
 --     "events": [ { "id", "date", "end_date", "yearly", "time", "emoji", "title",
---                   "owner", "maybe", "created_by", "updated_at" }, ... ]
+--                   "description", "owner", "maybe", "created_by", "updated_at" }, ... ]
 --   }
 --     "work":   [ { "date", "person", "mode", "updated_at" }, ... ]
 --   "maybe" may be missing (backups made before it existed): it then counts as
---   false, so old backup files can still be restored. "work" may be missing
+--   false, so old backup files can still be restored. "description" may be
+--   missing too: it then stays empty. "work" may be missing
 --   too (same reason): then no home / office status is restored.
 --   The app's "Download backup" must write exactly this shape. If the format
 --   ever changes, increase "format" and teach this function the new version.
@@ -406,16 +414,16 @@ begin
             updated_by uuid, updated_at timestamptz);
 
   insert into public.cal_events
-         (id, date, end_date, yearly, time, emoji, title, owner, maybe, created_by, updated_at)
+         (id, date, end_date, yearly, time, emoji, title, description, owner, maybe, created_by, updated_at)
   select e.id, e.date, e.end_date,
          coalesce(e.yearly, false),
-         e.time, e.emoji, e.title, e.owner,
+         e.time, e.emoji, e.title, e.description, e.owner,
          coalesce(e.maybe, false),
          (select u.id from auth.users u where u.id = e.created_by),
          coalesce(e.updated_at, now())
   from jsonb_to_recordset(coalesce(payload->'events', '[]'::jsonb))
        as e(id bigint, date date, end_date date, yearly boolean, time time,
-            emoji text, title text, owner text, maybe boolean, created_by uuid,
+            emoji text, title text, description text, owner text, maybe boolean, created_by uuid,
             updated_at timestamptz);
 
   insert into public.cal_work (date, person, mode, updated_at)

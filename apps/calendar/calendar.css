@@ -487,6 +487,13 @@ html {
   color: rgb(255, 0, 0);
 }
 
+/* THE EVENT DESCRIPTION, after the title: same size and weight as the
+   holiday name (.holiday-name above), so it reads as a side note. */
+.event-desc {
+  font-weight: 300;
+  font-size: 0.85em;
+}
+
 /* PULL TO RELOAD (listenForPull() in app.js).
    The browser's own pull-to-refresh is switched off ("overscroll-behavior"),
    so in a browser tab the page doesn't reload twice; app.js does it.

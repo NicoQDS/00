@@ -61,6 +61,7 @@ addStrings({
     'cal.newEvent': 'Nuovo evento',     // title of the form when adding
     'cal.editEvent': 'Modifica evento', // title of the form when changing
     'cal.eventTitle': 'Titolo',
+    'cal.eventDescription': 'Descrizione',
     'cal.emojiRequired': "Inserisci una sola emoji.",
     'cal.date': 'Data',
     'cal.time': 'Ora',
@@ -123,6 +124,7 @@ addStrings({
     'cal.newEvent': 'New event',
     'cal.editEvent': 'Edit event',
     'cal.eventTitle': 'Title',
+    'cal.eventDescription': 'Description',
     'cal.emojiRequired': 'Enter exactly one emoji.',
     'cal.date': 'Date',
     'cal.time': 'Time',

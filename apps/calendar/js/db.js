@@ -93,7 +93,7 @@ export async function loadBackupData() {
   const [places, days, events, work] = await Promise.all([
     loadAll('cal_places', 'id, name, color, is_vacation, sort', 'id'),
     loadAll('cal_days', 'date, place_id, updated_by, updated_at', 'date'),
-    loadAll('cal_events', 'id, date, end_date, yearly, time, emoji, title, owner, maybe, created_by, updated_at', 'id'),
+    loadAll('cal_events', 'id, date, end_date, yearly, time, emoji, title, description, owner, maybe, created_by, updated_at', 'id'),
     // (the key is two columns, so it's sorted by both: "date, person")
     loadAll('cal_work', 'date, person, mode, updated_at', 'date, person'),
   ]);
@@ -204,7 +204,7 @@ export async function saveWork(date, person, mode) {
 
 // The columns of an event that the app uses (all of them except the
 // automatic "who created it" and "when it last changed").
-const EVENT_COLUMNS = 'id, date, end_date, yearly, time, emoji, title, owner, maybe';
+const EVENT_COLUMNS = 'id, date, end_date, yearly, time, emoji, title, description, owner, maybe';
 
 /*
  * loadEvents(from, to) — every normal (not yearly) event that touches the
@@ -263,8 +263,8 @@ export async function searchEvents(text) {
  * saveEvent(fields, id) — saves an event and gives back the saved row.
  *   id empty → a NEW event is added ("insert");
  *   id given → that event is changed ("update").
- * fields = { date, end_date, yearly, time, emoji, title, owner, maybe }
- * (end_date, time and title may be null).
+ * fields = { date, end_date, yearly, time, emoji, title, description, owner, maybe }
+ * (end_date, time, title and description may be null).
  * ".select(...)" asks the database to send back the saved row, so the app
  * shows exactly what was stored.
  * If the event was deleted by the other person in the meantime, the update

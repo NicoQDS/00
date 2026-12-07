@@ -6,7 +6,8 @@
  *
  * WHAT THIS FILE IS
  *   The event form (docs/calendar.md §3.4), from top to bottom: emoji
- *   (one, typed with the phone's emoji keyboard) and title on one line, date, time, "lasts
+ *   (one, typed with the phone's emoji keyboard) and title on one line, description
+ *   (optional), date, time, "lasts
  *   several days" switch with its end date, "repeats every year" and
  *   "maybe" switches, and owner (Nico / Cri / Both). It:
  *     - fills the form with an event (to change it) or with a day (new event);
@@ -39,6 +40,7 @@ const modalEl = document.getElementById('event-modal');
 const form = document.getElementById('event-form');
 const titleEl = document.getElementById('event-modal-title');
 const fieldTitle = document.getElementById('ev-title');
+const fieldDescription = document.getElementById('ev-description'); // optional longer note
 const fieldDate = document.getElementById('ev-date');
 const fieldTime = document.getElementById('ev-time');
 const fieldMulti = document.getElementById('ev-multi');       // "Lasts several days" switch
@@ -97,6 +99,7 @@ export function openEventForm({ event = null, date, owner, onSaved, onDeleted })
   // 2. Fill in the fields. The database gives times as "20:30:00": the
   //    time field wants "20:30", so we keep the first 5 characters.
   fieldTitle.value = event?.title ?? '';
+  fieldDescription.value = event?.description ?? '';
   fieldDate.value = event?.date ?? date;
   fieldTime.value = event?.time ? event.time.slice(0, 5) : '';
   fieldEmoji.value = event?.emoji ?? '';
@@ -213,8 +216,9 @@ function setBusy(value) {
 
 /*
  * readForm() — the form's contents, ready for the database:
- * { date, end_date, yearly, time, emoji, title, owner, maybe }. An empty time or title
- * becomes null ("nothing"), and spaces around the title and emoji are removed.
+ * { date, end_date, yearly, time, emoji, title, description, owner, maybe }. An empty
+ * time, title or description becomes null ("nothing"), and spaces around the
+ * title, description and emoji are removed.
  * end_date is null ("one day only") when the switch is off, or when the end
  * is the same day as the start.
  */
@@ -222,6 +226,7 @@ function readForm() {
   const multi = fieldMulti.checked && fieldEnd.value > fieldDate.value;
   return {
     title: fieldTitle.value.trim() || null,
+    description: fieldDescription.value.trim() || null,
     date: fieldDate.value,
     end_date: multi ? fieldEnd.value : null,
     yearly: fieldYearly.checked,

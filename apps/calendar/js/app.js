@@ -448,6 +448,10 @@ function eventChip(event) {
       [...(personal ? [] : ['']), event.title, event.time?.slice(0, 5)]
         .filter((part) => part !== null && part !== undefined)
         .join(' · '),
+      // Then the description (if any), after a space, in the same small
+      // light letters as the holiday name (class event-desc in calendar.css).
+      // Inside the text span, so on the rows it is cut with "…" too.
+      ...(event.description ? [' ', el('span', { className: 'event-desc', textContent: event.description })] : []),
     ]),
   ]);
 }

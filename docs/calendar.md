@@ -74,6 +74,7 @@ The Excel file is only a reference for how the calendar works. **No data will be
   - **time** (optional, `HH:MM`)
   - **emoji** (**required**, exactly **one** emoji such as 🚁 🍽️ 💻 🎂, typed with the phone's emoji keyboard or pasted into a small field on the same line as the title; anything else — text, two emoji — is refused with a red message)
   - **title** (optional, free text, max 200 characters; without a title the event shows just its emoji)
+  - **description** (optional, free text, max 500 characters, its own field under the emoji/title line): shown after the title (and time) on the same line, at the holiday name's size and weight (`0.85em`, light); cut with "…" on the rows like the title
   - **owner** (required): `Nico`, `Cri` or `Both`; a new event starts as **Both**
   - **maybe** (optional switch, off by default): the event is not sure to happen. Its text is shown in **red** (`rgb(255, 0, 0)`), on every kind of row (weekend, holiday, today too); the N / C badge keeps its colours. Screen readers hear "maybe" after the owner's name.
 - **Owner badge:** the event's **text** (same size as the date) is **grey like the date** for everyone. A personal event has a small badge **between the emoji and the text** (`🍽️ · N Cena · 20:30`, after a middle dot): **N** on green (same as the BO place) for Nico, **C** on light blue (same as CA) for Cri; shared events have none (exact values in §6.3). Screen readers hear the owner's name before each event.

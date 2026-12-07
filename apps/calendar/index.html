@@ -283,6 +283,13 @@
           <!-- Shown (red) under the line when the emoji field isn't one
                emoji. Outside the small box so the text has room. -->
           <div id="ev-emoji-error" class="invalid-feedback mt-n2" data-i18n="cal.emojiRequired"></div>
+          <!-- Description (optional): a longer note, shown on the calendar
+               after the title in small light letters. At most 500
+               characters, like the database. -->
+          <div>
+            <label for="ev-description" class="form-label" data-i18n="cal.eventDescription"></label>
+            <input id="ev-description" class="form-control" type="text" maxlength="500" autocomplete="off">
+          </div>
           <!-- Date (required) and time (optional), side by side. -->
           <div class="row g-2">
             <div class="col-7">
