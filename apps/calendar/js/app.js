@@ -379,12 +379,12 @@ function placeName(place) {
 }
 
 /*
- * workIcon(person, mode) — the home (pushpin) or office (little house) icon, in that
+ * workIcon(person, mode) — the home (pushpin) or office (padlock) icon, in that
  * person's colour (green = Nico, light blue = Cri, calendar.css).
  */
 function workIcon(person, mode) {
   return el('i', {
-    className: `bi ${mode === 'home' ? 'bi-pin-angle-fill' : 'bi-house-fill'} work-${person}`,
+    className: `bi ${mode === 'home' ? 'bi-pin-angle-fill' : 'bi-lock-fill'} work-${person}`,
     'aria-hidden': 'true',
   });
 }

@@ -299,13 +299,15 @@ html {
      use it (the holiday is made a bit smaller below).
    To change a column's width, change only its number here. */
 .day-line {
-  --day-line-h: 1.35rem;         /* the height of one text line on the rows */
+  --day-line-h: 1.15rem;         /* the height of one text line on the rows */
+  --status-icon: calc(var(--day-line-h) - 0.2rem); /* the pin and home / office icons: as tall
+                                    as the line, minus 0.1rem space above and below */
   display: grid;
   grid-template-columns:
     [date] calc(4.4em + 1rem + 3px)
     [events] minmax(0, 1fr)
     [holiday] fit-content(40%)
-    [status] calc(1.6rem + 2.6em + 0.5rem);   /* night place + home / office */
+    [status] calc(3 * var(--status-icon) + 0.6rem + 0.5rem);   /* 3 icons (night place + home / office) + 2 gaps + right space */
   align-items: start;
   font-size: 0.875em;
   line-height: var(--day-line-h);
@@ -348,7 +350,7 @@ html {
   display: flex;
   justify-content: flex-end;
   align-items: flex-start;
-  gap: 0.3em;
+  gap: 0.3rem;
 }
 
 /* THE PLACE SLOT (inside the status area, after the home / office icons):
@@ -432,6 +434,8 @@ html {
    size as the circles. Only for the empty (row / picker) badges. */
 .place-badge.place-home:empty {
   border-radius: 0;
+  width: var(--status-icon, 1.4em);   /* on the rows: as big as the line allows */
+  height: var(--status-icon, 1.4em);  /* (elsewhere, no --status-icon: circle size) */
   -webkit-mask: var(--icon) center / contain no-repeat;  /* older iPhones */
   mask: var(--icon) center / contain no-repeat;
 }
@@ -477,9 +481,11 @@ html {
    the date. Each icon has its person's colour, set on the icon itself so
    the weekend / holiday / today text colours don't change it. */
 .work-slot {
-  padding-top: 0.25rem;
+  padding-top: 0.35rem;          /* 0.25rem down to the line + 0.1rem space above the icon */
   display: flex;
-  gap: 0.3em;
+  gap: 0.3rem;
+  font-size: var(--status-icon); /* icon font: the icon is as tall as its font size */
+  line-height: 1;
 }
 .work-nico { color: var(--color-nico); }
 .work-cri  { color: var(--color-cri); }
