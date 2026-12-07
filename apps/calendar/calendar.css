@@ -42,8 +42,9 @@ html {
   /* Everything in the bar is grey (the grey of the dates): the text
      (year)… */
   color: var(--bs-secondary-color);
-  --bs-navbar-brand-color: var(--bs-secondary-color);   /* …the year (Bootstrap's "navbar-brand")… */
-  --bs-navbar-brand-hover-color: var(--bs-secondary-color);
+  --bs-navbar-brand-color: var(--color-dark-plus);   /* …the title "00-Calendar" (Bootstrap's "navbar-brand")… */
+  --bs-navbar-brand-hover-color: var(--color-dark-plus);
+  --bs-navbar-brand-font-size: 1rem;                   /* …title "00-Calendar" text size (Bootstrap default 1.25rem)… */
 }
 /* …and the buttons (☰, search, settings, past): grey icons, and a light grey
    background under the finger / pointer. "#cal-header .btn" beats
