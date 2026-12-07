@@ -194,7 +194,7 @@ html {
 }
 
 /* YEAR ROW ("2027"), before January's month row (yearRow() in app.js):
-   like a month row, but magenta, and it scrolls away (not sticky). */
+   like a month row, but yellow, and it scrolls away (not sticky). */
 .year-row {
   background-color: var(--color-year-start);
 }

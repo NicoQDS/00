@@ -252,15 +252,15 @@ Defined, like every 00 colour, in the single colour block at the top of **`core/
 | Variable | Used for | Value |
 |---|---|---|
 | `--color-nico` | Nico's "N" badge | `#2EC07A` green (same as BO) |
-| `--color-cri` | Cri's "C" badge and home / office icons | `#268EBB` blue |
+| `--color-cri` | Cri's "C" badge and home / office icons | `var(--color-dark)` (#268EBB) blue |
 | `--color-both` | All event text | the same grey as the dates (Bootstrap's `--bs-secondary-color`) |
 | `--color-holiday` | Holiday rows | `#FFE30042` light yellow (yellow at 26%) |
 | `--color-holiday-text` | All the text of holiday rows | `#173D2B` dark green |
 | `--color-holiday-stripe` | Holiday line left of the date (3px) | `#FFD000` dark yellow |
-| `--color-weekend` | Weekend line left of the date (6px) | `#268ebb` blue |
+| `--color-weekend` | Weekend line left of the date (6px) | `var(--color-dark)` (#268EBB) blue |
 | `--color-today` | All the text of today's row | `#FF00FF` magenta |
-| `--color-month-start` | Month row (`DIC-2026`) before each 1st | `#3D8BFD` blue |
-| `--color-year-start` | Year row (`2027`) before January | same as `--color-today` (`#FF00FF` magenta) |
+| `--color-month-start` | Month row (`DIC-2026`) before each 1st | `var(--color-dark-plus)` (#03618A) darkest blue |
+| `--color-year-start` | Year row (`2027`) before January | `#FFD000` yellow |
 | `--color-place-text` | Text on the night-place badges | `#FFFFFF` white |
 
 - **Place colours** are different: they are data, chosen per place in **⚙️ Settings → Places**. Their starting values are in the seed data of `supabase/calendar.sql` (§3.2).

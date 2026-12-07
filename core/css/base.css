@@ -31,22 +31,29 @@
  * ":root" means "the whole page", so these names work everywhere.
  * -------------------------------------------------------------------------- */
 :root {
+  /* --- Main colours ---
+     The app's three main blues. Other colours below point to these with
+     var(--color-dark) etc., so changing one line here changes all of them. */
+  --color-dark-plus: #03618A;       /* darkest blue */
+  --color-dark: #268EBB;            /* medium blue */
+  --color-light: #D6F3FF;           /* very light blue */
+
   /* --- Shared --- */
   --color-text-on-badge: #1F1F1F;   /* text on coloured badges (always dark) */
   --color-page-outside: #E9ECEF;    /* desktop only: the area beside the phone-width page */
 
   /* --- Calendar (docs/calendar.md §6.3) --- */
   --color-nico: #2EC07A;            /* Nico's "N" badge before his events: green (same as BO) */
-  --color-cri: #268EBB;             /* Cri's "C" badge and home / office icons: blue */
+  --color-cri: var(--color-dark);   /* Cri's "C" badge and home / office icons: blue */
   --color-both: var(--bs-secondary-color); /* ALL event text: the same grey as the dates */
   --color-holiday: #FFE30042;       /* holiday rows: light yellow (yellow at 26%) */
   --color-holiday-text: #173D2B;    /* all the text of holiday rows: dark green */
   --color-holiday-stripe: #FFD000;  /* holiday rows: 3px dark yellow line left of the date */
-  --color-weekend: #268ebb; /* weekend rows: 3px blue line left of the date (darker than the CA place) */
+  --color-weekend: var(--color-dark); /* weekend rows: 3px blue line left of the date (darker than the CA place) */
   --color-weekend-bg: #00b2ff29; /* weekend rows: light blue background (bright blue at 16%) */
   --color-today: #FF00FF;           /* all the text of today's row: magenta */
-  --color-month-start: #3D8BFD;     /* month row ("DIC-2026") before each 1st: blue */
-  --color-year-start: var(--color-today); /* year row ("2027") before January: the same magenta as today */
+  --color-month-start: var(--color-dark-plus); /* month row ("DIC-2026") before each 1st: darkest blue */
+  --color-year-start: #FFD000;      /* year row ("2027") before January: yellow background */
   --color-place-text: #FFFFFF;      /* text on the night-place badges (va, mi, 🏖): white */
 }
 
