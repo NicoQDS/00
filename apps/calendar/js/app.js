@@ -419,9 +419,10 @@ const OWNER_LETTER = { nico: 'N', cri: 'C' };
 
 /*
  * eventChip(event) — one event, as plain coloured text: emoji, then the
- * title (if any) and the time (if any), e.g. "🍽️ · Cena · 20:30", or just
+ * title (if any), the description (if any) and the time (if any), e.g.
+ * "🍽️ · Cena da Mario · 20:30", or just
  * "🎂". The text is grey for everyone. A personal event has a small badge
- * BETWEEN the emoji and the text, after a middle dot: "🍽️ · N Cena",
+ * BETWEEN the emoji and the text, between middle dots: "🍽️ · N · Cena",
  * with "N" (Nico, green) or "C" (Cri, light blue): class owner-badge in
  * calendar.css. Shared events ("both") have no badge. A hidden label
  * ("visually-hidden", a Bootstrap class) tells screen readers whose it is.
@@ -454,17 +455,21 @@ function eventChip(event) {
     })] : []),
     // Then the text, in its own <span> so that on the rows it alone is cut
     // with "…" when too long, and the emoji and badge always stay visible.
-    // The pieces are joined by middle dots; a shared event (no badge) also
-    // has a dot right after the emoji: "🍽️ · Cena · 20:30", while a personal
-    // one has the dot and the badge there instead: "🍽️ · N Cena · 20:30".
+    // The pieces are joined by middle dots, and the text starts with one:
+    // a shared event (no badge) "🍽️ · Cena · 20:30", a personal one, after
+    // the dot and the badge, "🍽️ · N · Cena · 20:30".
     el('span', { className: 'event-text' }, [
-      [...(personal ? [] : ['']), event.title, event.time?.slice(0, 5)]
+      ['', event.title]
         .filter((part) => part !== null && part !== undefined)
         .join(' · '),
       // Then the description (if any), after a space, in the same small
-      // light letters as the holiday name (class event-desc in calendar.css).
-      // Inside the text span, so on the rows it is cut with "…" too.
+      // light letters as the holiday name (class event-desc in calendar.css):
+      // "🍽️ · Cena da Mario · 20:30". It comes BEFORE the time, so on a
+      // narrow phone row it is the time that gets cut with "…", not the
+      // description (inside the text span, so it is cut with "…" too).
       ...(event.description ? [' ', el('span', { className: 'event-desc', textContent: event.description })] : []),
+      // Last the time (if any), after a middle dot, e.g. " · 20:30".
+      ...(event.time ? [` · ${event.time.slice(0, 5)}`] : []),
     ]),
   ]);
 }
