@@ -84,7 +84,7 @@ html {
    the date, see .day-line below) is coloured blue (--color-weekend, set in
    core/css/base.css). On other days it's the same empty column, just with no
    colour, so the dates line up on every row.
-   To change the stripe's thickness, change "6px" in .day-line's
+   To change the stripe's thickness, change "3px" in .day-line's
    grid-template-columns; its colour, --color-weekend. */
 .day-row.is-weekend .day-stripe {
   background-color: var(--color-weekend);
@@ -213,7 +213,7 @@ html {
    nudged by hand). From left to right:
 
      place badge | stripe | date   | events          | holiday name | home/office
-     3.25rem     | 6px    | 4.4em  | all the rest    | max 40%      | 2.6em
+     3.25rem     | 3px    | 4.4em  | all the rest    | max 40%      | 2.6em
 
    - The place column = the badge (2.5rem, see .place-badge) + 0.75rem of
      space before the stripe. Change both together.
@@ -239,7 +239,7 @@ html {
   display: grid;
   grid-template-columns:
     [place] 3.25rem
-    [stripe] 6px
+    [stripe] 3px
     [date] 4.4em
     [events] minmax(0, 1fr)
     [holiday] fit-content(40%)
@@ -271,13 +271,13 @@ html {
   align-items: center;
 }
 
-/* THE DATE ("07 sab"): 2px after the stripe (padding-left), with all
+/* THE DATE ("07 sab"): 3px after the stripe (padding-left), with all
    digits equally wide so the days line up. 4.4em (in the grid above) is a
    little more than the widest date ("30 mer" in Italian, "30 Wed" in
    English); "em" = relative to the text size, so it grows with the text. */
 .day-date {
   grid-column: date;
-  padding-left: 2px;
+  padding-left: 3px;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
@@ -318,7 +318,7 @@ html {
                                     a longer name would be cut with "…" */
   height: 1.1rem;
   line-height: 1.1rem;
-  padding: 0 0.2rem;
+  padding: 0 3px;                /* 3px space left and right of the name */
   text-align: center;
   overflow: hidden;
   text-overflow: ellipsis;
