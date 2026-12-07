@@ -353,6 +353,13 @@ html {
   padding: 0;
   border-radius: 50%;
 }
+/* The place "-": an empty circle, white inside with a light grey border
+   (app.js adds "place-empty"). "box-sizing: border-box" (Bootstrap's default)
+   keeps it the same size as the coloured circles, border included. */
+.place-badge.place-empty {
+  background-color: #fff;
+  border: 1px solid var(--bs-gray-400);
+}
 
 /* THE DAY SHEET (panel from the bottom): as tall as its content (Bootstrap's
    default is a fixed 30% of the screen), at most 85% of the screen, and as

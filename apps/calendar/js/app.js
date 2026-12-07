@@ -315,7 +315,11 @@ const bottomSentinel = el('div', { 'aria-hidden': 'true' });
 const PLACE_COLOR = { ca: 'var(--color-place-ca)', bo: 'var(--color-place-bo)' };
 function placeBadge(place) {
   const badge = el('span', { className: 'badge place-badge', textContent: place.name });
-  badge.style.backgroundColor = PLACE_COLOR[place.name.trim().toLowerCase()] ?? place.color;
+  const key = place.name.trim().toLowerCase();
+  // The place "-" is an empty circle: white inside, light grey border
+  // (.place-empty in calendar.css), so it gets no colour here.
+  if (key === '-') badge.classList.add('place-empty');
+  else badge.style.backgroundColor = PLACE_COLOR[key] ?? place.color;
   return badge;
 }
 
@@ -336,8 +340,8 @@ function drawPlace(date) {
 /*
  * rowBadge(place) — the badge for the day rows: only the colour, no text.
  * The name is kept as a hidden label (read out by screen readers) and as a
- * tooltip. The day sheet's place picker keeps the name (placeBadge), so you
- * can still tell the places apart when choosing one.
+ * tooltip. The day sheet's place picker shows the same circle followed by
+ * the place's full name (placeName()), so you can tell them apart there.
  */
 function rowBadge(place) {
   const badge = placeBadge(place);
@@ -345,6 +349,18 @@ function rowBadge(place) {
   badge.setAttribute('aria-label', place.name);
   badge.title = place.name;
   return badge;
+}
+
+/*
+ * placeName(place) — the place's full name for the day sheet's picker:
+ * "Cartabbia" for CA, "Boffalora" for BO, "Vacanza" / "Vacation" for VAC
+ * (or AFK). The texts are in strings.js. A place not listed here shows its
+ * name as saved in the database.
+ */
+const PLACE_NAME_KEY = { ca: 'cal.placeCa', bo: 'cal.placeBo', vac: 'cal.placeVac', afk: 'cal.placeVac' };
+function placeName(place) {
+  const key = PLACE_NAME_KEY[place.name.trim().toLowerCase()];
+  return key ? t(key) : place.name;
 }
 
 /*
@@ -897,12 +913,19 @@ function drawChoices(picker, choices, current, onPick) {
 
 /*
  * drawPlacePicker() — the places in the open day sheet: one button per
- * place (with its coloured badge), then "nessuno" to clear it.
+ * place (its coloured circle, then its full name, e.g. "● Cartabbia"),
+ * then "nessuno" to clear it.
  * Called when the sheet opens, after a choice is saved, and after a refresh.
  */
 function drawPlacePicker() {
   const current = days.get(openDate)?.place_id ?? null;
-  const choices = [...placeList.map((place) => ({ id: place.id, label: placeBadge(place) })),
+  const choices = [...placeList.map((place) => {
+    // The circle is only decoration here: the name is written next to it, so
+    // screen readers skip the circle (aria-hidden) instead of reading it twice.
+    const circle = rowBadge(place);
+    circle.setAttribute('aria-hidden', 'true');
+    return { id: place.id, label: el('span', { className: 'd-flex align-items-center gap-2' }, [circle, el('span', { textContent: placeName(place) })]) };
+  }),
     { id: null, label: el('span', { textContent: t('cal.noPlace') }) }];
   drawChoices(placePicker, choices, current, choosePlace);
 }

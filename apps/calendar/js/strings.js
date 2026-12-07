@@ -46,6 +46,10 @@ addStrings({
     'cal.dayList': 'Elenco dei giorni',
     'cal.nightPlace': 'Dove dormiamo', // title of the place list in the day sheet
     'cal.noPlace': 'nessuno',          // the choice that clears a day's place (and home / office)
+    // Full place names in the day sheet's place list (placeName() in app.js)
+    'cal.placeCa': 'Cartabbia',
+    'cal.placeBo': 'Boffalora',
+    'cal.placeVac': 'Vacanza',
     // Home / office (day sheet, and screen readers on the rows)
     'cal.work': 'Dove lavoro',
     'cal.workHome': 'Da casa',
@@ -107,6 +111,9 @@ addStrings({
     'cal.dayList': 'List of days',
     'cal.nightPlace': 'Where we sleep',
     'cal.noPlace': 'none',
+    'cal.placeCa': 'Cartabbia',
+    'cal.placeBo': 'Boffalora',
+    'cal.placeVac': 'Vacation',
     'cal.work': 'Where I work',
     'cal.workHome': 'From home',
     'cal.workOffice': 'At the office',
