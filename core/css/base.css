@@ -122,21 +122,6 @@ body {
   padding: 3rem 1.25rem;
 }
 
-/* APP MENU (the ☰ side panel, core/js/ui.js): its text at 85% of the usual
-   size (Bootstrap default 1rem). The app links take it from the panel;
-   the IT / EN and logout buttons and the "Language" heading have their own
-   size in Bootstrap, so they get the same value here. The "00" title at the
-   top keeps its size. To change it, change the three 0.85rem. */
-#app-menu {
-  font-size: 0.85rem;
-}
-#app-menu .btn {
-  --bs-btn-font-size: 0.85rem;
-}
-#app-menu .h6 {
-  font-size: 0.85rem;
-}
-
 /* The "No connection — retrying…" banner (core/js/ui.js): stuck to the bottom
    of the screen, as wide as the page, above everything else (z-index). */
 .offline-banner {
