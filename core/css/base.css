@@ -70,7 +70,7 @@
 :root[data-person="nico"] {
   --color-dark-plus: var(--color-nico-dark-plus); /* dark green */
   --color-dark: #2EC07A;
-  --color-light: #B7E1CD;           /* very light green */
+  --color-light: #08FF002B;         /* very light green (green at 17%) */
 }
 
 
