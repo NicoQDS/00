@@ -434,13 +434,6 @@ html {
   color: rgb(255, 0, 0);
 }
 
-/* PAST SWITCH (clock button in the top bar, togglePast() in app.js): while
-   it's on, the button has a light grey background, so you can see the past
-   is switched on. */
-#btn-past.active {
-  background-color: var(--bs-secondary-bg);
-}
-
 /* PULL TO RELOAD (listenForPull() in app.js).
    The browser's own pull-to-refresh is switched off ("overscroll-behavior"),
    so in a browser tab the page doesn't reload twice; app.js does it.

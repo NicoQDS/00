@@ -57,39 +57,56 @@
          panel to open; aria-controls tells screen readers the same.
        - The title shows the YEAR of the days you're looking at; js/app.js
          fills it in and updates it while you scroll.
-       - The buttons after the title (search, settings, past, "Today", which
-         scrolls the list back to today) sit at the right end of the bar:
-         "me-auto" on the title pushes them there. -->
+       - The buttons after the title ("Today", which scrolls the list
+         back to today, and the ⋮ menu with search, settings and past) sit at
+         the right end of the bar: "me-auto" on the title pushes them there. -->
   <header id="cal-header" class="navbar sticky-top border-bottom px-2 justify-content-start gap-2">
     <button type="button" class="btn btn-lg border-0" data-bs-toggle="offcanvas"
             data-bs-target="#app-menu" aria-controls="app-menu" data-i18n-aria="menu">
       <i class="bi bi-list" aria-hidden="true"></i>
     </button>
     <h1 id="page-title" class="navbar-brand h5 mb-0 me-auto"></h1>
-    <!-- SEARCH (docs/calendar.md §3.6): opens the search panel below.
-         Needs the internet, so it's disabled while offline (data-needs-online). -->
-    <button id="btn-search" type="button" class="btn border-0 px-2" data-bs-toggle="offcanvas"
-            data-bs-target="#search-panel" aria-controls="search-panel" data-i18n-aria="cal.search"
-            data-needs-online hidden>
-      <i class="bi bi-search" aria-hidden="true"></i>
-    </button>
-    <!-- SETTINGS (docs/calendar.md §3.2): opens the settings window below. -->
-    <button id="btn-settings" type="button" class="btn border-0 px-2" data-bs-toggle="modal"
-            data-bs-target="#settings-modal" data-i18n-aria="cal.settings" hidden>
-      <i class="bi bi-gear" aria-hidden="true"></i>
-    </button>
-    <!-- PAST switch (docs/calendar.md §3.1), off when the page opens: the
-         list starts on this week's Monday. On: scrolling up shows earlier
-         days (js/app.js, togglePast()). aria-pressed = on / off. -->
-    <button id="btn-past" type="button" class="btn border-0 px-2"
-            aria-pressed="false" data-i18n-aria="cal.showPast" hidden>
-      <i class="bi bi-clock-history" aria-hidden="true"></i>
-    </button>
-    <button id="btn-today" type="button" class="btn btn-outline-primary btn-sm me-1"
+    <button id="btn-today" type="button" class="btn btn-outline-primary btn-sm"
             data-i18n-aria="cal.goToToday" hidden>
       <!-- Icon only; screen readers still get the "go to today" label above. -->
       <i class="bi bi-calendar-check" aria-hidden="true"></i>
     </button>
+    <!-- ⋮ MORE menu: a Bootstrap dropdown (data-bs-toggle="dropdown") holding
+         search, settings and the past switch. "dropdown-menu-end" lines the menu up
+         with the right edge of the screen. The ⋮ button stays hidden until
+         js/app.js has everything ready, then it shows it. -->
+    <div class="dropdown me-1">
+      <button id="btn-more" type="button" class="btn border-0 px-2" data-bs-toggle="dropdown"
+              aria-expanded="false" data-i18n-aria="cal.more" hidden>
+        <i class="bi bi-three-dots-vertical" aria-hidden="true"></i>
+      </button>
+      <ul class="dropdown-menu dropdown-menu-end">
+        <!-- SEARCH (docs/calendar.md §3.6): opens the search panel below.
+             Needs the internet, so it's disabled while offline (data-needs-online). -->
+        <li>
+          <button id="btn-search" type="button" class="dropdown-item" data-bs-toggle="offcanvas"
+                  data-bs-target="#search-panel" aria-controls="search-panel" data-needs-online>
+            <i class="bi bi-search me-2" aria-hidden="true"></i><span data-i18n="cal.search"></span>
+          </button>
+        </li>
+        <!-- SETTINGS (docs/calendar.md §3.2): opens the settings window below. -->
+        <li>
+          <button id="btn-settings" type="button" class="dropdown-item" data-bs-toggle="modal"
+                  data-bs-target="#settings-modal">
+            <i class="bi bi-gear me-2" aria-hidden="true"></i><span data-i18n="cal.settings"></span>
+          </button>
+        </li>
+        <!-- PAST switch (docs/calendar.md §3.1), off when the page opens: the
+             list starts on this week's Monday. On: scrolling up shows earlier
+             days (js/app.js, togglePast()). aria-pressed = on / off; while
+             on, Bootstrap's "active" class colours the item blue. -->
+        <li>
+          <button id="btn-past" type="button" class="dropdown-item" aria-pressed="false">
+            <i class="bi bi-clock-history me-2" aria-hidden="true"></i><span data-i18n="cal.showPast"></span>
+          </button>
+        </li>
+      </ul>
+    </div>
   </header>
 
   <!-- MAIN CONTENT. Two views, one shown at a time by js/app.js. -->

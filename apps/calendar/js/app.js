@@ -82,8 +82,7 @@ const pageTitle = document.getElementById('page-title');
 const todayButton = document.getElementById('btn-today');
 const pastButton = document.getElementById('btn-past');
 const pullIndicator = document.getElementById('pull-indicator');
-const searchButton = document.getElementById('btn-search');
-const settingsButton = document.getElementById('btn-settings');
+const moreButton = document.getElementById('btn-more'); // ⋮ menu (search, settings, past)
 const dayList = document.getElementById('day-list');
 const daySheet = document.getElementById('day-sheet');
 const daySheetTitle = document.getElementById('day-sheet-title');
@@ -637,7 +636,7 @@ function loadEarlier() {
 let pastOn = false;
 
 /*
- * togglePast() — the "past" switch (clock button) in the top bar.
+ * togglePast() — the "past" switch (clock item in the ⋮ menu of the top bar).
  *   OFF (when the page opens): the list starts on today, and
  *       pulling down at the top reloads the page (listenForPull()).
  *   ON: scrolling up (laptop) or dragging the list down (phone) shows
@@ -1436,12 +1435,11 @@ async function start() {
   listenForPull();
   todayButton.hidden = false;
   todayButton.addEventListener('click', () => scrollToToday(true));
-  pastButton.hidden = false;
   pastButton.addEventListener('click', togglePast);
   initSearch({ eventChip, onPick: jumpTo });
-  searchButton.hidden = false;
   initSettings({ getPlaces: () => placeList, placeBadge, onChanged: refresh });
-  settingsButton.hidden = false;
+  // Show the ⋮ menu only now: all its items (search, settings, past) work from here.
+  moreButton.hidden = false;
   initBackup({ onChanged: refresh });
 }
 

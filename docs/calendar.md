@@ -38,7 +38,7 @@ The Excel file is only a reference for how the calendar works. **No data will be
 - Each row shows, on one line, **at the start** the night place (as a small coloured badge), then the date (only day, always 2 digits, and weekday, e.g. `05 lun` / `05 Mon`: month and year are in the month row; on days before today all the row's text is **paler**, same colours), the day's events (grey text, personal ones with an **N / C badge**, e.g. `🍽️ · Cena · 20:30`: emoji, title and time separated by middle dots; one event per line), the holiday name (e.g. `Sant'Ambrogio`), and **at the right end** the home / office icons (§3.9).
 - Before the **1st of each month** there is a **month row**: blue background, only the month and year in white capitals (e.g. `DIC-2026`). Before January's month row there is also a **year row**: **magenta**, with just the year (e.g. `2027`); it scrolls away normally. While scrolling, the current month's row **stays stuck at the top** of the list, just below the top bar, until the next month's row replaces it.
 - On opening, the **next 40 days** are drawn; scrolling **down** adds 60 more days at a time (future, across years).
-- **Past switch:** a **clock button** (🕘) in the top bar, an on/off switch.
+- **Past switch:** a **clock item** (🕘) in the top bar's ⋮ menu, an on/off switch.
   - **Off** (when the app opens): the list starts on today; nothing before it. Searching for a past day still shows it.
   - **On** (button highlighted): scrolling up (laptop) or dragging the list down (phone) shows earlier days, 60 days at a time.
   - Turning it off goes back to today and hides the past again.
@@ -149,7 +149,7 @@ The shared rules are in `../SPEC.md` (§3.4 offline/ghost screen, §3.6 dates, �
 
 ```
 (00 front door: login) ──> Calendar day list
-   header: ☰ menu · year · 🔍 search · ⚙️ settings
+   header: ☰ menu · year · today · ⋮ (🔍 search · ⚙️ settings · 🕘 past)
         ├─ tap a day ──> Day sheet (panel sliding up from the bottom)
         │                 ├─ tap on the place badge's spot: ONLY the night place picker (incl. "none")
         │                 │  tap anywhere else on the row: only the events below
