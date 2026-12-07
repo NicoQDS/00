@@ -514,13 +514,14 @@ function dayRow(date) {
       // aloud (the day name already says it's a weekend).
       el('span', { className: 'day-stripe', 'aria-hidden': 'true' }),
       // The date is grey ("text-body-secondary"); on
-      // today's row it turns magenta. Only day and weekday ("05 lun"; the
+      // today's row it turns magenta. Only day and weekday ("05 · lun", with
+      // a middle dot "·" between them, which sits at mid height; the
       // day always with 2 digits, taken straight from "2026-01-05"): the
       // month and year are in the month row above. Screen readers, which
       // don't see that row, get the full date from a hidden text instead
       // ("visually-hidden"), and skip the short one (aria-hidden).
       el('span', { className: 'day-date text-body-secondary' }, [
-        el('span', { 'aria-hidden': 'true', textContent: `${date.slice(8)} ${formatDate(date, { weekday: 'short' })}` }),
+        el('span', { 'aria-hidden': 'true', textContent: `${date.slice(8)} · ${formatDate(date, { weekday: 'short' })}` }),
         el('span', {
           className: 'visually-hidden',
           textContent: formatDate(date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
