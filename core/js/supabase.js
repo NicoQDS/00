@@ -61,7 +61,7 @@ export const recoveryLinkError = hashInfo.get('error_code'); // e.g. 'otp_expire
 // The connection to Supabase. "null" (nothing) when config.js is not filled in
 // yet: the front door then shows a "not set up" message instead of crashing.
 export const client = isConfigured
-  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+  ? /** @type {any} */ (window).supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
   : null;
 
 /*

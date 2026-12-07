@@ -754,7 +754,7 @@ function listenForPull() {
   dayList.addEventListener('touchstart', (touchEvent) => {
     // Only a drag that starts with the list at the very top is a pull, and
     // not one that starts on an event (that's drag and drop, makeDraggable()).
-    const onEvent = touchEvent.target.closest('.event-chip');
+    const onEvent = /** @type {Element} */ (touchEvent.target).closest('.event-chip');
     startY = !pastOn && window.scrollY <= 0 && !onEvent ? touchEvent.touches[0].clientY : null;
     pulled = 0;
   }, { passive: true });
@@ -814,7 +814,7 @@ function openDaySheet(date, section) {
   drawPlacePicker();
   drawWorkPicker();
   drawSheetEvents();
-  window.bootstrap.Offcanvas.getOrCreateInstance(daySheet).show();
+  /** @type {any} */ (window).bootstrap.Offcanvas.getOrCreateInstance(daySheet).show();
 }
 
 /*
@@ -866,7 +866,7 @@ function eventDeleted(event) {
  * Used before opening the event form.
  */
 function closeDaySheet() {
-  window.bootstrap.Offcanvas.getInstance(daySheet)?.hide();
+  /** @type {any} */ (window).bootstrap.Offcanvas.getInstance(daySheet)?.hide();
 }
 
 /*
@@ -1143,7 +1143,7 @@ let justDragged = false;
  *                how fast).
  */
 function makeDraggable(list) {
-  new window.Sortable(list, {
+  new (/** @type {any} */ (window).Sortable)(list, {
     group: { name: 'events', pull: true, put: false },
     sort: false,
     draggable: '.event-chip',
@@ -1180,8 +1180,8 @@ function dropped(sortableEvent) {
   }, 0);
   const pointer = sortableEvent.originalEvent?.changedTouches?.[0] ?? sortableEvent.originalEvent;
   if (!pointer || pointer.clientX === undefined) return;
-  const row = document.elementFromPoint(pointer.clientX, pointer.clientY)?.closest('#day-list [data-date]');
-  const fromRow = sortableEvent.from.closest('[data-date]');
+  const row = /** @type {HTMLElement} */ (document.elementFromPoint(pointer.clientX, pointer.clientY)?.closest('#day-list [data-date]'));
+  const fromRow = /** @type {HTMLElement} */ (sortableEvent.from.closest('[data-date]'));
   if (!row || !fromRow) return; // let go outside the list: nothing happens
   moveEvent(Number(sortableEvent.item.dataset.eventId), fromRow.dataset.date, row.dataset.date);
 }
@@ -1293,11 +1293,20 @@ async function refresh() {
 /*
  * listenForReturn() — calls refresh() whenever the page becomes visible
  * again (you switch back to the app, or unlock the phone).
+ * If the day has changed since the page loaded, it reloads the page instead.
  * "visibilitychange" is the browser's event for "shown / hidden".
  */
 function listenForReturn() {
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') refresh();
+    if (document.visibilityState !== 'visible') return;
+    // The app may have stayed open in the background past midnight: then
+    // TODAY (worked out once, when the page loaded) is yesterday. Reloading
+    // the page draws the list again around the real today.
+    if (today() !== TODAY) {
+      window.location.reload();
+      return;
+    }
+    refresh();
   });
 }
 

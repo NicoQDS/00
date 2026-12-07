@@ -36,25 +36,28 @@ import { addDays, daysBetween } from '../../../core/js/dates.js';
 import { saveEvent, deleteEvent } from './db.js';
 
 // The parts of the form (found once, by their id in index.html).
+// The /** @type {...} */ (...) parts only tell the code editor what kind of
+// element each one is (a text field, a button, ...), so it knows that
+// .value, .checked or .disabled exist. They change nothing when the app runs.
 const modalEl = document.getElementById('event-modal');
-const form = document.getElementById('event-form');
+const form = /** @type {HTMLFormElement} */ (document.getElementById('event-form'));
 const titleEl = document.getElementById('event-modal-title');
-const fieldTitle = document.getElementById('ev-title');
-const fieldDescription = document.getElementById('ev-description'); // optional longer note
-const fieldDate = document.getElementById('ev-date');
-const fieldTime = document.getElementById('ev-time');
-const fieldMulti = document.getElementById('ev-multi');       // "Lasts several days" switch
+const fieldTitle = /** @type {HTMLInputElement} */ (document.getElementById('ev-title'));
+const fieldDescription = /** @type {HTMLInputElement} */ (document.getElementById('ev-description')); // optional longer note
+const fieldDate = /** @type {HTMLInputElement} */ (document.getElementById('ev-date'));
+const fieldTime = /** @type {HTMLInputElement} */ (document.getElementById('ev-time'));
+const fieldMulti = /** @type {HTMLInputElement} */ (document.getElementById('ev-multi'));       // "Lasts several days" switch
 const endBox = document.getElementById('ev-end-box');         // the end date part (hidden when the switch is off)
-const fieldEnd = document.getElementById('ev-end-date');
-const fieldYearly = document.getElementById('ev-yearly');     // "Repeats every year" switch
-const fieldMaybe = document.getElementById('ev-maybe');       // "Maybe" switch (shown in red)
-const fieldEmoji = document.getElementById('ev-emoji');       // the small emoji field
+const fieldEnd = /** @type {HTMLInputElement} */ (document.getElementById('ev-end-date'));
+const fieldYearly = /** @type {HTMLInputElement} */ (document.getElementById('ev-yearly'));     // "Repeats every year" switch
+const fieldMaybe = /** @type {HTMLInputElement} */ (document.getElementById('ev-maybe'));       // "Maybe" switch (shown in red)
+const fieldEmoji = /** @type {HTMLInputElement} */ (document.getElementById('ev-emoji'));       // the small emoji field
 const emojiError = document.getElementById('ev-emoji-error'); // its red message
-const deleteButton = document.getElementById('ev-delete');
-const duplicateButton = document.getElementById('ev-duplicate');
-const saveButton = document.getElementById('ev-save');
+const deleteButton = /** @type {HTMLButtonElement} */ (document.getElementById('ev-delete'));
+const duplicateButton = /** @type {HTMLButtonElement} */ (document.getElementById('ev-duplicate'));
+const saveButton = /** @type {HTMLButtonElement} */ (document.getElementById('ev-save'));
 const confirmBox = document.getElementById('ev-confirm-delete');
-const confirmYes = document.getElementById('ev-delete-yes');
+const confirmYes = /** @type {HTMLButtonElement} */ (document.getElementById('ev-delete-yes'));
 const confirmNo = document.getElementById('ev-delete-no');
 
 // What the form is currently working on (set by openEventForm):
@@ -118,7 +121,7 @@ export function openEventForm({ event = null, date, owner, onSaved, onDeleted })
   // 3. Forget the red emoji mark from a previous use, and show the form.
   showEmojiError(false);
   setBusy(false);
-  window.bootstrap.Modal.getOrCreateInstance(modalEl).show();
+  /** @type {any} */ (window).bootstrap.Modal.getOrCreateInstance(modalEl).show();
 }
 
 // ===========================================================================
@@ -249,7 +252,7 @@ function showSaveError(error) {
   if (error?.code === 'gone') {
     showToast(t('cal.eventGone'), { danger: true });
     current.onDeleted(current.event);
-    window.bootstrap.Modal.getOrCreateInstance(modalEl).hide();
+    /** @type {any} */ (window).bootstrap.Modal.getOrCreateInstance(modalEl).hide();
     return;
   }
   showToast(t(isNetworkError(error) ? 'errOffline' : 'errGeneric'), { danger: true });
@@ -291,7 +294,7 @@ form.addEventListener('submit', async (submitEvent) => {
   try {
     const saved = await saveEvent(readForm(), current.event?.id);
     current.onSaved(current.event, saved);
-    window.bootstrap.Modal.getOrCreateInstance(modalEl).hide();
+    /** @type {any} */ (window).bootstrap.Modal.getOrCreateInstance(modalEl).hide();
   } catch (error) {
     showSaveError(error);
   } finally {
@@ -332,7 +335,7 @@ confirmYes.addEventListener('click', async () => {
   try {
     await deleteEvent(current.event.id);
     current.onDeleted(current.event);
-    window.bootstrap.Modal.getOrCreateInstance(modalEl).hide();
+    /** @type {any} */ (window).bootstrap.Modal.getOrCreateInstance(modalEl).hide();
   } catch (error) {
     showSaveError(error);
   } finally {

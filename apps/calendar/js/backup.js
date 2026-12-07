@@ -33,17 +33,20 @@ import { today, daysBetween } from '../../../core/js/dates.js';
 import { loadBackupData, restoreBackup } from './db.js';
 
 // The parts of the page (found once, by their id in index.html).
+// The /** @type {...} */ (...) parts only tell the code editor what kind of
+// element each one is (a text field, a button, ...), so it knows that
+// .value, .checked or .disabled exist. They change nothing when the app runs.
 const settingsModal = document.getElementById('settings-modal');
 const lastLine = document.getElementById('backup-last');
-const downloadButton = document.getElementById('backup-download');
-const restoreButton = document.getElementById('backup-restore');
-const fileInput = document.getElementById('backup-file');
+const downloadButton = /** @type {HTMLButtonElement} */ (document.getElementById('backup-download'));
+const restoreButton = /** @type {HTMLButtonElement} */ (document.getElementById('backup-restore'));
+const fileInput = /** @type {HTMLInputElement} */ (document.getElementById('backup-file'));
 const confirmBox = document.getElementById('restore-confirm');
 const summary = document.getElementById('restore-summary');
-const restoreYes = document.getElementById('restore-yes');
+const restoreYes = /** @type {HTMLButtonElement} */ (document.getElementById('restore-yes'));
 const restoreNo = document.getElementById('restore-no');
 const banner = document.getElementById('backup-banner');
-const bannerDownload = document.getElementById('backup-banner-download');
+const bannerDownload = /** @type {HTMLButtonElement} */ (document.getElementById('backup-banner-download'));
 const bannerClose = document.getElementById('backup-banner-close');
 
 // The format version this app writes and understands.

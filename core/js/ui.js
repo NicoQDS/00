@@ -29,7 +29,7 @@ import { appUrl, logOut, isNetworkError } from './supabase.js';
  */
 export function showView(id) {
   const target = document.getElementById(id);
-  for (const view of target.parentElement.querySelectorAll(':scope > .view')) {
+  for (const view of /** @type {NodeListOf<HTMLElement>} */ (target.parentElement.querySelectorAll(':scope > .view'))) {
     view.hidden = view !== target;
   }
 }
@@ -250,7 +250,7 @@ export function withRetry(task) {
  * navigator.onLine is true when it thinks we're online.
  */
 export function updateOnlineButtons() {
-  for (const button of document.querySelectorAll('[data-needs-online]')) {
+  for (const button of /** @type {NodeListOf<HTMLButtonElement>} */ (document.querySelectorAll('[data-needs-online]'))) {
     button.disabled = !navigator.onLine;
   }
 }
@@ -273,6 +273,8 @@ window.addEventListener('offline', updateOnlineButtons);
  *                         itself after a few seconds).
  * Used for errors when saving, "Undo" after moving an event, "New version".
  */
+/** @param {string} message
+ *  @param {{ actionLabel?: string, onAction?: () => void, danger?: boolean, keep?: boolean }} [options] */
 export function showToast(message, { actionLabel, onAction, danger = false, keep = false } = {}) {
   // 1. The container that holds the toasts (created once), at the TOP of the
   //    screen: panels like the calendar's day sheet slide up from the bottom,
@@ -312,7 +314,7 @@ export function showToast(message, { actionLabel, onAction, danger = false, keep
 
   // 3. Let Bootstrap show it; remove it from the page once it's hidden again.
   toast.addEventListener('hidden.bs.toast', () => toast.remove());
-  window.bootstrap.Toast.getOrCreateInstance(toast, { autohide: !keep, delay: 6000 }).show();
+  /** @type {any} */ (window).bootstrap.Toast.getOrCreateInstance(toast, { autohide: !keep, delay: 6000 }).show();
 }
 
 /*

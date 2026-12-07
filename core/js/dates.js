@@ -133,7 +133,7 @@ export function isWeekend(date) {
  * earlier. 86 400 000 = the number of milliseconds in one day.
  */
 export function daysBetween(from, to) {
-  return Math.round((toUtc(to) - toUtc(from)) / 86_400_000);
+  return Math.round((toUtc(to).getTime() - toUtc(from).getTime()) / 86_400_000);
 }
 
 /*

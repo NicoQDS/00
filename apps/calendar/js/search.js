@@ -28,8 +28,11 @@ import { today, parts, sameDayInYear, daysBetween } from '../../../core/js/dates
 import { searchEvents } from './db.js';
 
 // The parts of the panel (found once, by their id in index.html).
+// The /** @type {...} */ (...) parts only tell the code editor what kind of
+// element each one is (a text field, a button, ...), so it knows that
+// .value, .checked or .disabled exist. They change nothing when the app runs.
 const panel = document.getElementById('search-panel');
-const input = document.getElementById('search-input');
+const input = /** @type {HTMLInputElement} */ (document.getElementById('search-input'));
 const results = document.getElementById('search-results');
 
 // Search only from this many letters on (one letter would find almost
@@ -112,7 +115,7 @@ export function initSearch({ eventChip, onPick }) {
       className: 'list-group-item list-group-item-action py-2',
       onclick: () => {
         picked = date;
-        window.bootstrap.Offcanvas.getOrCreateInstance(panel).hide();
+        /** @type {any} */ (window).bootstrap.Offcanvas.getOrCreateInstance(panel).hide();
       },
     }, [
       el('div', { className: 'small text-body-secondary', textContent: dateLabel(event, date) }),

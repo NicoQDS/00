@@ -45,7 +45,7 @@
  */
 
 // The version of 00. Increase it on every release, e.g. '1.0.0' → '1.0.1'.
-const APP_VERSION = '1.2.116';
+const APP_VERSION = '1.2.118';
 
 // The name of this version's cache (its box of saved copies).
 const CACHE_NAME = `00-v${APP_VERSION}`;
@@ -99,7 +99,7 @@ const SHELL_FILES = [
  * copies from the internet, not old ones from the browser's normal cache.
  * event.waitUntil(...) tells the browser "not finished until this is done".
  */
-self.addEventListener('install', (event) => {
+self.addEventListener('install', (/** @type {any} */ event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) =>
       cache.addAll(SHELL_FILES.map((url) => new Request(url, { cache: 'reload' }))),
@@ -113,7 +113,7 @@ self.addEventListener('install', (event) => {
  * MESSAGE — the page tells us "the user tapped Reload: take over now".
  */
 self.addEventListener('message', (event) => {
-  if (event.data === 'SKIP_WAITING') self.skipWaiting();
+  if (event.data === 'SKIP_WAITING') /** @type {any} */ (self).skipWaiting();
 });
 
 /*
@@ -121,14 +121,14 @@ self.addEventListener('message', (event) => {
  * Deletes the caches of older versions (any cache name that isn't ours), then
  * starts controlling the open pages right away (clients.claim()).
  */
-self.addEventListener('activate', (event) => {
+self.addEventListener('activate', (/** @type {any} */ event) => {
   event.waitUntil(
     caches
       .keys()
       .then((names) =>
         Promise.all(names.filter((name) => name !== CACHE_NAME).map((name) => caches.delete(name))),
       )
-      .then(() => self.clients.claim()),
+      .then(() => /** @type {any} */ (self).clients.claim()),
   );
 });
 
@@ -136,7 +136,7 @@ self.addEventListener('activate', (event) => {
  * FETCH — runs for every file request made by our pages.
  * Decides where the answer comes from (see "HOW IT ANSWERS REQUESTS" above).
  */
-self.addEventListener('fetch', (event) => {
+self.addEventListener('fetch', (/** @type {any} */ event) => {
   const request = event.request;
   const url = new URL(request.url);
 

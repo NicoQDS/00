@@ -209,13 +209,14 @@ export function applyTranslations(root = document) {
   document.documentElement.lang = lang;
 
   // querySelectorAll finds every element matching the "selector" in brackets.
-  for (const el of root.querySelectorAll('[data-i18n]')) {
+  // (The @type parts only tell the code editor these are HTML elements.)
+  for (const el of /** @type {NodeListOf<HTMLElement>} */ (root.querySelectorAll('[data-i18n]'))) {
     el.textContent = t(el.dataset.i18n); // dataset.i18n = the data-i18n value
   }
-  for (const el of root.querySelectorAll('[data-i18n-aria]')) {
+  for (const el of /** @type {NodeListOf<HTMLElement>} */ (root.querySelectorAll('[data-i18n-aria]'))) {
     el.setAttribute('aria-label', t(el.dataset.i18nAria));
   }
-  for (const el of root.querySelectorAll('[data-i18n-placeholder]')) {
+  for (const el of /** @type {NodeListOf<HTMLInputElement>} */ (root.querySelectorAll('[data-i18n-placeholder]'))) {
     el.placeholder = t(el.dataset.i18nPlaceholder);
   }
 }
