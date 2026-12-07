@@ -131,9 +131,17 @@ let me = null;
 /*
  * setPlaces(list) — keeps the places just loaded from the database.
  * Called at the start and on every refresh.
+ * The night places are FIXED: only Cartabbia (ca), Boffalora (bo),
+ * Vacanza (vac or afk) and "-" are offered in the day sheet's menu. Any
+ * other row in the database table is left out of the menu, so a stray or
+ * duplicated row can't show up there. ("places" still keeps every row, so
+ * a day already saved with another place still shows its badge.)
  */
 function setPlaces(list) {
-  placeList = list;
+  placeList = list.filter((place) => {
+    const key = place.name.trim().toLowerCase();
+    return key === '-' || key in PLACE_NAME_KEY;   // PLACE_NAME_KEY: the names of ca, bo, vac, afk
+  });
   places.clear();
   for (const place of list) places.set(place.id, place);
 }
@@ -482,8 +490,8 @@ function drawEvents(date) {
  *   - on holidays, the holiday's name in small grey letters (with its usual
  *     capitals, e.g. "Sant'Ambrogio");
  *   - at the end (right), in one area next to each other, the icons that
- *     are not emoji: the night place badge (drawPlace()), then the home /
- *     office icons (drawWork()).
+ *     are not emoji: the home / office icons (drawWork()), then, always the
+ *     last one on the right, the night place badge (drawPlace()).
  * The row gets extra class names that calendar.css uses to colour the date
  * block: is-weekend (light blue), is-holiday (light yellow) and is-today
  * (all its text in magenta). Other days have a light grey date block.
@@ -517,8 +525,8 @@ function dayRow(date) {
     ...(isToday ? { 'aria-current': 'date' } : {}),
   }, [
     // One line, from left to right: the coloured date block, the events,
-    // the holiday's name (if any), then the "status" area with the night
-    // place badge (drawPlace()) and the home / office icons (drawWork()).
+    // the holiday's name (if any), then the "status" area with the home /
+    // office icons (drawWork()) and, last, the night place badge (drawPlace()).
     // "day-line" (calendar.css) is a grid with the same fixed columns on
     // every row, so all of these line up from one day to the next.
     el('div', { className: 'day-line' }, [
@@ -546,12 +554,13 @@ function dayRow(date) {
         ? [el('span', { className: 'holiday-name text-body-secondary', textContent: holiday })]
         : []),
       // Last, at the right end: ONE area ("status-slot") holding, next to
-      // each other, the night place badge (filled in by drawPlace()) and
-      // where Nico and Cri work (filled in by drawWork()). Tapping anywhere
-      // in this area opens one menu to set all of them (openDaySheet()).
+      // each other, where Nico and Cri work (filled in by drawWork()) and,
+      // always the last icon on the right, the night place badge (filled in
+      // by drawPlace()). Tapping anywhere in this area opens one menu to set
+      // all of them (openDaySheet()).
       el('span', { className: 'status-slot' }, [
-        el('span', { className: 'place-slot' }),
         el('span', { className: 'work-slot' }),
+        el('span', { className: 'place-slot' }),
       ]),
     ]),
   ]);

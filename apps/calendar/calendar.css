@@ -315,8 +315,9 @@ html {
   font-variant-numeric: tabular-nums;
 }
 
-/* THE STATUS AREA (last column, right end of the card): the night place
-   badge and the home / office icons, next to each other, pushed to the
+/* THE STATUS AREA (last column, right end of the card): the home / office
+   icons and then the night place badge (always the last one on the right,
+   see dayRow() in app.js), next to each other, pushed to the
    right end ("justify-content: flex-end"), with 0.5rem of space before the
    card's right edge. It fills the whole height of the card ("align-self:
    stretch"), so the whole area is easy to tap: a tap anywhere in it opens
@@ -332,7 +333,7 @@ html {
   gap: 0.3em;
 }
 
-/* THE PLACE SLOT (inside the status area, before the home / office icons):
+/* THE PLACE SLOT (inside the status area, after the home / office icons):
    a small grid with ONE row as tall as the first text line (+ the space
    above and below it): the badge sits in the middle of that row, so it's
    level with the date and the first event. */
@@ -457,7 +458,7 @@ html {
 }
 
 /* HOME / OFFICE icons (drawWork() in app.js, docs/calendar.md §3.9):
-   Nico's then Cri's, right after the night place badge, inside the status
+   Nico's then Cri's, just before the night place badge, inside the status
    area (.status-slot above). The 0.25rem space above puts them level with
    the date. Each icon has its person's colour, set on the icon itself so
    the weekend / holiday / today text colours don't change it. */
