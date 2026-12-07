@@ -39,8 +39,9 @@
   --color-nico: #2EC07A;            /* Nico's "N" badge before his events: green (same as BO) */
   --color-cri: #268EBB;             /* Cri's "C" badge and home / office icons: blue */
   --color-both: var(--bs-secondary-color); /* ALL event text: the same grey as the dates */
-  --color-holiday: #FFE61A66;       /* holiday rows: light yellow (yellow at 40%) */
+  --color-holiday: #FFE30042;       /* holiday rows: light yellow (yellow at 26%) */
   --color-holiday-text: #173D2B;    /* all the text of holiday rows: dark green */
+  --color-holiday-stripe: #FFD000;  /* holiday rows: 3px dark yellow line left of the date */
   --color-weekend: #268ebb; /* weekend rows: 3px blue line left of the date (darker than the CA place) */
   --color-weekend-bg: #00b2ff29; /* weekend rows: light blue background (bright blue at 16%) */
   --color-today: #FF00FF;           /* all the text of today's row: magenta */

@@ -101,6 +101,13 @@ html {
 .day-row.is-holiday {
   background-color: var(--color-holiday);
 }
+/* HOLIDAY STRIPE: like weekends, the stripe column left of the date is
+   coloured, but dark yellow (--color-holiday-stripe, set in
+   core/css/base.css). Written after the weekend stripe rule, so a holiday
+   on a Saturday or Sunday gets the yellow stripe, not the blue one. */
+.day-row.is-holiday .day-stripe {
+  background-color: var(--color-holiday-stripe);
+}
 
 /* HOLIDAY rows: ALL the text (date, events, holiday name) is dark green.
    Not on today's row (that stays magenta). !important because the date's
