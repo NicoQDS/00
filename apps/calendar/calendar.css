@@ -326,15 +326,17 @@ html {
   color: var(--color-place-text);
   font-weight: 700;              /* bold */
   text-transform: uppercase;
-  font-size: 0.7rem;             /* about 10px; "rem" so it's the same size on the
-                                    rows, in the day sheet and in Settings, and still
-                                    grows with the phone's "larger text" setting */
+  font-size: calc(0.75 * 0.875rem); /* SAME text size as the N / C badge (.owner-badge:
+                                    0.75 × the 0.875 row text). "rem" so it's the same
+                                    size on the rows, in the day sheet and in Settings,
+                                    and still grows with the phone's "larger text" setting */
   /* The badge is a box of fixed size (width × height) with the name in its
      middle (line-height = height centres it top-to-bottom). */
   width: 2.5rem;                 /* fits 3 bold capitals ("AFK", the widest today);
                                     a longer name would be cut with "…" */
-  height: 1.1rem;
-  line-height: 1.1rem;
+  height: 1.4em;                 /* SAME height as the N / C badge: its text + 0.2em
+                                    above and below = 1.4 × the text size */
+  line-height: 1.4em;
   padding: 0 3px;                /* 3px space left and right of the name */
   text-align: center;
   overflow: hidden;
