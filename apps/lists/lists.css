@@ -135,8 +135,9 @@ html {
   font-size: 0.85em;
   text-align: center;
 }
-/* VA and BO checkboxes: always Cri's dark blue (#268EBB, not "dark plus"),
-   for both Nico and Cri (--color-va / --color-bo in core/css/base.css). */
+/* VA checkbox: dark blue (#268EBB); BO checkbox: dark green (#2EC07A);
+   neither is the "dark plus" shade, and both stay the same for Nico and Cri
+   (--color-va / --color-bo in core/css/base.css). */
 .item-check {
   flex: none;
   width: var(--list-check-w);
@@ -159,13 +160,14 @@ html {
   justify-content: flex-end;
   font-size: 0.75rem;
   font-weight: 600;
-  color: var(--color-va);
   padding-right: 0.5rem !important;   /* same right edge as the item lines */
 }
 .item-columns span {
   width: var(--list-check-w);
   text-align: center;
 }
+.item-columns span:first-child { color: var(--color-va); }  /* "VA" in blue */
+.item-columns span:last-child  { color: var(--color-bo); }  /* "BO" in green */
 .item-columns span + span {
   margin-left: 0.5rem;           /* = the gap between the two checkboxes */
 }

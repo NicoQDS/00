@@ -46,8 +46,8 @@ A few shared lists for **Cri** and **Nico**, in the ☰ menu after the calendar:
 | 6 | BO checkbox — to buy for the Boffalora house | — | **directly on the list** |
 | 7 | Group badge (coloured) | no | item menu |
 
-- VA and BO checkboxes are both drawn in **Cri's dark blue** (`#268EBB`, not "dark plus"),
-  the same for both users.
+- VA checkbox in **dark blue** (`#268EBB`), BO checkbox in **dark green** (`#2EC07A`),
+  not the "dark plus" shades, the same for both users.
 - Fields 4–6 are not in the create menu: a new item starts with them empty / unticked.
 
 ### 3.3 Order and filters
@@ -95,5 +95,5 @@ In `supabase/lists.sql`:
 - [ ] Tutti / VA / BO filter works; tapping a group badge shows only that group; ✕ clears it.
 - [ ] + creates an item (name required); the item menu edits and deletes it.
 - [ ] The groups menu adds, edits, reorders and deletes groups; a deleted group's items stay, without group.
-- [ ] VA / BO checkboxes are the same blue for Nico and Cri.
+- [ ] VA checkboxes dark blue, BO dark green, the same for Nico and Cri.
 - [ ] The ☰ menu shows LISTE with SPESA, TO DO, REGALI under it; each opens its list; To do and Regali show "Coming soon".
