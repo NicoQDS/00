@@ -41,21 +41,22 @@ A few shared lists for **Cri** and **Nico**, in the ☰ menu after the calendar:
 | 1 | Name | **yes** | item menu |
 | 2 | Description (less important, small grey text) | no | item menu |
 | 3 | Emoji | no | item menu |
-| 4 | Quantity (free text field, empty at creation) | no | **directly on the list** |
+| 4 | Quantity (free text field, "1" by default; emptied → "1") | no | **directly on the list** |
 | 5 | VA checkbox — to buy for the Varese house | — | **directly on the list** |
 | 6 | BO checkbox — to buy for the Boffalora house | — | **directly on the list** |
 | 7 | Group badge (coloured) | no | item menu |
 
 - VA checkbox in **dark blue** (`#268EBB`), BO checkbox in **dark green** (`#2EC07A`),
   not the "dark plus" shades, the same for both users.
-- Fields 4–6 are not in the create menu: a new item starts with them empty / unticked.
+- Fields 4–6 are not in the create menu: a new item starts with quantity "1" and both boxes unticked.
+- A "Quantità" column name sits over the quantity fields, next to "VA" and "BO".
 
 ### 3.3 Order and filters
 - **On top**: items where at least one of VA / BO is not ticked.
 - **At the bottom**: items with **both** ticked, greyed out and struck through.
 - Inside each part: alphabetical by name.
-- **VA / BO filter** at the top of the list: *Tutti* (all), *VA* (only items with VA ticked),
-  *BO* (only items with BO ticked).
+- **VA / BO filter** at the top of the list: *Tutti* (all), *VA* (only items with VA **not** ticked),
+  *BO* (only items with BO **not** ticked).
 - **Group filter**: tapping an item's group badge shows only that group's items; a small
   "✕ group" chip next to the VA / BO filter shows the active group and clears it.
 

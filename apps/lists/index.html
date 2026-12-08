@@ -77,7 +77,8 @@
       <!-- SHOPPING LIST (docs/lists.md §3). -->
       <section id="list-shopping" class="list-panel" hidden>
         <!-- FILTERS (§3.3): "Tutti / VA / BO" as three joined buttons
-             (Bootstrap "btn-check" radio buttons, exactly one chosen), then
+             (VA = only items with VA not ticked yet, BO the same for BO)
+             as Bootstrap "btn-check" radio buttons, exactly one chosen; then
              the active group, when you tapped a group badge (✕ clears it). -->
         <div class="d-flex align-items-center gap-2 px-2 py-2">
           <div class="btn-group btn-group-sm" role="group" data-i18n-aria="lst.filter">
@@ -91,9 +92,9 @@
           <!-- Filled by js/app.js (drawGroupFilter) when a group is chosen. -->
           <button id="group-filter" type="button" class="group-badge border-0" hidden></button>
         </div>
-        <!-- Column names over the two checkbox columns. -->
+        <!-- Column names over the quantity field and the two checkbox columns. -->
         <div class="item-columns px-2" aria-hidden="true">
-          <span>VA</span><span>BO</span>
+          <span class="col-qty" data-i18n="lst.quantity"></span><span class="col-va">VA</span><span class="col-bo">BO</span>
         </div>
         <!-- One line per item, filled by js/app.js (drawList). -->
         <ul id="item-list" class="list-unstyled mb-0"></ul>

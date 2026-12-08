@@ -53,10 +53,15 @@ const groups = new Map(); // group id → { id, name, color, sort }
 const items = new Map();  // item id → { id, name, description, emoji, quantity, va, bo, group_id }
 
 // The filters chosen right now:
-//   houseFilter — 'all', 'va' (only items with VA ticked) or 'bo';
+//   houseFilter — 'all', 'va' (only items with VA NOT ticked yet, i.e.
+//                 still to buy for Varese) or 'bo' (the same for Boffalora);
 //   groupFilter — a group id (only that group's items), or null for all.
 let houseFilter = 'all';
 let groupFilter = null;
+
+// The quantity shown when an item has none saved, and saved when you empty
+// the field (docs/lists.md §3.2).
+const DEFAULT_QTY = '1';
 
 // Elements of the page we use often.
 const itemList = document.getElementById('item-list');
@@ -87,7 +92,7 @@ function byName(a, b) {
  */
 function visibleItems() {
   const shown = [...items.values()].filter((item) =>
-    (houseFilter === 'all' || item[houseFilter]) &&       // item.va or item.bo
+    (houseFilter === 'all' || !item[houseFilter]) &&      // VA / BO filter: only the NOT-ticked ones
     (groupFilter === null || item.group_id === groupFilter));
   const todo = shown.filter((item) => !isDone(item)).sort(byName);
   const done = shown.filter(isDone).sort(byName);
@@ -128,8 +133,9 @@ function itemLine(item) {
   ]);
 
   // 3. Quantity: a small text field (Bootstrap "form-control-sm").
+  //    No quantity saved yet → it shows "1" (DEFAULT_QTY).
   const qty = el('input', { className: 'form-control form-control-sm item-qty', type: 'text', maxLength: 50,
-    value: item.quantity ?? '', 'data-field': 'quantity', 'data-needs-online': '',
+    value: item.quantity ?? DEFAULT_QTY, 'data-field': 'quantity', 'data-needs-online': '',
     'aria-label': t('lst.quantity') });
 
   // 4. One checkbox (Bootstrap "form-check-input") for VA and one for BO.
@@ -180,8 +186,9 @@ function listenToChanges() {
     const before = items.get(id);
 
     // 2. The new value: true / false for a checkbox; for the quantity the
-    //    typed text without spaces at the ends, or null when empty.
-    const value = field === 'quantity' ? (input.value.trim() || null) : input.checked;
+    //    typed text without spaces at the ends, or "1" when you empty it.
+    const value = field === 'quantity' ? (input.value.trim() || DEFAULT_QTY) : input.checked;
+    if (field === 'quantity') input.value = value; // an emptied field shows "1" again
     if (value === before[field]) return; // nothing really changed
 
     // 3. Show the change at once (a ticked box moves the item right away),
@@ -194,7 +201,7 @@ function listenToChanges() {
       // 4. It didn't work: say why, and put the old value back.
       showToast(t(isNetworkError(error) ? 'errOffline' : 'errGeneric'), { danger: true });
       items.set(id, before);
-      if (field === 'quantity') input.value = before.quantity ?? '';
+      if (field === 'quantity') input.value = before.quantity ?? DEFAULT_QTY;
       else drawList();
     }
   });

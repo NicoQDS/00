@@ -154,7 +154,8 @@ html {
 .item-check .check-va:checked { background-color: var(--color-va); }
 .item-check .check-bo:checked { background-color: var(--color-bo); }
 
-/* The "VA  BO" column names: right-aligned over the two checkbox columns. */
+/* The "Quantità  VA  BO" column names: right-aligned over the quantity
+   field and the two checkbox columns. */
 .item-columns {
   display: flex;
   justify-content: flex-end;
@@ -166,10 +167,16 @@ html {
   width: var(--list-check-w);
   text-align: center;
 }
-.item-columns span:first-child { color: var(--color-va); }  /* "VA" in blue */
-.item-columns span:last-child  { color: var(--color-bo); }  /* "BO" in green */
+.item-columns .col-qty {
+  width: var(--list-qty-w);
+  white-space: nowrap;           /* "Quantità" on one line */
+  font-weight: 400;
+  color: var(--bs-secondary-color);
+}
+.item-columns .col-va { color: var(--color-va); }  /* "VA" in blue */
+.item-columns .col-bo { color: var(--color-bo); }  /* "BO" in green */
 .item-columns span + span {
-  margin-left: 0.5rem;           /* = the gap between the two checkboxes */
+  margin-left: 0.5rem;           /* = the gap between the columns of a line */
 }
 
 /* BOTH VA and BO ticked (§3.3): at the bottom, greyed out and struck through. */
