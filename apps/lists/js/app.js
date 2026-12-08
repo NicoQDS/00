@@ -10,7 +10,8 @@
  *     3. draws one line per item: not-finished items on top, items with
  *        BOTH VA and BO ticked at the bottom (greyed, struck through);
  *     4. handles the filters (Tutti / VA / BO, and the group filter you
- *        get by tapping a group badge).
+ *        get by tapping a group badge);
+ *     5. saves the quantity and the VA / BO ticks you change on the list.
  *   Which list is shown (Spesa, To do, Regali) comes from the address:
  *   the ☰ menu opens this page with "?list=shopping" / "todo" / "gifts"
  *   (core/js/apps.js, "pages"). Without it, Spesa is shown.
@@ -28,11 +29,11 @@
  * =============================================================================
  */
 
-import { requirePage } from '../../../core/js/supabase.js';
+import { requirePage, isNetworkError } from '../../../core/js/supabase.js';
 import { lang, t, applyTranslations } from '../../../core/js/i18n.js';
-import { showView, renderMenu, el, withRetry, showToast } from '../../../core/js/ui.js';
+import { showView, renderMenu, el, withRetry, showToast, updateOnlineButtons } from '../../../core/js/ui.js';
 import { APPS } from '../../../core/js/apps.js';
-import { loadGroups, loadItems, loadMyPerson } from './db.js';
+import { loadGroups, loadItems, loadMyPerson, saveItem } from './db.js';
 import './strings.js'; // adds this app's texts (runs that file once)
 
 // This app's id, exactly as in core/js/apps.js and in the database.
@@ -108,8 +109,9 @@ function groupBadge(group) {
 /*
  * itemLine(item) — builds the <li> of one item:
  *   emoji · name + group badge (description under it) · quantity · VA · BO
- * The quantity and checkboxes are read-only for now (step 3 makes them
- * editable straight from the list).
+ * The quantity and the checkboxes are changed straight on the list (see
+ * listenToChanges). "data-needs-online" disables them while offline
+ * (updateOnlineButtons() in core/js/ui.js), so nothing is lost.
  */
 function itemLine(item) {
   // 1. Name, then the group badge if the item has a group.
@@ -127,12 +129,13 @@ function itemLine(item) {
 
   // 3. Quantity: a small text field (Bootstrap "form-control-sm").
   const qty = el('input', { className: 'form-control form-control-sm item-qty', type: 'text', maxLength: 50,
-    value: item.quantity ?? '', disabled: true, 'aria-label': t('lst.quantity') });
+    value: item.quantity ?? '', 'data-field': 'quantity', 'data-needs-online': '',
+    'aria-label': t('lst.quantity') });
 
   // 4. One checkbox (Bootstrap "form-check-input") for VA and one for BO.
   const check = (house) => el('div', { className: 'item-check' }, [
     el('input', { className: `form-check-input check-${house}`, type: 'checkbox', checked: item[house],
-      disabled: true, 'aria-label': house.toUpperCase() }),
+      'data-field': house, 'data-needs-online': '', 'aria-label': house.toUpperCase() }),
   ]);
 
   // 5. Put it all together. "is-done" greys it out (lists.css).
@@ -153,6 +156,48 @@ function drawList() {
     ? shown.map(itemLine)
     : [el('li', { className: 'p-3 text-body-secondary', textContent: t('lst.empty') })]));
   drawGroupFilter();
+  updateOnlineButtons(); // new fields start disabled if we're offline
+}
+
+/*
+ * listenToChanges() — saves what you change straight on the list:
+ *   - VA / BO checkbox: saved at once; the list is redrawn, because ticking
+ *     both moves the item to the bottom (and unticking one moves it back);
+ *   - quantity: saved when you leave the field or press Enter (that's when
+ *     the browser sends the "change" event). The list isn't redrawn: the
+ *     order doesn't depend on the quantity, and the field keeps your text.
+ * If saving fails: a red message, and the field goes back to the saved value.
+ * One listener on the whole list catches the changes of every line.
+ * Called once, when the page is ready.
+ */
+function listenToChanges() {
+  itemList.addEventListener('change', async (e) => {
+    // 1. Which field of which item? (data-field / data-id set by itemLine)
+    const input = e.target;
+    const field = input.dataset.field;
+    if (!field) return;
+    const id = Number(input.closest('.item').dataset.id);
+    const before = items.get(id);
+
+    // 2. The new value: true / false for a checkbox; for the quantity the
+    //    typed text without spaces at the ends, or null when empty.
+    const value = field === 'quantity' ? (input.value.trim() || null) : input.checked;
+    if (value === before[field]) return; // nothing really changed
+
+    // 3. Show the change at once (a ticked box moves the item right away),
+    //    then save it.
+    items.set(id, { ...before, [field]: value });
+    if (field !== 'quantity') drawList();
+    try {
+      items.set(id, await saveItem(id, { [field]: value }));
+    } catch (error) {
+      // 4. It didn't work: say why, and put the old value back.
+      showToast(t(isNetworkError(error) ? 'errOffline' : 'errGeneric'), { danger: true });
+      items.set(id, before);
+      if (field === 'quantity') input.value = before.quantity ?? '';
+      else drawList();
+    }
+  });
 }
 
 /*
@@ -239,6 +284,7 @@ async function start() {
   drawList();
   showView('view-ready');
   listenToTaps();
+  listenToChanges();
 }
 
 start();

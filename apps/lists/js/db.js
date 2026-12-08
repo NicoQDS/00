@@ -62,3 +62,18 @@ export async function loadMyPerson() {
   const person = name.trim().toLowerCase();
   return person === 'nico' || person === 'cri' ? person : null;
 }
+
+/*
+ * saveItem(id, fields) — changes some fields of one item and gives back the
+ * item as the database now has it.
+ * Inputs: id     — the item's id;
+ *         fields — only the fields to change, e.g. { va: true } or
+ *                  { quantity: '2 kg' } (null = empty).
+ * Called when you tick VA / BO or type a quantity on the list.
+ */
+export async function saveItem(id, fields) {
+  return check(
+    await client.from('list_items').update(fields).eq('id', id)
+      .select('id, name, description, emoji, quantity, va, bo, group_id').single(),
+  );
+}
