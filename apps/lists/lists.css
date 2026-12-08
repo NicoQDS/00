@@ -5,7 +5,7 @@
  *
  * WHAT THIS FILE IS
  *   Styles used only by apps/lists/index.html: the top bar (same look as the
- *   calendar's), the tabs, the filters and the item lines.
+ *   calendar's), the filters and the item lines.
  *   Colours come from the variables at the top of core/css/base.css.
  *
  * WHO USES IT
@@ -69,17 +69,6 @@ html {
   font-size: calc(0.8rem / 1.0526);
   font-weight: 700;
   text-transform: uppercase;
-}
-
-/* -----------------------------------------------------------------------------
- * TABS (Spesa · To do · Regali): the chosen one in the main dark colour.
- * -------------------------------------------------------------------------- */
-#list-tabs {
-  --bs-nav-link-color: var(--bs-secondary-color);
-  --bs-nav-link-hover-color: var(--color-dark-plus);
-  --bs-nav-underline-link-active-color: var(--color-dark-plus);
-  font-size: 0.9rem;
-  margin-top: 0.25rem;
 }
 
 /* -----------------------------------------------------------------------------

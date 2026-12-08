@@ -9,8 +9,11 @@
  *     2. loads the groups and the shopping-list items from the database;
  *     3. draws one line per item: not-finished items on top, items with
  *        BOTH VA and BO ticked at the bottom (greyed, struck through);
- *     4. handles the tabs and the filters (Tutti / VA / BO, and the group
- *        filter you get by tapping a group badge).
+ *     4. handles the filters (Tutti / VA / BO, and the group filter you
+ *        get by tapping a group badge).
+ *   Which list is shown (Spesa, To do, Regali) comes from the address:
+ *   the ☰ menu opens this page with "?list=shopping" / "todo" / "gifts"
+ *   (core/js/apps.js, "pages"). Without it, Spesa is shown.
  *   Spec: docs/lists.md.
  *
  * HOW IT FITS WITH THE OTHER FILES
@@ -34,6 +37,13 @@ import './strings.js'; // adds this app's texts (runs that file once)
 
 // This app's id, exactly as in core/js/apps.js and in the database.
 const APP_ID = 'lists';
+
+// The list to show, read from the address ("?list=todo" → 'todo').
+// URLSearchParams reads the part of the address after "?". An unknown or
+// missing value shows the shopping list.
+const LIST_IDS = ['shopping', 'todo', 'gifts'];
+const requested = new URLSearchParams(location.search).get('list');
+const LIST_ID = LIST_IDS.includes(requested) ? requested : 'shopping';
 
 // -----------------------------------------------------------------------------
 // THE PAGE'S DATA (kept in memory while the page is open)
@@ -161,25 +171,12 @@ function drawGroupFilter() {
 
 /*
  * listenToTaps() — connects the taps on the page to what they do:
- *   - a tab → show that list's panel;
  *   - Tutti / VA / BO → change the house filter;
  *   - a group badge on an item → show only that group;
  *   - the "✕ group" chip → show all groups again.
  * Called once, when the page is ready.
  */
 function listenToTaps() {
-  // Tabs: mark the tapped one as chosen and show its panel only.
-  for (const tab of document.querySelectorAll('#list-tabs [data-tab]')) {
-    tab.addEventListener('click', () => {
-      for (const other of document.querySelectorAll('#list-tabs [data-tab]')) {
-        const chosen = other === tab;
-        other.classList.toggle('active', chosen);
-        other.setAttribute('aria-selected', String(chosen));
-        document.getElementById(other.dataset.tab).hidden = !chosen;
-      }
-    });
-  }
-
   // House filter: the radio buttons send a "change" event when one is chosen.
   for (const radio of document.querySelectorAll('input[name="house-filter"]')) {
     radio.addEventListener('change', () => {
@@ -209,17 +206,20 @@ function listenToTaps() {
  * start() — runs once when the page opens (see the list at the top).
  */
 async function start() {
-  // 1. Texts in the chosen language; the title is the app's name.
+  // 1. Texts in the chosen language; the title is the open list's name
+  //    ("Spesa", from core/js/apps.js; lists.css writes it in capitals).
+  //    Only that list's panel is shown.
   applyTranslations();
-  const app = APPS.find((a) => a.id === APP_ID);
-  document.title = `${app.name[lang]} · 00`;
-  document.getElementById('page-title').textContent = app.name[lang];
+  const page = APPS.find((a) => a.id === APP_ID).pages.find((p) => p.id === LIST_ID);
+  document.title = `${page.name[lang]} · 00`;
+  document.getElementById('page-title').textContent = page.name[lang];
+  document.getElementById(`list-${LIST_ID}`).hidden = false;
 
   // 2. The access check (moves to another page if you may not be here).
   const { apps } = await requirePage(APP_ID);
 
-  // 3. The ☰ menu.
-  renderMenu(APP_ID, apps);
+  // 3. The ☰ menu, with a ✓ on the open list.
+  renderMenu(APP_ID, apps, LIST_ID);
 
   // 4. Load groups, items and who is logged in, all at the same time.
   //    With no connection, withRetry() shows the banner and keeps trying.

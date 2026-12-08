@@ -23,6 +23,10 @@
  *   name  — the name shown in the menu, in Italian (it) and English (en).
  *   icon  — a Bootstrap Icons class name (see https://icons.getbootstrap.com).
  *   path  — where the app's page is, relative to the root folder of 00.
+ *   pages — (optional) the app's sub-pages, shown in the ☰ menu indented under
+ *           the app's name, which then is a heading instead of a link. Each
+ *           has an id, a name (it / en) and a path (here the same page with
+ *           "?list=..." at the end, which tells the page what to show).
  * =============================================================================
  */
 
@@ -38,5 +42,10 @@ export const APPS = [
     name: { it: 'Liste', en: 'Lists' },
     icon: 'bi-list-check',
     path: 'apps/lists/',
+    pages: [
+      { id: 'shopping', name: { it: 'Spesa', en: 'Shopping' }, path: 'apps/lists/?list=shopping' },
+      { id: 'todo', name: { it: 'To do', en: 'To do' }, path: 'apps/lists/?list=todo' },
+      { id: 'gifts', name: { it: 'Regali', en: 'Gifts' }, path: 'apps/lists/?list=gifts' },
+    ],
   },
 ];

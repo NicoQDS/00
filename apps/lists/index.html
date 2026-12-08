@@ -5,9 +5,11 @@
   =============================================================================
 
   WHAT THIS PAGE IS
-    The shared lists: three tabs (Spesa, To do, Regali). Only the shopping
-    list ("Spesa") has content for now: one line per item, with its
-    quantity and the VA / BO checkboxes.
+    The shared lists: Spesa, To do, Regali. Each is opened from the ☰ menu
+    (core/js/apps.js, "pages"), which adds "?list=shopping" / "todo" /
+    "gifts" to this page's address; js/app.js shows only that list. Only the
+    shopping list has content for now: one line per item, with its quantity
+    and the VA / BO checkboxes.
 
   HOW IT FITS WITH THE OTHER FILES
     - Same libraries and core/css/base.css as the calendar page. Paths start
@@ -38,7 +40,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css" integrity="sha384-nWN3KqaaVcbEsCjLSV+2jMjh62Iny/+mN3srM8TZeM8N6aj7eDl5wwYggjAJ4/sJ" crossorigin="anonymous">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/montserrat@5.2.8/index.css" integrity="sha384-8jDOv+ApqxPcTcTiickyn3l0lr/mHWtyOHCPEt1u4BpmwMPabmeiJ4CzYRHuAb4w" crossorigin="anonymous">
   <link rel="stylesheet" href="../../core/css/base.css">
-  <!-- This page's own styles (top bar, tabs, item lines). -->
+  <!-- This page's own styles (top bar, filters, item lines). -->
   <link rel="stylesheet" href="lists.css">
 
   <script defer src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
@@ -47,7 +49,7 @@
 <body>
   <!-- HEADER: the bar at the top, like the calendar's (lists.css copies its
        look). ☰ opens the shared menu (renderMenu() in core/js/ui.js); the
-       title is the app's name ("LISTE" / "LISTS"), filled in by js/app.js. -->
+       title is the open list's name ("SPESA", ...), filled in by js/app.js. -->
   <header id="list-header" class="navbar sticky-top ps-1 pe-1 justify-content-start gap-2">
     <button type="button" class="btn border-0" data-bs-toggle="offcanvas"
             data-bs-target="#app-menu" aria-controls="app-menu" data-i18n-aria="menu">
@@ -55,18 +57,6 @@
     </button>
     <h1 id="page-title" class="navbar-brand h5 mb-0 me-auto"></h1>
   </header>
-
-  <!-- THE TABS: one per list. Bootstrap "nav-underline" = plain words, the
-       chosen one underlined. js/app.js switches the panels below when you
-       tap a tab (data-tab says which panel). -->
-  <nav id="list-tabs" class="nav nav-underline nav-fill px-2" role="tablist">
-    <button type="button" class="nav-link active" role="tab" aria-selected="true"
-            data-tab="tab-shopping" data-i18n="lst.shopping"></button>
-    <button type="button" class="nav-link" role="tab" aria-selected="false"
-            data-tab="tab-todo" data-i18n="lst.todo"></button>
-    <button type="button" class="nav-link" role="tab" aria-selected="false"
-            data-tab="tab-gifts" data-i18n="lst.gifts"></button>
-  </nav>
 
   <!-- MAIN CONTENT. Two views, one shown at a time by js/app.js. -->
   <main>
@@ -80,11 +70,12 @@
       <p><span class="placeholder col-5"></span></p>
     </div>
 
-    <!-- 2. THE LISTS. One panel per tab; js/app.js shows one at a time. -->
+    <!-- 2. THE LISTS. One panel per list; js/app.js shows only the one
+            named in the address (?list=...). -->
     <div id="view-ready" class="view" hidden>
 
       <!-- SHOPPING LIST (docs/lists.md §3). -->
-      <section id="tab-shopping" class="tab-panel">
+      <section id="list-shopping" class="list-panel" hidden>
         <!-- FILTERS (§3.3): "Tutti / VA / BO" as three joined buttons
              (Bootstrap "btn-check" radio buttons, exactly one chosen), then
              the active group, when you tapped a group badge (✕ clears it). -->
@@ -109,10 +100,10 @@
       </section>
 
       <!-- TO DO and GIFTS: placeholders for now (docs/lists.md §1). -->
-      <section id="tab-todo" class="tab-panel p-3 text-body-secondary" hidden>
+      <section id="list-todo" class="list-panel p-3 text-body-secondary" hidden>
         <span data-i18n="lst.comingSoon"></span>
       </section>
-      <section id="tab-gifts" class="tab-panel p-3 text-body-secondary" hidden>
+      <section id="list-gifts" class="list-panel p-3 text-body-secondary" hidden>
         <span data-i18n="lst.comingSoon"></span>
       </section>
     </div>

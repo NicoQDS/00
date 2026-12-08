@@ -67,28 +67,42 @@ export function el(tag, props = {}, children = []) {
  * the page. Bootstrap does the opening, closing and animation by itself.
  *
  * Inputs:
- *   currentAppId — the id of the app this page belongs to (marked with ✓).
- *   myApps       — the apps the person may use (from requirePage()).
+ *   currentAppId  — the id of the app this page belongs to (marked with ✓).
+ *   myApps        — the apps the person may use (from requirePage()).
+ *   currentPageId — (only for apps with sub-pages, e.g. Liste) the id of
+ *                   the sub-page shown now (marked with ✓ instead of the app).
  * Called by each app page once its access check has passed.
  */
-export function renderMenu(currentAppId, myApps) {
+export function renderMenu(currentAppId, myApps, currentPageId = null) {
   // 1. One link per app you may use, in the order of core/js/apps.js.
-  //    The current app gets a ✓ and aria-current (tells screen readers "you are here").
-  const appLinks = myApps.map((app) => {
+  //    The current one gets a ✓ and aria-current (tells screen readers "you are here").
+  //    menuLink() builds one such link; "indent" moves sub-pages to the right.
+  const menuLink = (item, icon, isCurrent, indent = false) => el(
+    'a',
+    {
+      href: appUrl(item),
+      className: `list-group-item list-group-item-action d-flex align-items-center gap-2 py-3${indent ? ' ps-5' : ''}`,
+      ...(isCurrent ? { 'aria-current': 'page' } : {}),
+    },
+    [
+      ...(icon ? [el('i', { className: `bi ${icon}`, 'aria-hidden': 'true' })] : []),
+      el('span', { className: 'flex-grow-1', textContent: item.name[lang] }),
+      ...(isCurrent ? [el('i', { className: 'bi bi-check-lg', 'aria-hidden': 'true' })] : []),
+    ],
+  );
+  const appLinks = myApps.flatMap((app) => {
     const isCurrent = app.id === currentAppId;
-    return el(
-      'a',
-      {
-        href: appUrl(app),
-        className: 'list-group-item list-group-item-action d-flex align-items-center gap-2 py-3',
-        ...(isCurrent ? { 'aria-current': 'page' } : {}),
-      },
-      [
+    // An app without sub-pages: one link.
+    if (!app.pages) return [menuLink(app, app.icon, isCurrent)];
+    // An app with sub-pages (Liste): its name as a plain heading, then one
+    // indented link per sub-page (Spesa, To do, Regali).
+    return [
+      el('div', { className: 'list-group-item d-flex align-items-center gap-2 py-3' }, [
         el('i', { className: `bi ${app.icon}`, 'aria-hidden': 'true' }),
-        el('span', { className: 'flex-grow-1', textContent: app.name[lang] }),
-        ...(isCurrent ? [el('i', { className: 'bi bi-check-lg', 'aria-hidden': 'true' })] : []),
-      ],
-    );
+        el('span', { textContent: app.name[lang] }),
+      ]),
+      ...app.pages.map((page) => menuLink(page, null, isCurrent && page.id === currentPageId, true)),
+    ];
   });
 
   // 2. The language buttons. Tapping one saves the choice and reloads the page,

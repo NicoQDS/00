@@ -140,6 +140,11 @@ body {
 #app-menu .btn {
   --bs-btn-font-size: 0.85rem;
 }
+/* The app names in the ☰ menu in capitals ("CALENDARIO", "LISTE", "SPESA"),
+   like the titles in the top bars. Only the text changes, not the data. */
+#app-menu nav .list-group-item {
+  text-transform: uppercase;
+}
 
 /* The "No connection — retrying…" banner (core/js/ui.js): stuck to the bottom
    of the screen, as wide as the page, above everything else (z-index). */

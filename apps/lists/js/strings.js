@@ -20,10 +20,7 @@ import { addStrings } from '../../../core/js/i18n.js';
 
 addStrings({
   it: {
-    'lst.shopping': 'Spesa',            // first tab
-    'lst.todo': 'To do',                // second tab
-    'lst.gifts': 'Regali',              // third tab
-    'lst.comingSoon': 'In arrivo.',     // text of the empty tabs
+    'lst.comingSoon': 'In arrivo.',     // text of the empty lists (To do, Regali)
     'lst.filter': 'Filtro casa',        // screen readers: the Tutti / VA / BO buttons
     'lst.all': 'Tutti',
     'lst.clearGroup': 'Mostra tutti i gruppi', // screen readers: the ✕ group chip
@@ -31,9 +28,6 @@ addStrings({
     'lst.empty': 'Nessun elemento.',
   },
   en: {
-    'lst.shopping': 'Shopping',
-    'lst.todo': 'To do',
-    'lst.gifts': 'Gifts',
     'lst.comingSoon': 'Coming soon.',
     'lst.filter': 'House filter',
     'lst.all': 'All',

@@ -20,10 +20,18 @@ A few shared lists for **Cri** and **Nico**, in the ☰ menu after the calendar:
 ## 3. Features (v1)
 
 ### 3.1 Page layout
-- The top bar looks like the calendar's: ☰, the title **LISTE / LISTS**, a **+** button
-  (new item) and a **⋮** menu with **Gruppi** (§3.4).
-- Under it, three **tabs**: Spesa · To do · Regali. Spesa is open when the page opens;
-  To do and Regali only show "Coming soon".
+- Each list is opened from the **☰ menu**, where Liste is a heading with its lists
+  indented under it:
+  ```
+  CALENDARIO
+  LISTE
+      SPESA
+      TO DO
+      REGALI
+  ```
+  Tapping SPESA opens the shopping list. To do and Regali only show "Coming soon".
+- The top bar looks like the calendar's: ☰, the open list's name as title (**SPESA**), a
+  **+** button (new item) and a **⋮** menu with **Gruppi** (§3.4).
 - Same font and sizes as the calendar. Items are a **simple list**: one item per line,
   no cards, no borders.
 
@@ -88,4 +96,4 @@ In `supabase/lists.sql`:
 - [ ] + creates an item (name required); the item menu edits and deletes it.
 - [ ] The groups menu adds, edits, reorders and deletes groups; a deleted group's items stay, without group.
 - [ ] VA / BO checkboxes are the same blue for Nico and Cri.
-- [ ] To do and Regali tabs show "Coming soon".
+- [ ] The ☰ menu shows LISTE with SPESA, TO DO, REGALI under it; each opens its list; To do and Regali show "Coming soon".
