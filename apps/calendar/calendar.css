@@ -186,6 +186,14 @@ html {
 .day-row.is-weekend .day-date {
   border-right-color: var(--color-weekend);
 }
+/* Weekend DATE text ("06 · dom") in the same dark colour as the line
+   (--color-weekend = --color-dark, NOT --color-dark-plus) instead of grey.
+   !important because the grey comes from Bootstrap's "text-body-secondary",
+   which uses !important. Not on today's row (stays magenta); a weekend
+   holiday stays dark green because the holiday rule below comes later. */
+.day-row.is-weekend:not(.is-today) .day-date {
+  color: var(--color-dark-plus) !important;
+}
 
 /* HOLIDAYS: the WHOLE card is light yellow (--color-holiday), and the line
    right of the date is dark yellow (--color-holiday-stripe). The date block
@@ -210,6 +218,13 @@ html {
 .day-row.is-holiday:not(.is-today) .text-body-secondary,
 .day-row.is-holiday:not(.is-today) .event-chip {
   color: var(--color-holiday-text) !important;
+}
+/* …except the holiday DATE text ("08 · mar") and the holiday NAME: dark
+   gold (--color-holiday-date, core/css/base.css). Written after the rule
+   above, so it wins over its dark green. */
+.day-row.is-holiday:not(.is-today) .day-date,
+.day-row.is-holiday:not(.is-today) .holiday-name {
+  color: var(--color-holiday-date) !important;
 }
 
 /* BACKUP REMINDER banner: stuck to the bottom of the screen, as wide as
@@ -608,7 +623,6 @@ html {
   min-width: 0;                  /* lets the text shrink, so emoji and badge stay */
 }
 .event-list .event-emoji,
-.event-list .event-dot,
 .event-list .owner-badge {
   flex: none;                    /* emoji and badge are never squeezed or cut */
 }
@@ -633,7 +647,6 @@ html {
    chip), so it beats the weekend / holiday / today colours the chip would
    otherwise inherit, and the N / C badge keeps its own colours. */
 .event-chip.is-maybe .event-emoji,
-.event-chip.is-maybe .event-dot,
 .event-chip.is-maybe .event-text {
   color: rgb(255, 0, 0);
 }
@@ -676,12 +689,7 @@ html {
   color: var(--bs-primary);
 }
 
-/* The middle dot between the emoji and the N / C badge ("🍽️ · N Cena"). */
-.event-dot {
-  margin-left: 0.3em;
-}
-
-/* OWNER BADGE of a personal event, between the emoji and the text: a small square with "N" (Nico, green
+/* OWNER BADGE of a personal event, between the emoji and the text: a small CIRCLE with "N" (Nico, green
    like the BO badge) or "C" (Cri, light blue like the CA badge), white bold
    letters like the place badges. Shared events have no badge.
    "em" = relative to the event text, so it grows with it. */
@@ -689,7 +697,11 @@ html {
   color: var(--color-place-text);
   font-weight: 700;
   font-size: 0.75em;
-  padding: 0.2em 0.35em;
+  width: 1.4em;                  /* as wide as it is tall… */
+  height: 1.4em;                 /* …(same height as before: text + 0.2em above and below) */
+  line-height: 1.4em;            /* letter centred top to bottom */
+  padding: 0;                    /* the size above already leaves room around the letter */
+  border-radius: 50%;            /* fully rounded: a circle */
   margin: 0 0.3em;               /* a little space after the emoji and before the text */
   vertical-align: text-bottom;
 }
