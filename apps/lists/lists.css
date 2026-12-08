@@ -1,0 +1,212 @@
+/*
+ * =============================================================================
+ * apps/lists/lists.css — the look of the Liste page
+ * =============================================================================
+ *
+ * WHAT THIS FILE IS
+ *   Styles used only by apps/lists/index.html: the top bar (same look as the
+ *   calendar's), the tabs, the filters and the item lines.
+ *   Colours come from the variables at the top of core/css/base.css.
+ *
+ * WHO USES IT
+ *   apps/lists/index.html loads it after core/css/base.css.
+ * =============================================================================
+ */
+
+/* SIZE: the same as the calendar (85.5% = 5% smaller than other 00 pages),
+   so text and buttons look the same size in both apps. The top bar keeps
+   its usual size with "zoom" (1 / 0.95 = 1.0526), as in the calendar. */
+html {
+  font-size: 85.5%;
+}
+
+/* -----------------------------------------------------------------------------
+ * TOP BAR — copied from #cal-header in apps/calendar/calendar.css, so both
+ * apps look the same. If you change one, change the other too.
+ * -------------------------------------------------------------------------- */
+#list-header {
+  zoom: 1.0526;
+  background-color: var(--color-dark-plus);   /* darkest blue / dark green */
+  color: #fff;
+  --bs-navbar-brand-color: #fff;
+  --bs-navbar-brand-hover-color: #fff;
+  --bs-navbar-brand-font-size: 1rem;
+  /* A card like the calendar's bar: rounded, small gap around it, white
+     "shadows" so the list scrolling under it doesn't show in the gaps. */
+  top: 0.25rem;
+  margin: 0.25rem 0.5rem 0;
+  border: var(--bs-border-width) solid var(--color-dark-plus);
+  border-radius: var(--bs-border-radius);
+  --bs-navbar-padding-y: 0.125rem;
+  box-shadow:
+    0 0 0 0.25rem var(--bs-body-bg),
+    -0.25rem 0 0 0.25rem var(--bs-body-bg),
+    0.25rem 0 0 0.25rem var(--bs-body-bg);
+}
+/* The bar's buttons: white icon only, see-through white under the finger. */
+#list-header .btn {
+  --bs-btn-color: #fff;
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: rgba(255, 255, 255, 0.15);
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: rgba(255, 255, 255, 0.25);
+  --bs-btn-disabled-color: #fff;
+  --bs-btn-font-size: 1.25rem;
+  --bs-btn-padding-y: 0.125rem;
+}
+#list-header .btn[data-bs-target="#app-menu"] {
+  padding-left: 0.375rem;
+  padding-right: 0.25rem;
+}
+/* Phones keep the "finger over it" look after a tap: no hover background there. */
+@media (hover: none) {
+  #list-header .btn {
+    --bs-btn-hover-bg: transparent;
+  }
+}
+/* The title "LISTE": bold, capitals, the calendar title's size. */
+#page-title {
+  font-size: calc(0.8rem / 1.0526);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+/* -----------------------------------------------------------------------------
+ * TABS (Spesa · To do · Regali): the chosen one in the main dark colour.
+ * -------------------------------------------------------------------------- */
+#list-tabs {
+  --bs-nav-link-color: var(--bs-secondary-color);
+  --bs-nav-link-hover-color: var(--color-dark-plus);
+  --bs-nav-underline-link-active-color: var(--color-dark-plus);
+  font-size: 0.9rem;
+  margin-top: 0.25rem;
+}
+
+/* -----------------------------------------------------------------------------
+ * ITEM LINES (docs/lists.md §3.2): no cards, no borders, one per line.
+ * Layout of one line, left to right:
+ *   emoji · name + group badge (description under it) · quantity · VA · BO
+ * -------------------------------------------------------------------------- */
+
+/* Widths of the three right columns, shared by the lines and by the
+   "VA BO" column names above them, so they stay lined up. */
+:root {
+  --list-qty-w: 3.5rem;
+  --list-check-w: 2rem;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.3rem 0.5rem;
+  font-size: 0.875rem;           /* the same text size as the calendar's rows */
+}
+.item-emoji {
+  flex: none;
+  width: 1.5em;
+  text-align: center;
+}
+/* Name, badge and description take all the free space; "min-width: 0" lets
+   a long name shrink and end with "…" instead of pushing the boxes off screen. */
+.item-main {
+  flex: 1;
+  min-width: 0;
+}
+/* First line: name, then the group badge right after it. The badge never
+   shrinks ("flex: none"); the name is cut with "…" if there's no room. */
+.item-top {
+  display: flex;
+  align-items: baseline;
+  min-width: 0;
+}
+.item-top .group-badge {
+  flex: none;
+}
+.item-name {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* The description: small and light, like the calendar's event description. */
+.item-desc {
+  font-weight: 300;
+  font-size: 0.85em;
+  color: var(--bs-secondary-color);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* The quantity field: small, no frame until you tap it. */
+.item-qty {
+  flex: none;
+  width: var(--list-qty-w);
+  padding: 0.1rem 0.25rem;
+  font-size: 0.85em;
+  text-align: center;
+}
+/* VA and BO checkboxes: always Cri's dark blue (#268EBB, not "dark plus"),
+   for both Nico and Cri (--color-va / --color-bo in core/css/base.css). */
+.item-check {
+  flex: none;
+  width: var(--list-check-w);
+  display: flex;
+  justify-content: center;
+}
+.item-check .form-check-input {
+  margin: 0;
+  width: 1.2em;
+  height: 1.2em;
+}
+.item-check .check-va { border-color: var(--color-va); }
+.item-check .check-bo { border-color: var(--color-bo); }
+.item-check .check-va:checked { background-color: var(--color-va); }
+.item-check .check-bo:checked { background-color: var(--color-bo); }
+
+/* The "VA  BO" column names: right-aligned over the two checkbox columns. */
+.item-columns {
+  display: flex;
+  justify-content: flex-end;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-va);
+  padding-right: 0.5rem !important;   /* same right edge as the item lines */
+}
+.item-columns span {
+  width: var(--list-check-w);
+  text-align: center;
+}
+.item-columns span + span {
+  margin-left: 0.5rem;           /* = the gap between the two checkboxes */
+}
+
+/* BOTH VA and BO ticked (§3.3): at the bottom, greyed out and struck through. */
+.item.is-done .item-emoji,
+.item.is-done .item-main {
+  opacity: 0.45;
+}
+.item.is-done .item-name {
+  text-decoration: line-through;
+}
+
+/* GROUP BADGE: a small coloured pill with the group's name; its colour is
+   set by js/app.js from the group (style="background-color: …"). Tapping
+   it shows only that group. It's a <button> with the button look removed. */
+.group-badge {
+  display: inline-block;
+  margin-left: 0.35rem;
+  padding: 0 0.4em;
+  border-radius: 1em;
+  font: inherit;
+  font-size: 0.75em;
+  line-height: 1.5;
+  vertical-align: 0.1em;
+  color: var(--color-text-on-badge);
+  background-color: var(--bs-secondary-bg);
+}
+/* The active-group chip next to the filters: a little bigger, no left space. */
+#group-filter {
+  margin-left: 0;
+  font-size: 0.8rem;
+}

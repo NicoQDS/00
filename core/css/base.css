@@ -62,6 +62,10 @@
   --color-place-ca: var(--color-cri);  /* CA night-place badge: Cri's dark blue, for everyone */
   --color-place-bo: var(--color-nico); /* BO night-place badge: Nico's dark green, for everyone */
   --color-place-text: #FFFFFF;      /* text on the night-place badges (va, mi, 🏖): white */
+
+  /* --- Liste (docs/lists.md §3.2) --- */
+  --color-va: var(--color-cri);     /* VA checkbox: Cri's dark blue, fixed (the same for Nico) */
+  --color-bo: var(--color-cri);     /* BO checkbox: Cri's dark blue, fixed (the same for Nico) */
 }
 
 /* The blues above are Cri's main colours. When NICO is logged in, the page

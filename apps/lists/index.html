@@ -1,0 +1,123 @@
+<!doctype html>
+<!--
+  =============================================================================
+  apps/lists/index.html — the LISTE page (docs/lists.md)
+  =============================================================================
+
+  WHAT THIS PAGE IS
+    The shared lists: three tabs (Spesa, To do, Regali). Only the shopping
+    list ("Spesa") has content for now: one line per item, with its
+    quantity and the VA / BO checkboxes.
+
+  HOW IT FITS WITH THE OTHER FILES
+    - Same libraries and core/css/base.css as the calendar page. Paths start
+      with "../../" because this page is two folders deeper than the root.
+    - lists.css has this page's own styles.
+    - js/app.js is this page's logic (it uses core/js/*.js, js/db.js and
+      js/strings.js).
+  =============================================================================
+-->
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Liste · 00</title>
+
+  <!-- Installable app: the same lines as in the calendar page (SPEC.md §3.3). -->
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <meta name="theme-color" content="#FFFFFF">
+  <link rel="icon" type="image/png" sizes="32x32" href="../../icons/favicon-32.png">
+  <link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="00">
+
+  <!-- The same libraries as the calendar page, with the same fingerprints
+       (integrity), so the phone can reuse the saved copies. -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css" integrity="sha384-nWN3KqaaVcbEsCjLSV+2jMjh62Iny/+mN3srM8TZeM8N6aj7eDl5wwYggjAJ4/sJ" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/montserrat@5.2.8/index.css" integrity="sha384-8jDOv+ApqxPcTcTiickyn3l0lr/mHWtyOHCPEt1u4BpmwMPabmeiJ4CzYRHuAb4w" crossorigin="anonymous">
+  <link rel="stylesheet" href="../../core/css/base.css">
+  <!-- This page's own styles (top bar, tabs, item lines). -->
+  <link rel="stylesheet" href="lists.css">
+
+  <script defer src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
+</head>
+<body>
+  <!-- HEADER: the bar at the top, like the calendar's (lists.css copies its
+       look). ☰ opens the shared menu (renderMenu() in core/js/ui.js); the
+       title is the app's name ("LISTE" / "LISTS"), filled in by js/app.js. -->
+  <header id="list-header" class="navbar sticky-top ps-1 pe-1 justify-content-start gap-2">
+    <button type="button" class="btn border-0" data-bs-toggle="offcanvas"
+            data-bs-target="#app-menu" aria-controls="app-menu" data-i18n-aria="menu">
+      <i class="bi bi-list" aria-hidden="true"></i>
+    </button>
+    <h1 id="page-title" class="navbar-brand h5 mb-0 me-auto"></h1>
+  </header>
+
+  <!-- THE TABS: one per list. Bootstrap "nav-underline" = plain words, the
+       chosen one underlined. js/app.js switches the panels below when you
+       tap a tab (data-tab says which panel). -->
+  <nav id="list-tabs" class="nav nav-underline nav-fill px-2" role="tablist">
+    <button type="button" class="nav-link active" role="tab" aria-selected="true"
+            data-tab="tab-shopping" data-i18n="lst.shopping"></button>
+    <button type="button" class="nav-link" role="tab" aria-selected="false"
+            data-tab="tab-todo" data-i18n="lst.todo"></button>
+    <button type="button" class="nav-link" role="tab" aria-selected="false"
+            data-tab="tab-gifts" data-i18n="lst.gifts"></button>
+  </nav>
+
+  <!-- MAIN CONTENT. Two views, one shown at a time by js/app.js. -->
+  <main>
+    <!-- 1. GHOST lines (Bootstrap's softly pulsing grey shapes) while the
+            access check and the items load. -->
+    <div id="view-loading" class="view placeholder-glow px-3 pt-3" aria-busy="true">
+      <span class="visually-hidden" data-i18n="loading"></span>
+      <p><span class="placeholder col-6"></span></p>
+      <p><span class="placeholder col-4"></span></p>
+      <p><span class="placeholder col-7"></span></p>
+      <p><span class="placeholder col-5"></span></p>
+    </div>
+
+    <!-- 2. THE LISTS. One panel per tab; js/app.js shows one at a time. -->
+    <div id="view-ready" class="view" hidden>
+
+      <!-- SHOPPING LIST (docs/lists.md §3). -->
+      <section id="tab-shopping" class="tab-panel">
+        <!-- FILTERS (§3.3): "Tutti / VA / BO" as three joined buttons
+             (Bootstrap "btn-check" radio buttons, exactly one chosen), then
+             the active group, when you tapped a group badge (✕ clears it). -->
+        <div class="d-flex align-items-center gap-2 px-2 py-2">
+          <div class="btn-group btn-group-sm" role="group" data-i18n-aria="lst.filter">
+            <input type="radio" class="btn-check" name="house-filter" id="filter-all" value="all" checked>
+            <label class="btn btn-outline-secondary" for="filter-all" data-i18n="lst.all"></label>
+            <input type="radio" class="btn-check" name="house-filter" id="filter-va" value="va">
+            <label class="btn btn-outline-secondary" for="filter-va">VA</label>
+            <input type="radio" class="btn-check" name="house-filter" id="filter-bo" value="bo">
+            <label class="btn btn-outline-secondary" for="filter-bo">BO</label>
+          </div>
+          <!-- Filled by js/app.js (drawGroupFilter) when a group is chosen. -->
+          <button id="group-filter" type="button" class="group-badge border-0" hidden></button>
+        </div>
+        <!-- Column names over the two checkbox columns. -->
+        <div class="item-columns px-2" aria-hidden="true">
+          <span>VA</span><span>BO</span>
+        </div>
+        <!-- One line per item, filled by js/app.js (drawList). -->
+        <ul id="item-list" class="list-unstyled mb-0"></ul>
+      </section>
+
+      <!-- TO DO and GIFTS: placeholders for now (docs/lists.md §1). -->
+      <section id="tab-todo" class="tab-panel p-3 text-body-secondary" hidden>
+        <span data-i18n="lst.comingSoon"></span>
+      </section>
+      <section id="tab-gifts" class="tab-panel p-3 text-body-secondary" hidden>
+        <span data-i18n="lst.comingSoon"></span>
+      </section>
+    </div>
+  </main>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

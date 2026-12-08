@@ -1,0 +1,244 @@
+/*
+ * =============================================================================
+ * apps/lists/js/app.js — the logic of the Liste page
+ * =============================================================================
+ *
+ * WHAT THIS FILE IS
+ *   Runs when apps/lists/index.html opens. It:
+ *     1. checks you may use the app (login + access), builds the ☰ menu;
+ *     2. loads the groups and the shopping-list items from the database;
+ *     3. draws one line per item: not-finished items on top, items with
+ *        BOTH VA and BO ticked at the bottom (greyed, struck through);
+ *     4. handles the tabs and the filters (Tutti / VA / BO, and the group
+ *        filter you get by tapping a group badge).
+ *   Spec: docs/lists.md.
+ *
+ * HOW IT FITS WITH THE OTHER FILES
+ *   - core/js/supabase.js (requirePage), core/js/ui.js (menu, views, el,
+ *     retry, toasts), core/js/i18n.js (texts), core/js/apps.js (app name).
+ *   - js/db.js for the database, js/strings.js for this app's texts.
+ *
+ * WORDS USED BELOW
+ *   - "Map": a list of pairs (key → value), here id → group / item, so we
+ *     can find one quickly by its id.
+ *   - "async" / "await": see the top of apps/calendar/js/app.js.
+ * =============================================================================
+ */
+
+import { requirePage } from '../../../core/js/supabase.js';
+import { lang, t, applyTranslations } from '../../../core/js/i18n.js';
+import { showView, renderMenu, el, withRetry, showToast } from '../../../core/js/ui.js';
+import { APPS } from '../../../core/js/apps.js';
+import { loadGroups, loadItems, loadMyPerson } from './db.js';
+import './strings.js'; // adds this app's texts (runs that file once)
+
+// This app's id, exactly as in core/js/apps.js and in the database.
+const APP_ID = 'lists';
+
+// -----------------------------------------------------------------------------
+// THE PAGE'S DATA (kept in memory while the page is open)
+// -----------------------------------------------------------------------------
+const groups = new Map(); // group id → { id, name, color, sort }
+const items = new Map();  // item id → { id, name, description, emoji, quantity, va, bo, group_id }
+
+// The filters chosen right now:
+//   houseFilter — 'all', 'va' (only items with VA ticked) or 'bo';
+//   groupFilter — a group id (only that group's items), or null for all.
+let houseFilter = 'all';
+let groupFilter = null;
+
+// Elements of the page we use often.
+const itemList = document.getElementById('item-list');
+const groupChip = document.getElementById('group-filter');
+
+/*
+ * isDone(item) — true when BOTH VA and BO are ticked: the item then goes to
+ * the bottom of the list, greyed out and struck through (docs/lists.md §3.3).
+ */
+function isDone(item) {
+  return item.va && item.bo;
+}
+
+/*
+ * byName(a, b) — the order inside each part of the list: alphabetical by
+ * name, the Italian way ("localeCompare" knows that "è" sorts with "e",
+ * and ignores capitals). Used by sort() below.
+ */
+function byName(a, b) {
+  return a.name.localeCompare(b.name, 'it', { sensitivity: 'base' });
+}
+
+/*
+ * visibleItems() — the items to show, in the order to show them:
+ *   1. keep only those matching the filters (house and group);
+ *   2. not-finished items first, then finished ones (both ticked);
+ *   3. alphabetical inside each of the two parts.
+ */
+function visibleItems() {
+  const shown = [...items.values()].filter((item) =>
+    (houseFilter === 'all' || item[houseFilter]) &&       // item.va or item.bo
+    (groupFilter === null || item.group_id === groupFilter));
+  const todo = shown.filter((item) => !isDone(item)).sort(byName);
+  const done = shown.filter(isDone).sort(byName);
+  return [...todo, ...done];
+}
+
+/*
+ * groupBadge(group) — the small coloured pill with the group's name.
+ * Tapping it shows only that group's items (see listenToTaps: the button
+ * carries the group id in data-group).
+ */
+function groupBadge(group) {
+  const badge = el('button', { type: 'button', className: 'group-badge border-0', textContent: group.name,
+    'data-group': String(group.id) });
+  badge.style.backgroundColor = group.color;
+  return badge;
+}
+
+/*
+ * itemLine(item) — builds the <li> of one item:
+ *   emoji · name + group badge (description under it) · quantity · VA · BO
+ * The quantity and checkboxes are read-only for now (step 3 makes them
+ * editable straight from the list).
+ */
+function itemLine(item) {
+  // 1. Name, then the group badge if the item has a group.
+  const group = groups.get(item.group_id);
+  const top = el('div', { className: 'item-top' }, [
+    el('span', { className: 'item-name', textContent: item.name }),
+    ...(group ? [groupBadge(group)] : []),
+  ]);
+
+  // 2. The middle block: first line + description (only if there is one).
+  const main = el('div', { className: 'item-main' }, [
+    top,
+    ...(item.description ? [el('div', { className: 'item-desc', textContent: item.description })] : []),
+  ]);
+
+  // 3. Quantity: a small text field (Bootstrap "form-control-sm").
+  const qty = el('input', { className: 'form-control form-control-sm item-qty', type: 'text', maxLength: 50,
+    value: item.quantity ?? '', disabled: true, 'aria-label': t('lst.quantity') });
+
+  // 4. One checkbox (Bootstrap "form-check-input") for VA and one for BO.
+  const check = (house) => el('div', { className: 'item-check' }, [
+    el('input', { className: `form-check-input check-${house}`, type: 'checkbox', checked: item[house],
+      disabled: true, 'aria-label': house.toUpperCase() }),
+  ]);
+
+  // 5. Put it all together. "is-done" greys it out (lists.css).
+  return el('li', { className: `item${isDone(item) ? ' is-done' : ''}`, 'data-id': String(item.id) }, [
+    el('span', { className: 'item-emoji', textContent: item.emoji ?? '' }),
+    main, qty, check('va'), check('bo'),
+  ]);
+}
+
+/*
+ * drawList() — (re)draws the whole shopping list with the current filters.
+ * Called when the page opens and whenever a filter changes.
+ * ~130 short lines: redrawing all of them is instant, so no cleverness needed.
+ */
+function drawList() {
+  const shown = visibleItems();
+  itemList.replaceChildren(...(shown.length > 0
+    ? shown.map(itemLine)
+    : [el('li', { className: 'p-3 text-body-secondary', textContent: t('lst.empty') })]));
+  drawGroupFilter();
+}
+
+/*
+ * drawGroupFilter() — shows the active group next to the Tutti / VA / BO
+ * buttons, as "✕ Frutta" in the group's colour, or hides it when no group
+ * is chosen. Tapping it clears the group filter (see listenToTaps).
+ */
+function drawGroupFilter() {
+  const group = groups.get(groupFilter);
+  groupChip.hidden = !group;
+  if (!group) return;
+  groupChip.textContent = `✕ ${group.name}`;
+  groupChip.style.backgroundColor = group.color;
+  groupChip.setAttribute('aria-label', t('lst.clearGroup'));
+}
+
+/*
+ * listenToTaps() — connects the taps on the page to what they do:
+ *   - a tab → show that list's panel;
+ *   - Tutti / VA / BO → change the house filter;
+ *   - a group badge on an item → show only that group;
+ *   - the "✕ group" chip → show all groups again.
+ * Called once, when the page is ready.
+ */
+function listenToTaps() {
+  // Tabs: mark the tapped one as chosen and show its panel only.
+  for (const tab of document.querySelectorAll('#list-tabs [data-tab]')) {
+    tab.addEventListener('click', () => {
+      for (const other of document.querySelectorAll('#list-tabs [data-tab]')) {
+        const chosen = other === tab;
+        other.classList.toggle('active', chosen);
+        other.setAttribute('aria-selected', String(chosen));
+        document.getElementById(other.dataset.tab).hidden = !chosen;
+      }
+    });
+  }
+
+  // House filter: the radio buttons send a "change" event when one is chosen.
+  for (const radio of document.querySelectorAll('input[name="house-filter"]')) {
+    radio.addEventListener('change', () => {
+      houseFilter = radio.value;
+      drawList();
+    });
+  }
+
+  // Group badges: one listener on the whole list catches taps on any badge
+  // ("closest" finds the badge even if the tap landed on its text).
+  itemList.addEventListener('click', (e) => {
+    const badge = e.target.closest('.group-badge');
+    if (!badge) return;
+    groupFilter = Number(badge.dataset.group);
+    drawList();
+    window.scrollTo({ top: 0 });
+  });
+
+  // "✕ group" chip: back to all groups.
+  groupChip.addEventListener('click', () => {
+    groupFilter = null;
+    drawList();
+  });
+}
+
+/*
+ * start() — runs once when the page opens (see the list at the top).
+ */
+async function start() {
+  // 1. Texts in the chosen language; the title is the app's name.
+  applyTranslations();
+  const app = APPS.find((a) => a.id === APP_ID);
+  document.title = `${app.name[lang]} · 00`;
+  document.getElementById('page-title').textContent = app.name[lang];
+
+  // 2. The access check (moves to another page if you may not be here).
+  const { apps } = await requirePage(APP_ID);
+
+  // 3. The ☰ menu.
+  renderMenu(APP_ID, apps);
+
+  // 4. Load groups, items and who is logged in, all at the same time.
+  //    With no connection, withRetry() shows the banner and keeps trying.
+  try {
+    const [groupRows, itemRows, me] = await withRetry(() =>
+      Promise.all([loadGroups(), loadItems(), loadMyPerson()]));
+    for (const group of groupRows) groups.set(group.id, group);
+    for (const item of itemRows) items.set(item.id, item);
+    // Nico gets his own main colours, as in the calendar (core/css/base.css).
+    if (me) document.documentElement.dataset.person = me;
+  } catch {
+    // Not a connection problem (e.g. the database refused): say so.
+    showToast(t('errGeneric'), { danger: true });
+  }
+
+  // 5. Draw the list, show it instead of the ghost lines, listen to taps.
+  drawList();
+  showView('view-ready');
+  listenToTaps();
+}
+
+start();

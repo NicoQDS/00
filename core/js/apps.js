@@ -33,4 +33,10 @@ export const APPS = [
     icon: 'bi-calendar3',
     path: 'apps/calendar/',
   },
+  {
+    id: 'lists',
+    name: { it: 'Liste', en: 'Lists' },
+    icon: 'bi-list-check',
+    path: 'apps/lists/',
+  },
 ];
