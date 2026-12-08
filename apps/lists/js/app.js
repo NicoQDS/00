@@ -11,7 +11,9 @@
  *        BOTH VA and BO ticked at the bottom (greyed, struck through);
  *     4. handles the filters (Tutti / VA / BO, and the group filter you
  *        get by tapping a group badge);
- *     5. saves the quantity and the VA / BO ticks you change on the list.
+ *     5. saves the quantity and the VA / BO ticks you change on the list;
+ *     6. opens the item form (js/item-form.js): tap an item's name to
+ *        change or delete it, + in the top bar to add one.
  *   Which list is shown (Spesa, To do, Regali) comes from the address:
  *   the ☰ menu opens this page with "?list=shopping" / "todo" / "gifts"
  *   (core/js/apps.js, "pages"). Without it, Spesa is shown.
@@ -20,7 +22,8 @@
  * HOW IT FITS WITH THE OTHER FILES
  *   - core/js/supabase.js (requirePage), core/js/ui.js (menu, views, el,
  *     retry, toasts), core/js/i18n.js (texts), core/js/apps.js (app name).
- *   - js/db.js for the database, js/strings.js for this app's texts.
+ *   - js/db.js for the database, js/item-form.js for the item form,
+ *     js/strings.js for this app's texts.
  *
  * WORDS USED BELOW
  *   - "Map": a list of pairs (key → value), here id → group / item, so we
@@ -34,6 +37,7 @@ import { lang, t, applyTranslations } from '../../../core/js/i18n.js';
 import { showView, renderMenu, el, withRetry, showToast, updateOnlineButtons } from '../../../core/js/ui.js';
 import { APPS } from '../../../core/js/apps.js';
 import { loadGroups, loadItems, loadMyPerson, saveItem } from './db.js';
+import { openItemForm } from './item-form.js';
 import './strings.js'; // adds this app's texts (runs that file once)
 
 // This app's id, exactly as in core/js/apps.js and in the database.
@@ -113,6 +117,7 @@ function groupBadge(group) {
 
 /*
  * itemLine(item) — builds the <li> of one item:
+ *   (tapping the name opens the item form, see listenToTaps)
  *   emoji · name + group badge (description under it) · quantity · VA · BO
  * The quantity and the checkboxes are changed straight on the list (see
  * listenToChanges). "data-needs-online" disables them while offline
@@ -122,7 +127,8 @@ function itemLine(item) {
   // 1. Name, then the group badge if the item has a group.
   const group = groups.get(item.group_id);
   const top = el('div', { className: 'item-top' }, [
-    el('span', { className: 'item-name', textContent: item.name }),
+    // The name is a button: tapping it opens the item form (listenToTaps).
+    el('button', { type: 'button', className: 'item-name', textContent: item.name }),
     ...(group ? [groupBadge(group)] : []),
   ]);
 
@@ -198,7 +204,15 @@ function listenToChanges() {
     try {
       items.set(id, await saveItem(id, { [field]: value }));
     } catch (error) {
-      // 4. It didn't work: say why, and put the old value back.
+      // 4. It didn't work. If the other person deleted the item meanwhile:
+      //    say so and take it off the list.
+      if (error?.code === 'gone') {
+        showToast(t('lst.itemGone'), { danger: true });
+        items.delete(id);
+        drawList();
+        return;
+      }
+      //    Otherwise say why, and put the old value back.
       showToast(t(isNetworkError(error) ? 'errOffline' : 'errGeneric'), { danger: true });
       items.set(id, before);
       if (field === 'quantity') input.value = before.quantity ?? DEFAULT_QTY;
@@ -222,9 +236,23 @@ function drawGroupFilter() {
 }
 
 /*
+ * formCallbacks() — what the item form needs from this page: the groups
+ * (for its group choice) and what to do after a save or a delete (update
+ * the item in memory and redraw the list).
+ */
+function formCallbacks() {
+  return {
+    groups: [...groups.values()],   // already in their order (loadGroups)
+    onSaved: (saved) => { items.set(saved.id, saved); drawList(); },
+    onDeleted: (item) => { items.delete(item.id); drawList(); },
+  };
+}
+
+/*
  * listenToTaps() — connects the taps on the page to what they do:
  *   - Tutti / VA / BO → change the house filter;
  *   - a group badge on an item → show only that group;
+ *   - an item's name → the item form; + → the item form, empty;
  *   - the "✕ group" chip → show all groups again.
  * Called once, when the page is ready.
  */
@@ -237,14 +265,27 @@ function listenToTaps() {
     });
   }
 
-  // Group badges: one listener on the whole list catches taps on any badge
-  // ("closest" finds the badge even if the tap landed on its text).
+  // Taps on the list: one listener on the whole list catches taps on any
+  // line ("closest" finds the badge / name even if the tap landed inside it).
+  //   - a group badge → show only that group;
+  //   - an item's name → open the item form to change or delete it.
   itemList.addEventListener('click', (e) => {
     const badge = e.target.closest('.group-badge');
-    if (!badge) return;
-    groupFilter = Number(badge.dataset.group);
-    drawList();
-    window.scrollTo({ top: 0 });
+    if (badge) {
+      groupFilter = Number(badge.dataset.group);
+      drawList();
+      window.scrollTo({ top: 0 });
+      return;
+    }
+    if (e.target.closest('.item-name')) {
+      const item = items.get(Number(e.target.closest('.item').dataset.id));
+      openItemForm({ item, ...formCallbacks() });
+    }
+  });
+
+  // + in the top bar: the item form, empty, to add an item.
+  document.getElementById('btn-add-item').addEventListener('click', () => {
+    openItemForm(formCallbacks());
   });
 
   // "✕ group" chip: back to all groups.
@@ -266,6 +307,7 @@ async function start() {
   document.title = `${page.name[lang]} · 00`;
   document.getElementById('page-title').textContent = page.name[lang];
   document.getElementById(`list-${LIST_ID}`).hidden = false;
+  document.getElementById('btn-add-item').hidden = LIST_ID !== 'shopping'; // + only on Spesa
 
   // 2. The access check (moves to another page if you may not be here).
   const { apps } = await requirePage(APP_ID);

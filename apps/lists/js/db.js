@@ -20,6 +20,9 @@
 
 import { client } from '../../../core/js/supabase.js';
 
+// The item columns the app reads, in every request below.
+const ITEM_COLUMNS = 'id, name, description, emoji, quantity, va, bo, group_id';
+
 /*
  * check(result) — gives back the rows of a Supabase answer, or throws its
  * error. Used by every function below, so each one stays short.
@@ -47,9 +50,7 @@ export async function loadGroups() {
  * Called when the page opens.
  */
 export async function loadItems() {
-  return check(
-    await client.from('list_items').select('id, name, description, emoji, quantity, va, bo, group_id'),
-  );
+  return check(await client.from('list_items').select(ITEM_COLUMNS));
 }
 
 /*
@@ -68,12 +69,33 @@ export async function loadMyPerson() {
  * item as the database now has it.
  * Inputs: id     — the item's id;
  *         fields — only the fields to change, e.g. { va: true } or
- *                  { quantity: '2 kg' } (null = empty).
- * Called when you tick VA / BO or type a quantity on the list.
+ *                  { quantity: '2 kg' } or { name: 'Miele', … } (null = empty).
+ * If the other person deleted the item meanwhile, nothing is changed: then
+ * it throws an error with code 'gone' ("This item no longer exists").
+ * Called when you tick VA / BO or type a quantity on the list, and by the
+ * item form (js/item-form.js).
  */
 export async function saveItem(id, fields) {
-  return check(
-    await client.from('list_items').update(fields).eq('id', id)
-      .select('id, name, description, emoji, quantity, va, bo, group_id').single(),
-  );
+  const rows = check(await client.from('list_items').update(fields).eq('id', id).select(ITEM_COLUMNS));
+  if (rows.length === 0) throw Object.assign(new Error('item gone'), { code: 'gone' });
+  return rows[0];
+}
+
+/*
+ * createItem(fields) — adds a new item and gives it back as saved (with its
+ * new id). fields: { name, description, emoji, group_id, quantity }; VA and
+ * BO start unticked (the database's default).
+ * Called by the item form when you tap + then Save.
+ */
+export async function createItem(fields) {
+  return check(await client.from('list_items').insert(fields).select(ITEM_COLUMNS).single());
+}
+
+/*
+ * deleteItem(id) — deletes one item. Deleting an item that is already gone
+ * is not an error (there is simply nothing left to delete).
+ * Called by the item form after "Yes, delete".
+ */
+export async function deleteItem(id) {
+  check(await client.from('list_items').delete().eq('id', id));
 }

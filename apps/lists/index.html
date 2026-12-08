@@ -15,8 +15,8 @@
     - Same libraries and core/css/base.css as the calendar page. Paths start
       with "../../" because this page is two folders deeper than the root.
     - lists.css has this page's own styles.
-    - js/app.js is this page's logic (it uses core/js/*.js, js/db.js and
-      js/strings.js).
+    - js/app.js is this page's logic (it uses core/js/*.js, js/db.js,
+      js/item-form.js for the item form, and js/strings.js).
   =============================================================================
 -->
 <html lang="it">
@@ -49,13 +49,19 @@
 <body>
   <!-- HEADER: the bar at the top, like the calendar's (lists.css copies its
        look). ☰ opens the shared menu (renderMenu() in core/js/ui.js); the
-       title is the open list's name ("SPESA", ...), filled in by js/app.js. -->
+       title is the open list's name ("SPESA", ...), filled in by js/app.js.
+       + opens the item form, empty, to add an item (shown only on the
+       shopping list, by js/app.js). -->
   <header id="list-header" class="navbar sticky-top ps-1 pe-1 justify-content-start gap-2">
     <button type="button" class="btn border-0" data-bs-toggle="offcanvas"
             data-bs-target="#app-menu" aria-controls="app-menu" data-i18n-aria="menu">
       <i class="bi bi-list" aria-hidden="true"></i>
     </button>
     <h1 id="page-title" class="navbar-brand h5 mb-0 me-auto"></h1>
+    <button id="btn-add-item" type="button" class="btn border-0" data-needs-online
+            data-i18n-aria="lst.newItem" hidden>
+      <i class="bi bi-plus-lg" aria-hidden="true"></i>
+    </button>
   </header>
 
   <!-- MAIN CONTENT. Two views, one shown at a time by js/app.js. -->
@@ -109,6 +115,70 @@
       </section>
     </div>
   </main>
+
+  <!-- THE ITEM FORM: a pop-up window (Bootstrap "modal") to add or change an
+       item (docs/lists.md §3.4), the same look as the calendar's event form.
+       On a phone it slides up from the bottom (see #item-modal in lists.css).
+       "modal-dialog-scrollable" = if the form is taller than the window, only
+       the middle part scrolls; title and buttons stay visible.
+       js/item-form.js fills it in, checks it and saves it. "novalidate" = we
+       show our own messages instead of the browser's built-in ones. -->
+  <div id="item-modal" class="modal fade" tabindex="-1" aria-labelledby="item-modal-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable">
+      <form id="item-form" class="modal-content" novalidate>
+        <div class="modal-header">
+          <h2 id="item-modal-title" class="modal-title h5"></h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" data-i18n-aria="close"></button>
+        </div>
+        <div class="modal-body d-flex flex-column gap-3">
+          <!-- Emoji (optional, ONE emoji, typed with the phone's emoji
+               keyboard) and name (REQUIRED, at most 100 characters like the
+               database), on one line. A wrong field turns red, with its
+               message under the line. -->
+          <div class="d-flex gap-2 align-items-start">
+            <div class="emoji-field">
+              <label for="it-emoji" class="form-label" data-i18n="lst.emoji"></label>
+              <input id="it-emoji" class="form-control text-center" type="text" maxlength="32" autocomplete="off">
+            </div>
+            <div class="flex-grow-1">
+              <label for="it-name" class="form-label" data-i18n="lst.name"></label>
+              <input id="it-name" class="form-control" type="text" maxlength="100" autocomplete="off" required>
+            </div>
+          </div>
+          <div id="it-emoji-error" class="invalid-feedback mt-n2" data-i18n="lst.emojiOne"></div>
+          <div id="it-name-error" class="invalid-feedback mt-n2" data-i18n="lst.nameRequired"></div>
+          <!-- Description (optional): shown under the name in small grey
+               letters. At most 200 characters, like the database. -->
+          <div>
+            <label for="it-description" class="form-label" data-i18n="lst.description"></label>
+            <input id="it-description" class="form-control" type="text" maxlength="200" autocomplete="off">
+          </div>
+          <!-- Group: a drop-down list ("form-select"), "No group" first,
+               then the groups in their order (filled by js/item-form.js). -->
+          <div>
+            <label for="it-group" class="form-label" data-i18n="lst.group"></label>
+            <select id="it-group" class="form-select"></select>
+          </div>
+          <!-- Delete confirmation, shown only after tapping "Delete"
+               (never the browser's confirm() box, SPEC.md §3.7). -->
+          <div id="it-confirm-delete" class="alert alert-danger mb-0" hidden>
+            <p class="mb-2" data-i18n="lst.confirmDelete"></p>
+            <div class="d-flex gap-2">
+              <button id="it-delete-yes" type="button" class="btn btn-danger" data-needs-online data-i18n="lst.yesDelete"></button>
+              <button id="it-delete-no" type="button" class="btn btn-outline-secondary" data-i18n="lst.cancel"></button>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <!-- "Delete" only appears when changing an existing item;
+               "me-auto" pushes Cancel and Save to the right. -->
+          <button id="it-delete" type="button" class="btn btn-outline-danger me-auto" data-needs-online data-i18n="lst.delete"></button>
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal" data-i18n="lst.cancel"></button>
+          <button id="it-save" type="submit" class="btn btn-primary" data-needs-online data-i18n="lst.save"></button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <script type="module" src="js/app.js"></script>
 </body>

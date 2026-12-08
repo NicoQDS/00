@@ -30,7 +30,7 @@
  */
 
 import { t } from '../../../core/js/i18n.js';
-import { showToast, updateOnlineButtons } from '../../../core/js/ui.js';
+import { showToast, updateOnlineButtons, isOneEmoji } from '../../../core/js/ui.js';
 import { isNetworkError } from '../../../core/js/supabase.js';
 import { addDays, daysBetween } from '../../../core/js/dates.js';
 import { saveEvent, deleteEvent } from './db.js';
@@ -176,21 +176,7 @@ fieldDate.addEventListener('change', () => {
 // THE EMOJI FIELD
 // ===========================================================================
 
-// Splits text into what you SEE as characters ("graphemes"): an emoji made
-// of several invisible pieces (👍🏽, 👨‍👩‍👧, 🇮🇹) counts as one.
-const graphemes = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
-
-/*
- * isOneEmoji(text) — true if the text (spaces around it ignored) is exactly
- * ONE emoji: one visible character, and that character is an emoji.
- * "\p{Extended_Pictographic}" = the emoji pictures (😀 🍽️ ❤️ …);
- * "\p{Regional_Indicator}" = the letters that make flags (🇮🇹);
- * "\u20E3" = the keycap frame of 1️⃣ #️⃣.
- */
-function isOneEmoji(text) {
-  const parts = [...graphemes.segment(text.trim())];
-  return parts.length === 1 && /\p{Extended_Pictographic}|\p{Regional_Indicator}|\u20E3/u.test(parts[0].segment);
-}
+// isOneEmoji(text) is in core/js/ui.js (shared with the Liste app).
 
 /*
  * showEmojiError(show) — turns the emoji field red and shows "Enter one

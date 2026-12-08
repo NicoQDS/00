@@ -11,6 +11,7 @@
  *     - buttons that change data are disabled while offline
  *     - short messages at the top of the screen ("toasts")
  *     - installing the service worker (sw.js) and the "New version" message
+ *     - isOneEmoji(): checks that an emoji field holds exactly one emoji
  *
  * WHO USES IT
  *   index.html and every app page. 00 is always shown in light colours
@@ -386,6 +387,24 @@ function registerServiceWorker() {
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (userAskedReload) location.reload();
   });
+}
+
+// Splits text into what you SEE as characters ("graphemes"): an emoji made
+// of several invisible pieces (👍🏽, 👨‍👩‍👧, 🇮🇹) counts as one.
+const graphemes = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
+
+/*
+ * isOneEmoji(text) — true if the text (spaces around it ignored) is exactly
+ * ONE emoji: one visible character, and that character is an emoji.
+ * Used by the emoji fields of the calendar's event form and of the Liste
+ * app's item form.
+ * "\p{Extended_Pictographic}" = the emoji pictures (😀 🍽️ ❤️ …);
+ * "\p{Regional_Indicator}" = the letters that make flags (🇮🇹);
+ * "\u20E3" = the keycap frame of 1️⃣ #️⃣.
+ */
+export function isOneEmoji(text) {
+  const parts = [...graphemes.segment(text.trim())];
+  return parts.length === 1 && /\p{Extended_Pictographic}|\p{Regional_Indicator}|\u20E3/u.test(parts[0].segment);
 }
 
 registerServiceWorker();
