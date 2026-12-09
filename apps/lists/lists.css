@@ -31,12 +31,12 @@ html {
   --bs-navbar-brand-color: #fff;
   --bs-navbar-brand-hover-color: #fff;
   --bs-navbar-brand-font-size: 1rem;
-  /* Like the calendar's bar: a CARD with rounded corners, 0.25rem from the
-     screen's left and right edges, 0.25rem gap above, stuck 0.25rem from
+  /* Like the calendar's bar: a CARD with rounded corners, 0.375rem from the
+     screen's left and right edges (0.25rem gap above), stuck 0.25rem from
      the top while scrolling. Sizes divided by 1.0526 because of the
      "zoom" above, so they are the same on screen. */
   top: calc(0.25rem / 1.0526);
-  margin: calc(0.25rem / 1.0526) calc(0.25rem / 1.0526) 0;   /* top, left and right, bottom */
+  margin: calc(0.25rem / 1.0526) calc(0.375rem / 1.0526) 0;   /* top, left and right, bottom */
   border-radius: calc(0.75rem / 1.0526);   /* rounded corners: 0.75rem on screen */
   --bs-navbar-padding-y: 0.7rem;  /* space above and below the bar's content (was 0.125rem) */
   /* Inside the card, 1rem of space on each side of the icons: right
@@ -46,7 +46,10 @@ html {
   /* "Shadows" in the solid page colour (core/css/base.css) cover the gaps
      above and beside the card, so the items scrolling under it don't show. */
   box-shadow:
-    0 0 0 calc(0.25rem / 1.0526) var(--page-bg-solid);
+    0 0 0 calc(0.25rem / 1.0526) var(--page-bg-solid),
+    /* the same, moved 0.125rem left / right: covers the 0.375rem side gaps */
+    calc(-0.125rem / 1.0526) 0 0 calc(0.25rem / 1.0526) var(--page-bg-solid),
+    calc(0.125rem / 1.0526) 0 0 calc(0.25rem / 1.0526) var(--page-bg-solid);
 }
 /* The bar's buttons: white icon only, see-through white under the finger. */
 #list-header .btn {
@@ -120,15 +123,15 @@ html {
   align-items: center;
   gap: 0.5rem;
   /* Left: the VA box sits as far from the left edge as the group badge from
-     the right edge (0.5rem); the checkbox already has half its air on the left. */
-  padding: 0.3rem 0.5rem 0.3rem calc(0.5rem - var(--list-check-air) / 2);
+     the right edge (0.75rem); the checkbox already has half its air on the left. */
+  padding: 0.3rem 0.75rem 0.3rem calc(0.75rem - var(--list-check-air) / 2);
   font-size: 0.875rem;           /* the same text size as the calendar's rows */
 }
 /* First item of a new group (set by drawList() in js/app.js): a thin grey
    line above it separates it from the previous group. Bootstrap's border
    colour (the same grey as the quantity field's frame), 1px thick.
    The line is a pseudo-element (::before) and not a border, so it can stop
-   0.5rem from each side: as far from the page edges as the VA box (left)
+   0.75rem from each side: as far from the page edges as the VA box (left)
    and the group badge (right) of the item lines. */
 .item.group-start {
   position: relative;            /* the ::before below is placed inside this line */
@@ -142,8 +145,8 @@ html {
   content: '';
   position: absolute;
   top: 0;
-  left: 0.5rem;
-  right: 0.5rem;
+  left: 0.75rem;
+  right: 0.75rem;
   border-top: 1px solid var(--bs-border-color);
 }
 /* The emoji, just before the name; it never shrinks. */
