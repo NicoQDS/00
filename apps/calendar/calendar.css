@@ -51,7 +51,7 @@ html {
 }
 #cal-header {
   zoom: 1.0526;
-  background-color: var(--color-dark-plus);    /* darkest blue / dark green (core/css/base.css) */
+  background-color: var(--color-dark);    /* the logged-in person's colour 2 (core/css/base.css) */
   /* Everything in the bar is white, to show on the dark background: the
      text (year)… */
   color: #fff;
