@@ -31,17 +31,9 @@ html {
   --bs-navbar-brand-color: #fff;
   --bs-navbar-brand-hover-color: #fff;
   --bs-navbar-brand-font-size: 1rem;
-  /* A card like the calendar's bar: rounded, small gap around it, white
-     "shadows" so the list scrolling under it doesn't show in the gaps. */
-  top: 0.25rem;
-  margin: 0.25rem 0.5rem 0;
-  border: var(--bs-border-width) solid var(--color-dark-plus);
-  border-radius: var(--bs-border-radius);
+  /* Like the calendar's bar: a full-width band stuck to the very top of
+     the screen, no gaps and square corners, so it needs no "shadows". */
   --bs-navbar-padding-y: 0.125rem;
-  box-shadow:
-    0 0 0 0.25rem var(--bs-body-bg),
-    -0.25rem 0 0 0.25rem var(--bs-body-bg),
-    0.25rem 0 0 0.25rem var(--bs-body-bg);
 }
 /* The bar's buttons: white icon only, see-through white under the finger. */
 #list-header .btn {

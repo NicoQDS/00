@@ -27,6 +27,25 @@
   --cal-header-h: 3.5rem;
 }
 
+/* PAGE BACKGROUND (behind the cards): the logged-in person's colour 0.5
+   (--color-lightest, core/css/base.css), laid over white. It is
+   see-through, so without the white under it the grey around the page
+   (--color-page-outside) would show through and make it darker. */
+body {
+  background: linear-gradient(var(--color-lightest), var(--color-lightest)), var(--bs-body-bg);
+}
+/* The same page colour, but SOLID (not see-through), for the "shadows"
+   that hide the cards scrolling under the top bar and the stuck month row
+   (a see-through shadow would let the cards show). = colour 0.5 on white,
+   worked out by hand: if you change --color-05-cri / --color-05-nico in
+   base.css, change these two too. */
+:root {
+  --cal-page-bg: #EFFAFF;        /* Cri: #D6F3FF61 on white */
+}
+:root[data-person="nico"] {
+  --cal-page-bg: #F0FFF0;        /* Nico: #06FF000F on white */
+}
+
 /* SIZE OF THE CALENDAR: everything 5% smaller than the other 00 pages
    (85.5% = 95% of the 90% set in core/css/base.css): day list, day sheet
    and event form. Bootstrap measures sizes in "rem" (= this size), so this
@@ -47,26 +66,15 @@ html {
   --bs-navbar-brand-hover-color: #fff;
   --bs-navbar-brand-font-size: 1rem;                   /* …title "00-Calendar" text size (Bootstrap default 1.25rem)… */
 }
-/* THE TOP BAR IS A CARD too, like the day and month cards: thin grey
-   border, rounded corners, the same small gap above it and margin left and
-   right. "top: 0.25rem" keeps that gap above it while it's stuck at the top
-   of the screen (Bootstrap's "sticky-top" would put it at 0).
-   It's also lower than a normal Bootstrap bar: less space above and below
+/* THE TOP BAR is a full-width band: no gap above or at the sides, square
+   corners, stuck to the very top of the screen (Bootstrap's "sticky-top"
+   puts it at 0). With no gaps around it, nothing can scroll into view
+   beside it, so it needs no "shadows" (unlike the stuck month card).
+   It's lower than a normal Bootstrap bar: less space above and below
    the buttons (Bootstrap default 0.5rem around the bar, ~0.5rem inside the
-   ☰ button).
-   "box-shadow" paints page-coloured (white) "shadows" around it, so the day
-   cards scrolling under it don't show in the gaps (the same trick as the
-   stuck month card, see .month-row below). */
+   ☰ button). */
 #cal-header {
-  top: 0.25rem;
-  margin: 0.25rem 0.5rem 0;      /* top, left and right, bottom */
-  border: var(--bs-border-width) solid var(--color-dark-plus);   /* same as its background */
-  border-radius: var(--bs-border-radius);
   --bs-navbar-padding-y: 0.125rem;
-  box-shadow:
-    0 0 0 0.25rem var(--bs-body-bg),
-    -0.25rem 0 0 0.25rem var(--bs-body-bg),
-    0.25rem 0 0 0.25rem var(--bs-body-bg);
 }
 /* …and the buttons (☰, Today and ⋮): only a white icon, no frame, and a see-through white
    background under the finger / pointer (15% white, 25% while pressed).
@@ -300,9 +308,9 @@ html {
    (An extra "::before" box was tried first, but it covered the card.) */
 .month-row {
   box-shadow:
-    0 0 0 0.25rem var(--bs-body-bg),
-    -0.25rem 0 0 0.25rem var(--bs-body-bg),
-    0.25rem 0 0 0.25rem var(--bs-body-bg);
+    0 0 0 0.25rem var(--cal-page-bg),
+    -0.25rem 0 0 0.25rem var(--cal-page-bg),
+    0.25rem 0 0 0.25rem var(--cal-page-bg);
 }
 /* The look shared by month rows and the year row: a Bootstrap "card"
    (rounded corners, set in app.js) with only one part, the text. Same gap
@@ -332,17 +340,28 @@ html {
   background-color: var(--color-year-start);
 }
 
-/* TODAY's row: no frame and no label; instead ALL its text (date,
-   events, holiday name) is written in the "today" colour (magenta).
+/* TODAY's row: no label; instead its text (date and holiday name, NOT
+   the events) is written in the "today" colour (magenta).
    The text inside the row takes the row's colour by itself; only the date and
    holiday name have their own grey (Bootstrap's "text-body-secondary", which uses
    !important = "this wins over normal rules"), so it needs !important too. */
 .day-row.is-today,
-.day-row.is-today .text-body-secondary,
-.day-row.is-today .event-chip {   /* the events have their own grey: listed too */
+.day-row.is-today .text-body-secondary {
+  /* the events are NOT listed here: they keep their normal grey (.event-chip) */
   color: var(--color-today) !important;
 }
-
+/* TODAY's row: the card's thin border AND the line right of the date are
+   magenta too, the same colour as the text. Written after the weekend and
+   holiday rules, so today wins even when it is a weekend or a holiday. */
+.day-row.is-today {
+  border-color: var(--color-today);
+  /* very light, half see-through magenta background (also replaces the
+     weekend blue / holiday yellow when today is one of those) */
+  background-color: #ff00ff1c;
+}
+.day-row.is-today .day-date {
+  border-right-color: var(--color-today);
+}
 /* TAPPING A DAY: the finger / mouse pointer shows the row can be tapped. */
 .day-row {
   cursor: pointer;

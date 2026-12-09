@@ -39,10 +39,14 @@
   --color-1-nico: #08FF002B;        /* Nico: very light green (green at 17%) */
   --color-2-nico: #2EC07A;          /* Nico: medium green ("N" badge, same as BO) */
   --color-3-nico: #12834D;          /* Nico: darkest green */
+  /* "0.5" = even lighter than 1, see-through: the calendar's page background. */
+  --color-05-cri: #D6F3FF61;        /* Cri: very light blue at 38% */
+  --color-05-nico: #06FF000F;       /* Nico: very light green at 6% */
 
   /* --- Main colours: the logged-in person's three colours ---
      Cri's here; swapped for Nico's further down (data-person="nico").
      Other colours below point to these with var(--color-dark) etc. */
+  --color-lightest: var(--color-05-cri);
   --color-light: var(--color-1-cri);
   --color-dark: var(--color-2-cri);
   --color-dark-plus: var(--color-3-cri);
@@ -79,6 +83,7 @@
    green. Everything that points to them (title, month rows, weekend line…)
    follows automatically. */
 :root[data-person="nico"] {
+  --color-lightest: var(--color-05-nico);
   --color-light: var(--color-1-nico);
   --color-dark: var(--color-2-nico);
   --color-dark-plus: var(--color-3-nico);
