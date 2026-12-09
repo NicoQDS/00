@@ -208,7 +208,7 @@ Yellow rows are holidays; green rows are weekends. Each Monday shows the week nu
 ### Using Liste (shared lists)
 
 Open it from **☰ → LISTE → SPESA**. (TO DO and REGALI are coming later.)
-Each line is one item: emoji · name and group · quantity · **VA** (Varese) · **BO** (Boffalora).
+Each line is one item: **VA** (Varese) · **BO** (Boffalora) · name, emoji and group · quantity.
 
 | To… | Do this |
 |---|---|

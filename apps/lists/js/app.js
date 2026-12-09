@@ -145,17 +145,18 @@ function groupBadge(group) {
 /*
  * itemLine(item) — builds the <li> of one item:
  *   (tapping the name opens the item form, see listenToTaps)
- *   emoji · name + group badge (description under it) · quantity · VA · BO
+ *   VA · BO · name + emoji + group badge (description under it) · quantity
  * The quantity and the checkboxes are changed straight on the list (see
  * listenToChanges). "data-needs-online" disables them while offline
  * (updateOnlineButtons() in core/js/ui.js), so nothing is lost.
  */
 function itemLine(item) {
-  // 1. Name, then the group badge if the item has a group.
+  // 1. Name, then the emoji (if any), then the group badge (if any).
   const group = groups.get(item.group_id);
   const top = el('div', { className: 'item-top' }, [
     // The name is a button: tapping it opens the item form (listenToTaps).
     el('button', { type: 'button', className: 'item-name', textContent: item.name }),
+    ...(item.emoji ? [el('span', { className: 'item-emoji', textContent: item.emoji })] : []),
     ...(group ? [groupBadge(group)] : []),
   ]);
 
@@ -177,10 +178,10 @@ function itemLine(item) {
       'data-field': house, 'data-needs-online': '', 'aria-label': house.toUpperCase() }),
   ]);
 
-  // 5. Put it all together. "is-done" greys it out (lists.css).
+  // 5. Put it all together: the VA and BO checkboxes on the left, then the
+  //    text, then the quantity. "is-done" greys it out (lists.css).
   return el('li', { className: `item${isDone(item) ? ' is-done' : ''}`, 'data-id': String(item.id) }, [
-    el('span', { className: 'item-emoji', textContent: item.emoji ?? '' }),
-    main, qty, check('va'), check('bo'),
+    check('va'), check('bo'), main, qty,
   ]);
 }
 

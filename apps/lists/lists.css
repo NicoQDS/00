@@ -91,10 +91,10 @@ html {
   padding: 0.3rem 0.5rem;
   font-size: 0.875rem;           /* the same text size as the calendar's rows */
 }
+/* The emoji, right after the name; it never shrinks. */
 .item-emoji {
   flex: none;
-  width: 1.5em;
-  text-align: center;
+  margin-left: 0.35rem;
 }
 /* Name, badge and description take all the free space; "min-width: 0" lets
    a long name shrink and end with "…" instead of pushing the boxes off screen. */
@@ -161,11 +161,10 @@ html {
 .item-check .check-va:checked { background-color: var(--color-va); }
 .item-check .check-bo:checked { background-color: var(--color-bo); }
 
-/* The "Quantità  VA  BO" column names: right-aligned over the quantity
-   field and the two checkbox columns. */
+/* The "VA  BO ... Quantità" column names: VA and BO on the left over the two
+   checkbox columns, "Quantità" on the right over the quantity field. */
 .item-columns {
   display: flex;
-  justify-content: flex-end;
   font-size: 0.75rem;
   font-weight: 600;
   padding-right: 0.5rem !important;   /* same right edge as the item lines */
@@ -185,9 +184,11 @@ html {
 .item-columns span + span {
   margin-left: 0.5rem;           /* = the gap between the columns of a line */
 }
+.item-columns span.col-qty {
+  margin-left: auto;             /* pushes "Quantità" to the right edge */
+}
 
 /* BOTH VA and BO ticked (§3.3): at the bottom, greyed out and struck through. */
-.item.is-done .item-emoji,
 .item.is-done .item-main {
   opacity: 0.45;
 }
