@@ -12,6 +12,7 @@ collects several **functionalities** ("apps"). Each app is a page of 00.
 | App | Id | Folder | Spec | Used by |
 |---|---|---|---|---|
 | **Calendario** — shared calendar for Cri & Nico (**landing page**) | `calendar` | `apps/calendar/` | [`docs/calendar.md`](docs/calendar.md) | Nico, Cri |
+| **Liste** — shared lists: shopping list (To do and gift list: coming later) | `lists` | `apps/lists/` | [`docs/lists.md`](docs/lists.md) | Nico, Cri |
 | *(future apps are added here)* | | | | |
 
 Everything the apps have in common (login, access rules, the menu, phone install and
@@ -53,6 +54,7 @@ and described in this file. An app's spec only describes what is specific to it.
   - **Language** (IT / EN),
   - **Logout**.
 - The menu is built once, in `core/js/ui.js`, from the app list in **`core/js/apps.js`**. Each entry has: id, name (IT and EN), Bootstrap icon, page path. Adding an app = adding one entry (plus the steps in §9).
+- An app may have **sub-pages** (`pages` in its entry, e.g. Liste: Spesa, To do, Regali). The menu then shows the app's name as a heading with the sub-pages indented under it; each opens the app's page with `?list=<id>`. Menu names are shown in capitals.
 - App-specific settings stay inside each app (e.g. the calendar's ⚙️ Settings for places and backup).
 
 ### 3.3 Installable app (PWA)
@@ -110,7 +112,7 @@ A common bug is a date jumping to the wrong day because of time zones (e.g. a da
 ## 5. Shared data model (Supabase / Postgres)
 
 There is **one Supabase project** for all of 00 (the free plan allows only 2 projects).
-Every app's tables start with a **prefix** of its own (calendar: `cal_`), so apps never clash.
+Every app's tables start with a **prefix** of its own (calendar: `cal_`, Liste: `list_`), so apps never clash.
 
 ```sql
 members (
@@ -162,7 +164,7 @@ The exact versions are chosen when the code is written and listed in `GUIDE.md`.
 ### 6.3 Colours: one place to change them all
 - **All colours of 00 are defined once**, as CSS variables in a single block at the **top of `core/css/base.css`** (`:root { ... }`), grouped by app (a "Shared" group, a "Calendar" group, ...). Every CSS rule in every app uses these variables (`var(--color-nico)` etc.). The JavaScript never contains colour values. To change a colour everywhere, you change **one line**.
 - Shared variables: `--color-text-on-badge` (`#1F1F1F`, text on coloured badges). Each app's variables are listed in its spec (calendar: `docs/calendar.md` §6.3).
-- Colours that are user data (e.g. the calendar's place colours) are stored in the database, not in CSS.
+- Colours that are user data (e.g. the calendar's place colours, Liste's group colours) are stored in the database, not in CSS.
 
 ### 6.4 Security notes
 - The Supabase **anon key** is public by design and lives in `core/js/config.js`. Security comes from RLS, the `members` + `app_access` tables and disabled sign-ups.
@@ -188,13 +190,16 @@ core/                    shared by all apps
 
 apps/
   calendar/              Calendario (files listed in docs/calendar.md §6.4)
+  lists/                 Liste (files listed in docs/lists.md §6)
 
 supabase/
   00-core.sql            members, app_access, is_member(), has_app(), their RLS
   calendar.sql           the calendar's tables (see docs/calendar.md §5)
+  lists.sql              Liste's tables + starting groups and items (see docs/lists.md §5)
 
 docs/
   calendar.md            spec of the calendar
+  lists.md               spec of Liste
 SPEC.md                  this file
 GUIDE.md                 setup, deployment and usage guide (kept up to date with the code)
 ```
@@ -254,4 +259,4 @@ Clear and simple code comes first: comments explain the code, they don't make up
 - [ ] A failed save shows an error and keeps the typed data.
 - [ ] 00 can be installed to the home screen as one app; after `APP_VERSION` is increased, phones get the new version.
 - [ ] Changing one colour variable at the top of `core/css/base.css` changes that colour everywhere.
-- [ ] Each app's own checklist (calendar: `docs/calendar.md` §8) passes.
+- [ ] Each app's own checklist (calendar: `docs/calendar.md` §8, Liste: `docs/lists.md` §7) passes.

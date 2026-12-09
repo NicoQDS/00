@@ -2,7 +2,7 @@
 
 > Part of **00**. Shared rules (login, access, phone app, offline screen, language, colours,
 > code comments) are in [`../SPEC.md`](../SPEC.md) and are not repeated here.
-> Status: in development on branch `lists` · Last updated: 2026-12-08 · App id: `lists` · Folder: `apps/lists/`
+> Status: in development on branch `lists` · Last updated: 2026-12-09 · App id: `lists` · Folder: `apps/lists/`
 
 ## 1. Purpose
 
@@ -44,7 +44,7 @@ A few shared lists for **Cri** and **Nico**, in the ☰ menu after the calendar:
 | 4 | Quantity (free text field, "1" by default; emptied → "1") | no | **directly on the list** |
 | 5 | VA checkbox — to buy for the Varese house | — | **directly on the list** |
 | 6 | BO checkbox — to buy for the Boffalora house | — | **directly on the list** |
-| 7 | Group badge (coloured) | no | item menu |
+| 7 | Group badge (coloured rectangle, rounded corners; white text when the colour is dark) | no | item menu |
 
 - VA checkbox in **dark blue** (`#268EBB`), BO checkbox in **dark green** (`#2EC07A`),
   not the "dark plus" shades, the same for both users.
@@ -65,7 +65,8 @@ A few shared lists for **Cri** and **Nico**, in the ☰ menu after the calendar:
   delete (with an in-app confirmation). Same look as the calendar's event form.
   **+** in the top bar opens the same menu, empty, to create an item.
 - **Groups menu** (⋮ → Gruppi): list of groups, always in alphabetical order; add, rename,
-  change colour, delete (with confirmation). Deleting a group keeps its items, without a group.
+  change colour, delete (with confirmation). Each change is saved at once (no Save button).
+  The group choice in the item menu is alphabetical too. Deleting a group keeps its items, without a group.
   Same look as the calendar's event form.
 
 ### 3.5 Starting data
@@ -74,7 +75,8 @@ emojis of the starting items were guessed; fix them in the app.
 
 ## 4. Non-goals (v1)
 - Content of the To do and gift lists.
-- A "untick everything" button, drag-and-drop ordering, editing offline.
+- A "untick everything" button, drag-and-drop ordering, moving groups up / down, editing offline.
+- A backup function (as the calendar has).
 
 ## 5. Data
 In `supabase/lists.sql`:
@@ -87,6 +89,9 @@ In `supabase/lists.sql`:
 - `apps/lists/index.html`, `apps/lists/lists.css`
 - `apps/lists/js/app.js` (page logic), `db.js` (database), `item-form.js` (item menu),
   `groups-form.js` (groups menu), `strings.js` (IT / EN texts)
+- Colours (top of `core/css/base.css`, "Liste" group): `--color-va` (VA, `#268EBB`),
+  `--color-bo` (BO, `#2EC07A`); shared `--color-text-on-badge` / `--color-text-on-dark-badge`
+  for the badge text. Group colours are data, in `list_groups`.
 
 ## 7. Acceptance checklist
 - [ ] Liste appears in the ☰ menu after Calendario, for Nico and Cri.
@@ -95,6 +100,6 @@ In `supabase/lists.sql`:
 - [ ] Quantity typed on the list is still there after reloading.
 - [ ] Tutti / VA / BO filter works; tapping a group badge shows only that group; ✕ clears it.
 - [ ] + creates an item (name required); the item menu edits and deletes it.
-- [ ] The groups menu adds, edits and deletes groups, in alphabetical order; a deleted group's items stay, without group.
+- [ ] The groups menu adds, renames, recolours and deletes groups, in alphabetical order; a dark colour gives white badge text; a deleted group's items stay, without group.
 - [ ] VA checkboxes dark blue, BO dark green, the same for Nico and Cri.
 - [ ] The ☰ menu shows LISTE with SPESA, TO DO, REGALI under it; each opens its list; To do and Regali show "Coming soon".

@@ -107,8 +107,9 @@ function visibleItems() {
 
 /*
  * paintBadge(badge, color) — gives a group badge its background colour and
- * the text colour that reads best on it: dark text (#1F1F1F, like
- * --color-text-on-badge) on light colours, white text on dark ones.
+ * the text colour that reads best on it: dark text (--color-text-on-badge,
+ * #1F1F1F) on light colours, white text on dark ones (the "on-dark" class,
+ * lists.css).
  * How: the "relative luminance" of the colour (0 = black, 1 = white, the
  * standard formula used for accessibility, WCAG) decides which of the two
  * text colours has more contrast with it.
@@ -126,7 +127,7 @@ function paintBadge(badge, color) {
   const withWhite = 1.05 / (luminance + 0.05);
   const withDark = (luminance + 0.05) / (0.0137 + 0.05);
   badge.style.backgroundColor = color;
-  badge.style.color = withWhite > withDark ? '#fff' : 'var(--color-text-on-badge)';
+  badge.classList.toggle('on-dark', withWhite > withDark);
 }
 
 /*

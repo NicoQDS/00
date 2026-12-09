@@ -41,7 +41,8 @@
   --color-light: #D6F3FF;           /* very light blue */
 
   /* --- Shared --- */
-  --color-text-on-badge: #1F1F1F;   /* text on coloured badges (always dark) */
+  --color-text-on-badge: #1F1F1F;   /* text on coloured badges (dark) */
+  --color-text-on-dark-badge: #FFFFFF; /* Liste: text on group badges with a dark colour */
   --color-page-outside: #E9ECEF;    /* desktop only: the area beside the phone-width page */
 
   /* --- Calendar (docs/calendar.md §6.3) --- */

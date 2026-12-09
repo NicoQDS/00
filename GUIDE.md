@@ -4,8 +4,9 @@ This guide explains, step by step, everything needed to set up, run, publish and
 It assumes no programming experience.
 
 **00** is one web app that contains several functionalities ("apps"). It opens on the
-**Calendario** (calendar); the ☰ menu moves between apps. What 00 does in general is in
-[`SPEC.md`](SPEC.md); each app has its own spec in `docs/` (calendar: [`docs/calendar.md`](docs/calendar.md)).
+**Calendario** (calendar); the ☰ menu moves between apps (calendar, **Liste**). What 00 does in general is in
+[`SPEC.md`](SPEC.md); each app has its own spec in `docs/` (calendar: [`docs/calendar.md`](docs/calendar.md),
+Liste: [`docs/lists.md`](docs/lists.md)).
 
 > Some steps refer to files (`supabase/00-core.sql`, `core/js/config.js`, `sw.js`, ...) that are
 > created when the app is built. This guide is kept up to date with the code.
@@ -19,7 +20,7 @@ It assumes no programming experience.
 | Account | Why | Where |
 |---|---|---|
 | **GitHub** | Stores the code and hosts the website (GitHub Pages). You already have one (`NicoQDS`). | github.com |
-| **Supabase** | Stores the calendar data and handles the logins. | supabase.com (you can sign up with your GitHub account) |
+| **Supabase** | Stores the data of all the apps and handles the logins. | supabase.com (you can sign up with your GitHub account) |
 
 ### Programs on your computer
 
@@ -71,11 +72,12 @@ Run the SQL files **in this order** (first the shared one, then one per app):
 1. In the left menu open **SQL Editor** → **New query**.
 2. Open `supabase/00-core.sql` from this project, copy **all** of it, paste it into the editor and click **Run**. You should see "Success. No rows returned". This creates the list of people (`members`), the list of who can use which app (`app_access`) and the security helpers.
 3. **New query** again, with `supabase/calendar.sql`: copy, paste, **Run**. This creates the calendar tables (`cal_...`), their security rules, the backup/restore function and the 4 starting places.
-4. Check: in the left menu open **Table Editor**. You should see `members`, `app_access`, `cal_places` (with 4 rows), `cal_days` and `cal_events`.
+4. **New query** again, with `supabase/lists.sql`: copy, paste, **Run**. This creates the Liste tables (`list_groups`, `list_items`), their security rules, and the 11 starting groups and ~130 starting items of the shopping list.
+5. Check: in the left menu open **Table Editor**. You should see `members`, `app_access`, `cal_places` (with 4 rows), `cal_days`, `cal_events`, `list_groups` (11 rows) and `list_items`.
 
 Good to know:
 - If Supabase shows a warning about **"destructive operations"**, click **Run query**. It's caused by lines that replace an older copy of a security rule; they never delete data.
-- Both files are safe to run again: running them a second time doesn't fail and doesn't delete anything.
+- All the files are safe to run again: running them a second time doesn't fail and doesn't delete anything (the starting items of Liste are added only into an empty list).
 
 ### 2.3 Turn off public sign-up
 So that nobody else can create an account:
@@ -88,7 +90,7 @@ So that nobody else can create an account:
 3. Repeat for Cri.
 4. In the users list, click each user and copy their **User UID** (a long code like `3f2a9c1e-...`).
 
-### 2.5 Allow the two accounts to use 00 and the calendar
+### 2.5 Allow the two accounts to use 00, the calendar and Liste
 Creating the accounts is not enough: the database only lets in people listed in `members`,
 and each app only shows its data to people listed for it in `app_access`.
 1. **SQL Editor** → **New query**, paste this, and replace the two codes with the User UIDs from step 2.4:
@@ -98,15 +100,17 @@ and each app only shows its data to people listed for it in `app_access`.
      ('PASTE-NICO-USER-UID-HERE', 'Nico'),
      ('PASTE-CRI-USER-UID-HERE',  'Cri');
 
-   -- who can use the calendar (both of you)
+   -- who can use the calendar and Liste (both of you)
    insert into app_access (user_id, app) values
      ('PASTE-NICO-USER-UID-HERE', 'calendar'),
-     ('PASTE-CRI-USER-UID-HERE',  'calendar');
+     ('PASTE-CRI-USER-UID-HERE',  'calendar'),
+     ('PASTE-NICO-USER-UID-HERE', 'lists'),
+     ('PASTE-CRI-USER-UID-HERE',  'lists');
    ```
 2. Click **Run**.
 
 ### 2.6 Give or remove access to an app (later)
-Every app has a short id (the calendar is `calendar`; each app's id is in `SPEC.md` §1).
+Every app has a short id (the calendar is `calendar`, Liste is `lists`; each app's id is in `SPEC.md` §1).
 - **Give** someone an app: `insert into app_access (user_id, app) values ('THEIR-USER-UID', 'app-id');`
 - **Remove** it: `delete from app_access where user_id = 'THEIR-USER-UID' and app = 'app-id';`
 - To see who has what: `select m.name, a.app from app_access a join members m using (user_id);`
@@ -178,7 +182,7 @@ The app then opens full-screen from its icon, like a normal app.
 
 ---
 
-## Part 7 — Using 00 and the calendar
+## Part 7 — Using 00, the calendar and Liste
 
 00 opens on the **calendar**. The **☰** button (top left, on every page) opens the menu: the apps you can use, **Language** and **Logout**.
 
@@ -201,6 +205,24 @@ The app then opens full-screen from its icon, like a normal app.
 Event colours: **green = Nico**, **light blue = Cri**, **grey = both** (like the date).
 Yellow rows are holidays; green rows are weekends. Each Monday shows the week number.
 
+### Using Liste (shared lists)
+
+Open it from **☰ → LISTE → SPESA**. (TO DO and REGALI are coming later.)
+Each line is one item: emoji · name and group · quantity · **VA** (Varese) · **BO** (Boffalora).
+
+| To… | Do this |
+|---|---|
+| Mark that an item must be bought for a house | Leave its **VA** / **BO** box unticked. Tick it when bought (or when not needed). Ticking **both** moves the item to the bottom, greyed and struck through; unticking one moves it back up |
+| Change the quantity | Tap the quantity field, type (e.g. `2 kg`), then tap elsewhere. Emptying it puts back `1` |
+| See only what is still to buy in one house | Tap **VA** or **BO** at the top (only the items with that box **unticked**). **Tutti** shows everything |
+| See only one group (e.g. Frutta) | Tap the group's coloured label on any item. Tap **✕ group** at the top to see all again |
+| Add an item | Tap **+** in the top bar → name (required), emoji (optional, one only), description, group → **Save** |
+| Change or delete an item | Tap its name |
+| Add, rename, recolour or delete groups | **⋮ → Gruppi**. Every change is saved at once. Deleting a group keeps its items, without a group. Groups are always in alphabetical order |
+
+Everything is shared: Cri and Nico see and change the same list. Without a connection the
+fields are greyed out (nothing can be changed offline).
+
 ### Forgotten password
 1. On the login screen tap **Forgot password?** and enter your email.
 2. Open the email from Supabase and tap the link. The app opens and asks for a new password.
@@ -210,7 +232,7 @@ Yellow rows are holidays; green rows are weekends. Each Monday shows the week nu
 
 ## Part 8 — Backups
 
-The free Supabase plan **does not back up your data**. Do it yourself, about once a month (the calendar reminds you after 30 days). Each app backs up its own data; below is the calendar.
+The free Supabase plan **does not back up your data**. Do it yourself, about once a month (the calendar reminds you after 30 days). Each app backs up its own data; below is the calendar. (Liste has no backup function.)
 
 - **Make a backup:** ⚙️ **Settings → Download backup**. A file `calendario-backup-YYYY-MM-DD.json` is saved on the phone. Keep a copy somewhere safe too (e.g. email it to yourself or put it on Google Drive).
 - **Restore a backup:** ⚙️ **Settings → Restore from backup** → choose the file → check the summary → confirm.
@@ -227,6 +249,7 @@ The free Supabase plan **does not back up your data**. Do it yourself, about onc
   Change the colour code on that one line and the colour changes everywhere in 00. (00 has no dark mode, so there is only this one block.)
   To pick colour codes, search "color picker" on Google.
 - **Place colours:** in the app, ⚙️ **Settings → Places**.
+- **Liste group colours:** in the app, **⋮ → Gruppi**. (The VA / BO checkbox colours are `--color-va` / `--color-bo` in `core/css/base.css`.)
 
 After changing the code, publish it as in Part 5.
 

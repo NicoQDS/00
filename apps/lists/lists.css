@@ -211,6 +211,10 @@ html {
   color: var(--color-text-on-badge);
   background-color: var(--bs-secondary-bg);
 }
+/* A dark group colour: white text instead (js/app.js, paintBadge). */
+.group-badge.on-dark {
+  color: var(--color-text-on-dark-badge);
+}
 /* The active-group chip next to the filters: a little bigger, no left space. */
 #group-filter {
   margin-left: 0;
