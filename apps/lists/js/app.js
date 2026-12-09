@@ -106,6 +106,30 @@ function visibleItems() {
 }
 
 /*
+ * paintBadge(badge, color) — gives a group badge its background colour and
+ * the text colour that reads best on it: dark text (#1F1F1F, like
+ * --color-text-on-badge) on light colours, white text on dark ones.
+ * How: the "relative luminance" of the colour (0 = black, 1 = white, the
+ * standard formula used for accessibility, WCAG) decides which of the two
+ * text colours has more contrast with it.
+ * Used by groupBadge() and drawGroupFilter().
+ */
+function paintBadge(badge, color) {
+  // '#RRGGBB' → the three channels as 0–1, made "linear" (how bright they
+  // really look), then weighted: green looks brightest, blue darkest.
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const c = parseInt(color.slice(i, i + 2), 16) / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  // Contrast with white vs with the dark text (#1F1F1F has luminance 0.0137).
+  const withWhite = 1.05 / (luminance + 0.05);
+  const withDark = (luminance + 0.05) / (0.0137 + 0.05);
+  badge.style.backgroundColor = color;
+  badge.style.color = withWhite > withDark ? '#fff' : 'var(--color-text-on-badge)';
+}
+
+/*
  * groupBadge(group) — the small coloured pill with the group's name.
  * Tapping it shows only that group's items (see listenToTaps: the button
  * carries the group id in data-group).
@@ -113,7 +137,7 @@ function visibleItems() {
 function groupBadge(group) {
   const badge = el('button', { type: 'button', className: 'group-badge border-0', textContent: group.name,
     'data-group': String(group.id) });
-  badge.style.backgroundColor = group.color;
+  paintBadge(badge, group.color);
   return badge;
 }
 
@@ -233,7 +257,7 @@ function drawGroupFilter() {
   groupChip.hidden = !group;
   if (!group) return;
   groupChip.textContent = `✕ ${group.name}`;
-  groupChip.style.backgroundColor = group.color;
+  paintBadge(groupChip, group.color);
   groupChip.setAttribute('aria-label', t('lst.clearGroup'));
 }
 
