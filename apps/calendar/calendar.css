@@ -27,18 +27,6 @@
   --cal-header-h: 3.5rem;
 }
 
-/* The page colour (core/css/base.css, body), but SOLID (not see-through), for the "shadows"
-   that hide the cards scrolling under the top bar and the stuck month row
-   (a see-through shadow would let the cards show). = colour 0.5 on white,
-   worked out by hand: if you change --color-05-cri / --color-05-nico in
-   base.css, change these two too. */
-:root {
-  --cal-page-bg: #EFFAFF;        /* Cri: #D6F3FF61 on white */
-}
-:root[data-person="nico"] {
-  --cal-page-bg: #F0FFF0;        /* Nico: #06FF000F on white */
-}
-
 /* SIZE OF THE CALENDAR: everything 5% smaller than the other 00 pages
    (85.5% = 95% of the 90% set in core/css/base.css): day list, day sheet
    and event form. Bootstrap measures sizes in "rem" (= this size), so this
@@ -51,7 +39,7 @@ html {
 }
 #cal-header {
   zoom: 1.0526;
-  background-color: var(--color-dark);    /* the logged-in person's colour 2 (core/css/base.css) */
+  background-color: var(--color-dark-plus);    /* the logged-in person's colour 3 (core/css/base.css) */
   /* Everything in the bar is white, to show on the dark background: the
      text (year)… */
   color: #fff;
@@ -59,22 +47,32 @@ html {
   --bs-navbar-brand-hover-color: #fff;
   --bs-navbar-brand-font-size: 1rem;                   /* …title "00-Calendar" text size (Bootstrap default 1.25rem)… */
 }
-/* THE TOP BAR is a full-width band: no gap above or at the sides, square
-   corners, stuck to the very top of the screen (Bootstrap's "sticky-top"
-   puts it at 0). With no gaps around it, nothing can scroll into view
-   beside it, so it needs no "shadows" (unlike the stuck month card).
+/* THE TOP BAR is a CARD, like the day cards: rounded corners,
+   0.25rem from the screen's left and right edges (half the cards' 0.5rem,
+   .day-row margin), and a small 0.25rem gap above it. It stays stuck 0.25rem from
+   the top of the screen while scrolling (Bootstrap's "sticky-top" would
+   put it at 0, so "top" is set here).
+   The bar is enlarged by "zoom" (1.0526), so every size here is divided
+   by 1.0526 to give the same size on screen.
    It's lower than a normal Bootstrap bar: less space above and below
    the buttons (Bootstrap default 0.5rem around the bar, ~0.5rem inside the
    ☰ button). */
 #cal-header {
+  top: calc(0.25rem / 1.0526);
+  margin: calc(0.25rem / 1.0526) calc(0.25rem / 1.0526) 0;   /* top, left and right, bottom */
+  border-radius: calc(0.75rem / 1.0526);   /* rounded corners: 0.75rem on screen */
   --bs-navbar-padding-y: 0.7rem;  /* space above and below the bar's content (was 0.125rem) */
-  /* LINED UP WITH THE CARDS: the cards start 0.5rem from the screen edge
-     (.day-row margin). The bar is enlarged by "zoom" (1.0526), so
-     0.5rem / 1.0526 here = 0.5rem on screen.
-     - right: the tools frame's right border ends where the cards end;
+  /* Inside the card, 1rem of space on each side of the icons:
+     - right: here;
      - left: 0 here, the ☰ button's own space does it (see below). */
   padding-left: 0;
-  padding-right: calc(0.5rem / 1.0526);
+  padding-right: calc(1rem / 1.0526);
+  /* "SHADOWS" in the solid page colour (core/css/base.css) all around the
+     card: they cover the gaps above and beside it, so the day cards
+     scrolling under it don't show there (the same trick as the stuck
+     month card, see .month-row below). */
+  box-shadow:
+    0 0 0 calc(0.25rem / 1.0526) var(--page-bg-solid);
 }
 /* …and the buttons (☰, Today, and search / settings / past): only a white icon, no frame, and a see-through white
    background under the finger / pointer (15% white, 25% while pressed).
@@ -94,11 +92,11 @@ html {
   --bs-btn-font-size: 1.25rem;
   --bs-btn-padding-y: 0.125rem;
 }
-/* Space between the screen's left edge and the ☰ icon: 0.5rem on screen,
-   so the icon lines up with the cards' left border (the bar itself has
-   no space on the left, see #cal-header above). */
+/* Space between the card's left edge and the ☰ icon: 1rem on screen,
+   the same as on the right (the bar itself has no space on the left, see
+   #cal-header above). */
 #cal-header .btn[data-bs-target="#app-menu"] {
-  padding-left: calc(0.5rem / 1.0526);
+  padding-left: calc(1rem / 1.0526);
   /* Space between ☰ and the title: 0.25rem here + the bar's 0.5rem gap =
      0.75rem, the same as between the Today icon and ⋮ (see #btn-today). */
   padding-right: 0.25rem;
@@ -322,9 +320,9 @@ html {
    (An extra "::before" box was tried first, but it covered the card.) */
 .month-row {
   box-shadow:
-    0 0 0 0.25rem var(--cal-page-bg),
-    -0.25rem 0 0 0.25rem var(--cal-page-bg),
-    0.25rem 0 0 0.25rem var(--cal-page-bg);
+    0 0 0 0.25rem var(--page-bg-solid),
+    -0.25rem 0 0 0.25rem var(--page-bg-solid),
+    0.25rem 0 0 0.25rem var(--page-bg-solid);
 }
 /* The look shared by month rows and the year row: a Bootstrap "card"
    (rounded corners, set in app.js) with only one part, the text. Same gap

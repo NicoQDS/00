@@ -26,19 +26,27 @@ html {
  * -------------------------------------------------------------------------- */
 #list-header {
   zoom: 1.0526;
-  background-color: var(--color-dark);   /* the logged-in person's colour 2 */
+  background-color: var(--color-dark-plus);   /* the logged-in person's colour 3 */
   color: #fff;
   --bs-navbar-brand-color: #fff;
   --bs-navbar-brand-hover-color: #fff;
   --bs-navbar-brand-font-size: 1rem;
-  /* Like the calendar's bar: a full-width band stuck to the very top of
-     the screen, no gaps and square corners, so it needs no "shadows". */
+  /* Like the calendar's bar: a CARD with rounded corners, 0.25rem from the
+     screen's left and right edges, 0.25rem gap above, stuck 0.25rem from
+     the top while scrolling. Sizes divided by 1.0526 because of the
+     "zoom" above, so they are the same on screen. */
+  top: calc(0.25rem / 1.0526);
+  margin: calc(0.25rem / 1.0526) calc(0.25rem / 1.0526) 0;   /* top, left and right, bottom */
+  border-radius: calc(0.75rem / 1.0526);   /* rounded corners: 0.75rem on screen */
   --bs-navbar-padding-y: 0.7rem;  /* space above and below the bar's content (was 0.125rem) */
-  /* Like the calendar's bar: 0.5rem on screen from each screen edge
-     (0.5rem / 1.0526 because of the "zoom" above): right here, left
-     through the ☰ button's own space (below), the bar itself 0. */
+  /* Inside the card, 1rem of space on each side of the icons: right
+     here, left through the ☰ button's own space (below), the bar itself 0. */
   padding-left: 0;
-  padding-right: calc(0.5rem / 1.0526);
+  padding-right: calc(1rem / 1.0526);
+  /* "Shadows" in the solid page colour (core/css/base.css) cover the gaps
+     above and beside the card, so the items scrolling under it don't show. */
+  box-shadow:
+    0 0 0 calc(0.25rem / 1.0526) var(--page-bg-solid);
 }
 /* The bar's buttons: white icon only, see-through white under the finger. */
 #list-header .btn {
@@ -52,7 +60,7 @@ html {
   --bs-btn-padding-y: 0.125rem;
 }
 #list-header .btn[data-bs-target="#app-menu"] {
-  padding-left: calc(0.5rem / 1.0526);   /* ☰ icon 0.5rem from the screen's left edge */
+  padding-left: calc(1rem / 1.0526);   /* ☰ icon 1rem from the card's left edge */
   padding-right: 0.25rem;
 }
 /* TOOLS FRAME (+ and Gruppi; index.html): copied from #btn-more in

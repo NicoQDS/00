@@ -89,6 +89,18 @@
   --color-dark-plus: var(--color-3-nico);
 }
 
+/* The page colour (body, below), but SOLID (not see-through), for the
+   "shadows" that hide what scrolls under the top bar card and the stuck
+   month row (a see-through shadow would let it show). = colour 0.5 on
+   white, worked out by hand: if you change --color-05-cri / --color-05-nico
+   above, change these two too. */
+:root {
+  --page-bg-solid: #EFFAFF;        /* Cri: #D6F3FF61 on white */
+}
+:root[data-person="nico"] {
+  --page-bg-solid: #F0FFF0;        /* Nico: #06FF000F on white */
+}
+
 
 /* -----------------------------------------------------------------------------
  * 2. SHARED STYLES
