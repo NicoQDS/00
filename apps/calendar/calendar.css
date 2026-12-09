@@ -730,3 +730,12 @@ html {
   background-color: var(--color-2-cri);
   border-color: var(--color-2-cri);
 }
+
+/* ONLY ON iPHONE / iPAD: Apple's emoji look bigger than on other phones, so
+   they are made 15% smaller here. "-webkit-touch-callout" is a setting only
+   Safari on iPhone / iPad knows, so this block is skipped everywhere else.
+   (Same block at the end of apps/lists/lists.css.) */
+@supports (-webkit-touch-callout: none) {
+  .event-emoji { font-size: 0.85em; }          /* 85% of the text around it */
+  .emoji-field input { font-size: 1.19rem; }   /* 85% of the normal 1.4rem */
+}

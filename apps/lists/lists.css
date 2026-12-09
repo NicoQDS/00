@@ -297,3 +297,12 @@ html {
   height: 2rem;
   padding: 0.15rem;
 }
+
+/* ONLY ON iPHONE / iPAD: Apple's emoji look bigger than on other phones, so
+   they are made 15% smaller here. "-webkit-touch-callout" is a setting only
+   Safari on iPhone / iPad knows, so this block is skipped everywhere else.
+   (Same block at the end of apps/calendar/calendar.css.) */
+@supports (-webkit-touch-callout: none) {
+  .item-emoji { font-size: 0.85rem; }          /* 85% of the normal 1rem */
+  .emoji-field input { font-size: 1.19rem; }   /* 85% of the normal 1.4rem */
+}
