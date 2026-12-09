@@ -34,6 +34,11 @@ html {
   /* Like the calendar's bar: a full-width band stuck to the very top of
      the screen, no gaps and square corners, so it needs no "shadows". */
   --bs-navbar-padding-y: 0.7rem;  /* space above and below the bar's content (was 0.125rem) */
+  /* Like the calendar's bar: 0.5rem on screen from each screen edge
+     (0.5rem / 1.0526 because of the "zoom" above): right here, left
+     through the ☰ button's own space (below), the bar itself 0. */
+  padding-left: 0;
+  padding-right: calc(0.5rem / 1.0526);
 }
 /* The bar's buttons: white icon only, see-through white under the finger. */
 #list-header .btn {
@@ -47,8 +52,30 @@ html {
   --bs-btn-padding-y: 0.125rem;
 }
 #list-header .btn[data-bs-target="#app-menu"] {
-  padding-left: 0.375rem;
+  padding-left: calc(0.5rem / 1.0526);   /* ☰ icon 0.5rem from the screen's left edge */
   padding-right: 0.25rem;
+}
+/* TOOLS FRAME (+ and Gruppi; index.html): copied from #btn-more in
+   apps/calendar/calendar.css. The icons side by side in one rounded
+   "pill" frame: thin see-through white border, faint white background.
+   "display: flex" only when not [hidden], else the frame would show on
+   the lists that don't have it. Each button: icon exactly its own height
+   (line-height 1), 0.3rem of space on every side, round. */
+#more-menu:not([hidden]) {
+  display: flex;
+}
+#more-menu {
+  align-items: center;           /* icons in the vertical middle */
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 50rem;          /* very big = fully rounded ends */
+  background-color: rgba(255, 255, 255, 0.08);
+  padding: 0 0.125rem;
+}
+#more-menu .btn {
+  --bs-btn-padding-y: 0.3rem;
+  --bs-btn-line-height: 1;
+  --bs-btn-padding-x: 0.3rem;    /* same as above / below */
+  --bs-btn-border-radius: 50rem;
 }
 /* Phones keep the "finger over it" look after a tap: no hover background there. */
 @media (hover: none) {

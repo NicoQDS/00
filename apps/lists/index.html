@@ -53,31 +53,26 @@
        title is the open list's name ("SPESA", ...), filled in by js/app.js.
        + opens the item form, empty, to add an item (shown only on the
        shopping list, by js/app.js). -->
-  <header id="list-header" class="navbar sticky-top ps-1 pe-1 justify-content-start gap-2">
+  <header id="list-header" class="navbar sticky-top justify-content-start gap-2">
     <button type="button" class="btn border-0" data-bs-toggle="offcanvas"
             data-bs-target="#app-menu" aria-controls="app-menu" data-i18n-aria="menu">
       <i class="bi bi-list" aria-hidden="true"></i>
     </button>
     <h1 id="page-title" class="navbar-brand h5 mb-0 me-auto"></h1>
-    <button id="btn-add-item" type="button" class="btn border-0" data-needs-online
-            data-i18n-aria="lst.newItem" hidden>
-      <i class="bi bi-plus-lg" aria-hidden="true"></i>
-    </button>
-    <!-- ⋮ MORE menu (only on the shopping list, shown by js/app.js): a
-         Bootstrap dropdown, like the calendar's, with "Gruppi", which opens
-         the groups form below (js/groups-form.js). -->
-    <div id="more-menu" class="dropdown" hidden>
-      <button type="button" class="btn border-0 ps-1" data-bs-toggle="dropdown"
-              aria-expanded="false" data-i18n-aria="lst.more">
-        <i class="bi bi-three-dots-vertical" aria-hidden="true"></i>
+    <!-- TOOLS FRAME (only on the shopping list, shown by js/app.js): "+"
+         (new item) and "Gruppi" (opens the groups form below,
+         js/groups-form.js) side by side, icons only, in one rounded frame
+         like the calendar's (lists.css, #more-menu). Screen readers still
+         get each button's name (data-i18n-aria). -->
+    <div id="more-menu" hidden>
+      <button id="btn-add-item" type="button" class="btn border-0" data-needs-online
+              data-i18n-aria="lst.newItem" hidden>
+        <i class="bi bi-plus-lg" aria-hidden="true"></i>
       </button>
-      <ul class="dropdown-menu dropdown-menu-end">
-        <li>
-          <button id="btn-groups" type="button" class="dropdown-item" data-needs-online>
-            <i class="bi bi-tags me-2" aria-hidden="true"></i><span data-i18n="lst.groups"></span>
-          </button>
-        </li>
-      </ul>
+      <button id="btn-groups" type="button" class="btn border-0" data-needs-online
+              data-i18n-aria="lst.groups">
+        <i class="bi bi-tags" aria-hidden="true"></i>
+      </button>
     </div>
   </header>
 

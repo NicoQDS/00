@@ -341,7 +341,7 @@ async function start() {
   document.getElementById('page-title').textContent = page.name[lang];
   document.getElementById(`list-${LIST_ID}`).hidden = false;
   document.getElementById('btn-add-item').hidden = LIST_ID !== 'shopping'; // + only on Spesa
-  document.getElementById('more-menu').hidden = LIST_ID !== 'shopping';   // ⋮ too
+  document.getElementById('more-menu').hidden = LIST_ID !== 'shopping';   // its frame (+ and Gruppi) too
 
   // 2. The access check (moves to another page if you may not be here).
   const { apps } = await requirePage(APP_ID);
