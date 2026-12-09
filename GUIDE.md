@@ -244,7 +244,7 @@ The free Supabase plan **does not back up your data**. Do it yourself, about onc
 
 - **All colours of 00** (calendar owners, holiday, weekend, today, ...): open `core/css/base.css`. At the very top there is a block of lines, grouped by app, like:
   ```css
-  --color-nico: #00EB7BAB;
+  --color-2-nico: #00EB7BAB;
   ```
   Change the colour code on that one line and the colour changes everywhere in 00. (00 has no dark mode, so there is only this one block.)
   To pick colour codes, search "color picker" on Google.

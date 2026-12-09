@@ -141,7 +141,7 @@ The shared rules are in `../SPEC.md` (§3.4 offline/ghost screen, §3.6 dates, �
 
 ### 3.9 Home / office (per day and person)
 - Each person has their **own** status per day: **from home** (pushpin, `bi-pin-angle-fill`) or **at the office** (padlock, `bi-lock-fill`), or nothing.
-- On the day row, at the **right end**: Nico's icon in **green** (`--color-nico`), then Cri's in **blue** (`--color-cri`), each only if set. Screen readers hear e.g. "Nico: Da casa".
+- On the day row, at the **right end**: Nico's icon in **green** (`--color-2-nico`), then Cri's in **blue** (`--color-2-cri`), each only if set. Screen readers hear e.g. "Nico: Da casa".
 - **Tapping the home / office spot** (the last column of the card, also on days with nothing set) opens the day sheet with only **"Dove lavoro"**: *Da casa*, *In ufficio*, *nessuno*. Keyboard: **W** on a row.
 - You set **only your own** status: the app knows who you are from your name in `members` (`Nico` / `Cri`). An account with another name sees a short note instead of the buttons.
 - Choosing saves and **closes the sheet**; if saving fails, the sheet stays open with the red message. *nessuno* clears your status.
@@ -252,15 +252,15 @@ Defined, like every 00 colour, in the single colour block at the top of **`core/
 
 | Variable | Used for | Value |
 |---|---|---|
-| `--color-nico` | Nico's "N" badge | `#2EC07A` green (same as BO) |
-| `--color-cri` | Cri's "C" badge and home / office icons | `#268EBB` blue (fixed for everyone) |
+| `--color-2-nico` | Nico's "N" badge | `#2EC07A` green (same as BO) |
+| `--color-2-cri` | Cri's "C" badge and home / office icons | `#268EBB` blue (fixed for everyone) |
 | `--color-both` | All event text | the same grey as the dates (Bootstrap's `--bs-secondary-color`) |
 | `--color-holiday` | Date block of holiday rows | `#FFE30042` light yellow (yellow at 26%) |
 | `--color-holiday-stripe` | Holiday line right of the date block (3px) | `#FFD000` dark yellow |
 | `--color-weekend` | Weekend line right of the date block (3px) | `var(--color-dark)` (#268EBB) blue |
 | `--color-holiday-text` | All the text of holiday rows | `#173D2B` dark green |
 | `--color-today` | All the text of today's row | `#FF00FF` magenta |
-| `--color-month-start` | Month row (`DIC-2026`) before each 1st | `var(--color-dark-plus)` (#03618A) darkest blue |
+| `--color-month-start` | Month row (`DIC-2026`) before each 1st | `var(--color-dark)`: colour 2 of the logged-in person (`--color-2-cri` #268EBB blue / `--color-2-nico` #2EC07A green) |
 | `--color-year-start` | Year row (`2027`) before January | `#FFD000` yellow |
 | `--color-place-text` | Text on the night-place badges | `#FFFFFF` white |
 

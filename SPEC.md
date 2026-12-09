@@ -162,7 +162,7 @@ The exact versions are chosen when the code is written and listed in `GUIDE.md`.
 - **Light colours only:** 00 has no dark mode. It always uses Bootstrap's light colours, even when the phone is set to dark mode.
 
 ### 6.3 Colours: one place to change them all
-- **All colours of 00 are defined once**, as CSS variables in a single block at the **top of `core/css/base.css`** (`:root { ... }`), grouped by app (a "Shared" group, a "Calendar" group, ...). Every CSS rule in every app uses these variables (`var(--color-nico)` etc.). The JavaScript never contains colour values. To change a colour everywhere, you change **one line**.
+- **All colours of 00 are defined once**, as CSS variables in a single block at the **top of `core/css/base.css`** (`:root { ... }`), grouped by app (a "Shared" group, a "Calendar" group, ...). Every CSS rule in every app uses these variables (`var(--color-2-nico)` etc.). The JavaScript never contains colour values. To change a colour everywhere, you change **one line**.
 - Shared variables: `--color-text-on-badge` (`#1F1F1F`, text on coloured badges). Each app's variables are listed in its spec (calendar: `docs/calendar.md` §6.3).
 - Colours that are user data (e.g. the calendar's place colours, Liste's group colours) are stored in the database, not in CSS.
 

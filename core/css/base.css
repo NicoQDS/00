@@ -5,7 +5,7 @@
  *
  * WHAT THIS FILE IS
  *   1. At the top: every colour used anywhere in 00, as "CSS variables"
- *      (named values like --color-nico). SPEC.md §6.3.
+ *      (named values like --color-2-nico). SPEC.md §6.3.
  *   2. Below: a few styles shared by all pages, added on top of Bootstrap.
  *
  * WHO USES IT
@@ -13,8 +13,8 @@
  *
  * WHAT IS A CSS VARIABLE?
  *   A name for a value, defined once and used in many rules:
- *     defined:  --color-nico: #2EC07A;
- *     used:     background-color: var(--color-nico);
+ *     defined:  --color-2-nico: #2EC07A;
+ *     used:     background-color: var(--color-2-nico);
  *   Change the value in ONE line here and it changes everywhere.
  *
  * HOW TO CHANGE A COLOUR
@@ -31,14 +31,21 @@
  * ":root" means "the whole page", so these names work everywhere.
  * -------------------------------------------------------------------------- */
 :root {
-  /* --- Main colours ---
-     The app's three main blues. Other colours below point to these with
-     var(--color-dark) etc., so changing one line here changes all of them. */
-  --color-cri-dark-plus: #03618A;   /* Cri's darkest blue (fixed) */
-  --color-nico-dark-plus: #12834D;  /* Nico's darkest green (fixed) */
-  --color-dark-plus: var(--color-cri-dark-plus); /* darkest blue */
-  --color-dark: #268EBB;            /* medium blue */
-  --color-light: #D6F3FF;           /* very light blue */
+  /* --- Each person's three colours (fixed: they never change with who is logged in) ---
+     1 = light, 2 = medium, 3 = darkest. */
+  --color-1-cri: #D6F3FF;           /* Cri: very light blue */
+  --color-2-cri: #268EBB;           /* Cri: medium blue ("C" badge, home / office icons) */
+  --color-3-cri: #03618A;           /* Cri: darkest blue */
+  --color-1-nico: #08FF002B;        /* Nico: very light green (green at 17%) */
+  --color-2-nico: #2EC07A;          /* Nico: medium green ("N" badge, same as BO) */
+  --color-3-nico: #12834D;          /* Nico: darkest green */
+
+  /* --- Main colours: the logged-in person's three colours ---
+     Cri's here; swapped for Nico's further down (data-person="nico").
+     Other colours below point to these with var(--color-dark) etc. */
+  --color-light: var(--color-1-cri);
+  --color-dark: var(--color-2-cri);
+  --color-dark-plus: var(--color-3-cri);
 
   /* --- Shared --- */
   --color-text-on-badge: #1F1F1F;   /* text on coloured badges (dark grey) */
@@ -46,9 +53,6 @@
   --color-page-outside: #E9ECEF;    /* desktop only: the area beside the phone-width page */
 
   /* --- Calendar (docs/calendar.md §6.3) --- */
-  --color-nico: #2EC07A;            /* Nico's "N" badge before his events: green (same as BO) */
-  --color-cri: #268EBB;             /* Cri's "C" badge and home / office icons: blue (fixed, NOT
-                                       var(--color-dark), so it stays blue when Nico is logged in) */
   --color-both: var(--bs-secondary-color); /* ALL event text: the same grey as the dates */
   --color-holiday: #FFE30042;       /* holiday rows: the whole card in light yellow (yellow at 26%) */
   --color-holiday-text: #173D2B;    /* all the text of holiday rows: dark green */
@@ -58,15 +62,15 @@
   --color-weekend: var(--color-dark); /* weekend rows: 3px blue line right of the date block (darker than the CA place) */
   --color-weekend-bg: var(--color-light); /* weekend rows: the whole card in the light main colour */
   --color-today: #FF00FF;           /* all the text of today's row: magenta */
-  --color-month-start: var(--color-dark-plus); /* month row ("DIC-2026") before each 1st: darkest blue */
+  --color-month-start: var(--color-dark); /* month row ("DIC-2026") before each 1st: the logged-in person's colour 2 (--color-2-cri / --color-2-nico) */
   --color-year-start: #FFD000;      /* year row ("2027") before January: yellow background */
-  --color-place-ca: var(--color-cri);  /* CA night-place badge: Cri's dark blue, for everyone */
-  --color-place-bo: var(--color-nico); /* BO night-place badge: Nico's dark green, for everyone */
+  --color-place-ca: var(--color-2-cri);  /* CA night-place badge: Cri's dark blue, for everyone */
+  --color-place-bo: var(--color-2-nico); /* BO night-place badge: Nico's dark green, for everyone */
   --color-place-text: #FFFFFF;      /* text on the night-place badges (va, mi, 🏖): white */
 
   /* --- Liste (docs/lists.md §3.2) --- */
-  --color-va: var(--color-cri);     /* VA checkbox: Cri's dark blue, fixed (the same for Nico) */
-  --color-bo: var(--color-nico);    /* BO checkbox: Nico's dark green, fixed (the same for Cri) */
+  --color-va: var(--color-2-cri);     /* VA checkbox: Cri's dark blue, fixed (the same for Nico) */
+  --color-bo: var(--color-2-nico);    /* BO checkbox: Nico's dark green, fixed (the same for Cri) */
 }
 
 /* The blues above are Cri's main colours. When NICO is logged in, the page
@@ -75,9 +79,9 @@
    green. Everything that points to them (title, month rows, weekend line…)
    follows automatically. */
 :root[data-person="nico"] {
-  --color-dark-plus: var(--color-nico-dark-plus); /* dark green */
-  --color-dark: #2EC07A;
-  --color-light: #08FF002B;         /* very light green (green at 17%) */
+  --color-light: var(--color-1-nico);
+  --color-dark: var(--color-2-nico);
+  --color-dark-plus: var(--color-3-nico);
 }
 
 
