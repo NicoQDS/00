@@ -130,7 +130,7 @@ function paintBadge(badge, color) {
 }
 
 /*
- * groupBadge(group) — the small coloured pill with the group's name.
+ * groupBadge(group) — the small coloured rectangle with the group's name.
  * Tapping it shows only that group's items (see listenToTaps: the button
  * carries the group id in data-group).
  */
