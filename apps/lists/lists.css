@@ -84,7 +84,8 @@ html {
      ~1.74rem: Bootstrap's "form-control-sm" gives the field that min-height
      (1.5 lines of its text + padding + border), which beats a smaller height. */
   --list-field-h: 1.75rem;
-  --list-check-w: calc(var(--list-field-h) + 0.225rem); /* box + a little air: VA and BO sit close together */
+  --list-check-air: 0.225rem;    /* air around each checkbox (half each side) */
+  --list-check-w: calc(var(--list-field-h) + var(--list-check-air)); /* box + air: VA and BO sit close together */
 }
 
 .item {
@@ -105,7 +106,18 @@ html {
 .item-main {
   flex: 1;
   min-width: 0;
-  margin-left: 0.625rem;         /* double space between the BO box and the text */
+  /* A frame like the quantity field's: same thin grey border, small rounded
+     corners and height; the emoji, name and description sit centred inside. */
+  display: flex;
+  align-items: center;
+  height: var(--list-field-h);
+  padding: 0 0.5rem;
+  border: var(--bs-border-width) solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius-sm);
+}
+/* The line inside the frame takes all its width (so "…" still works). */
+.item-main > .item-top {
+  flex: 1;
 }
 /* First line: emoji, then the name. The name is cut with "…" if there's
    no room. The group badge sits after the quantity and never shrinks. */
@@ -116,6 +128,9 @@ html {
 }
 .item > .group-badge {
   flex: none;
+  /* Space quantity → badge = space BO box → text frame: the line's gap plus
+     the half-air the checkbox has on its right side. */
+  margin-left: calc(var(--list-check-air) / 2);
   font-size: 0.63rem;
   font-weight: 700;
   /* Same width as the quantity field; the first 4 letters ("FRUT"), centred
@@ -229,6 +244,9 @@ html {
 #group-filter {
   margin-left: 0;
   font-size: 0.8rem;
+  font-weight: 700;
+  height: var(--list-field-h);   /* as high as the badges on the list */
+  padding: 0 8px;
 }
 
 /* -----------------------------------------------------------------------------
