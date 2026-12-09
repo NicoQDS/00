@@ -320,21 +320,18 @@ const bottomSentinel = el('div', { 'aria-hidden': 'true' });
  * everyone; any other place (e.g. vacation) keeps its colour from the
  * database. The text colour comes from calendar.css.
  */
-const PLACE_COLOR = { ca: 'var(--color-place-ca)', bo: 'var(--color-place-bo)' };
+// The place "-" (no place) is a grey pin: the same light grey as Bootstrap's borders.
+const PLACE_COLOR = { ca: 'var(--color-place-ca)', bo: 'var(--color-place-bo)', '-': 'var(--bs-gray-400)' };
 function placeBadge(place) {
   const badge = el('span', { className: 'badge place-badge', textContent: place.name });
   const key = place.name.trim().toLowerCase();
-  // The place "-" is an empty circle: white inside, light grey border
-  // (.place-empty in calendar.css), so it gets no colour here.
-  if (key === '-') badge.classList.add('place-empty');
   // The colour goes in "--place-color": calendar.css uses it as the
-  // background of text badges and as the border of the empty circles.
-  else badge.style.setProperty('--place-color', PLACE_COLOR[key] ?? place.color);
-  // CA and BO (our two homes) and vacation places (is_vacation in the
-  // database, e.g. "afk") are drawn as a location pin instead of a circle
-  // (.place-home in calendar.css), each still in its own colour. This must
-  // stay AFTER the colour line: the pin is painted with --place-color.
-  if (key === 'ca' || key === 'bo' || place.is_vacation) badge.classList.add('place-home');
+  // background of text badges and to paint the pin. "-" is grey (PLACE_COLOR).
+  badge.style.setProperty('--place-color', PLACE_COLOR[key] ?? place.color);
+  // CA and BO (our two homes), "-" (no place, in grey) and vacation places
+  // (is_vacation in the database, e.g. "afk") are drawn as a location pin
+  // instead of a circle (.place-home in calendar.css), each in its own colour.
+  if (key === 'ca' || key === 'bo' || key === '-' || place.is_vacation) badge.classList.add('place-home');
   return badge;
 }
 
@@ -391,16 +388,22 @@ function workIcon(person, mode) {
 
 /*
  * drawWork(date) — puts the home / office icons on a day's row (at its right
- * end), if that row is on the page: Nico's first, then Cri's, each only if
- * set. Screen readers get it in words ("Nico: Da casa").
+ * end), if that row is on the page: Nico's first, then Cri's. Each person
+ * has a fixed place: if one is not set, a dotted "+" circle in their colour
+ * keeps it, so Nico's icons line up from day to day.
+ * Screen readers get it in words ("Nico: Da casa").
  * Called after loading and after you choose in the day sheet.
  */
 function drawWork(date) {
   const slot = rowList.querySelector(`[data-date="${date}"] .work-slot`);
   if (!slot) return;
+  // On weekends and holidays nobody works: no home / office icons (nor dotted circles).
+  if (isWeekend(date) || holidayName(date)) { slot.replaceChildren(); return; }
   slot.replaceChildren(...['nico', 'cri'].flatMap((person) => {
     const mode = work.get(`${date}|${person}`);
-    if (!mode) return [];
+    // Nothing set: a dotted circle with a "+" (Bootstrap Icons
+    // "plus-circle-dotted") in the person's colour, the same size as the home / office icons.
+    if (!mode) return [el('i', { className: `bi bi-plus-circle-dotted work-${person}`, 'aria-hidden': 'true' })];
     return [
       workIcon(person, mode),
       el('span', {
@@ -816,9 +819,10 @@ function openDaySheet(date, section) {
   openDate = date;
   // Night place and home / office are shown together (one menu).
   placeSection.hidden = section !== 'status';
-  workSection.hidden = section !== 'status';
-  eventsSection.hidden = section !== 'events';
   const holiday = holidayName(date);
+  // On weekends and holidays there's no home / office to choose (nobody works).
+  workSection.hidden = section !== 'status' || isWeekend(date) || Boolean(holiday);
+  eventsSection.hidden = section !== 'events';
   daySheetTitle.textContent =
     formatDate(date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
     + (holiday ? ` · ${holiday}` : '');

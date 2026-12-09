@@ -421,10 +421,22 @@ html {
     [date] calc(4.4em + 1rem + 3px)
     [events] minmax(0, 1fr)
     [holiday] fit-content(40%)
-    [status] calc(3 * var(--status-icon) + 0.6rem + 0.5rem);   /* 3 icons (night place + home / office) + 2 gaps + right space */
+    [status] var(--status-w);
+  /* status column: 3 icons (night place + home / office) + 2 gaps + left and right space */
+  --status-w: calc(3 * var(--status-icon) + 0.6rem + 1rem);
   align-items: start;
   font-size: 0.875em;
   line-height: var(--day-line-h);
+}
+/* Weekends and holidays have no home / office icons (app.js), only the
+   night place: the status column is just as wide as that one icon + its
+   left and right space, so the holiday name sits close to the pin. */
+.is-weekend .day-line,
+.is-holiday .day-line {
+  --status-w: calc(var(--status-icon) + 1rem);
+}
+.work-slot:empty {
+  display: none;                 /* no icons: no space (nor gap) for them */
 }
 /* The space above and below each piece (the card itself has none, see
    .day-row). */
@@ -460,7 +472,8 @@ html {
 .status-slot {
   grid-column: status;
   align-self: stretch;
-  padding: 0 0.5rem 0 0;         /* written after ".day-line > *", so it wins */
+  padding: 0 0.5rem;             /* written after ".day-line > *", so it wins; 0.5rem on the left
+                                    = the space between the date block and the first emoji */
   display: flex;
   justify-content: flex-end;
   align-items: flex-start;
@@ -474,6 +487,8 @@ html {
 .place-slot {
   display: grid;
   grid-template-rows: calc(var(--day-line-h) + 0.5rem);   /* one line + the space above and below */
+  grid-template-columns: var(--status-icon);   /* always one icon wide, even with no place set,
+                                    so the home / office icons don't move */
   align-items: center;
   justify-items: center;
 }
@@ -533,14 +548,7 @@ html {
   padding: 0;
   border-radius: 50%;
 }
-/* The place "-": an empty circle, white inside with a light grey border
-   (app.js adds "place-empty"). "box-sizing: border-box" (Bootstrap's default)
-   keeps it the same size as the coloured circles, border included. */
-.place-badge.place-empty {
-  background-color: #fff;
-  border: 1px solid var(--bs-gray-400);
-}
-/* CA, BO and vacation places (app.js adds "place-home"): a little picture
+/* CA, BO, "-" (grey) and vacation places (app.js adds "place-home"): a little picture
    instead of the circle. The "mask" is the picture's shape (Bootstrap Icons
    "geo-alt-fill"):
    only the part of the badge inside the shape is shown, so the picture is
