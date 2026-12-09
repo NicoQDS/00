@@ -203,7 +203,7 @@ html {
   display: inline-block;
   margin-left: 0.35rem;
   padding: 0 0.65em;
-  border-radius: 0.3em;          /* a rectangle with slightly rounded corners */
+  border-radius: 0.5em;          /* a rectangle with slightly rounded corners */
   font: inherit;
   font-size: 0.75em;
   line-height: 1.5;
