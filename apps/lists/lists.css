@@ -33,7 +33,7 @@ html {
   --bs-navbar-brand-font-size: 1rem;
   /* Like the calendar's bar: a full-width band stuck to the very top of
      the screen, no gaps and square corners, so it needs no "shadows". */
-  --bs-navbar-padding-y: 0.125rem;
+  --bs-navbar-padding-y: 0.7rem;  /* space above and below the bar's content (was 0.125rem) */
 }
 /* The bar's buttons: white icon only, see-through white under the finger. */
 #list-header .btn {
@@ -58,7 +58,7 @@ html {
 }
 /* The title "LISTE": bold, capitals, the calendar title's size. */
 #page-title {
-  font-size: calc(1rem / 1.0526);
+  font-size: 1.25rem;            /* the same as the bar's icons (#cal-header .btn / #list-header .btn) */
   font-weight: 700;
   text-transform: uppercase;
 }
