@@ -32,7 +32,7 @@
 
 import { requirePage, isNetworkError } from '../../../core/js/supabase.js';
 import { lang, t, applyTranslations } from '../../../core/js/i18n.js';
-import { showView, renderMenu, el, withRetry, showToast, updateOnlineButtons } from '../../../core/js/ui.js';
+import { showView, renderMenu, el, withRetry, showToast, updateOnlineButtons, setPerson } from '../../../core/js/ui.js';
 import { APPS } from '../../../core/js/apps.js';
 import { loadGroups, loadItems, loadMyPerson, saveItem } from './db.js';
 import { openItemForm } from './item-form.js';
@@ -345,8 +345,9 @@ async function start() {
       Promise.all([loadGroups(), loadItems(), loadMyPerson()]));
     for (const group of groupRows) groups.set(group.id, group);
     for (const item of itemRows) items.set(item.id, item);
-    // Nico gets his own main colours, as in the calendar (core/css/base.css).
-    if (me) document.documentElement.dataset.person = me;
+    // Nico gets his own main colours, and the phone's top strip takes the
+    // top bar's colour, as in the calendar (core/js/ui.js, setPerson).
+    setPerson(me);
   } catch {
     // Not a connection problem (e.g. the database refused): say so.
     showToast(t('errGeneric'), { danger: true });

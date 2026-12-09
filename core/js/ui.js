@@ -36,6 +36,22 @@ export function showView(id) {
 }
 
 /*
+ * setPerson(me) — tells the page who is logged in ('nico', 'cri' or null).
+ *   1. Sets data-person on <html>, so the CSS gives Nico his own main
+ *      colours (core/css/base.css, :root[data-person="nico"]); Cri (and
+ *      nobody known) keeps the blues.
+ *   2. Colours the phone's top strip (clock, battery: the "theme-color")
+ *      like the top bar: the person's colour 3 (--color-dark-plus).
+ *      getComputedStyle reads the colour the CSS has now chosen.
+ * Called by each app page once it knows who is logged in.
+ */
+export function setPerson(me) {
+  if (me) document.documentElement.dataset.person = me;
+  const topColour = getComputedStyle(document.documentElement).getPropertyValue('--color-dark-plus').trim();
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', topColour);
+}
+
+/*
  * el(tag, props, children) — a small helper that creates an HTML element.
  * Example: el('a', { href: '/x', className: 'btn' }, ['Open'])
  *          makes <a href="/x" class="btn">Open</a>.

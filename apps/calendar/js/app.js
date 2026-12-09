@@ -45,7 +45,7 @@
 
 import { requirePage, isNetworkError } from '../../../core/js/supabase.js';
 import { lang, t, applyTranslations, formatDate } from '../../../core/js/i18n.js';
-import { showView, renderMenu, el, withRetry, showToast, updateOnlineButtons } from '../../../core/js/ui.js';
+import { showView, renderMenu, el, withRetry, showToast, updateOnlineButtons, setPerson } from '../../../core/js/ui.js';
 import { APPS } from '../../../core/js/apps.js';
 import { today, addDays, isWeekend, parts, sameDayInYear, makeDate, daysBetween } from '../../../core/js/dates.js';
 import {
@@ -1455,9 +1455,9 @@ async function start() {
     eventRows = [...loadedEvents, ...yearlyRows];
     workRows = loadedWork;
     me = myPerson;
-    // Tell the CSS who is logged in, so Nico gets his own main colours
-    // (core/css/base.css, :root[data-person="nico"]). Cri keeps the blues.
-    if (me) document.documentElement.dataset.person = me;
+    // Tell the page who is logged in: Nico gets his own main colours, and
+    // the phone's top strip takes the top bar's colour (core/js/ui.js).
+    setPerson(me);
   } catch {
     // Not a connection problem (e.g. the database refused): show the days
     // anyway, without places, and say something went wrong.

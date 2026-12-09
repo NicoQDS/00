@@ -99,6 +99,15 @@
 html {
   background-color: var(--color-page-outside);
 }
+/* On a phone (screen not wider than the page) there is nothing beside the
+   page, so the area around it (below the page, the strip at the bottom of
+   the screen in the installed app) gets the page background instead
+   (the same as body, below). */
+@media (max-width: 480px) {
+  html {
+    background: linear-gradient(var(--color-lightest), var(--color-lightest)), var(--bs-body-bg);
+  }
+}
 
 /* TEXT SIZE: 90% of the normal size, so all text of 00 is 10% smaller.
    Bootstrap measures every size in "rem" (= this base size), so one line
