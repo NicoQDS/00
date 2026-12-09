@@ -64,8 +64,8 @@ A few shared lists for **Cri** and **Nico**, in the ☰ menu after the calendar:
 - **Item menu** (tap the item's name): name, description, emoji, group. Save, cancel,
   delete (with an in-app confirmation). Same look as the calendar's event form.
   **+** in the top bar opens the same menu, empty, to create an item.
-- **Groups menu** (⋮ → Gruppi): list of groups; add, rename, change colour, move up / down,
-  delete (with confirmation). Deleting a group keeps its items, without a group.
+- **Groups menu** (⋮ → Gruppi): list of groups, always in alphabetical order; add, rename,
+  change colour, delete (with confirmation). Deleting a group keeps its items, without a group.
   Same look as the calendar's event form.
 
 ### 3.5 Starting data
@@ -78,7 +78,7 @@ emojis of the starting items were guessed; fix them in the app.
 
 ## 5. Data
 In `supabase/lists.sql`:
-- `list_groups` — id, name (unique), color (`#RRGGBB`), sort.
+- `list_groups` — id, name (unique), color (`#RRGGBB`), sort (not used: groups are alphabetical).
 - `list_items` — id, name, description, emoji, quantity, va, bo, group_id
   (→ `list_groups`, cleared when the group is deleted), updated_at.
 - RLS: everything only with `has_app('lists')`.
@@ -95,6 +95,6 @@ In `supabase/lists.sql`:
 - [ ] Quantity typed on the list is still there after reloading.
 - [ ] Tutti / VA / BO filter works; tapping a group badge shows only that group; ✕ clears it.
 - [ ] + creates an item (name required); the item menu edits and deletes it.
-- [ ] The groups menu adds, edits, reorders and deletes groups; a deleted group's items stay, without group.
+- [ ] The groups menu adds, edits and deletes groups, in alphabetical order; a deleted group's items stay, without group.
 - [ ] VA checkboxes dark blue, BO dark green, the same for Nico and Cri.
 - [ ] The ☰ menu shows LISTE with SPESA, TO DO, REGALI under it; each opens its list; To do and Regali show "Coming soon".

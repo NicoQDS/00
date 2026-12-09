@@ -55,7 +55,7 @@ const LIST_ID = LIST_IDS.includes(requested) ? requested : 'shopping';
 // -----------------------------------------------------------------------------
 // THE PAGE'S DATA (kept in memory while the page is open)
 // -----------------------------------------------------------------------------
-const groups = new Map(); // group id → { id, name, color, sort }
+const groups = new Map(); // group id → { id, name, color }, in alphabetical order
 const items = new Map();  // item id → { id, name, description, emoji, quantity, va, bo, group_id }
 
 // The filters chosen right now:
@@ -244,7 +244,7 @@ function drawGroupFilter() {
  */
 function formCallbacks() {
   return {
-    groups: [...groups.values()],   // already in their order (loadGroups)
+    groups: [...groups.values()],   // already alphabetical (loadGroups)
     onSaved: (saved) => { items.set(saved.id, saved); drawList(); },
     onDeleted: (item) => { items.delete(item.id); drawList(); },
   };
@@ -252,7 +252,7 @@ function formCallbacks() {
 
 /*
  * groupsChanged(newGroups) — called by the groups form after every saved
- * change, with all the groups in their order. Keeps them, and for a deleted
+ * change, with all the groups in alphabetical order. Keeps them, and for a deleted
  * group does on the page what the database already did: its items lose
  * their group, and the group filter is cleared if it showed that group.
  * Then redraws the list (new badge names and colours).

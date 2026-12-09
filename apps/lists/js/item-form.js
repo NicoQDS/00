@@ -66,7 +66,7 @@ let busy = false;
  * openItemForm(options) — opens the form.
  * options:
  *   item      — an item to change, or nothing for a new item;
- *   groups    — all the groups, in their order (for the group choice);
+ *   groups    — all the groups, in alphabetical order (for the group choice);
  *   onSaved(savedItem)  — called after saving, so app.js can redraw;
  *   onDeleted(item)     — called after deleting.
  * Called from app.js when you tap an item's name, or + in the top bar.

@@ -46,8 +46,6 @@ addStrings({
     'lst.more': 'Altro',                  // screen readers: the ⋮ button
     'lst.groups': 'Gruppi',
     'lst.color': 'Colore',
-    'lst.moveUp': 'Sposta su',
-    'lst.moveDown': 'Sposta giù',
     'lst.newGroup': 'Nuovo gruppo',
     'lst.add': 'Aggiungi',
     'lst.confirmDeleteGroup': 'Eliminare il gruppo «{name}»? I suoi elementi restano, senza gruppo.',
@@ -79,8 +77,6 @@ addStrings({
     'lst.more': 'More',
     'lst.groups': 'Groups',
     'lst.color': 'Colour',
-    'lst.moveUp': 'Move up',
-    'lst.moveDown': 'Move down',
     'lst.newGroup': 'New group',
     'lst.add': 'Add',
     'lst.confirmDeleteGroup': 'Delete the group “{name}”? Its items stay, without a group.',

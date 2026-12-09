@@ -20,8 +20,9 @@
 
 import { client } from '../../../core/js/supabase.js';
 
-// The item columns the app reads, in every request below.
+// The item and group columns the app reads, in every request below.
 const ITEM_COLUMNS = 'id, name, description, emoji, quantity, va, bo, group_id';
+const GROUP_COLUMNS = 'id, name, color';
 
 /*
  * check(result) — gives back the rows of a Supabase answer, or throws its
@@ -33,12 +34,23 @@ function check({ data, error }) {
 }
 
 /*
- * loadGroups() — all the groups, in the order of the "sort" column.
- * Returns a list like: [{ id: 1, name: 'Frutta', color: '#FF9F80', sort: 5 }, …]
- * Called when the page opens.
+ * byGroupName(a, b) — alphabetical order of the groups, the Italian way
+ * (like the items in app.js: "è" sorts with "e", capitals ignored).
+ * Used by loadGroups() and by the groups form after a change.
+ */
+export function byGroupName(a, b) {
+  return a.name.localeCompare(b.name, 'it', { sensitivity: 'base' });
+}
+
+/*
+ * loadGroups() — all the groups, in alphabetical order.
+ * Returns a list like: [{ id: 1, name: 'Bevande', color: '#D9B38C' }, …]
+ * (The table also has a "sort" column, no longer used: groups are always
+ * alphabetical.)
+ * Called when the page opens, and by the groups form after a failed save.
  */
 export async function loadGroups() {
-  return check(await client.from('list_groups').select('id, name, color, sort').order('sort'));
+  return check(await client.from('list_groups').select(GROUP_COLUMNS)).sort(byGroupName);
 }
 
 /*
@@ -100,12 +112,9 @@ export async function deleteItem(id) {
   check(await client.from('list_items').delete().eq('id', id));
 }
 
-// The group columns the app reads.
-const GROUP_COLUMNS = 'id, name, color, sort';
-
 /*
  * createGroup(fields) — adds a new group and gives it back as saved (with
- * its new id). fields: { name, color, sort }.
+ * its new id). fields: { name, color }.
  * If the name is already taken, the database refuses it with code '23505'
  * (the "unique" rule in supabase/lists.sql).
  * Called by the groups form (js/groups-form.js) when you tap "Add".
@@ -116,7 +125,7 @@ export async function createGroup(fields) {
 
 /*
  * saveGroup(id, fields) — changes some fields of one group, e.g.
- * { name: 'Frutta' } or { color: '#FF9F80' } or { sort: 3 }, and gives back
+ * { name: 'Frutta' } or { color: '#FF9F80' }, and gives back
  * the group as saved. Like saveItem: if the other person deleted the group
  * meanwhile, it throws an error with code 'gone'.
  * Called by the groups form.

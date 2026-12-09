@@ -171,7 +171,7 @@
             <input id="it-description" class="form-control" type="text" maxlength="200" autocomplete="off">
           </div>
           <!-- Group: a drop-down list ("form-select"), "No group" first,
-               then the groups in their order (filled by js/item-form.js). -->
+               then the groups in alphabetical order (filled by js/item-form.js). -->
           <div>
             <label for="it-group" class="form-label" data-i18n="lst.group"></label>
             <select id="it-group" class="form-select"></select>
@@ -198,7 +198,7 @@
   </div>
 
   <!-- THE GROUPS FORM: a pop-up window (Bootstrap "modal") to add, rename,
-       recolour, reorder and delete groups (docs/lists.md §3.4), the same look
+       recolour and delete groups (always in alphabetical order) (docs/lists.md §3.4), the same look
        as the item form. js/groups-form.js draws one line per group into
        #gr-rows and saves every change at once. -->
   <div id="groups-modal" class="modal fade" tabindex="-1" aria-labelledby="groups-modal-title" aria-hidden="true">
@@ -209,7 +209,7 @@
           <button type="button" class="btn-close" data-bs-dismiss="modal" data-i18n-aria="close"></button>
         </div>
         <div class="modal-body d-flex flex-column gap-2">
-          <!-- One line per group: colour · name · ↑ · ↓ · 🗑 -->
+          <!-- One line per group: colour · name · 🗑 -->
           <ul id="gr-rows" class="list-unstyled mb-0 d-flex flex-column gap-1"></ul>
           <!-- Delete question, shown only after tapping a 🗑
                (never the browser's confirm() box, SPEC.md §3.7). -->
