@@ -15,9 +15,6 @@
  *     6. opens the item form (js/item-form.js): tap an item's name to
  *        change or delete it, + in the top bar to add one;
  *     7. opens the groups form (js/groups-form.js) from ⋮ → Gruppi.
- *   Which list is shown (Spesa, To do, Regali) comes from the address:
- *   the ☰ menu opens this page with "?list=shopping" / "todo" / "gifts"
- *   (core/js/apps.js, "pages"). Without it, Spesa is shown.
  *   Spec: docs/lists.md.
  *
  * HOW IT FITS WITH THE OTHER FILES
@@ -44,13 +41,6 @@ import './strings.js'; // adds this app's texts (runs that file once)
 
 // This app's id, exactly as in core/js/apps.js and in the database.
 const APP_ID = 'lists';
-
-// The list to show, read from the address ("?list=todo" → 'todo').
-// URLSearchParams reads the part of the address after "?". An unknown or
-// missing value shows the shopping list.
-const LIST_IDS = ['shopping', 'todo', 'gifts'];
-const requested = new URLSearchParams(location.search).get('list');
-const LIST_ID = LIST_IDS.includes(requested) ? requested : 'shopping';
 
 // -----------------------------------------------------------------------------
 // THE PAGE'S DATA (kept in memory while the page is open)
@@ -335,22 +325,18 @@ function listenToTaps() {
  * start() — runs once when the page opens (see the list at the top).
  */
 async function start() {
-  // 1. Texts in the chosen language; the title is the open list's name
+  // 1. Texts in the chosen language; the title is the app's name
   //    ("Spesa", from core/js/apps.js; lists.css writes it in capitals).
-  //    Only that list's panel is shown.
   applyTranslations();
-  const page = APPS.find((a) => a.id === APP_ID).pages.find((p) => p.id === LIST_ID);
-  document.title = `${page.name[lang]} · 00`;
-  document.getElementById('page-title').textContent = page.name[lang];
-  document.getElementById(`list-${LIST_ID}`).hidden = false;
-  document.getElementById('btn-add-item').hidden = LIST_ID !== 'shopping'; // + only on Spesa
-  document.getElementById('more-menu').hidden = LIST_ID !== 'shopping';   // its frame (+ and Gruppi) too
+  const app = APPS.find((a) => a.id === APP_ID);
+  document.title = `${app.name[lang]} · 00`;
+  document.getElementById('page-title').textContent = app.name[lang];
 
   // 2. The access check (moves to another page if you may not be here).
   const { apps } = await requirePage(APP_ID);
 
-  // 3. The ☰ menu, with a ✓ on the open list.
-  renderMenu(APP_ID, apps, LIST_ID);
+  // 3. The ☰ menu, with a ✓ on this app.
+  renderMenu(APP_ID, apps);
 
   // 4. Load groups, items and who is logged in, all at the same time.
   //    With no connection, withRetry() shows the banner and keeps trying.

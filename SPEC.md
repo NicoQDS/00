@@ -12,7 +12,7 @@ collects several **functionalities** ("apps"). Each app is a page of 00.
 | App | Id | Folder | Spec | Used by |
 |---|---|---|---|---|
 | **Calendario** — shared calendar for Cri & Nico (**landing page**) | `calendar` | `apps/calendar/` | [`docs/calendar.md`](docs/calendar.md) | Nico, Cri |
-| **Liste** — shared lists: shopping list (To do and gift list: coming later) | `lists` | `apps/lists/` | [`docs/lists.md`](docs/lists.md) | Nico, Cri |
+| **Spesa** — shared shopping list | `lists` | `apps/lists/` | [`docs/lists.md`](docs/lists.md) | Nico, Cri |
 | *(future apps are added here)* | | | | |
 
 Everything the apps have in common (login, access rules, the menu, phone install and
@@ -54,7 +54,7 @@ and described in this file. An app's spec only describes what is specific to it.
   - **Language** (IT / EN),
   - **Logout**.
 - The menu is built once, in `core/js/ui.js`, from the app list in **`core/js/apps.js`**. Each entry has: id, name (IT and EN), Bootstrap icon, page path. Adding an app = adding one entry (plus the steps in §9).
-- An app may have **sub-pages** (`pages` in its entry, e.g. Liste: Spesa, To do, Regali). The menu then shows the app's name as a heading with the sub-pages indented under it; each opens the app's page with `?list=<id>`. Menu names are shown in capitals.
+- Menu names are shown in capitals.
 - App-specific settings stay inside each app (e.g. the calendar's ⚙️ Settings for places and backup).
 
 ### 3.3 Installable app (PWA)

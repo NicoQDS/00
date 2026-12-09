@@ -5,11 +5,8 @@
   =============================================================================
 
   WHAT THIS PAGE IS
-    The shared lists: Spesa, To do, Regali. Each is opened from the ☰ menu
-    (core/js/apps.js, "pages"), which adds "?list=shopping" / "todo" /
-    "gifts" to this page's address; js/app.js shows only that list. Only the
-    shopping list has content for now: one line per item, with its quantity
-    and the VA / BO checkboxes.
+    The shared shopping list (SPESA in the ☰ menu): one line per item, with
+    its quantity and the VA / BO checkboxes.
 
   HOW IT FITS WITH THE OTHER FILES
     - Same libraries and core/css/base.css as the calendar page. Paths start
@@ -24,7 +21,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Liste · 00</title>
+  <title>Spesa · 00</title>
 
   <!-- Installable app: the same lines as in the calendar page (SPEC.md §3.3). -->
   <link rel="manifest" href="../../manifest.webmanifest">
@@ -59,12 +56,12 @@
       <i class="bi bi-list" aria-hidden="true"></i>
     </button>
     <h1 id="page-title" class="navbar-brand h5 mb-0 me-auto"></h1>
-    <!-- TOOLS FRAME (only on the shopping list, shown by js/app.js): filter, "+"
+    <!-- TOOLS FRAME: filter, "+"
          (new item) and "Gruppi" (opens the groups form below,
          js/groups-form.js) side by side, icons only, in one rounded frame
          like the calendar's (lists.css, #more-menu). Screen readers still
          get each button's name (data-i18n-aria). -->
-    <div id="more-menu" hidden>
+    <div id="more-menu">
       <!-- HOUSE FILTER (§3.3): the filter icon opens a small menu with
            Tutti / VA / BO (VA = only items with VA not ticked yet, BO the
            same for BO), as radio buttons, exactly one chosen. While VA or
@@ -81,7 +78,7 @@
         </ul>
       </div>
       <button id="btn-add-item" type="button" class="btn border-0" data-needs-online
-              data-i18n-aria="lst.newItem" hidden>
+              data-i18n-aria="lst.newItem">
         <i class="bi bi-plus-lg" aria-hidden="true"></i>
       </button>
       <button id="btn-groups" type="button" class="btn border-0" data-needs-online
@@ -103,12 +100,11 @@
       <p><span class="placeholder col-5"></span></p>
     </div>
 
-    <!-- 2. THE LISTS. One panel per list; js/app.js shows only the one
-            named in the address (?list=...). -->
+    <!-- 2. THE LIST. -->
     <div id="view-ready" class="view" hidden>
 
       <!-- SHOPPING LIST (docs/lists.md §3). -->
-      <section id="list-shopping" class="list-panel" hidden>
+      <section id="list-shopping">
         <!-- ACTIVE GROUP row: only while a group is chosen (you tapped a
              group badge), with the group chip ("✕ Frutta", ✕ clears it).
              Filled and shown by js/app.js (drawGroupFilter). The Tutti / VA /
@@ -118,14 +114,6 @@
         </div>
         <!-- One line per item, filled by js/app.js (drawList). -->
         <ul id="item-list" class="list-unstyled mb-0"></ul>
-      </section>
-
-      <!-- TO DO and GIFTS: placeholders for now (docs/lists.md §1). -->
-      <section id="list-todo" class="list-panel p-3 text-body-secondary" hidden>
-        <span data-i18n="lst.comingSoon"></span>
-      </section>
-      <section id="list-gifts" class="list-panel p-3 text-body-secondary" hidden>
-        <span data-i18n="lst.comingSoon"></span>
       </section>
     </div>
   </main>

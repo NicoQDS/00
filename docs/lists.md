@@ -6,11 +6,8 @@
 
 ## 1. Purpose
 
-A few shared lists for **Cri** and **Nico**, in the ☰ menu after the calendar:
-
-- **Lista della spesa** (shopping list) — the real one, described below.
-- **To do list** — placeholder, empty for now.
-- **Lista dei regali** (gift list) — placeholder, empty for now.
+The shared **shopping list** (Lista della spesa) for **Cri** and **Nico**, in the ☰ menu
+after the calendar, named **Spesa**.
 
 ## 2. Who can use it
 
@@ -20,16 +17,12 @@ A few shared lists for **Cri** and **Nico**, in the ☰ menu after the calendar:
 ## 3. Features (v1)
 
 ### 3.1 Page layout
-- Each list is opened from the **☰ menu**, where Liste is a heading with its lists
-  indented under it:
+- The list is opened from the **☰ menu**, at the same level as the calendar, with the
+  `bi-list-check` icon:
   ```
   CALENDARIO
-  LISTE
-      SPESA
-      TO DO
-      REGALI
+  SPESA
   ```
-  Tapping SPESA opens the shopping list. To do and Regali only show "Coming soon".
 - The top bar looks like the calendar's: ☰, the open list's name as title (**SPESA**), a
   **+** button (new item) and a **⋮** menu with **Gruppi** (§3.4).
 - Same font and sizes as the calendar. Items are a **simple list**: one item per line,
@@ -74,7 +67,6 @@ A few shared lists for **Cri** and **Nico**, in the ☰ menu after the calendar:
 emojis of the starting items were guessed; fix them in the app.
 
 ## 4. Non-goals (v1)
-- Content of the To do and gift lists.
 - A "untick everything" button, drag-and-drop ordering, moving groups up / down, editing offline.
 - A backup function (as the calendar has).
 
@@ -102,4 +94,4 @@ In `supabase/lists.sql`:
 - [ ] + creates an item (name required); the item menu edits and deletes it.
 - [ ] The groups menu adds, renames, recolours and deletes groups, in alphabetical order; a deleted group's items stay, without group.
 - [ ] VA checkboxes dark blue, BO dark green, the same for Nico and Cri.
-- [ ] The ☰ menu shows LISTE with SPESA, TO DO, REGALI under it; each opens its list; To do and Regali show "Coming soon".
+- [ ] The ☰ menu shows SPESA under CALENDARIO, same level, with the list icon; it opens the shopping list.

@@ -20,7 +20,6 @@ import { addStrings } from '../../../core/js/i18n.js';
 
 addStrings({
   it: {
-    'lst.comingSoon': 'In arrivo.',     // text of the empty lists (To do, Regali)
     'lst.filter': 'Filtro casa',        // screen readers: the Tutti / VA / BO buttons
     'lst.all': 'Tutti',
     'lst.clearGroup': 'Mostra tutti i gruppi', // screen readers: the ✕ group chip
@@ -54,7 +53,6 @@ addStrings({
     'lst.groupGone': 'Questo gruppo non esiste più.',
   },
   en: {
-    'lst.comingSoon': 'Coming soon.',
     'lst.filter': 'House filter',
     'lst.all': 'All',
     'lst.clearGroup': 'Show all groups',
