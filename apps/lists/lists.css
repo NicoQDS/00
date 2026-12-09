@@ -36,7 +36,7 @@ html {
      the top while scrolling. Sizes divided by 1.0526 because of the
      "zoom" above, so they are the same on screen. */
   top: calc(0.25rem / 1.0526);
-  margin: calc(0.25rem / 1.0526) calc(0.375rem / 1.0526) 0;   /* top, left and right, bottom */
+  margin: calc(0.25rem / 1.0526) calc(0.375rem / 1.0526) calc(0.375rem / 1.0526);   /* top, left and right, bottom */
   border-radius: calc(0.75rem / 1.0526);   /* rounded corners: 0.75rem on screen */
   --bs-navbar-padding-y: 0.7rem;  /* space above and below the bar's content (was 0.125rem) */
   /* Inside the card, 1rem of space on each side of the icons: right
@@ -49,7 +49,9 @@ html {
     0 0 0 calc(0.25rem / 1.0526) var(--page-bg-solid),
     /* the same, moved 0.125rem left / right: covers the 0.375rem side gaps */
     calc(-0.125rem / 1.0526) 0 0 calc(0.25rem / 1.0526) var(--page-bg-solid),
-    calc(0.125rem / 1.0526) 0 0 calc(0.25rem / 1.0526) var(--page-bg-solid);
+    calc(0.125rem / 1.0526) 0 0 calc(0.25rem / 1.0526) var(--page-bg-solid),
+    /* moved 0.125rem down: covers the 0.375rem gap below the bar */
+    0 calc(0.125rem / 1.0526) 0 calc(0.25rem / 1.0526) var(--page-bg-solid);
 }
 /* The bar's buttons: white icon only, see-through white under the finger. */
 #list-header .btn {
