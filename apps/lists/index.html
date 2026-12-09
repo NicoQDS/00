@@ -115,10 +115,6 @@
           <!-- Filled by js/app.js (drawGroupFilter) when a group is chosen. -->
           <button id="group-filter" type="button" class="group-badge border-0" hidden></button>
         </div>
-        <!-- Column names over the quantity field and the two checkbox columns. -->
-        <div class="item-columns px-2" aria-hidden="true">
-          <span class="col-va">VA</span><span class="col-bo">BO</span><span class="col-qty" data-i18n="lst.quantity"></span>
-        </div>
         <!-- One line per item, filled by js/app.js (drawList). -->
         <ul id="item-list" class="list-unstyled mb-0"></ul>
       </section>
@@ -148,7 +144,7 @@
           <button type="button" class="btn-close" data-bs-dismiss="modal" data-i18n-aria="close"></button>
         </div>
         <div class="modal-body d-flex flex-column gap-3">
-          <!-- Emoji (optional, ONE emoji, typed with the phone's emoji
+          <!-- Emoji (ONE emoji, left empty = ⚪, typed with the phone's emoji
                keyboard) and name (REQUIRED, at most 100 characters like the
                database), on one line. A wrong field turns red, with its
                message under the line. -->
@@ -209,7 +205,7 @@
           <button type="button" class="btn-close" data-bs-dismiss="modal" data-i18n-aria="close"></button>
         </div>
         <div class="modal-body d-flex flex-column gap-2">
-          <!-- One line per group: colour · name · 🗑 -->
+          <!-- One line per group: colour · text colour (A) · name · 🗑 -->
           <ul id="gr-rows" class="list-unstyled mb-0 d-flex flex-column gap-1"></ul>
           <!-- Delete question, shown only after tapping a 🗑
                (never the browser's confirm() box, SPEC.md §3.7). -->
@@ -220,9 +216,10 @@
               <button id="gr-delete-no" type="button" class="btn btn-outline-secondary" data-i18n="lst.cancel"></button>
             </div>
           </div>
-          <!-- New group: colour · name (required) · Add. -->
+          <!-- New group: colour · text colour (A) · name (required) · Add. -->
           <div class="d-flex align-items-center gap-1 border-top pt-2">
             <input id="gr-new-color" type="color" class="form-control form-control-color" data-i18n-aria="lst.color">
+            <button id="gr-new-text" type="button" class="group-badge text-toggle border-0" data-i18n-aria="lst.darkText">A</button>
             <input id="gr-new-name" type="text" class="form-control form-control-sm" maxlength="50"
                    autocomplete="off" data-i18n-placeholder="lst.newGroup" data-i18n-aria="lst.newGroup">
             <button id="gr-add" type="button" class="btn btn-sm btn-primary text-nowrap" data-needs-online data-i18n="lst.add"></button>

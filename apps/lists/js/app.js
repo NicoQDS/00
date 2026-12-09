@@ -39,7 +39,7 @@ import { showView, renderMenu, el, withRetry, showToast, updateOnlineButtons } f
 import { APPS } from '../../../core/js/apps.js';
 import { loadGroups, loadItems, loadMyPerson, saveItem } from './db.js';
 import { openItemForm } from './item-form.js';
-import { openGroupsForm } from './groups-form.js';
+import { openGroupsForm, paintBadge } from './groups-form.js';
 import './strings.js'; // adds this app's texts (runs that file once)
 
 // This app's id, exactly as in core/js/apps.js and in the database.
@@ -106,64 +106,43 @@ function visibleItems() {
 }
 
 /*
- * paintBadge(badge, color) — gives a group badge its background colour and
- * the text colour that reads best on it: dark text (--color-text-on-badge,
- * #1F1F1F) on light colours, white text on dark ones (the "on-dark" class,
- * lists.css).
- * How: the "relative luminance" of the colour (0 = black, 1 = white, the
- * standard formula used for accessibility, WCAG) decides which of the two
- * text colours has more contrast with it.
- * Used by groupBadge() and drawGroupFilter().
- */
-function paintBadge(badge, color) {
-  // '#RRGGBB' → the three channels as 0–1, made "linear" (how bright they
-  // really look), then weighted: green looks brightest, blue darkest.
-  const [r, g, b] = [1, 3, 5].map((i) => {
-    const c = parseInt(color.slice(i, i + 2), 16) / 255;
-    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-  });
-  const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-  // Contrast with white vs with the dark text (#1F1F1F has luminance 0.0137).
-  const withWhite = 1.05 / (luminance + 0.05);
-  const withDark = (luminance + 0.05) / (0.0137 + 0.05);
-  badge.style.backgroundColor = color;
-  badge.classList.toggle('on-dark', withWhite > withDark);
-}
-
-/*
- * groupBadge(group) — the small coloured rectangle with the group's name.
+ * groupBadge(group) — the small coloured rectangle with the first 4 letters
+ * of the group's name (e.g. "FRUT" for Frutta, in capitals via lists.css);
+ * the full name is in its tooltip and for screen readers.
  * Tapping it shows only that group's items (see listenToTaps: the button
  * carries the group id in data-group).
  */
 function groupBadge(group) {
-  const badge = el('button', { type: 'button', className: 'group-badge border-0', textContent: group.name,
-    'data-group': String(group.id) });
-  paintBadge(badge, group.color);
+  const badge = el('button', { type: 'button', className: 'group-badge border-0',
+    textContent: Array.from(group.name).slice(0, 4).join(''), // Array.from: an accented letter counts as one
+    title: group.name, 'aria-label': group.name, 'data-group': String(group.id) });
+  paintBadge(badge, group);
   return badge;
 }
 
 /*
  * itemLine(item) — builds the <li> of one item:
  *   (tapping the name opens the item form, see listenToTaps)
- *   VA · BO · name + emoji + group badge (description under it) · quantity
+ *   VA · BO · emoji + name + description · quantity · group badge
  * The quantity and the checkboxes are changed straight on the list (see
  * listenToChanges). "data-needs-online" disables them while offline
  * (updateOnlineButtons() in core/js/ui.js), so nothing is lost.
  */
 function itemLine(item) {
-  // 1. Name, then the emoji (if any), then the group badge (if any).
+  // 1. Emoji (⚪ for an old item saved without one), then the name. The
+  //    group badge goes after the quantity (step 5).
   const group = groups.get(item.group_id);
   const top = el('div', { className: 'item-top' }, [
     // The name is a button: tapping it opens the item form (listenToTaps).
+    el('span', { className: 'item-emoji', textContent: item.emoji || '⚪' }),
     el('button', { type: 'button', className: 'item-name', textContent: item.name }),
-    ...(item.emoji ? [el('span', { className: 'item-emoji', textContent: item.emoji })] : []),
-    ...(group ? [groupBadge(group)] : []),
+    // The description (if any), on the same line, small and grey.
+    ...(item.description ? [el('span', { className: 'item-desc', textContent: item.description })] : []),
   ]);
 
-  // 2. The middle block: first line + description (only if there is one).
+  // 2. The middle block: the line above (it takes all the free space).
   const main = el('div', { className: 'item-main' }, [
     top,
-    ...(item.description ? [el('div', { className: 'item-desc', textContent: item.description })] : []),
   ]);
 
   // 3. Quantity: a small text field (Bootstrap "form-control-sm").
@@ -179,9 +158,12 @@ function itemLine(item) {
   ]);
 
   // 5. Put it all together: the VA and BO checkboxes on the left, then the
-  //    text, then the quantity. "is-done" greys it out (lists.css).
+  //    text, the quantity, and the group badge at the right end. No group →
+  //    an invisible empty badge, so every quantity field stays lined up.
+  //    "is-done" greys it out (lists.css).
   return el('li', { className: `item${isDone(item) ? ' is-done' : ''}`, 'data-id': String(item.id) }, [
     check('va'), check('bo'), main, qty,
+    group ? groupBadge(group) : el('span', { className: 'group-badge no-group', 'aria-hidden': 'true' }),
   ]);
 }
 
@@ -259,7 +241,7 @@ function drawGroupFilter() {
   groupChip.hidden = !group;
   if (!group) return;
   groupChip.textContent = `✕ ${group.name}`;
-  paintBadge(groupChip, group.color);
+  paintBadge(groupChip, group);
   groupChip.setAttribute('aria-label', t('lst.clearGroup'));
 }
 

@@ -4,12 +4,12 @@
  * =============================================================================
  *
  * WHAT THIS FILE IS
- *   The item form (docs/lists.md §3.4), from top to bottom: emoji (optional,
- *   one) and name (required) on one line, description (optional), group.
+ *   The item form (docs/lists.md §3.4), from top to bottom: emoji (one;
+ *   left empty = ⚪) and name (required) on one line, description (optional), group.
  *   Quantity, VA and BO are NOT here: they're changed straight on the list.
  *   It:
  *     - fills the form with an item (to change it) or leaves it empty (new);
- *     - checks it (a name is required; the emoji, if any, must be ONE emoji);
+ *     - checks it (a name is required; the emoji, if typed, must be ONE emoji);
  *     - saves it in the database (db.js) and tells app.js what changed;
  *     - deletes an item, after asking "Delete this item?" inside the form.
  *   If saving fails, the form stays open with everything you typed, and a
@@ -123,8 +123,8 @@ fieldName.addEventListener('input', () => {
 });
 
 /*
- * emojiOk() — the emoji is optional: an empty field is fine, otherwise it
- * must be exactly one emoji.
+ * emojiOk() — an empty field is fine (it's saved as ⚪, see readForm),
+ * otherwise it must be exactly one emoji.
  */
 function emojiOk() {
   return fieldEmoji.value.trim() === '' || isOneEmoji(fieldEmoji.value);
@@ -144,13 +144,14 @@ function setBusy(value) {
 /*
  * readForm() — the form's contents, ready for the database:
  * { name, description, emoji, group_id }. Spaces around the texts are
- * removed; an empty description / emoji / group becomes null ("nothing").
+ * removed; an empty description / group becomes null ("nothing"), and an
+ * empty emoji becomes ⚪ (every item has an emoji).
  */
 function readForm() {
   return {
     name: fieldName.value.trim(),
     description: fieldDescription.value.trim() || null,
-    emoji: fieldEmoji.value.trim() || null,
+    emoji: fieldEmoji.value.trim() || '⚪',
     group_id: fieldGroup.value ? Number(fieldGroup.value) : null,
   };
 }
@@ -182,7 +183,7 @@ form.addEventListener('submit', async (submitEvent) => {
   submitEvent.preventDefault();
   if (busy) return;
 
-  // 1. Check: a name is required; the emoji, if any, must be one emoji.
+  // 1. Check: a name is required; the emoji, if typed, must be one emoji.
   //    Bootstrap's "is-invalid" class gives the field a red border.
   const nameOk = fieldName.value.trim() !== '';
   showError(fieldName, nameError, !nameOk);

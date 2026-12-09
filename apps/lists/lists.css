@@ -74,43 +74,58 @@ html {
 /* -----------------------------------------------------------------------------
  * ITEM LINES (docs/lists.md §3.2): no cards, no borders, one per line.
  * Layout of one line, left to right:
- *   emoji · name + group badge (description under it) · quantity · VA · BO
+ *   VA · BO · emoji + name + description · quantity · group badge
  * -------------------------------------------------------------------------- */
 
-/* Widths of the three right columns, shared by the lines and by the
-   "VA BO" column names above them, so they stay lined up. */
+/* Widths of the quantity field and of the two checkbox columns. */
 :root {
   --list-qty-w: 3.5rem;
-  --list-check-w: 2rem;
+  /* Height of the quantity field AND of the group badge. Not smaller than
+     ~1.74rem: Bootstrap's "form-control-sm" gives the field that min-height
+     (1.5 lines of its text + padding + border), which beats a smaller height. */
+  --list-field-h: 1.75rem;
+  --list-check-w: calc(var(--list-field-h) + 0.225rem); /* box + a little air: VA and BO sit close together */
 }
 
 .item {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.3rem 0.5rem;
+  padding: 0.3rem 0.5rem 0.3rem 1.125rem; /* left: double space before the VA box */
   font-size: 0.875rem;           /* the same text size as the calendar's rows */
 }
-/* The emoji, right after the name; it never shrinks. */
+/* The emoji, just before the name; it never shrinks. */
 .item-emoji {
   flex: none;
-  margin-left: 0.35rem;
+  font-size: 1rem;
+  margin-right: 0.35rem;
 }
 /* Name, badge and description take all the free space; "min-width: 0" lets
    a long name shrink and end with "…" instead of pushing the boxes off screen. */
 .item-main {
   flex: 1;
   min-width: 0;
+  margin-left: 0.625rem;         /* double space between the BO box and the text */
 }
-/* First line: name, then the group badge right after it. The badge never
-   shrinks ("flex: none"); the name is cut with "…" if there's no room. */
+/* First line: emoji, then the name. The name is cut with "…" if there's
+   no room. The group badge sits after the quantity and never shrinks. */
 .item-top {
   display: flex;
   align-items: baseline;
   min-width: 0;
 }
-.item-top .group-badge {
+.item > .group-badge {
   flex: none;
+  font-size: 0.63rem;
+  font-weight: 700;
+  /* Same width as the quantity field; the first 4 letters ("FRUT"), centred
+     (js/app.js, groupBadge). */
+  width: var(--list-qty-w);
+  height: var(--list-field-h);   /* as high as the quantity field (a button centres its text) */
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .item-name {
   /* It's a <button> (tap = item form) without the button look. */
@@ -119,17 +134,20 @@ html {
   background: none;
   color: inherit;
   font: inherit;
+  font-size: 1rem;
   text-align: left;
   min-width: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-/* The description: small and light, like the calendar's event description. */
+/* The description: small, light and grey. */
 .item-desc {
   font-weight: 300;
-  font-size: 0.85em;
+  font-size: 0.8rem;
   color: var(--bs-secondary-color);
+  margin-left: 0.35rem;          /* a little space after the name */
+  min-width: 0;                  /* lets it shrink and end with "…" */
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -138,6 +156,7 @@ html {
 .item-qty {
   flex: none;
   width: var(--list-qty-w);
+  height: var(--list-field-h);
   padding: 0.1rem 0.25rem;
   font-size: 0.85em;
   text-align: center;
@@ -153,40 +172,13 @@ html {
 }
 .item-check .form-check-input {
   margin: 0;
-  width: 1.2em;
-  height: 1.2em;
+  width: var(--list-field-h);    /* as tall as the quantity field and the badge */
+  height: var(--list-field-h);
 }
 .item-check .check-va { border-color: var(--color-va); }
 .item-check .check-bo { border-color: var(--color-bo); }
 .item-check .check-va:checked { background-color: var(--color-va); }
 .item-check .check-bo:checked { background-color: var(--color-bo); }
-
-/* The "VA  BO ... Quantità" column names: VA and BO on the left over the two
-   checkbox columns, "Quantità" on the right over the quantity field. */
-.item-columns {
-  display: flex;
-  font-size: 0.75rem;
-  font-weight: 600;
-  padding-right: 0.5rem !important;   /* same right edge as the item lines */
-}
-.item-columns span {
-  width: var(--list-check-w);
-  text-align: center;
-}
-.item-columns .col-qty {
-  width: var(--list-qty-w);
-  white-space: nowrap;           /* "Quantità" on one line */
-  font-weight: 400;
-  color: var(--bs-secondary-color);
-}
-.item-columns .col-va { color: var(--color-va); }  /* "VA" in blue */
-.item-columns .col-bo { color: var(--color-bo); }  /* "BO" in green */
-.item-columns span + span {
-  margin-left: 0.5rem;           /* = the gap between the columns of a line */
-}
-.item-columns span.col-qty {
-  margin-left: auto;             /* pushes "Quantità" to the right edge */
-}
 
 /* BOTH VA and BO ticked (§3.3): at the bottom, greyed out and struck through. */
 .item.is-done .item-main {
@@ -197,24 +189,41 @@ html {
 }
 
 /* GROUP BADGE: a small coloured rectangle (rounded corners) with the group's name; its colour is
-   set by js/app.js from the group (style="background-color: …"), with
-   white text instead of dark when the colour is dark (paintBadge). Tapping
+   set from the group (paintBadge, js/groups-form.js); the text is in
+   capitals, white or dark grey (chosen per group). Tapping
    it shows only that group. It's a <button> with the button look removed. */
 .group-badge {
   display: inline-block;
   margin-left: 0.35rem;
-  padding: 0 0.65em;
+  padding: 0 0.35em;
   border-radius: 0.5em;          /* a rectangle with slightly rounded corners */
   font: inherit;
   font-size: 0.75em;
   line-height: 1.5;
   vertical-align: 0.1em;
-  color: var(--color-text-on-badge);
+  text-transform: uppercase;
+  /* The same thin grey border as the quantity field (Bootstrap's colour).
+     "!important" beats the "border-0" class the badge buttons carry. */
+  border: var(--bs-border-width) solid var(--bs-border-color) !important;
+  color: var(--color-text-on-dark-badge);
   background-color: var(--bs-secondary-bg);
 }
-/* A dark group colour: white text instead (js/app.js, paintBadge). */
-.group-badge.on-dark {
-  color: var(--color-text-on-dark-badge);
+/* The invisible empty badge of an item without a group (keeps the line up). */
+.group-badge.no-group {
+  visibility: hidden;
+}
+/* A group with dark-grey text (its "text_dark" is on). */
+.group-badge.dark-text {
+  color: var(--color-text-on-badge);
+}
+/* The "A" in the groups form: a small square badge showing the text colour. */
+.group-badge.text-toggle {
+  flex: none;
+  margin-left: 0;
+  width: 2rem;
+  height: 2rem;
+  font-size: 1rem;
+  font-weight: 700;
 }
 /* The active-group chip next to the filters: a little bigger, no left space. */
 #group-filter {

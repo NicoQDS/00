@@ -35,7 +35,7 @@ addStrings({
     'lst.group': 'Gruppo',
     'lst.noGroup': 'Nessun gruppo',
     'lst.nameRequired': 'Inserisci un nome.',
-    'lst.emojiOne': 'Inserisci una sola emoji, o lascia vuoto.',
+    'lst.emojiOne': 'Inserisci una sola emoji (vuoto = ⚪).',
     'lst.save': 'Salva',
     'lst.cancel': 'Annulla',
     'lst.delete': 'Elimina',
@@ -46,6 +46,7 @@ addStrings({
     'lst.more': 'Altro',                  // screen readers: the ⋮ button
     'lst.groups': 'Gruppi',
     'lst.color': 'Colore',
+    'lst.darkText': 'Testo grigio scuro', // screen readers: the "A" button
     'lst.newGroup': 'Nuovo gruppo',
     'lst.add': 'Aggiungi',
     'lst.confirmDeleteGroup': 'Eliminare il gruppo «{name}»? I suoi elementi restano, senza gruppo.',
@@ -67,7 +68,7 @@ addStrings({
     'lst.group': 'Group',
     'lst.noGroup': 'No group',
     'lst.nameRequired': 'Enter a name.',
-    'lst.emojiOne': 'Enter exactly one emoji, or leave it empty.',
+    'lst.emojiOne': 'Enter only one emoji (empty = ⚪).',
     'lst.save': 'Save',
     'lst.cancel': 'Cancel',
     'lst.delete': 'Delete',
@@ -77,6 +78,7 @@ addStrings({
     'lst.more': 'More',
     'lst.groups': 'Groups',
     'lst.color': 'Colour',
+    'lst.darkText': 'Dark grey text',
     'lst.newGroup': 'New group',
     'lst.add': 'Add',
     'lst.confirmDeleteGroup': 'Delete the group “{name}”? Its items stay, without a group.',

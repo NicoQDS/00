@@ -6,10 +6,12 @@
  * WHAT THIS FILE IS
  *   The groups form (docs/lists.md §3.4), opened from ⋮ → Gruppi. One line
  *   per group, in alphabetical order:
- *     colour · name · 🗑
+ *     colour · text colour (A) · name · 🗑
  *   and at the bottom an empty line to add a new group.
  *   Every change is saved AT ONCE, like the quantity on the list:
  *     - colour: when you close the colour picker;
+ *     - text colour: tapping the "A" switches the badge text between white
+ *       and dark grey (the "A" shows how the badge will look);
  *     - name: when you leave the field or press Enter (an emptied name goes
  *       back to the old one: a group needs a name);
  *     - 🗑: asks "Delete the group …?" inside the window; after "Yes" the
@@ -35,6 +37,7 @@ const modalEl = document.getElementById('groups-modal');
 const rowsEl = document.getElementById('gr-rows');            // the group lines
 const newColor = /** @type {HTMLInputElement} */ (document.getElementById('gr-new-color'));
 const newName = /** @type {HTMLInputElement} */ (document.getElementById('gr-new-name'));
+const newText = document.getElementById('gr-new-text');       // the "A" of the new group
 const addButton = document.getElementById('gr-add');
 const confirmBox = document.getElementById('gr-confirm-delete');
 const confirmText = document.getElementById('gr-confirm-text');
@@ -47,6 +50,9 @@ const modal = () => /** @type {any} */ (window).bootstrap.Modal.getOrCreateInsta
 // The colour a new group starts with (light grey); you can change it before "Add".
 const NEW_COLOR = '#E0E0E0';
 
+// The text colour a new group starts with: white (false); dark grey = true.
+let newTextDark = false;
+
 // The groups, in alphabetical order, as the database has them.
 let list = [];
 
@@ -58,6 +64,36 @@ let toDelete = null;
 
 // True while a change is being saved (no double taps).
 let busy = false;
+
+/*
+ * paintBadge(badge, group) — gives a badge the group's look: its colour as
+ * background, and white or dark grey text (the "dark-text" class, lists.css).
+ * Used here for the "A" buttons and by app.js for the badges on the list.
+ */
+export function paintBadge(badge, { color, text_dark }) {
+  badge.style.backgroundColor = color;
+  badge.classList.toggle('dark-text', text_dark);
+}
+
+/*
+ * textButton(group, attrs) — the "A" button: shows the badge look and, when
+ * tapped, switches the text colour. aria-pressed = dark text is on.
+ */
+function textButton(group, attrs) {
+  const button = el('button', { type: 'button', className: 'group-badge text-toggle border-0', textContent: 'A',
+    'aria-label': t('lst.darkText'), 'aria-pressed': String(group.text_dark), ...attrs });
+  paintBadge(button, group);
+  return button;
+}
+
+/*
+ * drawNewText() — repaints the "A" of the new-group line (its colour and
+ * text colour), after a change of either.
+ */
+function drawNewText() {
+  paintBadge(newText, { color: newColor.value, text_dark: newTextDark });
+  newText.setAttribute('aria-pressed', String(newTextDark));
+}
 
 /*
  * openGroupsForm(options) — opens the window.
@@ -73,6 +109,8 @@ export function openGroupsForm({ groups, onChanged: callback }) {
   newName.value = '';
   newName.classList.remove('is-invalid');
   newColor.value = NEW_COLOR;
+  newTextDark = false;
+  drawNewText();
   closeConfirm();
   drawRows();
   modal().show();
@@ -87,6 +125,8 @@ function drawRows() {
       // Colour: the browser's colour picker (Bootstrap "form-control-color").
       el('input', { type: 'color', className: 'form-control form-control-color', value: group.color,
         'data-field': 'color', 'data-needs-online': '', 'aria-label': `${t('lst.color')} ${group.name}` }),
+      // "A": white / dark grey text (tap = switch, saved at once).
+      textButton(group, { 'data-action': 'text', 'data-needs-online': '' }),
       el('input', { type: 'text', className: 'form-control form-control-sm', value: group.name,
         maxLength: 50, autocomplete: 'off', 'data-field': 'name', 'data-needs-online': '',
         'aria-label': t('lst.name') }),
@@ -169,6 +209,17 @@ rowsEl.addEventListener('change', (e) => {
  * 🗑 — shows the question "Delete the group …?" (nothing deleted yet).
  */
 rowsEl.addEventListener('click', (e) => {
+  // "A": switch the text colour of this group and save it.
+  const text = e.target.closest('button[data-action="text"]');
+  if (text) {
+    const id = Number(text.closest('li').dataset.id);
+    const before = list.find((g) => g.id === id);
+    save(async () => {
+      const saved = await saveGroup(id, { text_dark: !before.text_dark });
+      return list.map((g) => (g.id === id ? saved : g));
+    });
+    return;
+  }
   const button = e.target.closest('button[data-action="delete"]');
   if (!button) return;
   const group = list.find((g) => g.id === Number(button.closest('li').dataset.id));
@@ -187,13 +238,18 @@ function add() {
   newName.classList.toggle('is-invalid', name === '');
   if (name === '') { newName.focus(); return; }
   save(async () => {
-    const saved = await createGroup({ name, color: newColor.value });
+    const saved = await createGroup({ name, color: newColor.value, text_dark: newTextDark });
     newName.value = '';
     newColor.value = NEW_COLOR;
+    newTextDark = false;
+    drawNewText();
     return [...list, saved];
   });
 }
 addButton.addEventListener('click', add);
+// The new group's "A": switch white / dark grey; picking a colour repaints it.
+newText.addEventListener('click', () => { newTextDark = !newTextDark; drawNewText(); });
+newColor.addEventListener('input', drawNewText);
 // Enter in the new name field adds the group too.
 newName.addEventListener('keydown', (e) => {
   if (e.key === 'Enter') { e.preventDefault(); add(); }

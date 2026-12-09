@@ -67,6 +67,12 @@ create table if not exists public.list_groups (
   sort   int not null default 0
 );
 
+-- Badge text colour: false = white (the default), true = dark grey.
+-- Added later, so it's an "alter table" (adds the column to an existing table
+-- too; does nothing if it's already there).
+alter table public.list_groups
+  add column if not exists text_dark boolean not null default false;
+
 comment on table public.list_groups is
   'Groups of shopping-list items (docs/lists.md §3.4).';
 
@@ -87,10 +93,10 @@ create table if not exists public.list_items (
   description  text
                check (description is null or char_length(description) between 1 and 200),
 
-  -- One emoji (optional). 32 characters leaves room for emojis made of
-  -- several pieces (e.g. a family, a flag).
-  emoji        text
-               check (emoji is null or char_length(emoji) between 1 and 32),
+  -- One emoji (required; ⚪ when there's no better one). 32 characters leaves
+  -- room for emojis made of several pieces (e.g. a family, a flag).
+  emoji        text not null
+               check (char_length(emoji) between 1 and 32),
 
   -- How much to buy, free text (e.g. "2", "1 kg"), typed straight in the list.
   quantity     text
@@ -108,6 +114,11 @@ create table if not exists public.list_items (
   -- When it last changed (filled in automatically, part 3).
   updated_at   timestamptz not null default now()
 );
+
+-- The emoji became required later: items without one get ⚪, then the
+-- column refuses "no emoji". Safe to run again (nothing left to change).
+update public.list_items set emoji = '⚪' where emoji is null;
+alter table public.list_items alter column emoji set not null;
 
 comment on table public.list_items is
   'Shopping-list items (docs/lists.md §3).';

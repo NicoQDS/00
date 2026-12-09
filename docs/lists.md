@@ -40,11 +40,11 @@ A few shared lists for **Cri** and **Nico**, in the ☰ menu after the calendar:
 |---|---|---|---|
 | 1 | Name | **yes** | item menu |
 | 2 | Description (less important, small grey text) | no | item menu |
-| 3 | Emoji | no | item menu |
+| 3 | Emoji (left of the name; left empty in the form = ⚪) | yes | item menu |
 | 4 | Quantity (free text field, "1" by default; emptied → "1") | no | **directly on the list** |
 | 5 | VA checkbox — to buy for the Varese house | — | **directly on the list** |
 | 6 | BO checkbox — to buy for the Boffalora house | — | **directly on the list** |
-| 7 | Group badge (coloured rectangle, rounded corners; white text when the colour is dark) | no | item menu |
+| 7 | Group badge (coloured rectangle, rounded corners; first 4 letters of the name, in capitals, white or dark grey per group) | no | item menu |
 
 - VA checkbox in **dark blue** (`#268EBB`), BO checkbox in **dark green** (`#2EC07A`),
   not the "dark plus" shades, the same for both users.
@@ -80,8 +80,8 @@ emojis of the starting items were guessed; fix them in the app.
 
 ## 5. Data
 In `supabase/lists.sql`:
-- `list_groups` — id, name (unique), color (`#RRGGBB`), sort (not used: groups are alphabetical).
-- `list_items` — id, name, description, emoji, quantity, va, bo, group_id
+- `list_groups` — id, name (unique), color (`#RRGGBB`), text_dark (badge text: false = white, true = dark grey), sort (not used: groups are alphabetical).
+- `list_items` — id, name, description, emoji (required), quantity, va, bo, group_id
   (→ `list_groups`, cleared when the group is deleted), updated_at.
 - RLS: everything only with `has_app('lists')`.
 
@@ -90,7 +90,7 @@ In `supabase/lists.sql`:
 - `apps/lists/js/app.js` (page logic), `db.js` (database), `item-form.js` (item menu),
   `groups-form.js` (groups menu), `strings.js` (IT / EN texts)
 - Colours (top of `core/css/base.css`, "Liste" group): `--color-va` (VA, `#268EBB`),
-  `--color-bo` (BO, `#2EC07A`); shared `--color-text-on-badge` / `--color-text-on-dark-badge`
+  `--color-bo` (BO, `#2EC07A`); `--color-text-on-dark-badge` (white) / `--color-text-on-badge` (dark grey)
   for the badge text. Group colours are data, in `list_groups`.
 
 ## 7. Acceptance checklist
@@ -100,6 +100,6 @@ In `supabase/lists.sql`:
 - [ ] Quantity typed on the list is still there after reloading.
 - [ ] Tutti / VA / BO filter works; tapping a group badge shows only that group; ✕ clears it.
 - [ ] + creates an item (name required); the item menu edits and deletes it.
-- [ ] The groups menu adds, renames, recolours and deletes groups, in alphabetical order; a dark colour gives white badge text; a deleted group's items stay, without group.
+- [ ] The groups menu adds, renames, recolours and deletes groups, in alphabetical order; a deleted group's items stay, without group.
 - [ ] VA checkboxes dark blue, BO dark green, the same for Nico and Cri.
 - [ ] The ☰ menu shows LISTE with SPESA, TO DO, REGALI under it; each opens its list; To do and Regali show "Coming soon".

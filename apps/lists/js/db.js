@@ -22,7 +22,7 @@ import { client } from '../../../core/js/supabase.js';
 
 // The item and group columns the app reads, in every request below.
 const ITEM_COLUMNS = 'id, name, description, emoji, quantity, va, bo, group_id';
-const GROUP_COLUMNS = 'id, name, color';
+const GROUP_COLUMNS = 'id, name, color, text_dark';
 
 /*
  * check(result) — gives back the rows of a Supabase answer, or throws its

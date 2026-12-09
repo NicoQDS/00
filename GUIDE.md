@@ -208,7 +208,7 @@ Yellow rows are holidays; green rows are weekends. Each Monday shows the week nu
 ### Using Liste (shared lists)
 
 Open it from **☰ → LISTE → SPESA**. (TO DO and REGALI are coming later.)
-Each line is one item: **VA** (Varese) · **BO** (Boffalora) · name, emoji and group · quantity.
+Each line is one item: **VA** (Varese) · **BO** (Boffalora) checkboxes · emoji, name and description · quantity · group.
 
 | To… | Do this |
 |---|---|
@@ -216,7 +216,7 @@ Each line is one item: **VA** (Varese) · **BO** (Boffalora) · name, emoji and 
 | Change the quantity | Tap the quantity field, type (e.g. `2 kg`), then tap elsewhere. Emptying it puts back `1` |
 | See only what is still to buy in one house | Tap **VA** or **BO** at the top (only the items with that box **unticked**). **Tutti** shows everything |
 | See only one group (e.g. Frutta) | Tap the group's coloured label on any item. Tap **✕ group** at the top to see all again |
-| Add an item | Tap **+** in the top bar → name (required), emoji (optional, one only), description, group → **Save** |
+| Add an item | Tap **+** in the top bar → name (required), emoji (one only; left empty = ⚪), description, group → **Save** |
 | Change or delete an item | Tap its name |
 | Add, rename, recolour or delete groups | **⋮ → Gruppi**. Every change is saved at once. Deleting a group keeps its items, without a group. Groups are always in alphabetical order |
 
