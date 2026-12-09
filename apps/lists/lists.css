@@ -195,7 +195,7 @@ html {
   text-decoration: line-through;
 }
 
-/* GROUP BADGE: a small coloured pill with the group's name; its colour is
+/* GROUP BADGE: a small coloured rectangle (rounded corners) with the group's name; its colour is
    set by js/app.js from the group (style="background-color: …"), with
    white text instead of dark when the colour is dark (paintBadge). Tapping
    it shows only that group. It's a <button> with the button look removed. */
@@ -203,7 +203,7 @@ html {
   display: inline-block;
   margin-left: 0.35rem;
   padding: 0 0.65em;
-  border-radius: 1em;
+  border-radius: 0.3em;          /* a rectangle with slightly rounded corners */
   font: inherit;
   font-size: 0.75em;
   line-height: 1.5;
