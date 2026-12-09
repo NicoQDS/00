@@ -118,7 +118,12 @@ html {
   -webkit-text-size-adjust: 80%;
   text-size-adjust: 80%;
 }
+/* PAGE BACKGROUND of every page: the logged-in person's colour 0.5
+   (--color-lightest above), laid over white. It is see-through, so
+   without the white under it the grey around the page
+   (--color-page-outside) would show through and make it darker. */
 body {
+  background: linear-gradient(var(--color-lightest), var(--color-lightest)), var(--bs-body-bg);
   max-width: 480px;
   min-height: 100vh;             /* at least the full screen height */
   margin: 0 auto;                /* "auto" left/right = centred */

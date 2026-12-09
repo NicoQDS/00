@@ -232,13 +232,14 @@ function listenToChanges() {
 }
 
 /*
- * drawGroupFilter() — shows the active group next to the Tutti / VA / BO
- * buttons, as "✕ Frutta" in the group's colour, or hides it when no group
+ * drawGroupFilter() — shows the active group above the list, as
+ * "✕ Frutta" in the group's colour, or hides it (and its row) when no group
  * is chosen. Tapping it clears the group filter (see listenToTaps).
  */
 function drawGroupFilter() {
   const group = groups.get(groupFilter);
   groupChip.hidden = !group;
+  groupChip.parentElement.hidden = !group;   // the whole row only while a group is chosen
   if (!group) return;
   groupChip.textContent = `✕ ${group.name}`;
   paintBadge(groupChip, group);
@@ -277,7 +278,7 @@ function groupsChanged(newGroups) {
 
 /*
  * listenToTaps() — connects the taps on the page to what they do:
- *   - Tutti / VA / BO → change the house filter;
+ *   - filter icon → Tutti / VA / BO → change the house filter;
  *   - a group badge on an item → show only that group;
  *   - an item's name → the item form; + → the item form, empty;
  *   - the "✕ group" chip → show all groups again;
@@ -289,6 +290,8 @@ function listenToTaps() {
   for (const radio of document.querySelectorAll('input[name="house-filter"]')) {
     radio.addEventListener('change', () => {
       houseFilter = radio.value;
+      // The filter icon looks pressed while VA or BO is on.
+      document.getElementById('btn-filter').classList.toggle('active', houseFilter !== 'all');
       drawList();
     });
   }

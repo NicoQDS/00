@@ -133,6 +133,7 @@ html {
   padding: 0 0.5rem;
   border: var(--bs-border-width) solid var(--bs-border-color);
   border-radius: var(--bs-border-radius-sm);
+  background-color: var(--bs-body-bg);   /* white, like the quantity field, over the coloured page */
 }
 /* The line inside the frame takes all its width (so "…" still works). */
 .item-main > .item-top {
@@ -259,7 +260,13 @@ html {
   font-size: 1rem;
   font-weight: 700;
 }
-/* The active-group chip next to the filters: a little bigger, no left space. */
+/* The active-group row above the list: shown only while a group is chosen
+   ("display: flex" only when not [hidden]). */
+#filter-row:not([hidden]) {
+  display: flex;
+  align-items: center;
+}
+/* The active-group chip: a little bigger, no left space. */
 #group-filter {
   margin-left: 0;
   font-size: 0.8rem;

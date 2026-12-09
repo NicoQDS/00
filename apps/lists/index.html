@@ -59,12 +59,27 @@
       <i class="bi bi-list" aria-hidden="true"></i>
     </button>
     <h1 id="page-title" class="navbar-brand h5 mb-0 me-auto"></h1>
-    <!-- TOOLS FRAME (only on the shopping list, shown by js/app.js): "+"
+    <!-- TOOLS FRAME (only on the shopping list, shown by js/app.js): filter, "+"
          (new item) and "Gruppi" (opens the groups form below,
          js/groups-form.js) side by side, icons only, in one rounded frame
          like the calendar's (lists.css, #more-menu). Screen readers still
          get each button's name (data-i18n-aria). -->
     <div id="more-menu" hidden>
+      <!-- HOUSE FILTER (§3.3): the filter icon opens a small menu with
+           Tutti / VA / BO (VA = only items with VA not ticked yet, BO the
+           same for BO), as radio buttons, exactly one chosen. While VA or
+           BO is on, the icon looks pressed (js/app.js, "active"). -->
+      <div class="dropdown">
+        <button id="btn-filter" type="button" class="btn border-0" data-bs-toggle="dropdown"
+                aria-expanded="false" data-i18n-aria="lst.filter">
+          <i class="bi bi-funnel" aria-hidden="true"></i>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end">
+          <li><label class="dropdown-item"><input type="radio" class="form-check-input me-2" name="house-filter" value="all" checked><span data-i18n="lst.all"></span></label></li>
+          <li><label class="dropdown-item"><input type="radio" class="form-check-input me-2" name="house-filter" value="va">Cartabbia</label></li>
+          <li><label class="dropdown-item"><input type="radio" class="form-check-input me-2" name="house-filter" value="bo">Boffalora</label></li>
+        </ul>
+      </div>
       <button id="btn-add-item" type="button" class="btn border-0" data-needs-online
               data-i18n-aria="lst.newItem" hidden>
         <i class="bi bi-plus-lg" aria-hidden="true"></i>
@@ -94,20 +109,11 @@
 
       <!-- SHOPPING LIST (docs/lists.md §3). -->
       <section id="list-shopping" class="list-panel" hidden>
-        <!-- FILTERS (§3.3): "Tutti / VA / BO" as three joined buttons
-             (VA = only items with VA not ticked yet, BO the same for BO)
-             as Bootstrap "btn-check" radio buttons, exactly one chosen; then
-             the active group, when you tapped a group badge (✕ clears it). -->
-        <div class="d-flex align-items-center gap-2 px-2 py-2">
-          <div class="btn-group btn-group-sm" role="group" data-i18n-aria="lst.filter">
-            <input type="radio" class="btn-check" name="house-filter" id="filter-all" value="all" checked>
-            <label class="btn btn-outline-secondary" for="filter-all" data-i18n="lst.all"></label>
-            <input type="radio" class="btn-check" name="house-filter" id="filter-va" value="va">
-            <label class="btn btn-outline-secondary" for="filter-va">VA</label>
-            <input type="radio" class="btn-check" name="house-filter" id="filter-bo" value="bo">
-            <label class="btn btn-outline-secondary" for="filter-bo">BO</label>
-          </div>
-          <!-- Filled by js/app.js (drawGroupFilter) when a group is chosen. -->
+        <!-- ACTIVE GROUP row: only while a group is chosen (you tapped a
+             group badge), with the group chip ("✕ Frutta", ✕ clears it).
+             Filled and shown by js/app.js (drawGroupFilter). The Tutti / VA /
+             BO filter is in the top bar's frame (filter icon). -->
+        <div id="filter-row" class="px-2 py-2" hidden>
           <button id="group-filter" type="button" class="group-badge border-0" hidden></button>
         </div>
         <!-- One line per item, filled by js/app.js (drawList). -->

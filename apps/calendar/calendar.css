@@ -27,14 +27,7 @@
   --cal-header-h: 3.5rem;
 }
 
-/* PAGE BACKGROUND (behind the cards): the logged-in person's colour 0.5
-   (--color-lightest, core/css/base.css), laid over white. It is
-   see-through, so without the white under it the grey around the page
-   (--color-page-outside) would show through and make it darker. */
-body {
-  background: linear-gradient(var(--color-lightest), var(--color-lightest)), var(--bs-body-bg);
-}
-/* The same page colour, but SOLID (not see-through), for the "shadows"
+/* The page colour (core/css/base.css, body), but SOLID (not see-through), for the "shadows"
    that hide the cards scrolling under the top bar and the stuck month row
    (a see-through shadow would let the cards show). = colour 0.5 on white,
    worked out by hand: if you change --color-05-cri / --color-05-nico in
