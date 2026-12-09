@@ -215,8 +215,13 @@ html {
 .item-check .check-va:checked { background-color: var(--color-va); }
 .item-check .check-bo:checked { background-color: var(--color-bo); }
 
-/* BOTH VA and BO ticked (§3.3): at the bottom, greyed out and struck through. */
-.item.is-done .item-main {
+/* BOTH VA and BO ticked (§3.3): at the bottom, greyed out and struck through.
+   The checkboxes, the quantity and the group badge get just as pale (they
+   still work: tap a box to un-tick it). */
+.item.is-done .item-main,
+.item.is-done .item-check,
+.item.is-done .item-qty,
+.item.is-done .group-badge {
   opacity: 0.45;
 }
 .item.is-done .item-name {

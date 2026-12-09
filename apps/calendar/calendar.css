@@ -275,7 +275,7 @@ html {
   animation: found-flash 2s ease-out;
 }
 @keyframes found-flash {
-  from { box-shadow: inset 0 0 0 3px var(--color-month-start); }
+  from { box-shadow: inset 0 0 0 3px var(--color-dark); }   /* the logged-in person's colour 2 */
   to   { box-shadow: inset 0 0 0 3px transparent; }
 }
 
