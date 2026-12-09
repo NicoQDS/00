@@ -130,11 +130,10 @@ html {
 }
 /* The items in the ⋮ menu (search, settings, past) keep Bootstrap's colours,
    with text at 90% of the usual size (Bootstrap default 1rem). */
-/* The title "CALENDAR" after ☰: bold and the same size as the month rows
-   (0.8rem). The bar is enlarged by "zoom" (see above), so 0.8rem / 1.0526
-   here = 0.8rem on screen. */
+/* The title "CALENDAR" after ☰: bold, 1rem. The bar is enlarged by "zoom"
+   (see above), so 1rem / 1.0526 here = 1rem on screen. */
 #page-title {
-  font-size: calc(0.8rem / 1.0526);
+  font-size: calc(1rem / 1.0526);
   font-weight: 700;
   text-transform: uppercase;     /* "Calendario" → "CALENDARIO" */
 }

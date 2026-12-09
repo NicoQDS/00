@@ -58,7 +58,7 @@ html {
 }
 /* The title "LISTE": bold, capitals, the calendar title's size. */
 #page-title {
-  font-size: calc(0.8rem / 1.0526);
+  font-size: calc(1rem / 1.0526);
   font-weight: 700;
   text-transform: uppercase;
 }
