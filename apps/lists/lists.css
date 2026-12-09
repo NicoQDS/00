@@ -116,6 +116,28 @@ html {
   padding: 0.3rem 0.5rem 0.3rem calc(0.5rem - var(--list-check-air) / 2);
   font-size: 0.875rem;           /* the same text size as the calendar's rows */
 }
+/* First item of a new group (set by drawList() in js/app.js): a thin grey
+   line above it separates it from the previous group. Bootstrap's border
+   colour (the same grey as the quantity field's frame), 1px thick.
+   The line is a pseudo-element (::before) and not a border, so it can stop
+   0.5rem from each side: as far from the page edges as the VA box (left)
+   and the group badge (right) of the item lines. */
+.item.group-start {
+  position: relative;            /* the ::before below is placed inside this line */
+  /* 0.5rem of space above and below the line:
+     - above: the previous item's bottom padding (0.3rem) + this 0.2rem;
+     - below: this top padding minus the 1px the line itself takes. */
+  margin-top: 0.2rem;
+  padding-top: calc(0.5rem + 1px);
+}
+.item.group-start::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0.5rem;
+  right: 0.5rem;
+  border-top: 1px solid var(--bs-border-color);
+}
 /* The emoji, just before the name; it never shrinks. */
 .item-emoji {
   flex: none;
@@ -217,17 +239,16 @@ html {
 .item-check .check-va:checked { background-color: var(--color-va); }
 .item-check .check-bo:checked { background-color: var(--color-bo); }
 
-/* BOTH VA and BO ticked (§3.3): at the bottom, greyed out and struck through.
-   The checkboxes, the quantity and the group badge get just as pale (they
-   still work: tap a box to un-tick it). */
-.item.is-done .item-main,
-.item.is-done .item-check,
-.item.is-done .item-qty,
-.item.is-done .group-badge {
-  opacity: 0.45;
-}
-.item.is-done .item-name {
+/* BOTH VA and BO ticked (§3.3): the emoji, the name and the description are
+   struck through, nothing is greyed out (the boxes still work: tap one to
+   un-tick it). */
+.item.is-done .item-emoji,
+.item.is-done .item-name,
+.item.is-done .item-desc {
   text-decoration: line-through;
+  /* The line in the same grey as the description's text (only the line:
+     the text keeps its own colour). */
+  text-decoration-color: var(--bs-secondary-color);
 }
 
 /* GROUP BADGE: a small coloured rectangle (rounded corners) with the group's name; its colour is

@@ -45,9 +45,10 @@ after the calendar, named **Spesa**.
 - A "Quantità" column name sits over the quantity fields, next to "VA" and "BO".
 
 ### 3.3 Order and filters
-- **On top**: items where at least one of VA / BO is not ticked.
-- **At the bottom**: items with **both** ticked, greyed out and struck through.
-- Inside each part: alphabetical by name.
+- Items with **both** VA and BO ticked have emoji, name and description struck through (nothing greyed out).
+- Every filter (Tutti, VA, BO): by group name, then by item name inside the same group (items
+  without a group last). Items with both ticked stay in their place.
+- A thin grey line separates the last item of a group from the first item of the next one.
 - **VA / BO filter** at the top of the list: *Tutti* (all), *VA* (only items with VA **not** ticked),
   *BO* (only items with BO **not** ticked).
 - **Group filter**: tapping an item's group badge shows only that group's items; a small
@@ -88,7 +89,7 @@ In `supabase/lists.sql`:
 ## 7. Acceptance checklist
 - [ ] Liste appears in the ☰ menu after Calendario, for Nico and Cri.
 - [ ] The starting items appear, with groups and emojis.
-- [ ] Ticking VA and BO on an item moves it to the bottom, greyed and struck through; unticking one moves it back up.
+- [ ] Ticking VA and BO on an item strikes its emoji, name and description through (it stays in place, not greyed); unticking one removes the line.
 - [ ] Quantity typed on the list is still there after reloading.
 - [ ] Tutti / VA / BO filter works; tapping a group badge shows only that group; ✕ clears it.
 - [ ] + creates an item (name required); the item menu edits and deletes it.

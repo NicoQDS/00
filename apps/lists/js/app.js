@@ -7,8 +7,8 @@
  *   Runs when apps/lists/index.html opens. It:
  *     1. checks you may use the app (login + access), builds the ☰ menu;
  *     2. loads the groups and the shopping-list items from the database;
- *     3. draws one line per item: not-finished items on top, items with
- *        BOTH VA and BO ticked at the bottom (greyed, struck through);
+ *     3. draws one line per item, by group then by name; items with BOTH
+ *        VA and BO ticked are struck through;
  *     4. handles the filters (Tutti / VA / BO, and the group filter you
  *        get by tapping a group badge);
  *     5. saves the quantity and the VA / BO ticks you change on the list;
@@ -64,35 +64,51 @@ const itemList = document.getElementById('item-list');
 const groupChip = document.getElementById('group-filter');
 
 /*
- * isDone(item) — true when BOTH VA and BO are ticked: the item then goes to
- * the bottom of the list, greyed out and struck through (docs/lists.md §3.3).
+ * isDone(item) — true when BOTH VA and BO are ticked: the emoji, name and
+ * description are then struck through (docs/lists.md §3.3).
  */
 function isDone(item) {
   return item.va && item.bo;
 }
 
 /*
- * byName(a, b) — the order inside each part of the list: alphabetical by
- * name, the Italian way ("localeCompare" knows that "è" sorts with "e",
- * and ignores capitals). Used by sort() below.
+ * byName(a, b) — alphabetical by name, the Italian way ("localeCompare"
+ * knows that "è" sorts with "e", and ignores capitals). Used by
+ * byGroupThenName() below, for groups and for items.
  */
 function byName(a, b) {
   return a.name.localeCompare(b.name, 'it', { sensitivity: 'base' });
 }
 
 /*
+ * byGroupThenName(a, b) — the order of the list (every filter): by the
+ * group's name (alphabetical, the Italian way), and inside the same group
+ * by the item's name. Items with no group go after all the groups.
+ */
+function byGroupThenName(a, b) {
+  const groupA = groups.get(a.group_id);
+  const groupB = groups.get(b.group_id);
+  if (groupA !== groupB) {
+    if (!groupA) return 1;   // a has no group → after b
+    if (!groupB) return -1;  // b has no group → after a
+    const order = byName(groupA, groupB); // groups have a "name" too, so byName works
+    if (order !== 0) return order;
+  }
+  return byName(a, b);
+}
+
+/*
  * visibleItems() — the items to show, in the order to show them:
  *   1. keep only those matching the filters (house and group);
- *   2. not-finished items first, then finished ones (both ticked);
- *   3. alphabetical inside each of the two parts.
+ *   2. sort them by group, then by name (byGroupThenName), with every
+ *      filter. Finished items (both ticked) stay in their place, only
+ *      greyed out.
  */
 function visibleItems() {
-  const shown = [...items.values()].filter((item) =>
+  return [...items.values()].filter((item) =>
     (houseFilter === 'all' || !item[houseFilter]) &&      // VA / BO filter: only the NOT-ticked ones
-    (groupFilter === null || item.group_id === groupFilter));
-  const todo = shown.filter((item) => !isDone(item)).sort(byName);
-  const done = shown.filter(isDone).sort(byName);
-  return [...todo, ...done];
+    (groupFilter === null || item.group_id === groupFilter))
+    .sort(byGroupThenName);
 }
 
 /*
@@ -150,7 +166,7 @@ function itemLine(item) {
   // 5. Put it all together: the VA and BO checkboxes on the left, then the
   //    text, the quantity, and the group badge at the right end. No group →
   //    an invisible empty badge, so every quantity field stays lined up.
-  //    "is-done" greys it out (lists.css).
+  //    "is-done" strikes the emoji, name and description through (lists.css).
   return el('li', { className: `item${isDone(item) ? ' is-done' : ''}`, 'data-id': String(item.id) }, [
     check('va'), check('bo'), main, qty,
     group ? groupBadge(group) : el('span', { className: 'group-badge no-group', 'aria-hidden': 'true' }),
@@ -164,8 +180,15 @@ function itemLine(item) {
  */
 function drawList() {
   const shown = visibleItems();
-  itemList.replaceChildren(...(shown.length > 0
-    ? shown.map(itemLine)
+  const lines = shown.map(itemLine);
+  // A grey line between two groups: the first item whose group differs from
+  // the item above gets "group-start" (lists.css draws the line on top of it).
+  // The very first item (i = 0) gets none: nothing above it to separate from.
+  for (let i = 1; i < shown.length; i++) {
+    if (shown[i].group_id !== shown[i - 1].group_id) lines[i].classList.add('group-start');
+  }
+  itemList.replaceChildren(...(lines.length > 0
+    ? lines
     : [el('li', { className: 'p-3 text-body-secondary', textContent: t('lst.empty') })]));
   drawGroupFilter();
   updateOnlineButtons(); // new fields start disabled if we're offline
