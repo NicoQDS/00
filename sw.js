@@ -45,7 +45,7 @@
  */
 
 // The version of 00. Increase it on every release, e.g. '1.0.0' → '1.0.1'.
-const APP_VERSION = '1.2.149';
+const APP_VERSION = '1.2.150';
 
 // The name of this version's cache (its box of saved copies).
 const CACHE_NAME = `00-v${APP_VERSION}`;
@@ -86,6 +86,7 @@ const SHELL_FILES = [
   'apps/lists/js/app.js',
   'apps/lists/js/db.js',
   'apps/lists/js/item-form.js',
+  'apps/lists/js/groups-form.js',
   'apps/lists/js/strings.js',
   // Libraries (same addresses as in the HTML pages)
   'https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css',

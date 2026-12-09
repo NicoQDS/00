@@ -99,3 +99,39 @@ export async function createItem(fields) {
 export async function deleteItem(id) {
   check(await client.from('list_items').delete().eq('id', id));
 }
+
+// The group columns the app reads.
+const GROUP_COLUMNS = 'id, name, color, sort';
+
+/*
+ * createGroup(fields) — adds a new group and gives it back as saved (with
+ * its new id). fields: { name, color, sort }.
+ * If the name is already taken, the database refuses it with code '23505'
+ * (the "unique" rule in supabase/lists.sql).
+ * Called by the groups form (js/groups-form.js) when you tap "Add".
+ */
+export async function createGroup(fields) {
+  return check(await client.from('list_groups').insert(fields).select(GROUP_COLUMNS).single());
+}
+
+/*
+ * saveGroup(id, fields) — changes some fields of one group, e.g.
+ * { name: 'Frutta' } or { color: '#FF9F80' } or { sort: 3 }, and gives back
+ * the group as saved. Like saveItem: if the other person deleted the group
+ * meanwhile, it throws an error with code 'gone'.
+ * Called by the groups form.
+ */
+export async function saveGroup(id, fields) {
+  const rows = check(await client.from('list_groups').update(fields).eq('id', id).select(GROUP_COLUMNS));
+  if (rows.length === 0) throw Object.assign(new Error('group gone'), { code: 'gone' });
+  return rows[0];
+}
+
+/*
+ * deleteGroup(id) — deletes one group. Its items are NOT deleted: the
+ * database empties their group ("on delete set null" in supabase/lists.sql).
+ * Called by the groups form after "Yes, delete".
+ */
+export async function deleteGroup(id) {
+  check(await client.from('list_groups').delete().eq('id', id));
+}

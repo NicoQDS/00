@@ -13,7 +13,8 @@
  *        get by tapping a group badge);
  *     5. saves the quantity and the VA / BO ticks you change on the list;
  *     6. opens the item form (js/item-form.js): tap an item's name to
- *        change or delete it, + in the top bar to add one.
+ *        change or delete it, + in the top bar to add one;
+ *     7. opens the groups form (js/groups-form.js) from ⋮ → Gruppi.
  *   Which list is shown (Spesa, To do, Regali) comes from the address:
  *   the ☰ menu opens this page with "?list=shopping" / "todo" / "gifts"
  *   (core/js/apps.js, "pages"). Without it, Spesa is shown.
@@ -23,7 +24,7 @@
  *   - core/js/supabase.js (requirePage), core/js/ui.js (menu, views, el,
  *     retry, toasts), core/js/i18n.js (texts), core/js/apps.js (app name).
  *   - js/db.js for the database, js/item-form.js for the item form,
- *     js/strings.js for this app's texts.
+ *     js/groups-form.js for the groups form, js/strings.js for this app's texts.
  *
  * WORDS USED BELOW
  *   - "Map": a list of pairs (key → value), here id → group / item, so we
@@ -38,6 +39,7 @@ import { showView, renderMenu, el, withRetry, showToast, updateOnlineButtons } f
 import { APPS } from '../../../core/js/apps.js';
 import { loadGroups, loadItems, loadMyPerson, saveItem } from './db.js';
 import { openItemForm } from './item-form.js';
+import { openGroupsForm } from './groups-form.js';
 import './strings.js'; // adds this app's texts (runs that file once)
 
 // This app's id, exactly as in core/js/apps.js and in the database.
@@ -249,11 +251,29 @@ function formCallbacks() {
 }
 
 /*
+ * groupsChanged(newGroups) — called by the groups form after every saved
+ * change, with all the groups in their order. Keeps them, and for a deleted
+ * group does on the page what the database already did: its items lose
+ * their group, and the group filter is cleared if it showed that group.
+ * Then redraws the list (new badge names and colours).
+ */
+function groupsChanged(newGroups) {
+  groups.clear();
+  for (const group of newGroups) groups.set(group.id, group);
+  for (const item of items.values()) {
+    if (item.group_id !== null && !groups.has(item.group_id)) item.group_id = null;
+  }
+  if (!groups.has(groupFilter)) groupFilter = null;
+  drawList();
+}
+
+/*
  * listenToTaps() — connects the taps on the page to what they do:
  *   - Tutti / VA / BO → change the house filter;
  *   - a group badge on an item → show only that group;
  *   - an item's name → the item form; + → the item form, empty;
- *   - the "✕ group" chip → show all groups again.
+ *   - the "✕ group" chip → show all groups again;
+ *   - ⋮ → Gruppi → the groups form.
  * Called once, when the page is ready.
  */
 function listenToTaps() {
@@ -293,6 +313,11 @@ function listenToTaps() {
     groupFilter = null;
     drawList();
   });
+
+  // ⋮ → Gruppi: the groups form.
+  document.getElementById('btn-groups').addEventListener('click', () => {
+    openGroupsForm({ groups: [...groups.values()], onChanged: groupsChanged });
+  });
 }
 
 /*
@@ -308,6 +333,7 @@ async function start() {
   document.getElementById('page-title').textContent = page.name[lang];
   document.getElementById(`list-${LIST_ID}`).hidden = false;
   document.getElementById('btn-add-item').hidden = LIST_ID !== 'shopping'; // + only on Spesa
+  document.getElementById('more-menu').hidden = LIST_ID !== 'shopping';   // ⋮ too
 
   // 2. The access check (moves to another page if you may not be here).
   const { apps } = await requirePage(APP_ID);

@@ -42,6 +42,17 @@ addStrings({
     'lst.confirmDelete': 'Eliminare questo elemento?',
     'lst.yesDelete': 'Sì, elimina',
     'lst.itemGone': 'Questo elemento non esiste più.', // the other person deleted it meanwhile
+    // The ⋮ menu and the groups form (js/groups-form.js)
+    'lst.more': 'Altro',                  // screen readers: the ⋮ button
+    'lst.groups': 'Gruppi',
+    'lst.color': 'Colore',
+    'lst.moveUp': 'Sposta su',
+    'lst.moveDown': 'Sposta giù',
+    'lst.newGroup': 'Nuovo gruppo',
+    'lst.add': 'Aggiungi',
+    'lst.confirmDeleteGroup': 'Eliminare il gruppo «{name}»? I suoi elementi restano, senza gruppo.',
+    'lst.groupExists': 'Esiste già un gruppo con questo nome.',
+    'lst.groupGone': 'Questo gruppo non esiste più.',
   },
   en: {
     'lst.comingSoon': 'Coming soon.',
@@ -65,5 +76,15 @@ addStrings({
     'lst.confirmDelete': 'Delete this item?',
     'lst.yesDelete': 'Yes, delete',
     'lst.itemGone': 'This item no longer exists.',
+    'lst.more': 'More',
+    'lst.groups': 'Groups',
+    'lst.color': 'Colour',
+    'lst.moveUp': 'Move up',
+    'lst.moveDown': 'Move down',
+    'lst.newGroup': 'New group',
+    'lst.add': 'Add',
+    'lst.confirmDeleteGroup': 'Delete the group “{name}”? Its items stay, without a group.',
+    'lst.groupExists': 'A group with this name already exists.',
+    'lst.groupGone': 'This group no longer exists.',
   },
 });

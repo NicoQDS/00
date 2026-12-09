@@ -16,7 +16,8 @@
       with "../../" because this page is two folders deeper than the root.
     - lists.css has this page's own styles.
     - js/app.js is this page's logic (it uses core/js/*.js, js/db.js,
-      js/item-form.js for the item form, and js/strings.js).
+      js/item-form.js for the item form, js/groups-form.js for the groups
+      form, and js/strings.js).
   =============================================================================
 -->
 <html lang="it">
@@ -62,6 +63,22 @@
             data-i18n-aria="lst.newItem" hidden>
       <i class="bi bi-plus-lg" aria-hidden="true"></i>
     </button>
+    <!-- ⋮ MORE menu (only on the shopping list, shown by js/app.js): a
+         Bootstrap dropdown, like the calendar's, with "Gruppi", which opens
+         the groups form below (js/groups-form.js). -->
+    <div id="more-menu" class="dropdown" hidden>
+      <button type="button" class="btn border-0 ps-1" data-bs-toggle="dropdown"
+              aria-expanded="false" data-i18n-aria="lst.more">
+        <i class="bi bi-three-dots-vertical" aria-hidden="true"></i>
+      </button>
+      <ul class="dropdown-menu dropdown-menu-end">
+        <li>
+          <button id="btn-groups" type="button" class="dropdown-item" data-needs-online>
+            <i class="bi bi-tags me-2" aria-hidden="true"></i><span data-i18n="lst.groups"></span>
+          </button>
+        </li>
+      </ul>
+    </div>
   </header>
 
   <!-- MAIN CONTENT. Two views, one shown at a time by js/app.js. -->
@@ -177,6 +194,44 @@
           <button id="it-save" type="submit" class="btn btn-primary" data-needs-online data-i18n="lst.save"></button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- THE GROUPS FORM: a pop-up window (Bootstrap "modal") to add, rename,
+       recolour, reorder and delete groups (docs/lists.md §3.4), the same look
+       as the item form. js/groups-form.js draws one line per group into
+       #gr-rows and saves every change at once. -->
+  <div id="groups-modal" class="modal fade" tabindex="-1" aria-labelledby="groups-modal-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 id="groups-modal-title" class="modal-title h5" data-i18n="lst.groups"></h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" data-i18n-aria="close"></button>
+        </div>
+        <div class="modal-body d-flex flex-column gap-2">
+          <!-- One line per group: colour · name · ↑ · ↓ · 🗑 -->
+          <ul id="gr-rows" class="list-unstyled mb-0 d-flex flex-column gap-1"></ul>
+          <!-- Delete question, shown only after tapping a 🗑
+               (never the browser's confirm() box, SPEC.md §3.7). -->
+          <div id="gr-confirm-delete" class="alert alert-danger mb-0" hidden>
+            <p id="gr-confirm-text" class="mb-2"></p>
+            <div class="d-flex gap-2">
+              <button id="gr-delete-yes" type="button" class="btn btn-danger" data-needs-online data-i18n="lst.yesDelete"></button>
+              <button id="gr-delete-no" type="button" class="btn btn-outline-secondary" data-i18n="lst.cancel"></button>
+            </div>
+          </div>
+          <!-- New group: colour · name (required) · Add. -->
+          <div class="d-flex align-items-center gap-1 border-top pt-2">
+            <input id="gr-new-color" type="color" class="form-control form-control-color" data-i18n-aria="lst.color">
+            <input id="gr-new-name" type="text" class="form-control form-control-sm" maxlength="50"
+                   autocomplete="off" data-i18n-placeholder="lst.newGroup" data-i18n-aria="lst.newGroup">
+            <button id="gr-add" type="button" class="btn btn-sm btn-primary text-nowrap" data-needs-online data-i18n="lst.add"></button>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal" data-i18n="close"></button>
+        </div>
+      </div>
     </div>
   </div>
 

@@ -217,7 +217,7 @@ html {
 }
 
 /* -----------------------------------------------------------------------------
- * THE ITEM FORM (js/item-form.js) — copied from the calendar's event form
+ * THE ITEM FORM (js/item-form.js) and THE GROUPS FORM (js/groups-form.js) — copied from the calendar's event form
  * (#event-modal and .emoji-field in apps/calendar/calendar.css), so both
  * look the same. If you change one, change the other too.
  * -------------------------------------------------------------------------- */
@@ -234,21 +234,33 @@ html {
   padding-bottom: 0.2rem;
 }
 
-/* ON A PHONE (screens under 576px): a sheet that slides up from the bottom
-   instead of a window at the top. The box is as tall as its content, at
+/* ON A PHONE (screens under 576px), for the item form and the groups form:
+   a sheet that slides up from the bottom instead of a window at the top. The box is as tall as its content, at
    most 85% of the screen (then its middle part scrolls). */
 @media (max-width: 575.98px) {
-  #item-modal .modal-dialog {
+  #item-modal .modal-dialog,
+  #groups-modal .modal-dialog {
     margin: 0;
     height: 100%;
     display: flex;
     align-items: flex-end;
   }
-  #item-modal .modal-content {
+  #item-modal .modal-content,
+  #groups-modal .modal-content {
     max-height: 85vh;
     border-bottom-left-radius: 0;   /* square bottom corners: it touches the screen edge */
     border-bottom-right-radius: 0;
   }
   #item-modal.fade .modal-dialog { transform: translateY(100%); }
+  #groups-modal.fade .modal-dialog { transform: translateY(100%); }
   #item-modal.show .modal-dialog { transform: none; }
+  #groups-modal.show .modal-dialog { transform: none; }
+}
+
+/* The groups form's colour boxes: narrow, so the name field gets the room. */
+#groups-modal .form-control-color {
+  flex: none;
+  width: 2.5rem;
+  height: 2rem;
+  padding: 0.15rem;
 }
