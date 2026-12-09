@@ -111,7 +111,9 @@ html {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.3rem 0.5rem 0.3rem 1.125rem; /* left: double space before the VA box */
+  /* Left: the VA box sits as far from the left edge as the group badge from
+     the right edge (0.5rem); the checkbox already has half its air on the left. */
+  padding: 0.3rem 0.5rem 0.3rem calc(0.5rem - var(--list-check-air) / 2);
   font-size: 0.875rem;           /* the same text size as the calendar's rows */
 }
 /* The emoji, just before the name; it never shrinks. */
