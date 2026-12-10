@@ -35,8 +35,8 @@ The Excel file is only a reference for how the calendar works. **No data will be
 - It **opens on today**: today is the first row. **All the text of today's row is magenta**.
 - **Weeks start on Monday.**
 - Each day is a **card** (rounded, small gap between days). Its left side is a **coloured date block**: light grey on normal days, light blue on **weekends**, light yellow on **holidays** (with dark green text on the whole card). A **3px line** separates the date block from the events: grey on normal days, blue on weekends, dark yellow on holidays; a holiday on a weekend looks like a holiday (holiday wins).
-- Each row shows, on one line, **at the start** the date block (only day, always 2 digits, and weekday, e.g. `05 · lun` / `05 · Mon`: month and year are in the month row; on days before today all the row's text is **paler**, same colours), the day's events (grey text, personal ones with an **N / C badge**, e.g. `🍽️ · Cena · 20:30`: emoji, title and time separated by middle dots; one event per line), the holiday name (e.g. `Sant'Ambrogio`), and **at the right end** the non-emoji icons: the night place (small coloured badge / location pin), then the home / office icons (§3.9).
-- Before the **1st of each month** there is a **month row**: a one-part **card** (rounded, like the day cards) with a blue background, only the month and year in white capitals (e.g. `DIC-2026`). Before January's month row there is also a **year row**: a one-part card, **magenta**, with just the year (e.g. `2027`); it scrolls away normally. The month row **scrolls with the day cards** (it does not stay stuck at the top).
+- Each row shows, on one line, **at the start** the date block (only day, always 2 digits, and weekday, e.g. `05 · lun` / `05 · Mon`: month and year are in the week label; on days before today all the row's text is **paler**, same colours), the day's events (grey text, personal ones with an **N / C badge**, e.g. `🍽️ · Cena · 20:30`: emoji, title and time separated by middle dots; one event per line), the holiday name (e.g. `Sant'Ambrogio`), and **at the right end** the non-emoji icons: the night place (small coloured badge / location pin), then the home / office icons (§3.9).
+- After every **Sunday** there is a small dark-grey **week label** (event-description size, `#87898B`), on the right: week number (ISO, 2 digits), month and 2-digit year of the following Monday, e.g. `52-dic·26` / `52-dec·26`. There are no month or year rows.
 - On opening, the **next 40 days** are drawn; scrolling **down** adds 60 more days at a time (future, across years).
 - **Past switch:** a **clock item** (🕘) in the top bar's ⋮ menu, an on/off switch.
   - **Off** (when the app opens): the list starts on today; nothing before it. Searching for a past day still shows it.
@@ -260,8 +260,6 @@ Defined, like every 00 colour, in the single colour block at the top of **`core/
 | `--color-weekend` | Weekend line right of the date block (3px) | `var(--color-dark)` (#268EBB) blue |
 | `--color-holiday-text` | All the text of holiday rows | `#173D2B` dark green |
 | `--color-today` | All the text of today's row | `#FF00FF` magenta |
-| `--color-month-start` | Month row (`DIC-2026`) before each 1st | `var(--color-dark)`: colour 2 of the logged-in person (`--color-2-cri` #268EBB blue / `--color-2-nico` #2EC07A green) |
-| `--color-year-start` | Year row (`2027`) before January | `#FFD000` yellow |
 | `--color-place-text` | Text on the night-place badges | `#FFFFFF` white |
 
 - **Main colours per person:** `--color-dark-plus`, `--color-dark`, `--color-light` are Cri's blues (#03618A, #268EBB, #D6F3FF); when Nico is logged in they become #12834D, #2EC07A, #B7E1CD (`:root[data-person="nico"]` in `core/css/base.css`). The weekend background is `var(--color-light)`.

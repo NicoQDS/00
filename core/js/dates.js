@@ -137,6 +137,21 @@ export function daysBetween(from, to) {
 }
 
 /*
+ * weekNumber(date) — the week of the year (1…53) the day belongs to, the
+ * standard European way (ISO 8601): weeks start on Monday, and week 1 is the
+ * week that holds the year's first Thursday. So the week's number is decided
+ * by its Thursday: we find the Thursday of the same week, then count how
+ * many whole weeks have passed since 1 January of THAT Thursday's year.
+ * Examples: weekNumber("2026-12-10") → 50; weekNumber("2027-01-01") → 53
+ * (a Friday: its Thursday is 31 Dec 2026, so it is the last week of 2026).
+ */
+export function weekNumber(date) {
+  const thursday = addDays(date, 4 - weekday(date));
+  const jan1 = makeDate(parts(thursday).year, 1, 1);
+  return Math.floor(daysBetween(jan1, thursday) / 7) + 1;
+}
+
+/*
  * easterSunday(year) — the date of Easter Sunday in that year, e.g.
  * easterSunday(2026) → "2026-04-05".
  * Easter moves every year (first Sunday after the first full moon of spring).

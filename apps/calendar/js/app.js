@@ -47,7 +47,7 @@ import { requirePage, isNetworkError } from '../../../core/js/supabase.js';
 import { lang, t, applyTranslations, formatDate } from '../../../core/js/i18n.js';
 import { showView, renderMenu, el, withRetry, showToast, updateOnlineButtons, setPerson } from '../../../core/js/ui.js';
 import { APPS } from '../../../core/js/apps.js';
-import { today, addDays, isWeekend, parts, sameDayInYear, makeDate, daysBetween } from '../../../core/js/dates.js';
+import { today, addDays, isWeekend, weekday, weekNumber, parts, sameDayInYear, makeDate, daysBetween } from '../../../core/js/dates.js';
 import {
   loadPlaces, loadDays, saveDayPlace, loadEvents, loadYearlyEvents, saveEvent, loadMyPerson, loadWork, saveWork,
 } from './db.js';
@@ -303,8 +303,6 @@ function setYearlyEvents(rows) {
  * there's an invisible "sentinel" element: when one of them comes close to
  * the screen, more days are added on that side (see watchScrolling()).
  * At the top, only while the "past" switch is on (togglePast()).
- * Before the 1st of every month there's a month row ("DIC-2026",
- * monthRow()); it scrolls with the days.
  * "list-group-flush" = Bootstrap list without outer borders or rounded corners.
  */
 const topSentinel = el('div', { 'aria-hidden': 'true' });
@@ -573,37 +571,19 @@ function dayRow(date) {
 }
 
 /*
- * monthRow(date) — the blue row that comes before the 1st of every month
- * ("date" is that 1st). Like the days, it's a Bootstrap "card" (rounded
- * box), but with only one part: the text. It shows only the month and year, e.g. "Dic · 2026".
- * It scrolls with the day cards, like them (not stuck at the top).
- * It's not a day: no data-date, so taps, drag and drop and the "Today"
- * button ignore it.
+ * weekLabel(monday) — the small grey "51-dic·26" written after every Sunday,
+ * before the next week's Monday ("monday"): the number of the week that
+ * starts there (weekNumber(), core/js/dates.js), always 2 digits like the
+ * dates ("05 · lun").
+ * Not a day: no data-date, so taps and the "Today" button ignore it.
  */
-function monthRow(date) {
-  // Short month name, 3 letters ("dic"; "." removed, e.g. English "Dec."),
-  // first letter in capitals ("Dic").
-  const name = formatDate(date, { month: 'short' }).replace('.', '');
-  const month = name.charAt(0).toUpperCase() + name.slice(1);
-  return el('li', {
-    className: 'card month-row',
-    'data-month': date.slice(0, 7),
-    textContent: `${month} · ${date.slice(0, 4)}`,   // middle dot, like the day dates ("08 · mar")
-  });
-}
-
-/*
- * yearRow(date) — the magenta row with just the year ("2027"), before
- * January's month row ("date" is 1 January). A one-part card, like the
- * month row. Unlike the month rows it
- * doesn't stay stuck at the top: it scrolls away with the days.
- */
-function yearRow(date) {
-  return el('li', {
-    className: 'card year-row',
-    'data-month': date.slice(0, 7),
-    textContent: date.slice(0, 4),
-  });
+function weekLabel(monday) {
+  const num = String(weekNumber(monday)).padStart(2, '0');
+  // Then that Monday's month, short and in small letters ("dic" / "dec";
+  // "." removed, e.g. English "Dec."), and its year in 2 digits,
+  // no spaces: "52-dic·27" (dash before the month, dot before the year).
+  const month = formatDate(monday, { month: 'short' }).replace('.', '').toLowerCase();
+  return el('li', { className: 'week-label', textContent: `${num}-${month}·${monday.slice(2, 4)}` });
 }
 
 /*
@@ -616,32 +596,20 @@ function yearRow(date) {
  * The rows show what's already known about each day (if anything).
  */
 function addDaysToList(from, to, side) {
-  // Before the 1st of every month comes its month row (monthRow()), and
-  // before 1 January also the year row (yearRow()):
-  // "isFirst" = the day string ends with "-01", e.g. "2026-12-01";
-  // "isNewYear" = it ends with "-01-01", e.g. "2027-01-01".
-  const isFirst = (date) => date.endsWith('-01');
-  const isNewYear = (date) => date.endsWith('-01-01');
-  // A month row shows ONLY before the 1st of its month: a list that starts
-  // mid-month (e.g. on today, with the "past" switch off) has no month row
-  // on top. Switching the past on adds the earlier days, and with them the
-  // 1st and its month row.
   if (side === 'end') {
     for (let date = from; date <= to; date = addDays(date, 1)) {
-      if (isNewYear(date)) rowList.append(yearRow(date));
-      if (isFirst(date)) rowList.append(monthRow(date));
       rowList.append(dayRow(date));
+      if (weekday(date) === 7) rowList.append(weekLabel(addDays(date, 1)));   // 7 = Sunday
       drawPlace(date);
       drawEvents(date);
       drawWork(date);
     }
   } else {
     for (let date = to; date >= from; date = addDays(date, -1)) {
+      // Going backwards, Sunday's week label goes in first, so it ends up
+      // BELOW Sunday's card once the card is put on top of it.
+      if (weekday(date) === 7) rowList.prepend(weekLabel(addDays(date, 1)));   // 7 = Sunday
       rowList.prepend(dayRow(date));
-      // Going backwards, the month row goes on top of its 1st (after it),
-      // then the year row on top of January's month row.
-      if (isFirst(date)) rowList.prepend(monthRow(date));
-      if (isNewYear(date)) rowList.prepend(yearRow(date));
       drawPlace(date);
       drawEvents(date);
       drawWork(date);

@@ -166,7 +166,7 @@ html {
 .day-row {
   /* room for the top bar, with the 0.375rem gap below it */
   scroll-margin-top: calc(var(--cal-header-h) + 0.375rem);
-  margin: 0.25rem 0.375rem 0;    /* top, left and right, bottom */
+  margin: 0.25rem 0.375rem 0;    /* top (gap between cards), left and right, bottom */
   padding: 0;
   overflow: hidden;
 }
@@ -281,52 +281,6 @@ html {
 .day-row.is-past .holiday-name,
 .day-row.is-past .work-slot {
   opacity: 0.5;
-}
-
-/* MONTH ROW ("DIC-2026"), before the 1st of every month (monthRow() in
-   app.js): blue background, white bold capitals.
-   It scrolls with the day cards, like them (not stuck under the top bar).
-   Its height is fixed (--cal-month-h). */
-:root {
-  --cal-month-h: 1.6rem;
-}
-/* The look shared by month rows and the year row: a Bootstrap "card"
-   (rounded corners, set in app.js) with only one part, the text. Same gap
-   above and same margin left and right as the day cards (.day-row), so
-   they all line up. No border: the coloured background is the edge.
-   "flex-direction: row" because Bootstrap's cards stack their content
-   top to bottom, which would put the text in the horizontal middle. */
-.month-row,
-.year-row {
-  height: var(--cal-month-h);
-  margin: 0.25rem 0.375rem 0;    /* top, left and right, bottom */
-  padding: 0 0.75rem;
-  display: flex;
-  flex-direction: row;
-  align-items: center;           /* text in the vertical middle */
-  background-color: var(--color-month-start);
-  color: var(--color-place-text);
-  font-weight: 700;
-  font-size: 0.8rem;
-  text-transform: uppercase;     /* "dic" → "DIC" */
-  border: 0;
-}
-/* MONTH ROW only (not the year row): white background, text in dark grey
-   (--color-month-start, #87898B, core/css/base.css), 1px border in light grey,
-   more rounded corners (0.75rem; Bootstrap cards have 0.375rem). */
-.month-row {
-  background-color: var(--bs-body-bg);
-  color: var(--color-month-start);
-  border: 1px solid var(--color-weekday-border);   /* light grey #CACCCF, like the weekday cards */
-  text-transform: none;          /* as written by app.js: "Dic", not "DIC" */
-  border-radius: 0.75rem;
-  width: fit-content;            /* only as wide as its text (+ its 0.75rem padding), not the whole row */
-}
-
-/* YEAR ROW ("2027"), before January's month row (yearRow() in app.js):
-   like a month row, but yellow, and it scrolls away, like the month rows. */
-.year-row {
-  background-color: var(--color-year-start);
 }
 
 /* TODAY's row: no label; instead its text (date and holiday name, NOT
@@ -682,7 +636,7 @@ html {
   position: fixed;
   top: calc(var(--cal-header-h) + 0.5rem);
   left: 50%;
-  z-index: 3;                    /* above the day and month cards */
+  z-index: 3;                    /* above the day cards */
   width: 2.5rem;
   height: 2.5rem;
   border-radius: 50%;
@@ -754,4 +708,20 @@ html {
 @supports (-webkit-touch-callout: none) {
   .event-emoji { font-size: 0.85em; }          /* 85% of the text around it */
   .emoji-field input { font-size: 1.19rem; }   /* 85% of the normal 1.4rem */
+}
+
+/* WEEK LABEL ("51-dic·26"): after every Sunday's card (weekLabel() in app.js).
+   Same text size as the event descriptions, in dark grey, written on the
+   right: its text ends 0.375rem (the cards' side margin) + 1px + 0.75rem
+   from the screen's right edge. 0.25rem of space above it (its own
+   top margin) and 0.25rem below it (the next card's normal top margin). */
+.week-label {
+  list-style: none;
+  margin: 0.25rem 0.375rem 0;
+  padding-right: calc(0.75rem + 1px);
+  text-align: right;
+  font-size: calc(0.85 * 0.875rem);   /* like the event description (.event-desc: 85% of the 0.875rem card text) */
+  line-height: 1.15rem;          /* like one text line on the cards (--day-line-h) */
+  color: var(--color-month-start);   /* dark grey #87898B (core/css/base.css) */
+  font-variant-numeric: tabular-nums;
 }

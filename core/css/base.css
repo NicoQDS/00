@@ -66,8 +66,7 @@
   --color-weekend: var(--color-dark); /* weekend rows: 3px blue line right of the date block (darker than the CA place) */
   --color-weekend-bg: var(--color-light); /* weekend rows: the whole card in the light main colour */
   --color-today: #FF00FF;           /* all the text of today's row: magenta */
-  --color-month-start: #87898B;     /* month row ("DIC-2026") before each 1st: text, dark grey */
-  --color-year-start: #FFD000;      /* year row ("2027") before January: yellow background */
+  --color-month-start: #87898B;     /* calendar week label ("52-dic·26"): text, dark grey */
   --color-place-ca: var(--color-2-cri);  /* CA night-place badge: Cri's dark blue, for everyone */
   --color-place-bo: var(--color-2-nico); /* BO night-place badge: Nico's dark green, for everyone */
   --color-place-text: #FFFFFF;      /* text on the night-place badges (va, mi, 🏖): white */
