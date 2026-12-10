@@ -215,6 +215,11 @@ body {
    size (Bootstrap default 1rem). Only the "00" title keeps its size.
    Bootstrap gives buttons their size on each .btn, so they need their own
    line. To change it, change both 0.85rem. */
+/* The panel's width: two thirds of the screen (Bootstrap's default is 400px, which
+   on a phone fills almost the whole screen). */
+#app-menu {
+  --bs-offcanvas-width: 66.667vw;
+}
 #app-menu .list-group-item,
 #app-menu .h6 {
   font-size: 0.85rem;
