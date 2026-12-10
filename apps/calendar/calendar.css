@@ -164,9 +164,8 @@ html {
    "overflow: hidden" cuts the date block's colour along the card's rounded
    corners. */
 .day-row {
-  /* room for the top bar AND the month row stuck under it, with the
-     0.25rem gaps above and below that month row */
-  scroll-margin-top: calc(var(--cal-header-h) + var(--cal-month-h) + 0.5rem);
+  /* room for the top bar, with the 0.375rem gap below it */
+  scroll-margin-top: calc(var(--cal-header-h) + 0.375rem);
   margin: 0.25rem 0.375rem 0;    /* top, left and right, bottom */
   padding: 0;
   overflow: hidden;
@@ -286,35 +285,10 @@ html {
 
 /* MONTH ROW ("DIC-2026"), before the 1st of every month (monthRow() in
    app.js): blue background, white bold capitals.
-   "position: sticky" + "top": while you scroll down, the row stops just
-   below the top bar and stays there, until the next month's row arrives and
-   covers it. So the top of the list always says which month you're in.
-   z-index keeps it above the day rows sliding under it.
-   Its height is fixed (--cal-month-h), so day rows can leave room for it
-   (scroll-margin-top in .day-row).
-   While stuck it keeps the same 0.25rem gap above it as when it scrolls
-   ("+ 0.25rem" in "top"), so it still looks like a card and doesn't touch
-   the top bar. */
+   It scrolls with the day cards, like them (not stuck under the top bar).
+   Its height is fixed (--cal-month-h). */
 :root {
   --cal-month-h: 1.6rem;
-}
-.month-row {
-  position: sticky;
-  top: calc(var(--cal-header-h) + 0.25rem);
-  z-index: 2;
-}
-/* While the month card is stuck, the day cards scroll UNDER it: without
-   this they would show in the small gaps around it (above, left, right
-   and below). "box-shadow" paints page-coloured (white) "shadows" around
-   the card, always behind the card itself, filling those gaps:
-   - the first is 0.25rem bigger on every side (above, below, left, right);
-   - the other two are the same, moved 0.125rem left / right, so the sides
-     are covered for 0.375rem (the full side margin). */
-.month-row {
-  box-shadow:
-    0 0 0 0.25rem var(--page-bg-solid),
-    -0.125rem 0 0 0.25rem var(--page-bg-solid),
-    0.125rem 0 0 0.25rem var(--page-bg-solid);
 }
 /* The look shared by month rows and the year row: a Bootstrap "card"
    (rounded corners, set in app.js) with only one part, the text. Same gap
@@ -337,12 +311,15 @@ html {
   text-transform: uppercase;     /* "dic" → "DIC" */
   border: 0;
 }
-/* MONTH ROW only (not the year row): white background, text and a 1px
-   border in the logged-in person's colour 2 (--color-dark). */
+/* MONTH ROW only (not the year row): white background, text in dark grey
+   (--color-month-start, #87898B, core/css/base.css), 1px border in light grey,
+   more rounded corners (0.75rem; Bootstrap cards have 0.375rem). */
 .month-row {
   background-color: var(--bs-body-bg);
-  color: var(--color-dark);
-  border: 1px solid var(--color-dark);
+  color: var(--color-month-start);
+  border: 1px solid var(--color-weekday-border);   /* light grey #CACCCF, like the weekday cards */
+  text-transform: none;          /* as written by app.js: "Dic", not "DIC" */
+  border-radius: 0.75rem;
   width: fit-content;            /* only as wide as its text (+ its 0.75rem padding), not the whole row */
 }
 
@@ -705,7 +682,7 @@ html {
   position: fixed;
   top: calc(var(--cal-header-h) + 0.5rem);
   left: 50%;
-  z-index: 3;                    /* above the stuck month row */
+  z-index: 3;                    /* above the day and month cards */
   width: 2.5rem;
   height: 2.5rem;
   border-radius: 50%;

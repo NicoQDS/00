@@ -303,8 +303,8 @@ function setYearlyEvents(rows) {
  * there's an invisible "sentinel" element: when one of them comes close to
  * the screen, more days are added on that side (see watchScrolling()).
  * At the top, only while the "past" switch is on (togglePast()).
- * Before the 1st of every month there's a blue month row ("DIC-2026",
- * monthRow()), which stays stuck at the top while you scroll that month.
+ * Before the 1st of every month there's a month row ("DIC-2026",
+ * monthRow()); it scrolls with the days.
  * "list-group-flush" = Bootstrap list without outer borders or rounded corners.
  */
 const topSentinel = el('div', { 'aria-hidden': 'true' });
@@ -575,19 +575,20 @@ function dayRow(date) {
 /*
  * monthRow(date) — the blue row that comes before the 1st of every month
  * ("date" is that 1st). Like the days, it's a Bootstrap "card" (rounded
- * box), but with only one part: the text. It shows only the month and year, e.g. "DIC-2026".
- * While you scroll it stays stuck at the top of the list, just below the top
- * bar, until the next month's row takes its place ("position: sticky" in
- * calendar.css): so you always see which month you're looking at.
+ * box), but with only one part: the text. It shows only the month and year, e.g. "Dic · 2026".
+ * It scrolls with the day cards, like them (not stuck at the top).
  * It's not a day: no data-date, so taps, drag and drop and the "Today"
  * button ignore it.
  */
 function monthRow(date) {
-  const month = formatDate(date, { month: 'short' }).replace('.', '');
+  // Short month name, 3 letters ("dic"; "." removed, e.g. English "Dec."),
+  // first letter in capitals ("Dic").
+  const name = formatDate(date, { month: 'short' }).replace('.', '');
+  const month = name.charAt(0).toUpperCase() + name.slice(1);
   return el('li', {
     className: 'card month-row',
     'data-month': date.slice(0, 7),
-    textContent: `${month}-${date.slice(0, 4)}`,
+    textContent: `${month} · ${date.slice(0, 4)}`,   // middle dot, like the day dates ("08 · mar")
   });
 }
 
@@ -621,10 +622,11 @@ function addDaysToList(from, to, side) {
   // "isNewYear" = it ends with "-01-01", e.g. "2027-01-01".
   const isFirst = (date) => date.endsWith('-01');
   const isNewYear = (date) => date.endsWith('-01-01');
+  // A month row shows ONLY before the 1st of its month: a list that starts
+  // mid-month (e.g. on today, with the "past" switch off) has no month row
+  // on top. Switching the past on adds the earlier days, and with them the
+  // 1st and its month row.
   if (side === 'end') {
-    // An empty list that doesn't start on a 1st (e.g. on today)
-    // still gets its month row on top, so you can see which month it is.
-    if (!rowList.firstElementChild && !isFirst(from)) rowList.append(monthRow(from));
     for (let date = from; date <= to; date = addDays(date, 1)) {
       if (isNewYear(date)) rowList.append(yearRow(date));
       if (isFirst(date)) rowList.append(monthRow(date));
@@ -634,9 +636,6 @@ function addDaysToList(from, to, side) {
       drawWork(date);
     }
   } else {
-    // If the list started mid-month, its top row is that extra month row
-    // (see above): remove it, the loop below adds the real one on the 1st.
-    if (!isFirst(addDays(to, 1))) rowList.firstElementChild?.remove();
     for (let date = to; date >= from; date = addDays(date, -1)) {
       rowList.prepend(dayRow(date));
       // Going backwards, the month row goes on top of its 1st (after it),
@@ -647,8 +646,6 @@ function addDaysToList(from, to, side) {
       drawEvents(date);
       drawWork(date);
     }
-    // The new first day is mid-month too: give it its month row on top.
-    if (!isFirst(from)) rowList.prepend(monthRow(from));
   }
   // (Comparing day strings with <= and >= works because "YYYY-MM-DD" text
   //  sorts in the same order as the days themselves.)
