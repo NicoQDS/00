@@ -397,7 +397,7 @@ function workIcon(person, mode) {
 /*
  * drawWork(date) — puts the home / office icons on a day's row (at its right
  * end), if that row is on the page: Nico's first, then Cri's. Each person
- * has a fixed place: if one is not set, a dotted "+" circle in their colour
+ * has a fixed place: if one is not set, a "+" circle in their colour
  * keeps it, so Nico's icons line up from day to day.
  * Screen readers get it in words ("Nico: Da casa").
  * Called after loading and after you choose in the day sheet.
@@ -405,13 +405,13 @@ function workIcon(person, mode) {
 function drawWork(date) {
   const slot = rowList.querySelector(`[data-date="${date}"] .work-slot`);
   if (!slot) return;
-  // On weekends and holidays nobody works: no home / office icons (nor dotted circles).
+  // On weekends and holidays nobody works: no home / office icons (nor "+" circles).
   if (isWeekend(date) || holidayName(date)) { slot.replaceChildren(); return; }
   slot.replaceChildren(...['nico', 'cri'].flatMap((person) => {
     const mode = work.get(`${date}|${person}`);
-    // Nothing set: a dotted circle with a "+" (Bootstrap Icons
-    // "plus-circle-dotted") in the person's colour, the same size as the home / office icons.
-    if (!mode) return [el('i', { className: `bi bi-plus-circle-dotted work-${person}`, 'aria-hidden': 'true' })];
+    // Nothing set: a circle with a "+" (Bootstrap Icons
+    // "plus-circle") in the person's colour, the same size as the home / office / trip icons.
+    if (!mode) return [el('i', { className: `bi bi-plus-circle work-${person}`, 'aria-hidden': 'true' })];
     return [
       workIcon(person, mode),
       el('span', {
