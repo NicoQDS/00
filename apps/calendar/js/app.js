@@ -212,9 +212,9 @@ function eventEnd(event) {
 /*
  * eventsOn(date) — the events to show on a day, in the right order
  * (docs/calendar.md §3.4): first the events lasting several days (so they
- * stay on the top line every day); then, within each group, the ones with a
- * time, by time; then the ones without a time, in the order they were
- * created (their id).
+ * stay on the top line every day); then, within each group, the ones
+ * without a time, in the order they were created (their id); then the ones
+ * with a time, by time.
  * Times like "09:30:00" sort correctly as text, like day strings.
  */
 /*
@@ -241,8 +241,8 @@ function eventsOn(date) {
       const multiFirst = (a.end_date ? 0 : 1) - (b.end_date ? 0 : 1);
       if (multiFirst !== 0) return multiFirst;
       if (a.time && b.time) return a.time < b.time ? -1 : a.time > b.time ? 1 : a.id - b.id;
-      if (a.time) return -1;      // only a has a time: a first
-      if (b.time) return 1;       // only b has a time: b first
+      if (a.time) return 1;       // only a has a time: b (no time) first
+      if (b.time) return -1;      // only b has a time: a (no time) first
       return a.id - b.id;         // neither: creation order
     });
 }
@@ -418,11 +418,11 @@ const OWNER_NAME = { nico: 'cal.ownerNico', cri: 'cal.ownerCri', both: 'cal.owne
 
 /*
  * eventChip(event) — one event, as plain coloured text: emoji, then the
- * title (if any), the description (if any) and the time (if any), e.g.
- * "🍽️ · Cena da Mario · 20:30", or just
- * "🎂". The text is grey for everyone. A personal event ends with the
- * owner's name, "nico" or "cri", in that person's colour 2 (class
- * owner-name in calendar.css); shared events ("both") have none. A hidden label
+ * time (if any), the title (if any) and the description (if any), e.g.
+ * "🍽️ · 20:30 · Cena da Mario", or just
+ * "🎂". The text is grey for everyone. A personal event has the
+ * owner's name, "nico" or "cri", right after the description ("Da Mario · nico"),
+ * same look as the description; shared events ("both") have none. A hidden label
  * ("visually-hidden", a Bootstrap class) tells screen readers whose it is.
  * It's a real <button> (styled to look like text), so it can be tapped or
  * reached with the keyboard; data-event-id tells listenToTaps() which event
@@ -447,29 +447,29 @@ function eventChip(event) {
     // Then the text, in its own <span> so that on the rows it alone is cut
     // with "…" when too long, and the emoji always stays visible.
     // The pieces are joined by middle dots, and the text starts with one,
-    // e.g. "🍽️ · Cena · 20:30"; a personal event ends with the owner's name,
-    // "🍽️ · Cena · 20:30 nico".
+    // e.g. "🍽️ · 20:30 · Cena"; a personal event has the owner's name after
+    // the description: "🍽️ · 20:30 · Cena Da Mario · nico".
     el('span', { className: 'event-text' }, [
-      ['', event.title]
+      // The time comes first, before the title: "🍽️ · 20:30 · Cena";
+      // an event with no time shows none: "🍽️ · Cena".
+      ['', event.time?.slice(0, 5), event.title]
         .filter((part) => part !== null && part !== undefined)
         .join(' · '),
       // Then the description (if any), after a space, in the same small
       // light letters as the holiday name (class event-desc in calendar.css):
-      // "🍽️ · Cena da Mario · 20:30". It comes BEFORE the time, so on a
-      // narrow phone row it is the time that gets cut with "…", not the
-      // description (inside the text span, so it is cut with "…" too).
-      ...(event.description ? [' ', el('span', { className: 'event-desc', textContent: event.description })] : []),
-      // Last the time (if any), after a middle dot, e.g. " · 20:30".
-      ...(event.time ? [` · ${event.time.slice(0, 5)}`] : []),
-      // At the very end, for a personal event, the owner's name in small
-      // letters ("nico" / "cri"), in that person's darkest colour (colour 3,
-      // class owner-name in calendar.css). aria-hidden: screen readers already
-      // hear the name at the start.
-      ...(personal ? [' ', el('span', {
-        className: `owner-name owner-${event.owner}`,
-        textContent: event.owner,
-        'aria-hidden': 'true',
-      })] : []),
+      // "🍽️ · 20:30 · Cena da Mario". It is last, so on a narrow phone row
+      // it is the description that gets cut with "…".
+      // For a personal event, the owner's name goes right after the
+      // description, joined by a middle dot ("Da Mario · nico"),
+      // or alone if there is no description; same look as the description.
+      // The name is aria-hidden: screen readers already hear it at the start.
+      ...(event.description || personal ? [' ', el('span', { className: 'event-desc' }, [
+        event.description ?? '',
+        ...(personal ? [el('span', {
+          textContent: `${event.description ? ' · ' : ''}${event.owner}`,
+          'aria-hidden': 'true',
+        })] : []),
+      ])] : []),
     ]),
   ]);
 }
