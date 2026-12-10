@@ -164,7 +164,7 @@ html {
 .day-row {
   /* room for the top bar, with the 0.375rem gap below it */
   scroll-margin-top: calc(var(--cal-header-h) + 0.375rem);
-  margin: 0.25rem 0.375rem 0;    /* top (gap between cards), left and right, bottom */
+  margin: 0.25rem 0.5625rem 0;   /* top (gap between cards), left and right (was 0.375rem), bottom */
   padding: 0;
   overflow: hidden;
 }
@@ -692,13 +692,13 @@ html {
 
 /* WEEK LABEL ("51-dic·26"): after every Sunday's card (weekLabel() in app.js).
    Same text size as the event descriptions, in dark grey, written on the
-   right: its text ends 0.375rem (the cards' side margin) + 1px + 0.75rem
+   right: its text ends 0.5625rem (the cards' side margin)
    from the screen's right edge. 0.25rem of space above it (its own
    top margin) and 0.25rem below it (the next card's normal top margin). */
 .week-label {
   list-style: none;
-  margin: 0.25rem 0.375rem 0;
-  padding-right: calc(0.75rem + 1px);
+  margin: 0.25rem 0.5625rem 0;
+  padding-right: 0;                /* text ends where the card's border ends */
   text-align: right;
   font-size: calc(0.85 * 0.875rem);   /* like the event description (.event-desc: 85% of the 0.875rem card text) */
   line-height: 1.15rem;          /* like one text line on the cards (--day-line-h) */
