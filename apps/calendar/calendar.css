@@ -170,16 +170,16 @@ html {
 }
 
 /* THE DATE BLOCK (left side of the card): on normal weekdays it has no
-   background colour at all (it shows the card's own white). A 3px line on
+   background colour at all (it shows the card's own white). A 1px line on
    its right side separates the date from the events: on normal days in
    grey (--color-weekday-border, core/css/base.css), the same as the card's
    own border (set here too). Weekends and holidays change both below. To
-   change its thickness, change "3px" here and in .day-line's date column. */
+   change its thickness, change "1px" here and in .day-line's date column. */
 .day-row {
   border-color: var(--color-weekday-border);
 }
 .day-date {
-  border-right: 3px solid var(--color-weekday-border);
+  border-right: 1px solid var(--color-weekday-border);
 }
 /* WEEKENDS: the WHOLE card is light blue (--color-weekend-bg) and the line
    right of the date darker blue (--color-weekend), both set in
@@ -313,10 +313,10 @@ html {
    nudged by hand). From left to right:
 
      date block   | events        | holiday name | place badge | home/office
-     4.4em+1rem+3px| all the rest  | max 40%      | 1.6rem      | 2.6em + 0.5rem
+     4.4em+1rem+1px| all the rest  | max 40%      | 1.6rem      | 2.6em + 0.5rem
 
    - The date column = 4.4em for the text, plus 1rem for the space left and
-     right of it inside its coloured block, plus the 3px line on its right
+     right of it inside its coloured block, plus the 1px line on its right
      (see .day-date).
    - The place column is just wide enough for the small badge, with a
      little room around it so it's easy to tap.
@@ -345,7 +345,7 @@ html {
                                     as the line, minus 0.1rem space above and below */
   display: grid;
   grid-template-columns:
-    [date] calc(4.4em + 1rem + 3px)
+    [date] calc(4.4em + 1rem + 1px)
     [events] minmax(0, 1fr)
     [holiday] fit-content(40%)
     [status] var(--status-w);
@@ -728,7 +728,7 @@ html {
    top margin) and 0.25rem below it (the next card's normal top margin). */
 .week-label {
   list-style: none;
-  margin: 0.25rem 0.5625rem 0;
+  margin: 0.25rem calc(0.5625rem + 2px) 0;   /* right: the card's side margin + 2px, so the text sits 2px left of the card's right border */
   padding-right: 0;                /* text ends where the card's border ends */
   text-align: right;
   font-size: calc(0.85 * 0.875rem);   /* like the event description (.event-desc: 85% of the 0.875rem card text) */
