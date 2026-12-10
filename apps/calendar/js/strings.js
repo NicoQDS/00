@@ -20,8 +20,7 @@ import { addStrings } from '../../../core/js/i18n.js';
 
 addStrings({
   it: {
-    'cal.today': 'Oggi',          // the "Today" button in the top bar
-    'cal.goToToday': 'Vai a oggi', // what screen readers say for the "Today" button
+    'cal.today': 'Oggi',          // the "Today" button in the bottom bar
     'cal.past': 'Passato',      // the "past" on/off button in the bottom bar (short: it's under an icon)
     'cal.more': 'Altre opzioni',  // screen readers: the ⋮ menu button in the top bar
     'cal.search': 'Cerca',      // the 🔍 button and the title of the search panel
@@ -90,7 +89,6 @@ addStrings({
   },
   en: {
     'cal.today': 'Today',
-    'cal.goToToday': 'Go to today',
     'cal.past': 'Past',
     'cal.more': 'More options',
     'cal.search': 'Search',

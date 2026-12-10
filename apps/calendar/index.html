@@ -55,9 +55,9 @@
 <body>
   <!-- HEADER: the bar at the top. "sticky-top" keeps it visible while scrolling.
        - The title shows the app's name; js/app.js fills it in.
-       - The "Today" button (scrolls the list back to today) sits at the
+       - The search button (opens the search panel) sits at the
          right end of the bar: "me-auto" on the title pushes it there.
-       - ☰ menu, backup, search and past are in the bottom bar (below).
+       - ☰ menu, backup, today and past are in the bottom bar (below).
        - "hidden" until js/app.js has everything ready, so the whole page
          (top bar, list, bottom bar) appears at once (start(), step 6). -->
   <header id="cal-header" class="navbar sticky-top justify-content-start gap-2" hidden>
@@ -65,10 +65,13 @@
          ("Calendario" / "Calendar"), filled in by js/app.js, in the month
          rows' style (calendar.css). -->
     <h1 id="page-title" class="navbar-brand h5 mb-0 me-auto"></h1>
-    <button id="btn-today" type="button" class="btn border-0 ps-2 pe-1"
-            data-i18n-aria="cal.goToToday" hidden>
-      <!-- Icon only; screen readers still get the "go to today" label above. -->
-      <i class="bi bi-calendar-check" aria-hidden="true"></i>
+    <!-- SEARCH (docs/calendar.md §3.6): opens the search panel below.
+         Icon only; screen readers still get the "search" label.
+         Needs the internet, so it's disabled while offline (data-needs-online). -->
+    <button id="btn-search" type="button" class="btn border-0 ps-2 pe-1" data-bs-toggle="offcanvas"
+            data-bs-target="#search-panel" aria-controls="search-panel"
+            data-i18n-aria="cal.search" data-needs-online>
+      <i class="bi bi-search" aria-hidden="true"></i>
     </button>
   </header>
 
@@ -76,7 +79,7 @@
        buttons side by side, each an icon with its name under it
        (calendar.css, #cal-bottom-bar). The icon sits in a rounded "pill";
        while the past switch is on, its pill is filled with the light colour.
-       Order: ☰ menu, backup, search, past.
+       Order: ☰ menu, backup, today, past.
        "hidden" until js/app.js has everything ready, like the top bar. -->
   <nav id="cal-bottom-bar" hidden>
     <!-- ☰ MENU: opens the shared menu (built by renderMenu() in core/js/ui.js).
@@ -98,12 +101,10 @@
         <span class="bar-pill"><i class="bi bi-database" aria-hidden="true"></i></span>
         <span class="bar-label" data-i18n="cal.backup"></span>
       </button>
-      <!-- SEARCH (docs/calendar.md §3.6): opens the search panel below.
-           Needs the internet, so it's disabled while offline (data-needs-online). -->
-      <button id="btn-search" type="button" class="btn border-0" data-bs-toggle="offcanvas"
-              data-bs-target="#search-panel" aria-controls="search-panel" data-needs-online>
-        <span class="bar-pill"><i class="bi bi-search" aria-hidden="true"></i></span>
-        <span class="bar-label" data-i18n="cal.search"></span>
+      <!-- TODAY: scrolls the list back to today (js/app.js, scrollToToday()). -->
+      <button id="btn-today" type="button" class="btn border-0" hidden>
+        <span class="bar-pill"><i class="bi bi-calendar-check" aria-hidden="true"></i></span>
+        <span class="bar-label" data-i18n="cal.today"></span>
       </button>
       <!-- PAST switch (docs/calendar.md §3.1), off when the page opens: the
            list starts on this week's Monday. On: scrolling up shows earlier
