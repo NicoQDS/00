@@ -163,6 +163,35 @@ body {
 .front-door {
   padding: 3rem 1.25rem;
 }
+/* While the front door checks whether you're logged in (its loading view is
+   showing), hide the big "00" title too: only the loading circle (below)
+   may appear, exactly like in the Calendar. ":has(...)" = "the front door
+   that contains a loading view which is not hidden". */
+.front-door:has(> #view-loading:not([hidden])) > h1 {
+  display: none;
+}
+
+/* LOADING CIRCLE (#view-loading in index.html and apps/calendar/index.html):
+   in the middle of the screen across, a third of the way down, in the
+   logged-in person's colour 2 (--color-dark). "position: fixed" + "top: 30vh"
+   = always at the same spot on the screen, whatever page it is in, so the
+   front door's circle and the Calendar's circle are in the very same place.
+   Invisible at first (opacity 0); the "show-late" animation makes it
+   visible after 0.5s and keeps it so ("forwards"). If the page is ready
+   sooner, the circle is never seen. To wait more or less, change "0.5s". */
+.loading-late {
+  position: fixed;
+  top: 30vh;
+  left: 0;
+  right: 0;
+  text-align: center;
+  color: var(--color-dark);
+  opacity: 0;
+  animation: show-late 0s 0.5s forwards;
+}
+@keyframes show-late {
+  to { opacity: 1; }
+}
 
 /* APP MENU (the ☰ side panel, core/js/ui.js): everything inside it (app
    names, "Language" heading, IT / EN and logout buttons) at 85% of the usual

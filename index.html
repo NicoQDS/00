@@ -68,12 +68,18 @@
     <h1 class="display-4 fw-bold text-center mb-4">00</h1>
 
     <!-- VIEW: loading — shown while we check whether you're already logged in.
-         "placeholder-glow" = Bootstrap's softly pulsing grey "ghost" shapes. -->
-    <div id="view-loading" class="view placeholder-glow" aria-busy="true">
-      <span class="visually-hidden" data-i18n="loading"></span>
-      <span class="placeholder col-12 mb-3 rounded" style="height: 2.5rem"></span>
-      <span class="placeholder col-12 mb-3 rounded" style="height: 2.5rem"></span>
-      <span class="placeholder col-12 rounded" style="height: 2.5rem"></span>
+         The same turning circle as the Calendar's loading page, in the same
+         spot (.loading-late in core/css/base.css), and only if the check
+         takes longer than half a second. Meanwhile the "00" title above is
+         hidden too (base.css), so a logged-in person sees an empty page and
+         then the Calendar, never this page flashing by.
+         role="status" + the hidden text tell screen readers "loading". -->
+    <div id="view-loading" class="view" aria-busy="true">
+      <div class="loading-late">
+        <div class="spinner-border" role="status">
+          <span class="visually-hidden" data-i18n="loading"></span>
+        </div>
+      </div>
     </div>
 
     <!-- VIEW: login form. Filled in and sent by the script below (logIn()).
