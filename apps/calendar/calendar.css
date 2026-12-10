@@ -450,15 +450,15 @@ html {
   color: var(--color-place-text);
   font-weight: 700;              /* bold */
   text-transform: uppercase;
-  font-size: calc(0.75 * 0.875rem); /* SAME text size as the N / C badge (.owner-badge:
-                                    0.75 × the 0.875 row text). "rem" so it's the same
+  font-size: calc(0.75 * 0.875rem); /* 0.75 × the 0.875 row text.
+                                    "rem" so it's the same
                                     size on the rows, in the day sheet and in Settings,
                                     and still grows with the phone's "larger text" setting */
   /* The badge is a box of fixed size (width × height) with the name in its
      middle (line-height = height centres it top-to-bottom). */
   width: 2.5rem;                 /* fits 3 bold capitals ("AFK", the widest today);
                                     a longer name would be cut with "…" */
-  height: 1.4em;                 /* SAME height as the N / C badge: its text + 0.2em
+  height: 1.4em;                 /* row text height + 0.2em
                                     above and below = 1.4 × the text size */
   line-height: 1.4em;
   padding: 0 3px;                /* 3px space left and right of the name */
@@ -469,7 +469,7 @@ html {
 }
 /* On the day rows the badge has no text (only its colour, rowBadge() in
    app.js). Bootstrap hides empty badges, so show it anyway. It's a CIRCLE:
-   as wide as it is tall (1.4em, the N / C badge's height), fully rounded,
+   as wide as it is tall (1.4em), fully rounded,
    filled with the place's colour. */
 .place-badge:empty {
   display: inline-block;
@@ -579,7 +579,7 @@ html {
    This keeps every row short and stops a long word from pushing the page
    wider than the screen. */
 .event-list .event-chip {
-  display: flex;                 /* emoji, N / C badge, text, side by side */
+  display: flex;                 /* emoji and text, side by side */
   align-items: baseline;         /* badge letter level with the text */
 }
 .event-list .event-text {
@@ -588,8 +588,7 @@ html {
   text-overflow: ellipsis;       /* …and show "…" instead */
   min-width: 0;                  /* lets the text shrink, so emoji and badge stay */
 }
-.event-list .event-emoji,
-.event-list .owner-badge {
+.event-list .event-emoji {
   flex: none;                    /* emoji and badge are never squeezed or cut */
 }
 
@@ -611,7 +610,7 @@ html {
 
 /* "MAYBE" EVENTS: the text is red. Set on the text itself (not the whole
    chip), so it beats the weekend / holiday / today colours the chip would
-   otherwise inherit, and the N / C badge keeps its own colours. */
+   otherwise inherit, and the owner name keeps its own colour. */
 .event-chip.is-maybe .event-emoji,
 .event-chip.is-maybe .event-text {
   color: rgb(255, 0, 0);
@@ -655,24 +654,12 @@ html {
   color: var(--bs-primary);
 }
 
-/* OWNER BADGE of a personal event, between the emoji and the text: a small CIRCLE with "N" (Nico, green
-   like the BO badge) or "C" (Cri, light blue like the CA badge), white bold
-   letters like the place badges. Shared events have no badge.
-   "em" = relative to the event text, so it grows with it. */
-.owner-badge {
-  color: var(--color-place-text);
-  font-weight: 700;
-  font-size: 0.75em;
-  width: 1.4em;                  /* as wide as it is tall… */
-  height: 1.4em;                 /* …(same height as before: text + 0.2em above and below) */
-  line-height: 1.4em;            /* letter centred top to bottom */
-  padding: 0;                    /* the size above already leaves room around the letter */
-  border-radius: 50%;            /* fully rounded: a circle */
-  margin: 0 0.3em;               /* a little space after the emoji and before the text */
-  vertical-align: text-bottom;
-}
-.owner-badge.owner-nico { background-color: var(--color-2-nico); }
-.owner-badge.owner-cri  { background-color: var(--color-2-cri); }
+/* OWNER NAME at the very end of a personal event ("… · 20:30 nico"),
+   in the person's medium colour (colour 2 in core/css/base.css),
+   same size as the description (.event-desc). */
+.owner-name { font-size: 0.85em; }
+.owner-name.owner-nico { color: var(--color-2-nico); }
+.owner-name.owner-cri  { color: var(--color-2-cri); }
 
 /* EMOJI FIELD in the event form: small (room for one emoji), next to the
    title field; the emoji a bit bigger than normal text. */

@@ -35,7 +35,7 @@ The Excel file is only a reference for how the calendar works. **No data will be
 - It **opens on today**: today is the first row. **All the text of today's row is magenta**.
 - **Weeks start on Monday.**
 - Each day is a **card** (rounded, small gap between days). Its left side is a **coloured date block**: light grey on normal days, light blue on **weekends**, light yellow on **holidays** (with dark green text on the whole card). A **3px line** separates the date block from the events: grey on normal days, blue on weekends, dark yellow on holidays; a holiday on a weekend looks like a holiday (holiday wins).
-- Each row shows, on one line, **at the start** the date block (only day, always 2 digits, and weekday, e.g. `05 · lun` / `05 · Mon`: month and year are in the week label; on days before today all the row's text is **paler**, same colours), the day's events (grey text, personal ones with an **N / C badge**, e.g. `🍽️ · Cena · 20:30`: emoji, title and time separated by middle dots; one event per line), the holiday name (e.g. `Sant'Ambrogio`), and **at the right end** the non-emoji icons: the night place (small coloured badge / location pin), then the home / office icons (§3.9).
+- Each row shows, on one line, **at the start** the date block (only day, always 2 digits, and weekday, e.g. `05 · lun` / `05 · Mon`: month and year are in the week label; on days before today all the row's text is **paler**, same colours), the day's events (grey text, personal ones ending with the owner name **nico / cri** in colour 2, e.g. `🍽️ · Cena · 20:30 nico`: emoji, title and time separated by middle dots; one event per line), the holiday name (e.g. `Sant'Ambrogio`), and **at the right end** the non-emoji icons: the night place (small coloured badge / location pin), then the home / office icons (§3.9).
 - After every **Sunday** there is a small dark-grey **week label** (event-description size, `#87898B`), on the right: week number (ISO, 2 digits), month and 2-digit year of the following Monday, e.g. `52-dic·26` / `52-dec·26`. There are no month or year rows.
 - On opening, the **next 40 days** are drawn; scrolling **down** adds 60 more days at a time (future, across years).
 - **Past switch:** a **clock item** (🕘) in the top bar's ⋮ menu, an on/off switch.
@@ -76,7 +76,7 @@ The Excel file is only a reference for how the calendar works. **No data will be
   - **title** (optional, free text, max 200 characters; without a title the event shows just its emoji)
   - **description** (optional, free text, max 500 characters, its own field under the emoji/title line): shown after the title (and time) on the same line, at the holiday name's size and weight (`0.85em`, light); cut with "…" on the rows like the title
   - **owner** (required): `Nico`, `Cri` or `Both`; a new event starts as **Both**
-  - **maybe** (optional switch, off by default): the event is not sure to happen. Its text is shown in **red** (`rgb(255, 0, 0)`), on every kind of row (weekend, holiday, today too); the N / C badge keeps its colours. Screen readers hear "maybe" after the owner's name.
+  - **maybe** (optional switch, off by default): the event is not sure to happen. Its text is shown in **red** (`rgb(255, 0, 0)`), on every kind of row (weekend, holiday, today too); the owner name keeps its colour. Screen readers hear "maybe" after the owner's name.
 - **Owner badge:** the event's **text** (same size as the date) is **grey like the date** for everyone. A personal event has a small badge **between the emoji and the text** (`🍽️ · N Cena · 20:30`, after a middle dot): **N** on green (same as the BO place) for Nico, **C** on light blue (same as CA) for Cri; shared events have none (exact values in §6.3). Screen readers hear the owner's name before each event.
 - A day can have any number of events, one per line. Events lasting several days come first (top line); then events with a time, sorted by time; events without a time follow in creation order.
 - Events can be added, edited and deleted. Deleting asks for confirmation inside the app (no browser `confirm()`).
@@ -168,7 +168,7 @@ The shared rules are in `../SPEC.md` (§3.4 offline/ghost screen, §3.6 dates, �
 
 - The day sheet closes with its **close button (✕)** or by **tapping outside it** (Bootstrap's standard behaviour). No swipe-to-close.
 - Choosing a night place in the day sheet saves it and **closes the sheet** (if saving fails, the sheet stays open so you can tap again).
-- The owner is shown on screen by the N / C badge, and in words for screen readers. Drag and drop is never the only way to do something (the date field in the form does the same).
+- The owner is shown on screen by the name at the end of the event (nico / cri), and in words for screen readers. Drag and drop is never the only way to do something (the date field in the form does the same).
 
 ## 5. Data model (Supabase / Postgres)
 
@@ -239,7 +239,7 @@ Besides the shared libraries (`../SPEC.md` §6.1), the calendar uses **SortableJ
 |---|---|
 | Header (☰, year, search, settings) | `navbar` with `sticky-top` |
 | Day rows | `list-group` / `list-group-item`, `badge` for the night place; events are plain text buttons |
-| Owner badge | `.owner-badge` + `.owner-nico` / `.owner-cri` (badge background); event text `--color-both` |
+| Owner name | `.owner-name` + `.owner-nico` / `.owner-cri` (name at end of event, colour 2); event text `--color-both` |
 | Day sheet | `offcanvas offcanvas-bottom` (a panel that slides up from the bottom) |
 | Event form, confirmations | `modal` (event form: bottom sheet on phones, see calendar.css) |
 | Forms (event, places) | `form-control`, `form-select`, `form-check form-switch`, `form-label`, `btn`, `input-group` |

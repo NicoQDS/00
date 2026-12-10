@@ -415,17 +415,14 @@ function drawWork(date) {
 // The owner's name, read aloud by screen readers before each event (on
 // screen the owner is shown by the text colour).
 const OWNER_NAME = { nico: 'cal.ownerNico', cri: 'cal.ownerCri', both: 'cal.ownerBoth' };
-// The letter on the owner badge of a personal event (shared events have none).
-const OWNER_LETTER = { nico: 'N', cri: 'C' };
 
 /*
  * eventChip(event) — one event, as plain coloured text: emoji, then the
  * title (if any), the description (if any) and the time (if any), e.g.
  * "🍽️ · Cena da Mario · 20:30", or just
- * "🎂". The text is grey for everyone. A personal event has a small badge
- * BETWEEN the emoji and the text, followed by a middle dot: "🍽️ N · Cena",
- * with "N" (Nico, green) or "C" (Cri, light blue): class owner-badge in
- * calendar.css. Shared events ("both") have no badge. A hidden label
+ * "🎂". The text is grey for everyone. A personal event ends with the
+ * owner's name, "nico" or "cri", in that person's colour 2 (class
+ * owner-name in calendar.css); shared events ("both") have none. A hidden label
  * ("visually-hidden", a Bootstrap class) tells screen readers whose it is.
  * It's a real <button> (styled to look like text), so it can be tapped or
  * reached with the keyboard; data-event-id tells listenToTaps() which event
@@ -447,18 +444,11 @@ function eventChip(event) {
     }),
     // First the emoji, in its own <span> so it never gets cut.
     el('span', { className: 'event-emoji', textContent: event.emoji }),
-    // Then, for a personal event, the N / C badge right after the emoji
-    // ("🍽️ N · Cena"; aria-hidden: screen readers already hear the name above).
-    ...(personal ? [el('span', {
-      className: `badge owner-badge owner-${event.owner}`,
-      textContent: OWNER_LETTER[event.owner],
-      'aria-hidden': 'true',
-    })] : []),
     // Then the text, in its own <span> so that on the rows it alone is cut
-    // with "…" when too long, and the emoji and badge always stay visible.
-    // The pieces are joined by middle dots, and the text starts with one:
-    // a shared event (no badge) "🍽️ · Cena · 20:30", a personal one, after
-    // the badge, "🍽️ N · Cena · 20:30".
+    // with "…" when too long, and the emoji always stays visible.
+    // The pieces are joined by middle dots, and the text starts with one,
+    // e.g. "🍽️ · Cena · 20:30"; a personal event ends with the owner's name,
+    // "🍽️ · Cena · 20:30 nico".
     el('span', { className: 'event-text' }, [
       ['', event.title]
         .filter((part) => part !== null && part !== undefined)
@@ -471,6 +461,15 @@ function eventChip(event) {
       ...(event.description ? [' ', el('span', { className: 'event-desc', textContent: event.description })] : []),
       // Last the time (if any), after a middle dot, e.g. " · 20:30".
       ...(event.time ? [` · ${event.time.slice(0, 5)}`] : []),
+      // At the very end, for a personal event, the owner's name in small
+      // letters ("nico" / "cri"), in that person's darkest colour (colour 3,
+      // class owner-name in calendar.css). aria-hidden: screen readers already
+      // hear the name at the start.
+      ...(personal ? [' ', el('span', {
+        className: `owner-name owner-${event.owner}`,
+        textContent: event.owner,
+        'aria-hidden': 'true',
+      })] : []),
     ]),
   ]);
 }
