@@ -155,11 +155,11 @@ body {
     --bs-btn-hover-bg: transparent;
   }
 }
-/* The title "Calendar" after ☰: bold, 1.25rem, the same size as the bar's
-   icons (both enlarged the same by the bar's "zoom"). Written as the
+/* The title "Calendar" at the left of the top bar: bold, 1.7rem, bigger than
+   the Today icon (both enlarged the same by the bar's "zoom"). Written as the
    translation has it ("Calendario"): only the first letter in capitals. */
 #page-title {
-  font-size: 1.5rem;             /* bigger than the bar's icons (1.25rem) */
+  font-size: 1.7rem;             /* bigger than the bar's icons (1.25rem) */
   font-weight: 700;
 }
 /* Stop the browser from moving the page by itself when app.js adds earlier
