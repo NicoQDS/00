@@ -140,9 +140,9 @@ The shared rules are in `../SPEC.md` (§3.4 offline/ghost screen, §3.6 dates, �
 - If you try to edit or move an event that the other person has **deleted** in the meantime, the app shows *"This event no longer exists"* and refreshes the day.
 
 ### 3.9 Home / office (per day and person)
-- Each person has their **own** status per day: **from home** (pushpin, `bi-pin-angle-fill`) or **at the office** (padlock, `bi-lock-fill`), or nothing.
+- Each person has their **own** status per day: **from home** (pushpin, `bi-pin-angle-fill`) or **at the office** (padlock), **away for work** (*in trasferta*, plane taking off, `.icon-trip`), or nothing.
 - On the day row, at the **right end**: Nico's icon in **green** (`--color-2-nico`), then Cri's in **blue** (`--color-2-cri`), each only if set. Screen readers hear e.g. "Nico: Da casa".
-- **Tapping the home / office spot** (the last column of the card, also on days with nothing set) opens the day sheet with only **"Dove lavoro"**: *Da casa*, *In ufficio*, *nessuno*. Keyboard: **W** on a row.
+- **Tapping the home / office spot** (the last column of the card, also on days with nothing set) opens the day sheet with only **"Dove lavoro"**: *Da casa*, *In ufficio*, *In trasferta*, *nessuno*. Keyboard: **W** on a row.
 - You set **only your own** status: the app knows who you are from your name in `members` (`Nico` / `Cri`). An account with another name sees a short note instead of the buttons.
 - Choosing saves and **closes the sheet**; if saving fails, the sheet stays open with the red message. *nessuno* clears your status.
 
@@ -212,7 +212,7 @@ create index on cal_events (end_date);
 cal_work (
   date        date not null,
   person      text not null check (person in ('nico','cri')),
-  mode        text not null check (mode in ('home','office')),
+  mode        text not null check (mode in ('home','office','trip')),
   updated_at  timestamptz not null default now(),
   primary key (date, person)
 )

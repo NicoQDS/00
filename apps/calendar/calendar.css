@@ -476,9 +476,12 @@ html {
   border-radius: 50%;
 }
 /* CA, BO, "-" (grey) and vacation places (app.js adds "place-home"): a little picture
-   instead of the circle. The "mask" is the picture's shape (Bootstrap Icons
-   "geo-alt-fill"):
-   only the part of the badge inside the shape is shown, so the picture is
+   instead of the circle. The "mask" is the picture's shape (a location pin
+   from Font Awesome Free v7.3.1 by @fontawesome, https://fontawesome.com,
+   license https://fontawesome.com/license/free, Copyright 2026 Fonticons, Inc.).
+   Its "viewBox" is cut to the pin's own edges (the original 0 0 640 640 has
+   empty space around it), so the pin fills the whole badge like the old one.
+   Only the part of the badge inside the shape is shown, so the picture is
    painted in the badge's own colour (--place-color) and keeps the same
    size as the circles. Only for the empty (row / picker) badges. */
 .place-badge.place-home:empty {
@@ -489,7 +492,7 @@ html {
   mask: var(--icon) center / contain no-repeat;
 }
 .place-badge.place-home {
-  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 16s6-5.686 6-10A6 6 0 0 0 2 6c0 4.314 6 10 6 10m0-7a3 3 0 1 1 0-6 3 3 0 0 1 0 6'/%3E%3C/svg%3E");
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='127.9 64 384.1 515'%3E%3Cpath d='M128 252.6C128 148.4 214 64 320 64C426 64 512 148.4 512 252.6C512 371.9 391.8 514.9 341.6 569.4C329.8 582.2 310.1 582.2 298.3 569.4C248.1 514.9 127.9 371.9 127.9 252.6zM320 320C355.3 320 384 291.3 384 256C384 220.7 355.3 192 320 192C284.7 192 256 220.7 256 256C256 291.3 284.7 320 320 320z'/%3E%3C/svg%3E");
 }
 
 /* THE DAY SHEET (panel from the bottom): as tall as its content (Bootstrap's
@@ -538,6 +541,34 @@ html {
 }
 .work-nico { color: var(--color-2-nico); }
 .work-cri  { color: var(--color-2-cri); }
+/* The OFFICE padlock and the TRIP ("in trasferta") plane: pictures instead
+   of Bootstrap font icons:
+   - padlock: SVG Repo (www.svgrepo.com), in place of Bootstrap's padlock.
+   - plane taking off: Font Awesome Free v7.3.1 by @fontawesome,
+     https://fontawesome.com, license https://fontawesome.com/license/free,
+     Copyright 2026 Fonticons, Inc. (Bootstrap has no such icon: app.js
+     gives it the class "bi icon-trip", so it gets Bootstrap's icon sizing.)
+   The font letter is emptied (content: "") and replaced by a 1em square
+   painted in the text colour (currentColor = the person's colour above),
+   cut to the picture's shape by the "mask" (--work-icon, one per icon below).
+   Each "viewBox" is cut to the picture's own edges (the originals have
+   empty space around them), so each picture is as big as the square allows. */
+.bi-lock-fill::before,
+.icon-trip::before {
+  content: "";
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  background-color: currentColor;
+  -webkit-mask: var(--work-icon) center / contain no-repeat;  /* older iPhones */
+  mask: var(--work-icon) center / contain no-repeat;
+}
+.bi-lock-fill::before {
+  --work-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='2 0.5 20 22.5'%3E%3Cpath fill-rule='evenodd' d='M5.5 10V7C5.5 5.27609 6.18482 3.62279 7.40381 2.40381C8.62279 1.18482 10.2761 0.5 12 0.5C13.7239 0.5 15.3772 1.18482 16.5962 2.40381C17.8152 3.62279 18.5 5.27609 18.5 7V10H19C20.6569 10 22 11.3431 22 13V20C22 21.6569 20.6569 23 19 23H5C3.34315 23 2 21.6569 2 20V13C2 11.3431 3.34315 10 5 10H5.5ZM9.52513 4.52513C10.1815 3.86875 11.0717 3.5 12 3.5C12.9283 3.5 13.8185 3.86875 14.4749 4.52513C15.1313 5.1815 15.5 6.07174 15.5 7V10H8.5V7C8.5 6.07174 8.86875 5.1815 9.52513 4.52513Z'/%3E%3C/svg%3E");
+}
+.icon-trip::before {
+  --work-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='23 99 586 477'%3E%3Cpath d='M404 207.9L204.7 104.2C196.7 100.1 187.4 99.4 179 102.5L137.9 117.5C127.6 121.2 124.1 133.9 130.8 142.5L232.3 270.4L132.1 306.8L72 270.2C65.8 266.4 58.2 265.7 51.3 268.1L35 274.1C25.6 277.5 21.6 288.6 26.7 297.2L80.3 389C95.9 415.7 128.4 427.4 157.4 416.8L170.3 412.1L170.3 412.1L568.7 267.1C597.8 256.5 612.7 224.4 602.2 195.3C591.7 166.2 559.5 151.3 530.4 161.8L404 207.9zM64.2 512C46.5 512 32.2 526.3 32.2 544C32.2 561.7 46.5 576 64.2 576L576.2 576C593.9 576 608.2 561.7 608.2 544C608.2 526.3 593.9 512 576.2 512L64.2 512z'/%3E%3C/svg%3E");
+}
 
 /* EVENTS on each row, after the date (docs/calendar.md §3.4).
    One event per line: the events are stacked under each other

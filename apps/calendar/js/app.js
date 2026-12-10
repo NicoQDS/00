@@ -318,8 +318,8 @@ const bottomSentinel = el('div', { 'aria-hidden': 'true' });
  * everyone; any other place (e.g. vacation) keeps its colour from the
  * database. The text colour comes from calendar.css.
  */
-// The place "-" (no place) is a grey pin: the same light grey as Bootstrap's borders.
-const PLACE_COLOR = { ca: 'var(--color-place-ca)', bo: 'var(--color-place-bo)', '-': 'var(--bs-gray-400)' };
+// The place "-" (no place) is a filled pin in black at 60% opacity (#00000099).
+const PLACE_COLOR = { ca: 'var(--color-place-ca)', bo: 'var(--color-place-bo)', '-': '#00000099' };
 function placeBadge(place) {
   const badge = el('span', { className: 'badge place-badge', textContent: place.name });
   const key = place.name.trim().toLowerCase();
@@ -373,13 +373,23 @@ function placeName(place) {
   return key ? t(key) : place.name;
 }
 
+// For each work mode (saved in cal_work.mode): its icon class and its name
+// (strings.js). 'trip' = "in trasferta" (away for work), drawn by the
+// .icon-trip picture in calendar.css.
+const WORK_MODES = {
+  home: { icon: 'bi-pin-angle-fill', label: 'cal.workHome' },
+  office: { icon: 'bi-lock-fill', label: 'cal.workOffice' },
+  trip: { icon: 'icon-trip', label: 'cal.workTrip' },
+};
+
 /*
- * workIcon(person, mode) — the home (pushpin) or office (padlock) icon, in that
- * person's colour (green = Nico, light blue = Cri, calendar.css).
+ * workIcon(person, mode) — the home (pushpin), office (padlock) or trip
+ * (plane taking off) icon, in that person's colour (green = Nico,
+ * light blue = Cri, calendar.css).
  */
 function workIcon(person, mode) {
   return el('i', {
-    className: `bi ${mode === 'home' ? 'bi-pin-angle-fill' : 'bi-lock-fill'} work-${person}`,
+    className: `bi ${WORK_MODES[mode].icon} work-${person}`,
     'aria-hidden': 'true',
   });
 }
@@ -406,7 +416,7 @@ function drawWork(date) {
       workIcon(person, mode),
       el('span', {
         className: 'visually-hidden',
-        textContent: `${t(OWNER_NAME[person])}: ${t(mode === 'home' ? 'cal.workHome' : 'cal.workOffice')}`,
+        textContent: `${t(OWNER_NAME[person])}: ${t(WORK_MODES[mode].label)}`,
       }),
     ];
   }));
@@ -943,7 +953,7 @@ function drawPlacePicker() {
 }
 
 /*
- * drawWorkPicker() — home / office / "nessuno" in the open day sheet, for
+ * drawWorkPicker() — home / office / trip / "nessuno" in the open day sheet, for
  * the person logged in (their icons in their colour). If the calendar
  * doesn't know who you are (me is null), a short note instead.
  * Called when the sheet opens, after a choice is saved, and after a refresh.
@@ -955,9 +965,9 @@ function drawWorkPicker() {
   }
   const label = (mode, key) => el('span', { className: 'd-flex align-items-center gap-2' },
     [workIcon(me, mode), t(key)]);
+  // One button per work mode (WORK_MODES above), then "nessuno".
   const choices = [
-    { id: 'home', label: label('home', 'cal.workHome') },
-    { id: 'office', label: label('office', 'cal.workOffice') },
+    ...Object.entries(WORK_MODES).map(([mode, { label: key }]) => ({ id: mode, label: label(mode, key) })),
     { id: null, label: el('span', { textContent: t('cal.noPlace') }) },
   ];
   drawChoices(workPicker, choices, work.get(`${openDate}|${me}`) ?? null, chooseWork);
@@ -1011,8 +1021,8 @@ async function choosePlace(placeId) {
 }
 
 /*
- * chooseWork(mode) — like choosePlace(), for home / office: saves your
- * choice for the open day ('home', 'office', or null for "nessuno"), then
+ * chooseWork(mode) — like choosePlace(), for home / office / trip: saves your
+ * choice for the open day ('home', 'office', 'trip', or null for "nessuno"), then
  * shows it on the row and moves the ✓ (the sheet stays open, like for the
  * places). If it fails: a red message, so you can tap again.
  * Called by the home / office buttons of the day sheet.

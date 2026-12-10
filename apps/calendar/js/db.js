@@ -185,7 +185,7 @@ export async function loadWork(from, to) {
 
 /*
  * saveWork(date, person, mode) — sets where that person works that day.
- *   mode = 'home' or 'office' → saved ("upsert": change the row if it exists,
+ *   mode = 'home', 'office' or 'trip' → saved ("upsert": change the row if it exists,
  *          otherwise add it; a row is one day + one person);
  *   mode = null               → no status: the row is deleted.
  * Called when you tap a choice in the day sheet.

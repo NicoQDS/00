@@ -54,6 +54,7 @@ addStrings({
     'cal.work': 'Dove lavoro',
     'cal.workHome': 'Da casa',
     'cal.workOffice': 'In ufficio',
+    'cal.workTrip': 'In trasferta',
     'cal.workNoPerson': 'Il tuo account non è collegato a Nico o Cri.',
     // Events (day sheet and event form)
     'cal.events': 'Eventi',
@@ -118,6 +119,7 @@ addStrings({
     'cal.work': 'Where I work',
     'cal.workHome': 'From home',
     'cal.workOffice': 'At the office',
+    'cal.workTrip': 'On a business trip',
     'cal.workNoPerson': 'Your account is not linked to Nico or Cri.',
     'cal.events': 'Events',
     'cal.addEvent': 'Add event',

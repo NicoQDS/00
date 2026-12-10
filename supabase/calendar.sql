@@ -194,8 +194,9 @@ create table if not exists public.cal_work (
   -- Whose status it is: 'nico' or 'cri'. Decides the colour of the icon.
   person      text not null check (person in ('nico', 'cri')),
 
-  -- 'home' = working from home, 'office' = at the office.
-  mode        text not null check (mode in ('home', 'office')),
+  -- 'home' = working from home, 'office' = at the office,
+  -- 'trip' = away for work ("in trasferta").
+  mode        text not null check (mode in ('home', 'office', 'trip')),
 
   -- When it last changed (filled in automatically, part 4).
   updated_at  timestamptz not null default now(),
