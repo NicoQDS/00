@@ -54,20 +54,12 @@
 </head>
 <body>
   <!-- HEADER: the bar at the top. "sticky-top" keeps it visible while scrolling.
-       - The ☰ button opens the shared menu (built by renderMenu() in
-         core/js/ui.js). data-bs-toggle/data-bs-target tell Bootstrap which
-         panel to open; aria-controls tells screen readers the same.
-       - The title shows the YEAR of the days you're looking at; js/app.js
-         fills it in and updates it while you scroll.
-       - The buttons after the title ("Today", which scrolls the list
-         back to today, and the ⋮ menu with search, settings and past) sit at
-         the right end of the bar: "me-auto" on the title pushes them there. -->
+       - The title shows the app's name; js/app.js fills it in.
+       - The "Today" button (scrolls the list back to today) sits at the
+         right end of the bar: "me-auto" on the title pushes it there.
+       - ☰ menu, backup, search and past are in the bottom bar (below). -->
   <header id="cal-header" class="navbar sticky-top justify-content-start gap-2">
-    <button type="button" class="btn border-0" data-bs-toggle="offcanvas"
-            data-bs-target="#app-menu" aria-controls="app-menu" data-i18n-aria="menu">
-      <i class="bi bi-list" aria-hidden="true"></i>
-    </button>
-    <!-- The title, right after ☰: the app's name in the chosen language
+    <!-- The title, at the left: the app's name in the chosen language
          ("Calendario" / "Calendar"), filled in by js/app.js, in the month
          rows' style (calendar.css). -->
     <h1 id="page-title" class="navbar-brand h5 mb-0 me-auto"></h1>
@@ -76,34 +68,50 @@
       <!-- Icon only; screen readers still get the "go to today" label above. -->
       <i class="bi bi-calendar-check" aria-hidden="true"></i>
     </button>
-    <!-- TOOLS FRAME: search, settings and the past switch side by side,
-         icons only, inside one rounded frame (calendar.css, #btn-more).
-         Screen readers still get each button's name (data-i18n-aria).
-         The frame stays hidden until js/app.js has everything ready, then
-         it shows it (the id "btn-more" is kept from the old ⋮ menu). -->
+  </header>
+
+  <!-- BOTTOM BAR (like WhatsApp's): stuck to the bottom of the screen, four
+       buttons side by side, each an icon with its name under it
+       (calendar.css, #cal-bottom-bar). The icon sits in a rounded "pill";
+       while the past switch is on, its pill is filled with the light colour.
+       Order: ☰ menu, backup, search, past. -->
+  <nav id="cal-bottom-bar">
+    <!-- ☰ MENU: opens the shared menu (built by renderMenu() in core/js/ui.js).
+         data-bs-toggle/data-bs-target tell Bootstrap which panel to open;
+         aria-controls tells screen readers the same. Always usable. -->
+    <button type="button" class="btn border-0" data-bs-toggle="offcanvas"
+            data-bs-target="#app-menu" aria-controls="app-menu">
+      <span class="bar-pill"><i class="bi bi-list" aria-hidden="true"></i></span>
+      <span class="bar-label" data-i18n="menu"></span>
+    </button>
+    <!-- The other three stay hidden until js/app.js has everything ready,
+         then it shows them (the id "btn-more" is kept from the old ⋮ menu).
+         "display: contents" (calendar.css) lets them line up in the bar
+         as if this box weren't there. -->
     <div id="btn-more" hidden>
+      <!-- BACKUP / SETTINGS (docs/calendar.md §3.2): opens the settings window below. -->
+      <button id="btn-settings" type="button" class="btn border-0" data-bs-toggle="modal"
+              data-bs-target="#settings-modal">
+        <span class="bar-pill"><i class="bi bi-database" aria-hidden="true"></i></span>
+        <span class="bar-label" data-i18n="cal.backup"></span>
+      </button>
       <!-- SEARCH (docs/calendar.md §3.6): opens the search panel below.
            Needs the internet, so it's disabled while offline (data-needs-online). -->
       <button id="btn-search" type="button" class="btn border-0" data-bs-toggle="offcanvas"
-              data-bs-target="#search-panel" aria-controls="search-panel" data-needs-online
-              data-i18n-aria="cal.search">
-        <i class="bi bi-search" aria-hidden="true"></i>
-      </button>
-      <!-- SETTINGS (docs/calendar.md §3.2): opens the settings window below. -->
-      <button id="btn-settings" type="button" class="btn border-0" data-bs-toggle="modal"
-              data-bs-target="#settings-modal" data-i18n-aria="cal.backup">
-        <i class="bi bi-database" aria-hidden="true"></i>
+              data-bs-target="#search-panel" aria-controls="search-panel" data-needs-online>
+        <span class="bar-pill"><i class="bi bi-search" aria-hidden="true"></i></span>
+        <span class="bar-label" data-i18n="cal.search"></span>
       </button>
       <!-- PAST switch (docs/calendar.md §3.1), off when the page opens: the
            list starts on this week's Monday. On: scrolling up shows earlier
            days (js/app.js, togglePast()). aria-pressed = on / off; while
-           on, Bootstrap's "active" class gives it the pressed background. -->
-      <button id="btn-past" type="button" class="btn border-0" aria-pressed="false"
-              data-i18n-aria="cal.showPast">
-        <i class="bi bi-clock-history" aria-hidden="true"></i>
+           on, js/app.js adds the "active" class, which fills the pill. -->
+      <button id="btn-past" type="button" class="btn border-0" aria-pressed="false">
+        <span class="bar-pill"><i class="bi bi-clock-history" aria-hidden="true"></i></span>
+        <span class="bar-label" data-i18n="cal.past"></span>
       </button>
     </div>
-  </header>
+  </nav>
 
   <!-- MAIN CONTENT. Two views, one shown at a time by js/app.js. -->
   <main>
