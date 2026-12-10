@@ -64,8 +64,6 @@ html {
      - left: 0 here, the ☰ button's own space does it (see below). */
   padding-left: 0;
   padding-right: calc(1rem / 1.0526);
-  /* A 1px line in the person's colour 1, solid (core/css/base.css), under the bar. */
-  border-bottom: 1px solid var(--color-light-solid);
 }
 /* …and the buttons (☰, Today, and search / settings / past): only an icon in the person's colour 2, no frame, and a see-through grey
    background under the finger / pointer (6% black, 12% while pressed).

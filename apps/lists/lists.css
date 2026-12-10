@@ -41,8 +41,6 @@ html {
      here, left through the ☰ button's own space (below), the bar itself 0. */
   padding-left: 0;
   padding-right: calc(1rem / 1.0526);
-  /* A 1px line in the person's colour 1, solid (core/css/base.css), under the bar. */
-  border-bottom: 1px solid var(--color-light-solid);
 }
 /* The bar's buttons: icon only in the person's colour 2, see-through grey under the finger. */
 #list-header .btn {
