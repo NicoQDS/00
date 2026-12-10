@@ -65,14 +65,15 @@
 </head>
 <body>
   <main class="front-door">
-    <h1 class="display-4 fw-bold text-center mb-4">00</h1>
+    <!-- The page title "00": not shown on screen ("visually-hidden"), only
+         read out by screen readers, so blind users still know where they are. -->
+    <h1 class="visually-hidden">00</h1>
 
     <!-- VIEW: loading — shown while we check whether you're already logged in.
          The same turning circle as the Calendar's loading page, in the same
          spot (.loading-late in core/css/base.css), and only if the check
-         takes longer than half a second. Meanwhile the "00" title above is
-         hidden too (base.css), so a logged-in person sees an empty page and
-         then the Calendar, never this page flashing by.
+         takes longer than half a second. A logged-in person sees an empty
+         page and then the Calendar, never this page flashing by.
          role="status" + the hidden text tell screen readers "loading". -->
     <div id="view-loading" class="view" aria-busy="true">
       <div class="loading-late">
@@ -86,8 +87,6 @@
          autocomplete="username"/"current-password" lets the phone offer saved
          passwords. "required" = the browser won't send the form if it's empty. -->
     <form id="view-login" class="view" hidden novalidate>
-      <h2 class="h5 mb-3" data-i18n="loginTitle"></h2>
-
       <div class="mb-3">
         <label for="login-email" class="form-label" data-i18n="email"></label>
         <input id="login-email" type="email" class="form-control form-control-lg"

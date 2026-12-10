@@ -159,16 +159,25 @@ body {
   --bs-body-font-family: 'Montserrat Variable', system-ui, sans-serif;
 }
 
-/* The front door (login) box: a bit of space around it, never too wide. */
+/* The front door (login) box: a bit of space around it, never too wide.
+   It is as tall as the screen ("100dvh" = the visible height, also on
+   phones whose address bar comes and goes) and puts its content in the
+   middle from top to bottom ("flex" column + "justify-content: center"). */
 .front-door {
   padding: 3rem 1.25rem;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
-/* While the front door checks whether you're logged in (its loading view is
-   showing), hide the big "00" title too: only the loading circle (below)
-   may appear, exactly like in the Calendar. ":has(...)" = "the front door
-   that contains a loading view which is not hidden". */
-.front-door:has(> #view-loading:not([hidden])) > h1 {
-  display: none;
+/* The front door's forms (login, forgot password, new password) 20% smaller
+   than normal (fields, labels, buttons, text): "zoom: 0.8" shrinks
+   everything inside them at once. To change the size, change 0.8
+   (1 = normal size). */
+#view-login,
+#view-forgot,
+#view-new-password {
+  zoom: 0.8;
 }
 
 /* LOADING CIRCLE (#view-loading in index.html and apps/calendar/index.html):
