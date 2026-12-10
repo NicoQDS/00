@@ -746,6 +746,23 @@ html {
   .emoji-field input { font-size: 1.19rem; }   /* 85% of the normal 1.4rem */
 }
 
+/* LOADING CIRCLE (index.html, #view-loading): in the middle of the
+   screen across, a third of the way down, in the logged-in person's
+   colour 2 (--color-dark). Invisible at first (opacity 0); the
+   "show-late" animation makes it visible after 0.5s and keeps it so
+   ("forwards"). If the page is ready sooner, the circle is never seen.
+   To wait more or less, change "0.5s". */
+.loading-late {
+  padding-top: 30vh;
+  text-align: center;
+  color: var(--color-dark);
+  opacity: 0;
+  animation: show-late 0s 0.5s forwards;
+}
+@keyframes show-late {
+  to { opacity: 1; }
+}
+
 /* WEEK LABEL ("51-dic·26"): after every Sunday's card (weekLabel() in app.js).
    Same text size as the event descriptions, in dark grey, written on the
    right: its text ends 0.5625rem (the cards' side margin)

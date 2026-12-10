@@ -1409,14 +1409,14 @@ async function start() {
   document.getElementById('page-title').textContent = app.name[lang];
 
   // 2. The access check. If you may not be here, the browser moves to another
-  //    page and the lines below never run. Meanwhile the ghost rows show.
+  //    page and the lines below never run. Meanwhile only the loading circle shows.
   const { apps } = await requirePage(APP_ID);
 
   // 3. Build the ☰ menu (with the apps you may use).
   renderMenu(APP_ID, apps);
 
   // 4. Load the places and the saved days of the first days to draw
-  //    (loadRange). The ghost rows stay until they arrive; with
+  //    (loadRange). The loading circle stays until they arrive; with
   //    no connection, withRetry() shows the banner and keeps trying
   //    (Promise.all = do both at the same time, wait for both).
   firstDrawn = TODAY;
@@ -1452,7 +1452,10 @@ async function start() {
   for (const row of workRows) work.set(`${row.date}|${row.person}`, row.mode);
   addDaysToList(firstDrawn, lastDrawn, 'end');
 
-  // 6. Show the list (instead of the ghost rows) and jump to this week.
+  // 6. Show the top bar, the bottom bar and the list (instead of the
+  //    loading circle) all at once, and jump to this week.
+  header.hidden = false;
+  document.getElementById('cal-bottom-bar').hidden = false;
   showView('view-ready');
   measureHeader();
   window.addEventListener('resize', measureHeader);
