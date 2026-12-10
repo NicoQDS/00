@@ -421,7 +421,7 @@ const OWNER_NAME = { nico: 'cal.ownerNico', cri: 'cal.ownerCri', both: 'cal.owne
  * time (if any), the title (if any) and the description (if any), e.g.
  * "🍽️ · 20:30 · Cena da Mario", or just
  * "🎂". The text is grey for everyone. A personal event has the
- * owner's name, "nico" or "cri", right after the description ("Da Mario · nico"),
+ * owner's name, "nico" or "cri", right after the description ("Da Mario ·nico"),
  * same look as the description; shared events ("both") have none. A hidden label
  * ("visually-hidden", a Bootstrap class) tells screen readers whose it is.
  * It's a real <button> (styled to look like text), so it can be tapped or
@@ -448,7 +448,7 @@ function eventChip(event) {
     // with "…" when too long, and the emoji always stays visible.
     // The pieces are joined by middle dots, and the text starts with one,
     // e.g. "🍽️ · 20:30 · Cena"; a personal event has the owner's name after
-    // the description: "🍽️ · 20:30 · Cena Da Mario · nico".
+    // the description: "🍽️ · 20:30 · Cena Da Mario ·nico".
     el('span', { className: 'event-text' }, [
       // The time comes first, before the title: "🍽️ · 20:30 · Cena";
       // an event with no time shows none: "🍽️ · Cena".
@@ -460,13 +460,13 @@ function eventChip(event) {
       // "🍽️ · 20:30 · Cena da Mario". It is last, so on a narrow phone row
       // it is the description that gets cut with "…".
       // For a personal event, the owner's name goes right after the
-      // description, joined by a middle dot ("Da Mario · nico"),
+      // description, after a space and a middle dot, no space after the dot ("Da Mario ·nico"),
       // or alone if there is no description; same look as the description.
       // The name is aria-hidden: screen readers already hear it at the start.
       ...(event.description || personal ? [' ', el('span', { className: 'event-desc' }, [
         event.description ?? '',
         ...(personal ? [el('span', {
-          textContent: `${event.description ? ' · ' : ''}${event.owner}`,
+          textContent: `${event.description ? ' ·' : ''}${event.owner}`,
           'aria-hidden': 'true',
         })] : []),
       ])] : []),
