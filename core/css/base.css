@@ -179,6 +179,14 @@ body {
 #view-new-password {
   zoom: 0.8;
 }
+/* Only the login form: extra space on the left and right (1.25rem more
+   than the front door's own 1.25rem, so double in total). The form is
+   zoomed to 0.8 (above), so 1.25rem / 0.8 = 1.5625rem here gives exactly
+   1.25rem on screen. */
+#view-login {
+  padding-left: 1.5625rem;
+  padding-right: 1.5625rem;
+}
 
 /* LOADING CIRCLE (#view-loading in index.html and apps/calendar/index.html):
    in the middle of the screen across, a third of the way down, in the
