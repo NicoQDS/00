@@ -97,8 +97,10 @@ html {
   display: flex;
   background-color: var(--page-bg-solid);
   border-top: 1px solid var(--color-light);
-  /* Space below for the phone's gesture line (env() = the phone's own value, 0 elsewhere). */
-  padding: 0.375rem 0 calc(0.375rem + env(safe-area-inset-bottom));
+  /* Space below for the phone's gesture line (env() = the phone's own value, 0 elsewhere).
+     2rem space left and right: the four buttons share a narrower width,
+     so the icons sit a little closer to the centre. */
+  padding: 0.375rem 2rem calc(0.375rem + env(safe-area-inset-bottom));
 }
 /* "display: contents": the box around backup / search / past disappears
    from the layout, so its buttons sit in the bar like ☰. Only when not
