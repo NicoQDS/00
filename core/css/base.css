@@ -89,16 +89,20 @@
   --color-dark-plus: var(--color-3-nico);
 }
 
-/* The page colour (body, below), but SOLID (not see-through), for the
-   "shadows" that hide what scrolls under the top bar card and the stuck
-   month row (a see-through shadow would let it show). = colour 0.5 on
-   white, worked out by hand: if you change --color-05-cri / --color-05-nico
-   above, change these two too. */
+/* The page colour (body, below): white, the same for everyone. */
 :root {
-  --page-bg-solid: #EFFAFF;        /* Cri: #D6F3FF61 on white */
+  --page-bg-solid: #FFFFFF;
+}
+
+/* The person's colour 1, but SOLID: the 1px line under the top bar
+   (Calendar and Spesa). Cri's colour 1 is
+   already solid; Nico's (#08FF002B, green at 17%) is worked out by hand
+   on white: if you change --color-1-nico above, change this too. */
+:root {
+  --color-light-solid: var(--color-1-cri);   /* Cri: #D6F3FF */
 }
 :root[data-person="nico"] {
-  --page-bg-solid: #F0FFF0;        /* Nico: #06FF000F on white */
+  --color-light-solid: #D5FFD4;              /* Nico: #08FF002B on white */
 }
 
 
@@ -117,7 +121,7 @@ html {
    (the same as body, below). */
 @media (max-width: 480px) {
   html {
-    background: linear-gradient(var(--color-lightest), var(--color-lightest)), var(--bs-body-bg);
+    background: var(--bs-body-bg);   /* white, the same as body */
   }
 }
 
@@ -139,12 +143,9 @@ html {
   -webkit-text-size-adjust: 80%;
   text-size-adjust: 80%;
 }
-/* PAGE BACKGROUND of every page: the logged-in person's colour 0.5
-   (--color-lightest above), laid over white. It is see-through, so
-   without the white under it the grey around the page
-   (--color-page-outside) would show through and make it darker. */
+/* PAGE BACKGROUND of every page: white (Bootstrap's body colour). */
 body {
-  background: linear-gradient(var(--color-lightest), var(--color-lightest)), var(--bs-body-bg);
+  background: var(--bs-body-bg);
   max-width: 480px;
   min-height: 100vh;             /* at least the full screen height */
   margin: 0 auto;                /* "auto" left/right = centred */

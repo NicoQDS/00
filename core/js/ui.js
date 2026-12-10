@@ -41,13 +41,13 @@ export function showView(id) {
  *      colours (core/css/base.css, :root[data-person="nico"]); Cri (and
  *      nobody known) keeps the blues.
  *   2. Colours the phone's top strip (clock, battery: the "theme-color")
- *      like the top bar: the person's colour 3 (--color-dark-plus).
+ *      like the top bar: white (--page-bg-solid).
  *      getComputedStyle reads the colour the CSS has now chosen.
  * Called by each app page once it knows who is logged in.
  */
 export function setPerson(me) {
   if (me) document.documentElement.dataset.person = me;
-  const topColour = getComputedStyle(document.documentElement).getPropertyValue('--color-dark-plus').trim();
+  const topColour = getComputedStyle(document.documentElement).getPropertyValue('--page-bg-solid').trim();
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', topColour);
 }
 

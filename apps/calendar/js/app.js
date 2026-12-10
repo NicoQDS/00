@@ -576,7 +576,9 @@ function dayRow(date) {
  * monthRow(date) — the blue row that comes before the 1st of every month
  * ("date" is that 1st). Like the days, it's a Bootstrap "card" (rounded
  * box), but with only one part: the text. It shows only the month and year, e.g. "DIC-2026".
- * It scrolls with the day cards, like them (not stuck at the top).
+ * While you scroll it stays stuck at the top of the list, just below the top
+ * bar, until the next month's row takes its place ("position: sticky" in
+ * calendar.css): so you always see which month you're looking at.
  * It's not a day: no data-date, so taps, drag and drop and the "Today"
  * button ignore it.
  */

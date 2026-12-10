@@ -26,41 +26,32 @@ html {
  * -------------------------------------------------------------------------- */
 #list-header {
   zoom: 1.0526;
-  background-color: var(--color-dark-plus);   /* the logged-in person's colour 3 */
-  color: #fff;
-  --bs-navbar-brand-color: #fff;
-  --bs-navbar-brand-hover-color: #fff;
+  background-color: var(--page-bg-solid);   /* white, like the page */
+  color: var(--color-dark);
+  --bs-navbar-brand-color: var(--color-dark);
+  --bs-navbar-brand-hover-color: var(--color-dark);
   --bs-navbar-brand-font-size: 1rem;
-  /* Like the calendar's bar: a CARD with rounded corners, 0.375rem from the
-     screen's left and right edges (0.25rem gap above), stuck 0.25rem from
-     the top while scrolling. Sizes divided by 1.0526 because of the
-     "zoom" above, so they are the same on screen. */
-  top: calc(0.25rem / 1.0526);
-  margin: calc(0.25rem / 1.0526) calc(0.375rem / 1.0526) calc(0.375rem / 1.0526);   /* top, left and right, bottom */
-  border-radius: calc(0.75rem / 1.0526);   /* rounded corners: 0.75rem on screen */
+  /* Like the calendar's bar: a plain full-width strip (not a card),
+     square corners, touching the top, stuck there while scrolling.
+     Sizes divided by 1.0526 because of the "zoom" above, so they are
+     the same on screen. */
+  margin: 0;
   --bs-navbar-padding-y: 0.7rem;  /* space above and below the bar's content (was 0.125rem) */
-  /* Inside the card, 1rem of space on each side of the icons: right
+  /* Inside the bar, 1rem of space on each side of the icons: right
      here, left through the ☰ button's own space (below), the bar itself 0. */
   padding-left: 0;
   padding-right: calc(1rem / 1.0526);
-  /* "Shadows" in the solid page colour (core/css/base.css) cover the gaps
-     above and beside the card, so the items scrolling under it don't show. */
-  box-shadow:
-    0 0 0 calc(0.25rem / 1.0526) var(--page-bg-solid),
-    /* the same, moved 0.125rem left / right: covers the 0.375rem side gaps */
-    calc(-0.125rem / 1.0526) 0 0 calc(0.25rem / 1.0526) var(--page-bg-solid),
-    calc(0.125rem / 1.0526) 0 0 calc(0.25rem / 1.0526) var(--page-bg-solid),
-    /* moved 0.125rem down: covers the 0.375rem gap below the bar */
-    0 calc(0.125rem / 1.0526) 0 calc(0.25rem / 1.0526) var(--page-bg-solid);
+  /* A 1px line in the person's colour 1, solid (core/css/base.css), under the bar. */
+  border-bottom: 1px solid var(--color-light-solid);
 }
-/* The bar's buttons: white icon only, see-through white under the finger. */
+/* The bar's buttons: icon only in the person's colour 2, see-through grey under the finger. */
 #list-header .btn {
-  --bs-btn-color: #fff;
-  --bs-btn-hover-color: #fff;
-  --bs-btn-hover-bg: rgba(255, 255, 255, 0.15);
-  --bs-btn-active-color: #fff;
-  --bs-btn-active-bg: rgba(255, 255, 255, 0.25);
-  --bs-btn-disabled-color: #fff;
+  --bs-btn-color: var(--color-dark);
+  --bs-btn-hover-color: var(--color-dark);
+  --bs-btn-hover-bg: rgba(0, 0, 0, 0.06);
+  --bs-btn-active-color: var(--color-dark);
+  --bs-btn-active-bg: rgba(0, 0, 0, 0.12);
+  --bs-btn-disabled-color: var(--color-dark);
   --bs-btn-font-size: 1.25rem;
   --bs-btn-padding-y: 0.125rem;
 }
@@ -70,7 +61,7 @@ html {
 }
 /* TOOLS FRAME (+ and Gruppi; index.html): copied from #btn-more in
    apps/calendar/calendar.css. The icons side by side in one rounded
-   "pill" frame: thin see-through white border, faint white background.
+   "pill" frame: thin see-through grey border, faint grey background.
    "display: flex" only when not [hidden], else the frame would show on
    the lists that don't have it. Each button: icon exactly its own height
    (line-height 1), 0.3rem of space on every side, round. */
@@ -79,9 +70,9 @@ html {
 }
 #more-menu {
   align-items: center;           /* icons in the vertical middle */
-  border: 1px solid rgba(255, 255, 255, 0.35);
+  border: 1px solid rgba(0, 0, 0, 0.15);
   border-radius: 50rem;          /* very big = fully rounded ends */
-  background-color: rgba(255, 255, 255, 0.08);
+  background-color: rgba(0, 0, 0, 0.03);
   padding: 0 0.125rem;
 }
 #more-menu .btn {
