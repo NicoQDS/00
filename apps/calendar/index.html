@@ -55,9 +55,9 @@
 <body>
   <!-- HEADER: the bar at the top. "sticky-top" keeps it visible while scrolling.
        - The title shows the app's name; js/app.js fills it in.
-       - The search button (opens the search panel) sits at the
-         right end of the bar: "me-auto" on the title pushes it there.
-       - ☰ menu, backup, today and past are in the bottom bar (below).
+       - The search button (opens the search panel) and the ⋮ menu (backup)
+         sit at the right end of the bar: "me-auto" on the title pushes them there.
+       - ☰ menu, past, today and filter are in the bottom bar (below).
        - "hidden" until js/app.js has everything ready, so the whole page
          (top bar, list, bottom bar) appears at once (start(), step 6). -->
   <header id="cal-header" class="navbar sticky-top justify-content-start gap-2" hidden>
@@ -73,13 +73,32 @@
             data-i18n-aria="cal.search" data-needs-online>
       <i class="bi bi-search" aria-hidden="true"></i>
     </button>
+    <!-- ⋮ MORE: a small Bootstrap dropdown menu, right of search.
+         For now it has one item, "Backup", which opens the settings window
+         below (docs/calendar.md §3.2). "dropdown-menu-end" lines the menu up
+         with the right edge of the screen. "hidden" until js/app.js has
+         everything ready (the backup code must be set up first). -->
+    <div id="top-more" class="dropdown" hidden>
+      <button type="button" class="btn border-0 ps-1 pe-2" data-bs-toggle="dropdown"
+              aria-expanded="false" data-i18n-aria="cal.more">
+        <i class="bi bi-three-dots-vertical" aria-hidden="true"></i>
+      </button>
+      <ul class="dropdown-menu dropdown-menu-end">
+        <li>
+          <button id="btn-settings" type="button" class="dropdown-item" data-bs-toggle="modal"
+                  data-bs-target="#settings-modal">
+            <i class="bi bi-database me-2" aria-hidden="true"></i><span data-i18n="cal.backup"></span>
+          </button>
+        </li>
+      </ul>
+    </div>
   </header>
 
   <!-- BOTTOM BAR (like WhatsApp's): stuck to the bottom of the screen, four
        buttons side by side, each an icon with its name under it
        (calendar.css, #cal-bottom-bar). The icon sits in a rounded "pill";
-       while the past switch is on, its pill is filled with the light colour.
-       Order: ☰ menu, backup, today, past.
+       while the past or filter switch is on, its pill is filled with the light colour.
+       Order: ☰ menu, past, today, filter.
        "hidden" until js/app.js has everything ready, like the top bar. -->
   <nav id="cal-bottom-bar" hidden>
     <!-- ☰ MENU: opens the shared menu (built by renderMenu() in core/js/ui.js).
@@ -95,17 +114,6 @@
          "display: contents" (calendar.css) lets them line up in the bar
          as if this box weren't there. -->
     <div id="btn-more" hidden>
-      <!-- BACKUP / SETTINGS (docs/calendar.md §3.2): opens the settings window below. -->
-      <button id="btn-settings" type="button" class="btn border-0" data-bs-toggle="modal"
-              data-bs-target="#settings-modal">
-        <span class="bar-pill"><i class="bi bi-database" aria-hidden="true"></i></span>
-        <span class="bar-label" data-i18n="cal.backup"></span>
-      </button>
-      <!-- TODAY: scrolls the list back to today (js/app.js, scrollToToday()). -->
-      <button id="btn-today" type="button" class="btn border-0" hidden>
-        <span class="bar-pill"><i class="bi bi-calendar-check" aria-hidden="true"></i></span>
-        <span class="bar-label" data-i18n="cal.today"></span>
-      </button>
       <!-- PAST switch (docs/calendar.md §3.1), off when the page opens: the
            list starts on this week's Monday. On: scrolling up shows earlier
            days (js/app.js, togglePast()). aria-pressed = on / off; while
@@ -113,6 +121,19 @@
       <button id="btn-past" type="button" class="btn border-0" aria-pressed="false">
         <span class="bar-pill"><i class="bi bi-clock-history" aria-hidden="true"></i></span>
         <span class="bar-label" data-i18n="cal.past"></span>
+      </button>
+      <!-- TODAY: scrolls the list back to today (js/app.js, scrollToToday()). -->
+      <button id="btn-today" type="button" class="btn border-0" hidden>
+        <span class="bar-pill"><i class="bi bi-calendar-check" aria-hidden="true"></i></span>
+        <span class="bar-label" data-i18n="cal.today"></span>
+      </button>
+      <!-- FILTER switch, off when the page opens. On: only the logged-in
+           person's own events and the shared ones ("both") are shown; the
+           other person's are hidden (js/app.js, toggleFilter()). Works like
+           the past switch: aria-pressed = on / off, "active" fills the pill. -->
+      <button id="btn-filter" type="button" class="btn border-0" aria-pressed="false">
+        <span class="bar-pill"><i class="bi bi-funnel" aria-hidden="true"></i></span>
+        <span class="bar-label" data-i18n="cal.filter"></span>
       </button>
     </div>
   </nav>

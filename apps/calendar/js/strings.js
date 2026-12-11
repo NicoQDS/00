@@ -22,6 +22,7 @@ addStrings({
   it: {
     'cal.today': 'Oggi',          // the "Today" button in the bottom bar
     'cal.past': 'Passato',      // the "past" on/off button in the bottom bar (short: it's under an icon)
+    'cal.filter': 'Filtro',     // the filter on/off button in the bottom bar: hides the other person's events
     'cal.more': 'Altre opzioni',  // screen readers: the ⋮ menu button in the top bar
     'cal.search': 'Cerca',      // the 🔍 button and the title of the search panel
     'cal.searchPlaceholder': 'Parte del titolo…', // grey hint inside the search field
@@ -90,6 +91,7 @@ addStrings({
   en: {
     'cal.today': 'Today',
     'cal.past': 'Past',
+    'cal.filter': 'Filter',
     'cal.more': 'More options',
     'cal.search': 'Search',
     'cal.searchPlaceholder': 'Part of the title…',

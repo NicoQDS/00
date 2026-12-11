@@ -77,8 +77,9 @@ const PULL_TO_RELOAD = 80;
 const header = document.getElementById('cal-header');
 const todayButton = document.getElementById('btn-today');
 const pastButton = document.getElementById('btn-past');
+const filterButton = document.getElementById('btn-filter'); // shows only my + shared events
 const pullIndicator = document.getElementById('pull-indicator');
-const moreButton = document.getElementById('btn-more'); // tools frame (search, settings, past)
+const moreButton = document.getElementById('btn-more'); // bottom-bar box around past, today, filter
 const dayList = document.getElementById('day-list');
 const daySheet = document.getElementById('day-sheet');
 const daySheetTitle = document.getElementById('day-sheet-title');
@@ -235,6 +236,9 @@ function occursOn(event, date) {
 function eventsOn(date) {
   return [...events.values()]
     .filter((event) => occursOn(event, date))
+    // While the filter switch is on (toggleFilter()), only my own events and
+    // the shared ones ("both") are kept: the other person's are hidden.
+    .filter((event) => !filterOn || event.owner === 'both' || event.owner === me)
     .sort((a, b) => {
       // Multi-day first: "a.end_date ? 0 : 1" is 0 for a multi-day event,
       // 1 for a one-day one; if they differ, the smaller one goes first.
@@ -674,6 +678,26 @@ function loadEarlier() {
 
 // true while the "past" switch is on (togglePast()).
 let pastOn = false;
+
+// true while the filter switch is on (toggleFilter()): eventsOn() then
+// hides the other person's events. Off when the page opens.
+let filterOn = false;
+
+/*
+ * toggleFilter() — the filter switch (funnel button in the bottom bar).
+ *   OFF (when the page opens): every event is shown.
+ *   ON: only the logged-in person's own events and the shared ones
+ *       ("both") are shown; the other person's are hidden.
+ * It redraws every day on the page (and the day sheet uses eventsOn() too,
+ * so it follows the switch the next time it opens). aria-pressed tells
+ * screen readers whether it's on; "active" fills the pill, like "past".
+ */
+function toggleFilter() {
+  filterOn = !filterOn;
+  filterButton.setAttribute('aria-pressed', String(filterOn));
+  filterButton.classList.toggle('active', filterOn);
+  redrawEvents(firstDrawn, lastDrawn);
+}
 
 /*
  * togglePast() — the "past" switch (clock item in the ⋮ menu of the top bar).
@@ -1471,9 +1495,12 @@ async function start() {
   todayButton.hidden = false;
   todayButton.addEventListener('click', () => scrollToToday(true));
   pastButton.addEventListener('click', togglePast);
+  filterButton.addEventListener('click', toggleFilter);
   initSearch({ eventChip, onPick: jumpTo });
   // Show the ⋮ menu only now: all its items (search, settings, past) work from here.
   moreButton.hidden = false;
+  // The ⋮ menu in the top bar (backup) too: initBackup() just below sets it up.
+  document.getElementById('top-more').hidden = false;
   initBackup({ onChanged: refresh });
 }
 
