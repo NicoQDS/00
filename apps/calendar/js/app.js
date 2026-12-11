@@ -595,7 +595,7 @@ function weekLabel(monday) {
   // "." removed, e.g. English "Dec."), and its year in 2 digits,
   // no spaces: "52-dic·27" (dash before the month, dot before the year).
   const month = formatDate(monday, { month: 'short' }).replace('.', '').toLowerCase();
-  return el('li', { className: 'week-label', textContent: `${num}-${month}·${monday.slice(2, 4)}` });
+  return el('li', { className: 'week-label', textContent: `${num} ${month}·${monday.slice(2, 4)}` });
 }
 
 /*
