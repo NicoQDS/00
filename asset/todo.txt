@@ -1,2 +1,0 @@
-1. modificare heading, non sarà più card ma tutta larghezza, i menu 3 linea e 3 punti si allineeranno alle card
-2. lo sfondo di tutta la pagina tranne heading sarà very light green
