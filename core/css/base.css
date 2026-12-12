@@ -224,13 +224,17 @@ body {
 #app-menu .list-group-item {
   font-size: 0.85rem;
 }
-/* The "Menu" title: 50% bigger than Bootstrap's h5 (1.25rem). */
+/* The "Menu" title: 50% bigger than Bootstrap's h5 (1.25rem). Moved right by
+   1rem, the app names' own inner space (Bootstrap list-group-item), so the
+   title starts in line with the app icons. */
 #app-menu .offcanvas-title {
   font-size: 1.875rem;
+  padding-left: 1rem;
 }
-/* The language row (translate icon, IT, EN): 50% bigger than the rest of
-   the menu (0.85rem x 1.5). */
+/* The language row (translate icon, IT, EN) and the ⚙ gear icon: 50% bigger
+   than the rest of the menu (0.85rem x 1.5). */
 #app-menu .bi-translate,
+#app-menu .bi-gear,
 #app-menu .menu-lang {
   --bs-btn-font-size: 1.275rem;
   font-size: 1.275rem;
