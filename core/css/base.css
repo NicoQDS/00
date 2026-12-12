@@ -231,6 +231,14 @@ body {
   font-size: 1.875rem;
   padding-left: 1rem;
 }
+/* The app icon shown as the menu title (in place of the word "Menu"):
+   2.5rem tall, a bit taller than the old text, with slightly rounded corners. */
+#app-menu .menu-app-icon {
+  height: 2.5rem;
+  width: auto;
+  border-radius: 0.5rem;
+  display: block;
+}
 /* The language row (translate icon, IT, EN) and the ⚙ gear icon: 50% bigger
    than the rest of the menu (0.85rem x 1.5). */
 #app-menu .bi-translate,

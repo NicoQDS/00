@@ -139,7 +139,17 @@ export function renderMenu(currentAppId, myApps) {
     },
     [
       el('div', { className: 'offcanvas-header' }, [
-        el('h2', { id: 'app-menu-title', className: 'offcanvas-title h5', textContent: t('menu') }),
+        // Title: the app's own icon instead of the word "Menu". The word stays
+        // as the picture's alt text, so screen readers still say "Menu".
+        // The path is worked out from this file's own place (core/js/), so it
+        // works from every page, whatever folder the page is in.
+        el('h2', { id: 'app-menu-title', className: 'offcanvas-title h5' }, [
+          el('img', {
+            src: new URL('../../icons/icon-192.png', import.meta.url).href,
+            alt: t('menu'),
+            className: 'menu-app-icon',
+          }),
+        ]),
         // ⚙ gear: a small Bootstrap dropdown (same pattern as the calendar's ⋮).
         // "ms-auto" pushes it to the right corner; "dropdown-menu-end" lines the
         // little menu up with the gear's right edge.
