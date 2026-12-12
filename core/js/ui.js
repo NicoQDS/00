@@ -108,7 +108,7 @@ export function renderMenu(currentAppId, myApps) {
     );
   });
 
-  // 2. The language choices: plain texts "IT" and "EN" (no button look, styled
+  // 2. The language choices: plain texts "it" and "en", lowercase (no button look, styled
   //    in core/css/base.css). Tapping one saves the choice and reloads the page,
   //    so every text is redrawn in the new language. The chosen one is bold and
   //    in the person's colour 2 (class "active", coloured in core/css/base.css).
@@ -116,7 +116,7 @@ export function renderMenu(currentAppId, myApps) {
     el('button', {
       type: 'button',
       className: `btn menu-lang p-0 ${code === lang ? 'fw-bold active' : ''}`,
-      textContent: code.toUpperCase(),
+      textContent: code,
       'aria-pressed': String(code === lang),
       onclick: () => {
         if (code === lang) return;
@@ -166,7 +166,7 @@ export function renderMenu(currentAppId, myApps) {
             el('li', {}, [
               el('button', {
                 type: 'button',
-                className: 'dropdown-item text-danger',
+                className: 'dropdown-item',
                 onclick: logOut,
               }, [el('i', { className: 'bi bi-box-arrow-left me-2', 'aria-hidden': 'true' }), t('logout')]),
             ]),
@@ -177,12 +177,15 @@ export function renderMenu(currentAppId, myApps) {
         el('nav', { 'aria-label': t('apps') }, [
           el('div', { className: 'list-group' }, appLinks),
         ]),
-        // Language at the bottom ("mt-auto" pushes it down): a "translate" icon
-        // instead of the word "Language", and one row below it IT EN, all on the
-        // left. aria-label keeps the word for screen readers.
-        el('div', { className: 'mt-auto', role: 'group', 'aria-label': t('language') }, [
-          el('i', { className: 'bi bi-translate d-block', 'aria-hidden': 'true' }),
-          el('div', { className: 'd-flex gap-3' }, langButtons),
+        // Language at the bottom ("mt-auto" pushes it down; "menu-lang-row"
+        // keeps it 0.8rem away from the bottom edge, core/css/base.css): "it · en" in the middle of the panel
+        // ("justify-content-center"; "align-items-center" puts the dot at the
+        // words' middle height). The "·" is only decoration, so screen readers
+        // skip it; aria-label says "Language".
+        el('div', { className: 'mt-auto menu-lang-row d-flex justify-content-center align-items-center gap-4', role: 'group', 'aria-label': t('language') }, [
+          langButtons[0],
+          el('span', { className: 'menu-lang-dot', textContent: '·', 'aria-hidden': 'true' }),
+          langButtons[1],
         ]),
       ]),
     ],

@@ -189,10 +189,10 @@ body {
 }
 
 /* LOADING CIRCLE (#view-loading in index.html and apps/calendar/index.html):
-   in the middle of the screen across, a third of the way down, in dark
-   mid grey (see below). "position: fixed" + "top: 30vh"
-   = always at the same spot on the screen, whatever page it is in, so the
-   front door's circle and the Calendar's circle are in the very same place.
+   in the exact middle of the screen, across and down, in mid grey (see
+   below). "position: fixed" + "inset: 0" (covers the whole screen) + flex
+   centring = always at the same spot on the screen, whatever page it is in,
+   so the front door's circle and the Calendar's circle are in the very same place.
    Colour: mid grey (Bootstrap's --bs-gray-600, #6c757d; was dark grey
    --bs-gray-700), the same for
    everyone (was the logged-in person's colour 2, --color-dark).
@@ -201,10 +201,11 @@ body {
    sooner, the circle is never seen. To wait more or less, change "0.5s". */
 .loading-late {
   position: fixed;
-  top: 30vh;
-  left: 0;
-  right: 0;
-  text-align: center;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;   /* covers the screen, but taps go through it */
   color: var(--bs-gray-600);
   opacity: 0;
   animation: show-late 0s 0.5s forwards;
@@ -243,13 +244,20 @@ body {
   -webkit-mask: url('../../icons/menu-dots-mask.png') center / contain no-repeat;
   mask: url('../../icons/menu-dots-mask.png') center / contain no-repeat;
 }
-/* The language row (translate icon, IT, EN) and the ⚙ gear icon: 50% bigger
-   than the rest of the menu (0.85rem x 1.5). */
-#app-menu .bi-translate,
-#app-menu .bi-gear,
-#app-menu .menu-lang {
+/* The ⚙ gear icon: 50% bigger than the rest of the menu (0.85rem x 1.5). */
+#app-menu .bi-gear {
   --bs-btn-font-size: 1.275rem;
   font-size: 1.275rem;
+}
+/* The language row: 0.8rem space below it (no Bootstrap class for 0.8rem). */
+#app-menu .menu-lang-row {
+  margin-bottom: 0.8rem;
+}
+/* The language row ("it · en"): 1rem. */
+#app-menu .menu-lang,
+#app-menu .menu-lang-dot {
+  --bs-btn-font-size: 1rem;
+  font-size: 1rem;
 }
 /* The app names in the ☰ menu in capitals ("CALENDARIO", "LISTE", "SPESA"),
    like the titles in the top bars. Only the text changes, not the data. */
@@ -277,11 +285,11 @@ body {
      first item and the bottom of the last). */
   border-radius: var(--bs-border-radius);
 }
-/* The language row near the bottom of the ☰ menu (translate icon, IT, EN):
+/* The language row near the bottom of the ☰ menu ("it · en"):
    plain text, no button look, in the normal text colour, like the "Menu"
    title. The chosen language is bold (fw-bold, set by core/js/ui.js) and in
    the logged-in person's colour 2 (--color-dark, rule below). */
-#app-menu .bi-translate,
+#app-menu .menu-lang-dot,
 #app-menu .menu-lang {
   color: var(--bs-body-color);
 }

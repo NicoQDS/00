@@ -109,7 +109,7 @@ const strings = {
     email: 'Email',
     password: 'Password',
     login: 'Accedi',
-    logout: 'Esci',
+    logout: 'log out',    // English in Italian too (user's choice)
     errInvalidLogin: 'Email o password errati.',
     errOffline: 'Nessuna connessione. Riprova quando sei online.',
     errGeneric: 'Qualcosa è andato storto. Riprova.',
@@ -145,7 +145,7 @@ const strings = {
     email: 'Email',
     password: 'Password',
     login: 'Log in',
-    logout: 'Log out',
+    logout: 'log out',
     errInvalidLogin: 'Wrong email or password.',
     errOffline: 'No connection. Try again when you are online.',
     errGeneric: 'Something went wrong. Please try again.',
