@@ -97,7 +97,7 @@ export function renderMenu(currentAppId, myApps) {
       'a',
       {
         href: appUrl(app),
-        className: 'list-group-item list-group-item-action d-flex align-items-center gap-2 py-3',
+        className: 'list-group-item list-group-item-action d-flex align-items-center gap-3',
         ...(isCurrent ? { 'aria-current': 'page' } : {}),
       },
       [
@@ -108,14 +108,15 @@ export function renderMenu(currentAppId, myApps) {
     );
   });
 
-  // 2. The language choices: plain texts "it" and "en", lowercase (no button look, styled
-  //    in core/css/base.css). Tapping one saves the choice and reloads the page,
+  // 2. The language choices "it" and "en": the two parts of a small
+  //    two-part switch on the right of the Language row (styled in
+  //    core/css/base.css). Tapping one saves the choice and reloads the page,
   //    so every text is redrawn in the new language. The chosen one is bold and
   //    in the person's colour 2 (class "active", coloured in core/css/base.css).
   const langButtons = ['it', 'en'].map((code) =>
     el('button', {
       type: 'button',
-      className: `btn menu-lang p-0 ${code === lang ? 'fw-bold active' : ''}`,
+      className: `btn menu-lang ${code === lang ? 'fw-bold active' : ''}`,
       textContent: code,
       'aria-pressed': String(code === lang),
       onclick: () => {
@@ -126,8 +127,8 @@ export function renderMenu(currentAppId, myApps) {
     }),
   );
 
-  // 3. The whole panel: title "Menu" with a ⚙ (gear) dropdown on the right
-  //    holding Logout, then the apps, then the language at the bottom.
+  // 3. The whole panel: title (the 00 icon), then the apps, then at the
+  //    bottom a line, "log out" and the language.
   //    No ✕ button: the panel closes by tapping outside it (Bootstrap default).
   const panel = el(
     'div',
@@ -151,41 +152,35 @@ export function renderMenu(currentAppId, myApps) {
             className: 'menu-app-icon',
           }),
         ]),
-        // ⚙ gear: a small Bootstrap dropdown (same pattern as the calendar's ⋮).
-        // "ms-auto" pushes it to the right corner; "dropdown-menu-end" lines the
-        // little menu up with the gear's right edge.
-        el('div', { className: 'dropdown ms-auto' }, [
-          el('button', {
-            type: 'button',
-            className: 'btn border-0 p-1',
-            'data-bs-toggle': 'dropdown',         // Bootstrap: tapping opens the dropdown
-            'aria-expanded': 'false',
-            'aria-label': t('settings'),
-          }, [el('i', { className: 'bi bi-gear', 'aria-hidden': 'true' })]),
-          el('ul', { className: 'dropdown-menu dropdown-menu-end' }, [
-            el('li', {}, [
-              el('button', {
-                type: 'button',
-                className: 'dropdown-item',
-                onclick: logOut,
-              }, [el('i', { className: 'bi bi-box-arrow-left me-2', 'aria-hidden': 'true' }), t('logout')]),
-            ]),
-          ]),
-        ]),
       ]),
-      el('div', { className: 'offcanvas-body d-flex flex-column gap-4' }, [
+      el('div', { className: 'offcanvas-body d-flex flex-column gap-3' }, [
         el('nav', { 'aria-label': t('apps') }, [
           el('div', { className: 'list-group' }, appLinks),
         ]),
-        // Language at the bottom ("mt-auto" pushes it down; "menu-lang-row"
-        // keeps it 0.8rem away from the bottom edge, core/css/base.css): "it · en" in the middle of the panel
-        // ("justify-content-center"; "align-items-center" puts the dot at the
-        // words' middle height). The "·" is only decoration, so screen readers
-        // skip it; aria-label says "Language".
-        el('div', { className: 'mt-auto menu-lang-row d-flex justify-content-center align-items-center gap-4', role: 'group', 'aria-label': t('language') }, [
-          langButtons[0],
-          el('span', { className: 'menu-lang-dot', textContent: '·', 'aria-hidden': 'true' }),
-          langButtons[1],
+        // Right after the apps, as Material Design does (one list, settings
+        // last): a full-width line (core/css/base.css, .menu-section-line),
+        // the word "Settings" in the person's colour 2, then the Language row, then "Log out".
+        el('div', { className: 'd-flex flex-column' }, [
+          el('hr', { className: 'menu-section-line mt-0 mb-2' }),
+          el('div', { className: 'menu-section-title mb-2', textContent: t('settings') }),
+          el('div', { className: 'list-group' }, [
+            // Language: a row like the app names (icon + word), with the
+            // it | en switch on the right ("btn-group": two joined buttons).
+            el('div', { className: 'list-group-item d-flex align-items-center gap-3' }, [
+              el('i', { className: 'bi bi-translate', 'aria-hidden': 'true' }),
+              el('span', { className: 'flex-grow-1', textContent: t('language') }),
+              el('div', { className: 'btn-group btn-group-sm', role: 'group', 'aria-label': t('language') }, langButtons),
+            ]),
+            // Log out: looks like the app names above (same list style, icon + text).
+            el('button', {
+              type: 'button',
+              className: 'list-group-item list-group-item-action d-flex align-items-center gap-3',
+              onclick: logOut,
+            }, [
+              el('i', { className: 'bi bi-box-arrow-left', 'aria-hidden': 'true' }),
+              el('span', { textContent: t('logout') }),
+            ]),
+          ]),
         ]),
       ]),
     ],

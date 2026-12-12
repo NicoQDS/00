@@ -215,8 +215,8 @@ body {
 }
 
 /* APP MENU (the ☰ side panel, core/js/ui.js): everything inside it (app
-   names) at 85% of the usual size (Bootstrap default 1rem). The "Menu"
-   title and the language row have their own sizes (below). */
+   names, Settings, Language, Log out, it / en) at 1rem, the usual size.
+   The title (00 icon) has its own size (below). */
 /* The panel's width, as Material Design's navigation drawer: the screen
    width minus 56px (a strip of the page stays visible on the right, to tap
    and close), but never wider than 360px (Material 3's drawer width).
@@ -225,7 +225,13 @@ body {
   --bs-offcanvas-width: min(calc(100vw - 56px), 360px);
 }
 #app-menu .list-group-item {
-  font-size: 0.85rem;
+  font-size: 1rem;
+  /* Every row (apps, Language, Log out) 44px tall (Material Design's rows
+     are 56px; 44px is the smallest comfortable size to tap); the text sits
+     in the middle (d-flex align-items-center). */
+  min-height: 44px;
+  padding-top: 0;
+  padding-bottom: 0;
 }
 /* The "Menu" title: 50% bigger than Bootstrap's h5 (1.25rem). Moved right by
    1rem, the app names' own inner space (Bootstrap list-group-item), so the
@@ -235,36 +241,37 @@ body {
   padding-left: 1rem;
 }
 /* The app icon shown as the menu title (in place of the word "Menu"):
-   3rem square. Only the dots show, no background: the picture is a stencil
+   4rem square. Only the dots show, no background: the picture is a stencil
    ("mask"), and the box's colour (the logged-in person's colour 2) shows
    through the dots. The path is relative to this CSS file (core/css/). */
 #app-menu .menu-app-icon {
-  height: 3rem;
-  width: 3rem;
+  height: 4rem;
+  width: 4rem;
   display: block;
   background-color: var(--color-dark);
   -webkit-mask: url('../../icons/menu-dots-mask.png') center / contain no-repeat;
   mask: url('../../icons/menu-dots-mask.png') center / contain no-repeat;
 }
-/* The ⚙ gear icon: 50% bigger than the rest of the menu (0.85rem x 1.5). */
-#app-menu .bi-gear {
-  --bs-btn-font-size: 1.275rem;
-  font-size: 1.275rem;
-}
-/* The language row: 0.8rem space below it (no Bootstrap class for 0.8rem). */
-#app-menu .menu-lang-row {
-  margin-bottom: 0.8rem;
-}
-/* The language row ("it · en"): 1rem. */
-#app-menu .menu-lang,
-#app-menu .menu-lang-dot {
-  --bs-btn-font-size: 1rem;
+/* The "Settings" title under the line in the ☰ menu: the same size as the
+   app names, in the logged-in person's colour 2 (--color-dark), lined up
+   with their text (their inner space on the left, 1rem). */
+#app-menu .menu-section-title {
   font-size: 1rem;
+  color: var(--color-dark);
+  padding-left: 1rem;
 }
-/* The app names and their icons (and ✓) in the ☰ menu: the normal text
+/* The line above "Settings": the logged-in person's colour 2, like
+   "Settings" (full strength: Bootstrap draws lines see-through at 25%).
+   As wide as the rows, 1px thick. */
+#app-menu .menu-section-line {
+  color: var(--color-dark);
+  opacity: 1;
+  border-top-width: 1px;
+}
+/* The app names and their icons (and ✓), and "log out", in the ☰ menu: the normal text
    colour, like the "Menu" title, open app or not, also while hovered or
    tapped. Icons follow the text colour by themselves. */
-#app-menu nav .list-group {
+#app-menu .list-group {
   --bs-list-group-color: var(--bs-body-color);
   --bs-list-group-action-color: var(--bs-body-color);
   --bs-list-group-action-hover-color: var(--bs-body-color);
@@ -278,26 +285,32 @@ body {
    over white like the page background (body, above). */
 #app-menu nav .list-group-item[aria-current="page"] {
   background: linear-gradient(var(--color-lightest), var(--color-lightest)), var(--bs-body-bg);
-  /* Same rounding on all four corners (Bootstrap rounds only the top of the
-     first item and the bottom of the last). */
-  border-radius: var(--bs-border-radius);
+  /* A "pill" (fully round ends, half the 44px row height), as Material
+     Design's highlight for the open page, on all four corners (Bootstrap
+     rounds only the top of the first item and the bottom of the last). */
+  border-radius: 22px;
 }
-/* The language row near the bottom of the ☰ menu ("it · en"):
-   plain text, no button look, in the normal text colour, like the "Menu"
-   title. The chosen language is bold (fw-bold, set by core/js/ui.js) and in
-   the logged-in person's colour 2 (--color-dark, rule below). */
-#app-menu .menu-lang-dot,
+/* The it | en switch in the Language row of the ☰ menu: two joined buttons
+   with a thin light-grey frame, the same text size as the menu items. The
+   chosen language is bold (fw-bold, set by core/js/ui.js) and in the
+   logged-in person's colour 2 (--color-dark); the other one in the normal
+   text colour. Both the same fixed width (2.75rem), whatever their letters
+   or boldness, text in the middle. Outer corners well rounded (1rem: the
+   left of "it", the right of "en"); btn-group keeps the middle corners square. */
 #app-menu .menu-lang {
-  color: var(--bs-body-color);
-}
-#app-menu .menu-lang {
+  width: 2.75rem;
+  --bs-btn-border-radius: 1rem;
+  --bs-btn-font-size: 1rem;
+  --bs-btn-padding-x: 0;
   --bs-btn-color: var(--bs-body-color);
   --bs-btn-hover-color: var(--bs-body-color);
-  --bs-btn-active-color: var(--bs-body-color);
-  --bs-btn-border-width: 0;
+  --bs-btn-active-color: var(--color-dark);
+  --bs-btn-border-color: var(--bs-border-color);
+  --bs-btn-hover-border-color: var(--bs-border-color);
+  --bs-btn-active-border-color: var(--bs-border-color);
+  --bs-btn-active-bg: transparent;
 }
 #app-menu .menu-lang.active {
-  --bs-btn-active-color: var(--color-dark);
   color: var(--color-dark);
 }
 
