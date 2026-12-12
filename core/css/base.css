@@ -232,12 +232,16 @@ body {
   padding-left: 1rem;
 }
 /* The app icon shown as the menu title (in place of the word "Menu"):
-   2.5rem tall, a bit taller than the old text, with slightly rounded corners. */
+   3rem square. Only the dots show, no background: the picture is a stencil
+   ("mask"), and the box's colour (the logged-in person's colour 2) shows
+   through the dots. The path is relative to this CSS file (core/css/). */
 #app-menu .menu-app-icon {
-  height: 2.5rem;
-  width: auto;
-  border-radius: 0.5rem;
+  height: 3rem;
+  width: 3rem;
   display: block;
+  background-color: var(--color-dark);
+  -webkit-mask: url('../../icons/menu-dots-mask.png') center / contain no-repeat;
+  mask: url('../../icons/menu-dots-mask.png') center / contain no-repeat;
 }
 /* The language row (translate icon, IT, EN) and the ⚙ gear icon: 50% bigger
    than the rest of the menu (0.85rem x 1.5). */

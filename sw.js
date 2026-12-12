@@ -45,7 +45,7 @@
  */
 
 // The version of 00. Increase it on every release, e.g. '1.0.0' → '1.0.1'.
-const APP_VERSION = '1.2.427';
+const APP_VERSION = '1.2.429';
 
 // The name of this version's cache (its box of saved copies).
 const CACHE_NAME = `00-v${APP_VERSION}`;
@@ -61,6 +61,7 @@ const SHELL_FILES = [
   'icons/icon-round-512.png',
   'icons/apple-touch-icon-round.png',
   'icons/favicon-round-32.png',
+  'icons/menu-dots-mask.png',        // ☰ menu title: dots-only stencil (see base.css .menu-app-icon)
   'core/css/base.css',
   'core/js/config.js',
   'core/js/apps.js',

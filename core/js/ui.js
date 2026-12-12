@@ -139,14 +139,15 @@ export function renderMenu(currentAppId, myApps) {
     },
     [
       el('div', { className: 'offcanvas-header' }, [
-        // Title: the app's own icon instead of the word "Menu". The word stays
-        // as the picture's alt text, so screen readers still say "Menu".
-        // The path is worked out from this file's own place (core/js/), so it
-        // works from every page, whatever folder the page is in.
+        // Title: the app's own icon instead of the word "Menu": only its dots,
+        // no black background, painted in the logged-in person's colour 2.
+        // The picture (icons/menu-dots-mask.png: white dots, rest transparent)
+        // is used as a stencil in the CSS (.menu-app-icon); the colour shows
+        // through the dots. role="img" + aria-label: screen readers still say "Menu".
         el('h2', { id: 'app-menu-title', className: 'offcanvas-title h5' }, [
-          el('img', {
-            src: new URL('../../icons/icon-round-192.png', import.meta.url).href,
-            alt: t('menu'),
+          el('span', {
+            role: 'img',
+            'aria-label': t('menu'),
             className: 'menu-app-icon',
           }),
         ]),
