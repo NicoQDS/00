@@ -145,7 +145,7 @@ export function renderMenu(currentAppId, myApps) {
         // works from every page, whatever folder the page is in.
         el('h2', { id: 'app-menu-title', className: 'offcanvas-title h5' }, [
           el('img', {
-            src: new URL('../../icons/icon-192.png', import.meta.url).href,
+            src: new URL('../../icons/icon-round-192.png', import.meta.url).href,
             alt: t('menu'),
             className: 'menu-app-icon',
           }),
