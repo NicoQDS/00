@@ -37,7 +37,7 @@ export const APPS = [
     // The shopping list. Its id stays 'lists' (the database uses that id).
     id: 'lists',
     name: { it: 'Spesa', en: 'Shopping' },
-    icon: 'bi-list-check',
+    icon: 'bi-cart2',   // an outlined shopping cart (Bootstrap Icons)
     path: 'apps/lists/',
   },
 ];

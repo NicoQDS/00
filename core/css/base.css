@@ -260,7 +260,7 @@ body {
   color: var(--color-dark);
   padding-left: 1rem;
 }
-/* The line above "Settings": the logged-in person's colour 2, like
+/* The line under the 00 icon and the line above "Settings": the logged-in person's colour 2, like
    "Settings" (full strength: Bootstrap draws lines see-through at 25%).
    As wide as the rows, 1px thick. */
 #app-menu .menu-section-line {
@@ -291,8 +291,8 @@ body {
   border-radius: 22px;
 }
 /* The it | en switch in the Language row of the ☰ menu: two joined buttons
-   with a thin light-grey frame, the same text size as the menu items. The
-   chosen language is bold (fw-bold, set by core/js/ui.js) and in the
+   with a thin light-grey frame, text 0.85rem (a bit smaller than the menu items). The
+   chosen one is not bold, only in the
    logged-in person's colour 2 (--color-dark); the other one in the normal
    text colour. All the same fixed width (3.5rem, also the cri | nico switch
    of the UI row, so "nico" in bold has room), whatever their letters
@@ -301,7 +301,7 @@ body {
 #app-menu .menu-lang {
   width: 3.5rem;
   --bs-btn-border-radius: 1rem;
-  --bs-btn-font-size: 1rem;
+  --bs-btn-font-size: 0.85rem;  /* a bit smaller than the menu items (1rem) */
   --bs-btn-padding-x: 0;
   --bs-btn-color: var(--bs-body-color);
   --bs-btn-hover-color: var(--bs-body-color);

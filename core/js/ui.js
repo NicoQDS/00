@@ -71,11 +71,10 @@ export function setPerson(me) {
   // logged-in person; with no choice saved, the person's own colours.
   const colours = readUi() ?? me;
   if (colours) document.documentElement.dataset.person = colours;
-  // Mark the chosen part of the menu's cri | nico switch (bold, colour 2),
+  // Mark the chosen part of the menu's cri | nico switch (colour 2, not bold),
   // now that we know which set is shown (the menu is built before this runs).
   for (const button of document.querySelectorAll('#app-menu .menu-ui')) {
     const chosen = button.dataset.code === colours;
-    button.classList.toggle('fw-bold', chosen);
     button.classList.toggle('active', chosen);
     button.setAttribute('aria-pressed', String(chosen));
   }
@@ -143,12 +142,12 @@ export function renderMenu(currentAppId, myApps) {
   // 2. The language choices "it" and "en": the two parts of a small
   //    two-part switch on the right of the Language row (styled in
   //    core/css/base.css). Tapping one saves the choice and reloads the page,
-  //    so every text is redrawn in the new language. The chosen one is bold and
-  //    in the person's colour 2 (class "active", coloured in core/css/base.css).
+  //    so every text is redrawn in the new language. The chosen one is
+  //    in the person's colour 2 (not bold) (class "active", coloured in core/css/base.css).
   const langButtons = ['it', 'en'].map((code) =>
     el('button', {
       type: 'button',
-      className: `btn menu-lang ${code === lang ? 'fw-bold active' : ''}`,
+      className: `btn menu-lang ${code === lang ? 'active' : ''}`,
       textContent: code,
       'aria-pressed': String(code === lang),
       onclick: () => {
@@ -166,9 +165,10 @@ export function renderMenu(currentAppId, myApps) {
     el('button', {
       type: 'button',
       className: 'btn menu-lang menu-ui',
-      // The buttons say the colour ("blue" = Cri's set, "green" = Nico's);
+      // The buttons say the colour, in the chosen language (core/js/i18n.js):
+      // blu / blue = Cri's set, verde / green = Nico's;
       // data-code keeps the saved code, 'cri' or 'nico'.
-      textContent: code === 'cri' ? 'blue' : 'green',
+      textContent: t(code === 'cri' ? 'uiBlue' : 'uiGreen'),
       'data-code': code,
       'aria-pressed': 'false',
       onclick: () => {
@@ -209,6 +209,9 @@ export function renderMenu(currentAppId, myApps) {
         ]),
       ]),
       el('div', { className: 'offcanvas-body d-flex flex-column gap-3' }, [
+        // A line under the icon, above the apps: the same line as the one
+        // above "Settings" (core/css/base.css, .menu-section-line).
+        el('hr', { className: 'menu-section-line my-0' }),
         el('nav', { 'aria-label': t('apps') }, [
           el('div', { className: 'list-group' }, appLinks),
         ]),
