@@ -108,13 +108,14 @@ export function renderMenu(currentAppId, myApps) {
     );
   });
 
-  // 2. The language buttons. Tapping one saves the choice and reloads the page,
-  //    so every text is redrawn in the new language.
-  //    "btn-group" shows the two buttons joined together; the active one is filled.
+  // 2. The language choices: plain texts "IT" and "EN" (no button look, styled
+  //    in core/css/base.css). Tapping one saves the choice and reloads the page,
+  //    so every text is redrawn in the new language. The chosen one is bold and
+  //    in the person's colour 2 (class "active", coloured in core/css/base.css).
   const langButtons = ['it', 'en'].map((code) =>
     el('button', {
       type: 'button',
-      className: `btn ${code === lang ? 'btn-primary' : 'btn-outline-primary'}`,
+      className: `btn menu-lang p-0 ${code === lang ? 'fw-bold active' : ''}`,
       textContent: code.toUpperCase(),
       'aria-pressed': String(code === lang),
       onclick: () => {
@@ -125,7 +126,9 @@ export function renderMenu(currentAppId, myApps) {
     }),
   );
 
-  // 3. The whole panel: title + close (✕) button, then apps, language, logout.
+  // 3. The whole panel: title "Menu" with a ⚙ (gear) dropdown on the right
+  //    holding Logout, then the apps, then the language at the bottom.
+  //    No ✕ button: the panel closes by tapping outside it (Bootstrap default).
   const panel = el(
     'div',
     {
@@ -135,28 +138,41 @@ export function renderMenu(currentAppId, myApps) {
       'aria-labelledby': 'app-menu-title',
     },
     [
-      el('div', { className: 'offcanvas-header border-bottom' }, [
-        el('h2', { id: 'app-menu-title', className: 'offcanvas-title h5', textContent: '00' }),
-        el('button', {
-          type: 'button',
-          className: 'btn-close',
-          'data-bs-dismiss': 'offcanvas',    // Bootstrap: this button closes the panel
-          'aria-label': t('close'),
-        }),
+      el('div', { className: 'offcanvas-header' }, [
+        el('h2', { id: 'app-menu-title', className: 'offcanvas-title h5', textContent: t('menu') }),
+        // ⚙ gear: a small Bootstrap dropdown (same pattern as the calendar's ⋮).
+        // "ms-auto" pushes it to the right corner; "dropdown-menu-end" lines the
+        // little menu up with the gear's right edge.
+        el('div', { className: 'dropdown ms-auto' }, [
+          el('button', {
+            type: 'button',
+            className: 'btn border-0 p-1',
+            'data-bs-toggle': 'dropdown',         // Bootstrap: tapping opens the dropdown
+            'aria-expanded': 'false',
+            'aria-label': t('settings'),
+          }, [el('i', { className: 'bi bi-gear', 'aria-hidden': 'true' })]),
+          el('ul', { className: 'dropdown-menu dropdown-menu-end' }, [
+            el('li', {}, [
+              el('button', {
+                type: 'button',
+                className: 'dropdown-item text-danger',
+                onclick: logOut,
+              }, [el('i', { className: 'bi bi-box-arrow-left me-2', 'aria-hidden': 'true' }), t('logout')]),
+            ]),
+          ]),
+        ]),
       ]),
       el('div', { className: 'offcanvas-body d-flex flex-column gap-4' }, [
         el('nav', { 'aria-label': t('apps') }, [
           el('div', { className: 'list-group' }, appLinks),
         ]),
-        el('div', {}, [
-          el('h3', { className: 'h6 text-body-secondary', textContent: t('language') }),
-          el('div', { className: 'btn-group w-100', role: 'group' }, langButtons),
+        // Language at the bottom ("mt-auto" pushes it down): a "translate" icon
+        // instead of the word "Language", and one row below it IT EN, all on the
+        // left. aria-label keeps the word for screen readers.
+        el('div', { className: 'mt-auto', role: 'group', 'aria-label': t('language') }, [
+          el('i', { className: 'bi bi-translate d-block', 'aria-hidden': 'true' }),
+          el('div', { className: 'd-flex gap-3' }, langButtons),
         ]),
-        el('button', {
-          type: 'button',
-          className: 'btn btn-outline-danger mt-auto', // mt-auto pushes it to the bottom
-          onclick: logOut,
-        }, [el('i', { className: 'bi bi-box-arrow-left me-2', 'aria-hidden': 'true' }), t('logout')]),
       ]),
     ],
   );

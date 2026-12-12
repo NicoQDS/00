@@ -214,62 +214,70 @@ body {
 }
 
 /* APP MENU (the ☰ side panel, core/js/ui.js): everything inside it (app
-   names, "Language" heading, IT / EN and logout buttons) at 85% of the usual
-   size (Bootstrap default 1rem). Only the "00" title keeps its size.
-   Bootstrap gives buttons their size on each .btn, so they need their own
-   line. To change it, change both 0.85rem. */
+   names) at 85% of the usual size (Bootstrap default 1rem). The "Menu"
+   title and the language row have their own sizes (below). */
 /* The panel's width: two thirds of the screen (Bootstrap's default is 400px, which
    on a phone fills almost the whole screen). */
 #app-menu {
   --bs-offcanvas-width: 66.667vw;
 }
-#app-menu .list-group-item,
-#app-menu .h6 {
+#app-menu .list-group-item {
   font-size: 0.85rem;
 }
-#app-menu .btn {
-  --bs-btn-font-size: 0.85rem;
+/* The "Menu" title: 50% bigger than Bootstrap's h5 (1.25rem). */
+#app-menu .offcanvas-title {
+  font-size: 1.875rem;
+}
+/* The language row (translate icon, IT, EN): 50% bigger than the rest of
+   the menu (0.85rem x 1.5). */
+#app-menu .bi-translate,
+#app-menu .menu-lang {
+  --bs-btn-font-size: 1.275rem;
+  font-size: 1.275rem;
 }
 /* The app names in the ☰ menu in capitals ("CALENDARIO", "LISTE", "SPESA"),
    like the titles in the top bars. Only the text changes, not the data. */
 #app-menu nav .list-group-item {
   text-transform: uppercase;
 }
-/* The app names and their icons (and ✓) in the ☰ menu: the logged-in
-   person's colour 3 (--color-dark-plus), also while hovered or tapped.
-   Icons follow the text colour by themselves. */
+/* The app names and their icons (and ✓) in the ☰ menu: the normal text
+   colour, like the "Menu" title, open app or not, also while hovered or
+   tapped. Icons follow the text colour by themselves. */
 #app-menu nav .list-group {
-  --bs-list-group-color: var(--color-dark-plus);
-  --bs-list-group-action-color: var(--color-dark-plus);
-  --bs-list-group-action-hover-color: var(--color-dark-plus);
-  --bs-list-group-action-active-color: var(--color-dark-plus);
+  --bs-list-group-color: var(--bs-body-color);
+  --bs-list-group-action-color: var(--bs-body-color);
+  --bs-list-group-action-hover-color: var(--bs-body-color);
+  --bs-list-group-action-active-color: var(--bs-body-color);
+  /* No lines around or between the app names: only the open app's
+     background (below) marks it. */
+  --bs-list-group-border-width: 0;
 }
 /* The open app in the ☰ menu (the one with ✓, aria-current="page" set by
    core/js/ui.js): background is the logged-in person's colour 0.5, laid
    over white like the page background (body, above). */
 #app-menu nav .list-group-item[aria-current="page"] {
   background: linear-gradient(var(--color-lightest), var(--color-lightest)), var(--bs-body-bg);
+  /* Same rounding on all four corners (Bootstrap rounds only the top of the
+     first item and the bottom of the last). */
+  border-radius: var(--bs-border-radius);
 }
-/* The IT / EN buttons in the ☰ menu (the only "primary" buttons there):
-   the logged-in person's colour 2 (--color-dark) instead of Bootstrap's
-   blue; colour 3 (--color-dark-plus) while pressed or hovered.
-   btn-primary = the chosen language (filled), btn-outline-primary = the other. */
-#app-menu .btn-primary,
-#app-menu .btn-outline-primary {
-  --bs-btn-border-color: var(--color-dark);
-  --bs-btn-hover-bg: var(--color-dark-plus);
-  --bs-btn-hover-border-color: var(--color-dark-plus);
-  --bs-btn-hover-color: #FFFFFF;
-  --bs-btn-active-bg: var(--color-dark-plus);
-  --bs-btn-active-border-color: var(--color-dark-plus);
-  --bs-btn-active-color: #FFFFFF;
+/* The language row near the bottom of the ☰ menu (translate icon, IT, EN):
+   plain text, no button look, in the normal text colour, like the "Menu"
+   title. The chosen language is bold (fw-bold, set by core/js/ui.js) and in
+   the logged-in person's colour 2 (--color-dark, rule below). */
+#app-menu .bi-translate,
+#app-menu .menu-lang {
+  color: var(--bs-body-color);
 }
-#app-menu .btn-primary {
-  --bs-btn-bg: var(--color-dark);
-  --bs-btn-color: #FFFFFF;
+#app-menu .menu-lang {
+  --bs-btn-color: var(--bs-body-color);
+  --bs-btn-hover-color: var(--bs-body-color);
+  --bs-btn-active-color: var(--bs-body-color);
+  --bs-btn-border-width: 0;
 }
-#app-menu .btn-outline-primary {
-  --bs-btn-color: var(--color-dark);
+#app-menu .menu-lang.active {
+  --bs-btn-active-color: var(--color-dark);
+  color: var(--color-dark);
 }
 
 /* The "No connection — retrying…" banner (core/js/ui.js): stuck to the bottom
