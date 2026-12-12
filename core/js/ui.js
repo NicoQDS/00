@@ -6,7 +6,7 @@
  * WHAT THIS FILE IS
  *   Things every page of 00 looks or behaves the same way for:
  *     - show / hide one "view" (part of a page) at a time
- *     - the ☰ menu: apps, language, logout (SPEC.md §3.2)
+ *     - the ☰ menu: apps, language, UI colours, logout (SPEC.md §3.2)
  *     - the "No connection" banner and automatic retry (SPEC.md §3.4)
  *     - buttons that change data are disabled while offline
  *     - short messages at the top of the screen ("toasts")
@@ -43,10 +43,42 @@ export function showView(id) {
  *   2. Colours the phone's top strip (clock, battery: the "theme-color")
  *      like the top bar: white (--page-bg-solid).
  *      getComputedStyle reads the colour the CSS has now chosen.
+ * The menu's UI row (cri | nico) can choose the other person's colours
+ * on this device: that choice, if saved, is used instead of "me".
  * Called by each app page once it knows who is logged in.
  */
+
+// Where the UI row's choice ('cri' or 'nico') is saved in the browser's
+// localStorage (per device, like the language, core/js/i18n.js).
+const UI_KEY = '00.ui';
+
+/*
+ * readUi() — the saved colour-set choice, 'cri' or 'nico', or null if none.
+ * try/catch: some browsers (private windows) block localStorage.
+ */
+function readUi() {
+  try {
+    const saved = localStorage.getItem(UI_KEY);
+    if (saved === 'cri' || saved === 'nico') return saved;
+  } catch {
+    // localStorage not available: no choice.
+  }
+  return null;
+}
+
 export function setPerson(me) {
-  if (me) document.documentElement.dataset.person = me;
+  // The colour set chosen in the menu's UI row (cri | nico) wins over the
+  // logged-in person; with no choice saved, the person's own colours.
+  const colours = readUi() ?? me;
+  if (colours) document.documentElement.dataset.person = colours;
+  // Mark the chosen part of the menu's cri | nico switch (bold, colour 2),
+  // now that we know which set is shown (the menu is built before this runs).
+  for (const button of document.querySelectorAll('#app-menu .menu-ui')) {
+    const chosen = button.dataset.code === colours;
+    button.classList.toggle('fw-bold', chosen);
+    button.classList.toggle('active', chosen);
+    button.setAttribute('aria-pressed', String(chosen));
+  }
   const topColour = getComputedStyle(document.documentElement).getPropertyValue('--page-bg-solid').trim();
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', topColour);
 }
@@ -127,6 +159,29 @@ export function renderMenu(currentAppId, myApps) {
     }),
   );
 
+  // 2b. The UI choices "cri" and "nico", built like the language ones (same
+  //     look: class menu-lang). Which one is chosen is marked later by
+  //     setPerson(), because only then is the logged-in person known.
+  const uiButtons = ['cri', 'nico'].map((code) =>
+    el('button', {
+      type: 'button',
+      className: 'btn menu-lang menu-ui',
+      // The buttons say the colour ("blue" = Cri's set, "green" = Nico's);
+      // data-code keeps the saved code, 'cri' or 'nico'.
+      textContent: code === 'cri' ? 'blue' : 'green',
+      'data-code': code,
+      'aria-pressed': 'false',
+      onclick: () => {
+        try {
+          localStorage.setItem(UI_KEY, code);
+        } catch {
+          // Can't save (private window): nothing changes.
+        }
+        location.reload();
+      },
+    }),
+  );
+
   // 3. The whole panel: title (the 00 icon), then the apps, then at the
   //    bottom a line, "log out" and the language.
   //    No ✕ button: the panel closes by tapping outside it (Bootstrap default).
@@ -170,6 +225,14 @@ export function renderMenu(currentAppId, myApps) {
               el('i', { className: 'bi bi-translate', 'aria-hidden': 'true' }),
               el('span', { className: 'flex-grow-1', textContent: t('language') }),
               el('div', { className: 'btn-group btn-group-sm', role: 'group', 'aria-label': t('language') }, langButtons),
+            ]),
+            // UI: the same kind of row, with a blue | green switch (Cri's or Nico's colours): which
+            // person's colour set this device shows. Tapping one saves it and
+            // reloads; setPerson() above then uses it and marks it as chosen.
+            el('div', { className: 'list-group-item d-flex align-items-center gap-3' }, [
+              el('i', { className: 'bi bi-palette', 'aria-hidden': 'true' }),
+              el('span', { className: 'flex-grow-1', textContent: t('ui') }),
+              el('div', { className: 'btn-group btn-group-sm', role: 'group', 'aria-label': t('ui') }, uiButtons),
             ]),
             // Log out: looks like the app names above (same list style, icon + text).
             el('button', {

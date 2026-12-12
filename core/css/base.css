@@ -294,11 +294,12 @@ body {
    with a thin light-grey frame, the same text size as the menu items. The
    chosen language is bold (fw-bold, set by core/js/ui.js) and in the
    logged-in person's colour 2 (--color-dark); the other one in the normal
-   text colour. Both the same fixed width (2.75rem), whatever their letters
+   text colour. All the same fixed width (3.5rem, also the cri | nico switch
+   of the UI row, so "nico" in bold has room), whatever their letters
    or boldness, text in the middle. Outer corners well rounded (1rem: the
    left of "it", the right of "en"); btn-group keeps the middle corners square. */
 #app-menu .menu-lang {
-  width: 2.75rem;
+  width: 3.5rem;
   --bs-btn-border-radius: 1rem;
   --bs-btn-font-size: 1rem;
   --bs-btn-padding-x: 0;
