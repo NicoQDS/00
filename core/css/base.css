@@ -217,10 +217,12 @@ body {
 /* APP MENU (the ☰ side panel, core/js/ui.js): everything inside it (app
    names) at 85% of the usual size (Bootstrap default 1rem). The "Menu"
    title and the language row have their own sizes (below). */
-/* The panel's width: two thirds of the screen (Bootstrap's default is 400px, which
-   on a phone fills almost the whole screen). */
+/* The panel's width, as Material Design's navigation drawer: the screen
+   width minus 56px (a strip of the page stays visible on the right, to tap
+   and close), but never wider than 360px (Material 3's drawer width).
+   Bootstrap's default is 400px, which on a phone fills almost the whole screen. */
 #app-menu {
-  --bs-offcanvas-width: 66.667vw;
+  --bs-offcanvas-width: min(calc(100vw - 56px), 360px);
 }
 #app-menu .list-group-item {
   font-size: 0.85rem;
@@ -258,11 +260,6 @@ body {
 #app-menu .menu-lang-dot {
   --bs-btn-font-size: 1rem;
   font-size: 1rem;
-}
-/* The app names in the ☰ menu in capitals ("CALENDARIO", "LISTE", "SPESA"),
-   like the titles in the top bars. Only the text changes, not the data. */
-#app-menu nav .list-group-item {
-  text-transform: uppercase;
 }
 /* The app names and their icons (and ✓) in the ☰ menu: the normal text
    colour, like the "Menu" title, open app or not, also while hovered or
