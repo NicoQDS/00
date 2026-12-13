@@ -92,7 +92,7 @@ async function loadAll(table, columns, key) {
 export async function loadBackupData() {
   const [places, days, events, work] = await Promise.all([
     loadAll('cal_places', 'id, name, color, is_vacation, sort', 'id'),
-    loadAll('cal_days', 'date, place_id, updated_by, updated_at', 'date'),
+    loadAll('cal_days', 'date, place_id, note, updated_by, updated_at', 'date'),
     loadAll('cal_events', 'id, date, end_date, yearly, time, emoji, title, description, owner, maybe, created_by, updated_at', 'id'),
     // (the key is two columns, so it's sorted by both: "date, person")
     loadAll('cal_work', 'date, person, mode, updated_at', 'date, person'),
@@ -124,7 +124,7 @@ export async function loadDays(from, to) {
   return check(
     await client
       .from('cal_days')
-      .select('date, place_id')
+      .select('date, place_id, note')
       .gte('date', from)
       .lte('date', to),
   );
@@ -147,6 +147,16 @@ export async function saveDayPlace(date, placeId) {
     return;
   }
   check(await client.from('cal_days').delete().eq('date', date));
+}
+
+/*
+ * saveDayNote(date, note) — saves the short text of a VACATION day (e.g.
+ * "Parigi"), shared by both of us; note = null clears it. The day already
+ * has its row (a vacation day has a place), so this only changes the
+ * "note" column of that row ("update … where date = …").
+ */
+export async function saveDayNote(date, note) {
+  check(await client.from('cal_days').update({ note }).eq('date', date));
 }
 
 // ===========================================================================

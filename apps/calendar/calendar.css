@@ -408,6 +408,30 @@ html {
 .is-holiday .day-line {
   --status-w: calc(var(--status-icon) + 1rem);
 }
+/* Vacation days (app.js): one "+" circle + the night place = two icons;
+   once the day has its text there's no circle (empty .work-slot): only the
+   night place, like weekends. ":has(…)" = "the line that contains …". */
+.is-away .day-line {
+  --status-w: calc(2 * var(--status-icon) + 0.3rem + 1rem);
+}
+.is-away .day-line:has(.work-slot:empty) {
+  --status-w: calc(var(--status-icon) + 1rem);
+}
+/* A vacation day's text: the same colour as its date (the vacation colour,
+   --away-color). On holidays and today it simply takes the holiday name's
+   colour, which is then the date's colour too. */
+.day-row.is-away:not(.is-holiday):not(.is-today) .away-note {
+  color: var(--away-color);
+}
+/* The vacation day's "+" circle: in the vacation colour (--away-color,
+   set on the row by app.js), the same size as the home / office icons. */
+.away-plus {
+  color: var(--away-color);
+}
+/* No holiday name nor vacation text: the column takes no space. */
+.holiday-name:empty {
+  display: none;
+}
 .work-slot:empty {
   display: none;                 /* no icons: no space (nor gap) for them */
 }

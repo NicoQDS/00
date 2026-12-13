@@ -52,6 +52,7 @@ addStrings({
     'cal.placeVac': 'Vacanza',
     // Home / office (day sheet, and screen readers on the rows)
     'cal.work': 'Dove lavoro',
+    'cal.awayNote': 'Vacanza: dove / cosa', // vacation day's text, in the day sheet
     'cal.workHome': 'Da casa',
     'cal.workOffice': 'In ufficio',
     'cal.workTrip': 'In trasferta',
@@ -117,6 +118,7 @@ addStrings({
     'cal.placeBo': 'Boffalora',
     'cal.placeVac': 'Vacation',
     'cal.work': 'Where I work',
+    'cal.awayNote': 'Vacation: where / what',
     'cal.workHome': 'From home',
     'cal.workOffice': 'At the office',
     'cal.workTrip': 'On a business trip',

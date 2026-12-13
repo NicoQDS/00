@@ -49,7 +49,7 @@ import { showView, renderMenu, el, withRetry, showToast, updateOnlineButtons, se
 import { APPS } from '../../../core/js/apps.js';
 import { today, addDays, isWeekend, weekday, weekNumber, parts, sameDayInYear, makeDate, daysBetween } from '../../../core/js/dates.js';
 import {
-  loadPlaces, loadDays, saveDayPlace, loadEvents, loadYearlyEvents, saveEvent, loadMyPerson, loadWork, saveWork,
+  loadPlaces, loadDays, saveDayPlace, saveDayNote, loadEvents, loadYearlyEvents, saveEvent, loadMyPerson, loadWork, saveWork,
 } from './db.js';
 import { openEventForm } from './event-form.js';
 import { initSearch } from './search.js';
@@ -88,6 +88,9 @@ const placeSection = document.getElementById('place-section');
 const workPicker = document.getElementById('work-picker');
 const workSection = document.getElementById('work-section');
 const eventsSection = document.getElementById('events-section');
+const noteSection = document.getElementById('note-section');
+const noteForm = noteSection;   // the section IS the form
+const noteInput = document.getElementById('note-input');
 const sheetEvents = document.getElementById('sheet-events');
 const addEventButton = document.getElementById('btn-add-event');
 
@@ -342,6 +345,14 @@ function placeBadge(place) {
  * if that row is on the page. Called whenever the saved data of that day
  * may have changed: after loading, and after you choose a place.
  */
+/*
+ * isAwayDay(date) — true when that day's night place is a vacation place
+ * (is_vacation in the database, e.g. "afk").
+ */
+function isAwayDay(date) {
+  return Boolean(places.get(days.get(date)?.place_id)?.is_vacation);
+}
+
 function drawPlace(date) {
   const row = rowList.querySelector(`[data-date="${date}"]`);
   const slot = row?.querySelector('.place-slot');
@@ -354,6 +365,10 @@ function drawPlace(date) {
   row.classList.toggle('is-away', away);
   if (away) row.style.setProperty('--away-color', place.color);
   else row.style.removeProperty('--away-color');
+  // A vacation day has its own icon (instead of home / office) and text:
+  // redraw both, as the place may just have become, or stopped being, a vacation.
+  drawWork(date);
+  drawNote(date);
   // replaceChildren() swaps whatever was inside for the new content
   // (or empties it, when there's no place).
   slot.replaceChildren(...(place ? [rowBadge(place)] : []));
@@ -417,6 +432,18 @@ function workIcon(person, mode) {
 function drawWork(date) {
   const slot = rowList.querySelector(`[data-date="${date}"] .work-slot`);
   if (!slot) return;
+  // VACATION days: no home / office icons. Until the day has its text,
+  // ONE "+" circle in the vacation colour (--away-color, calendar.css
+  // .away-plus): tapping it (the status area) opens the day sheet, where the
+  // text can be written. Once written, no circle: tapping the text changes it.
+  // Also on weekends. NOT on holidays: the holiday name is shown there
+  // instead of the text (drawNote()), so no circle either.
+  if (isAwayDay(date)) {
+    slot.replaceChildren(...(days.get(date)?.note || holidayName(date)
+      ? []
+      : [el('i', { className: 'bi bi-plus-circle away-plus', 'aria-hidden': 'true' })]));
+    return;
+  }
   // On weekends and holidays nobody works: no home / office icons (nor "+" circles).
   if (isWeekend(date) || holidayName(date)) { slot.replaceChildren(); return; }
   slot.replaceChildren(...['nico', 'cri'].flatMap((person) => {
@@ -432,6 +459,26 @@ function drawWork(date) {
       }),
     ];
   }));
+}
+
+/*
+ * drawNote(date) — writes the holiday name and, on a vacation day, the
+ * day's text (e.g. "Parigi") in the row's holiday column, like the holiday
+ * name (the text in the same colour as the date). On a holiday only the
+ * holiday name. Nothing
+ * (and the column takes no space, calendar.css) when neither.
+ */
+function drawNote(date) {
+  const span = rowList.querySelector(`[data-date="${date}"] .holiday-name`);
+  if (!span) return;
+  const holiday = holidayName(date);
+  // On a holiday only the holiday name: a vacation text is not shown.
+  const note = isAwayDay(date) && !holiday ? days.get(date)?.note : null;
+  // The text in its own <span class="away-note">: it has its own colour
+  // (calendar.css), and tapping it opens the sheet to change it (listenToTaps()).
+  span.replaceChildren(holiday
+    ? holiday
+    : note ? el('span', { className: 'away-note', textContent: note }) : '');
 }
 
 // The owner's name, read aloud by screen readers before each event (on
@@ -578,9 +625,9 @@ function dayRow(date) {
       // under each other (see .event-list in calendar.css). They can be
       // picked up and dragged to another day (makeDraggable()).
       makeDraggable(el('span', { className: 'event-list' })),
-      ...(holiday
-        ? [el('span', { className: 'holiday-name text-body-secondary', textContent: holiday })]
-        : []),
+      // Always there (empty = no space, calendar.css), so drawNote() can
+      // add a vacation day's text later.
+      el('span', { className: 'holiday-name text-body-secondary', textContent: holiday ?? '' }),
       // Last, at the right end: ONE area ("status-slot") holding, next to
       // each other, where Nico and Cri work (filled in by drawWork()) and,
       // always the last icon on the right, the night place badge (filled in
@@ -830,7 +877,11 @@ function openDaySheet(date, section) {
   placeSection.hidden = section !== 'status';
   const holiday = holidayName(date);
   // On weekends and holidays there's no home / office to choose (nobody works).
-  workSection.hidden = section !== 'status' || isWeekend(date) || Boolean(holiday);
+  // On a vacation day: the day's text instead of home / office.
+  const away = isAwayDay(date);
+  workSection.hidden = section !== 'status' || away || isWeekend(date) || Boolean(holiday);
+  noteSection.hidden = section !== 'status' || !away;
+  noteInput.value = days.get(date)?.note ?? '';
   eventsSection.hidden = section !== 'events';
   daySheetTitle.textContent =
     formatDate(date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
@@ -1038,7 +1089,7 @@ async function choosePlace(placeId) {
     // 3. Remember the new state of the day, exactly as the database now has it:
     //    a day without a place has no row any more.
     if (placeId === null) days.delete(date);
-    else days.set(date, { date, place_id: placeId });
+    else days.set(date, { ...before, date, place_id: placeId });   // keeps the day's text (note)
     localChanges += 1;
     drawPlace(date);
     // (The sheet stays open: "finally" below redraws the ✓ on the new choice.)
@@ -1049,6 +1100,30 @@ async function choosePlace(placeId) {
     // 5. Either way, the buttons work again ("finally" = always runs).
     saving = false;
     if (openDate === date) drawPlacePicker();
+  }
+}
+
+/*
+ * saveNote() — saves the text typed in the open vacation day's sheet
+ * (empty = no text), then shows it on the row and closes the sheet. If it
+ * fails: a red message, the sheet stays open so you can try again.
+ */
+async function saveNote() {
+  if (saving) return;
+  const date = openDate;
+  const note = noteInput.value.trim() || null;   // spaces only = no text
+  saving = true;
+  try {
+    await saveDayNote(date, note);
+    days.set(date, { ...days.get(date), note });
+    localChanges += 1;
+    drawNote(date);
+    drawWork(date);   // the "+" circle goes away once there's a text (or comes back)
+    closeDaySheet();
+  } catch (error) {
+    showToast(t(isNetworkError(error) ? 'errOffline' : 'errGeneric'), { danger: true });
+  } finally {
+    saving = false;
   }
 }
 
@@ -1111,7 +1186,8 @@ function listenToTaps() {
     // closest() = "is the tap inside this area?".
     const row = event.target.closest('[data-date]');
     if (!row) return;
-    openDaySheet(row.dataset.date, event.target.closest('.status-slot') ? 'status' : 'events');
+    // A vacation day's text (.away-note) opens the same menu, to change it.
+    openDaySheet(row.dataset.date, event.target.closest('.status-slot, .away-note') ? 'status' : 'events');
   });
   rowList.addEventListener('keydown', (event) => {
     // Enter / Space on an event button already "clicks" it (handled above).
@@ -1127,6 +1203,11 @@ function listenToTaps() {
   });
   // "+ Add event" in the day sheet.
   addEventButton.addEventListener('click', () => openNewEvent(openDate));
+  // "Salva" (or Enter) in a vacation day's text field.
+  noteForm.addEventListener('submit', (event) => {
+    event.preventDefault();   // stay on the page (a form would otherwise reload it)
+    saveNote();
+  });
   // When the sheet has finished closing, forget which day it was for.
   daySheet.addEventListener('hidden.bs.offcanvas', () => { openDate = null; });
 }

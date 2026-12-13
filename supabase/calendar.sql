@@ -105,6 +105,13 @@ create table if not exists public.cal_days (
 comment on table public.cal_days is
   'Per-day night place; a row exists only when a place is set (docs/calendar.md §5).';
 
+-- Added later: a short free text for a VACATION day (e.g. "Parigi"), shared by
+-- both of us, shown on the day's row like a holiday name. Empty (null) on
+-- other days. Added with "alter table" so a database made before it gets it
+-- too ("if not exists" = does nothing when the column is already there).
+alter table public.cal_days add column if not exists note text
+  check (note is null or char_length(note) between 1 and 200);
+
 
 -- -----------------------------------------------------------------------------
 -- 3. TABLE: cal_events — the events
@@ -406,12 +413,13 @@ begin
   -- For "updated_by" / "created_by": keep the person only if their account still
   -- exists (an account may have been re-created since the backup); otherwise
   -- leave it empty, instead of failing the whole restore.
-  insert into public.cal_days (date, place_id, updated_by, updated_at)
-  select d.date, d.place_id,
+  -- (note: a backup made before the column existed has none: null.)
+  insert into public.cal_days (date, place_id, note, updated_by, updated_at)
+  select d.date, d.place_id, d.note,
          (select u.id from auth.users u where u.id = d.updated_by),
          coalesce(d.updated_at, now())
   from jsonb_to_recordset(coalesce(payload->'days', '[]'::jsonb))
-       as d(date date, place_id bigint,
+       as d(date date, place_id bigint, note text,
             updated_by uuid, updated_at timestamptz);
 
   insert into public.cal_events
