@@ -111,7 +111,9 @@ html {
 #cal-bottom-bar .btn {
   flex: 1;                       /* four equal parts of the width */
   display: flex;
-  flex-direction: column;        /* pill on top, name under it */
+  flex-direction: column;
+  justify-content: center;       /* pill in the middle, top to bottom */
+  height: 3.65rem;               /* the height the bar had with the names under the icons (now hidden, read only by screen readers) */
   align-items: center;
   gap: 0.25rem;
   padding: 0;
@@ -150,7 +152,7 @@ html {
   font-weight: 700;              /* bold (was 600) */
 }
 /* The list ends above the bar, so the last day isn't hidden behind it
-   (bar = pill 2.1rem + gap 0.25rem + name ~1.26rem + spaces 0.75rem). */
+   (bar = button 3.65rem + spaces 0.75rem). */
 body {
   padding-bottom: calc(4.4rem + env(safe-area-inset-bottom));
 }

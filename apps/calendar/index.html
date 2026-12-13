@@ -107,7 +107,7 @@
     <button type="button" class="btn border-0" data-bs-toggle="offcanvas"
             data-bs-target="#app-menu" aria-controls="app-menu">
       <span class="bar-pill"><i class="bi bi-list" aria-hidden="true"></i></span>
-      <span class="bar-label" data-i18n="menu"></span>
+      <span class="bar-label visually-hidden" data-i18n="menu"></span>
     </button>
     <!-- The other three stay hidden until js/app.js has everything ready,
          then it shows them (the id "btn-more" is kept from the old ⋮ menu).
@@ -120,12 +120,12 @@
            on, js/app.js adds the "active" class, which fills the pill. -->
       <button id="btn-past" type="button" class="btn border-0" aria-pressed="false">
         <span class="bar-pill"><i class="bi bi-clock-history" aria-hidden="true"></i></span>
-        <span class="bar-label" data-i18n="cal.past"></span>
+        <span class="bar-label visually-hidden" data-i18n="cal.past"></span>
       </button>
       <!-- TODAY: scrolls the list back to today (js/app.js, scrollToToday()). -->
       <button id="btn-today" type="button" class="btn border-0" hidden>
         <span class="bar-pill"><i class="bi bi-calendar-check" aria-hidden="true"></i></span>
-        <span class="bar-label" data-i18n="cal.today"></span>
+        <span class="bar-label visually-hidden" data-i18n="cal.today"></span>
       </button>
       <!-- FILTER switch, off when the page opens. On: only the logged-in
            person's own events and the shared ones ("both") are shown; the
@@ -133,7 +133,7 @@
            the past switch: aria-pressed = on / off, "active" fills the pill. -->
       <button id="btn-filter" type="button" class="btn border-0" aria-pressed="false">
         <span class="bar-pill"><i class="bi bi-funnel" aria-hidden="true"></i></span>
-        <span class="bar-label" data-i18n="cal.filter"></span>
+        <span class="bar-label visually-hidden" data-i18n="cal.filter"></span>
       </button>
     </div>
   </nav>
