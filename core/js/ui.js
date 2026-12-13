@@ -209,11 +209,15 @@ export function renderMenu(currentAppId, myApps) {
         ]),
       ]),
       el('div', { className: 'offcanvas-body d-flex flex-column gap-3' }, [
-        // A line under the icon, above the apps: the same line as the one
-        // above "Settings" (core/css/base.css, .menu-section-line).
-        el('hr', { className: 'menu-section-line my-0' }),
-        el('nav', { 'aria-label': t('apps') }, [
-          el('div', { className: 'list-group' }, appLinks),
+        // A line under the icon, then the word "Menu" in the person's
+        // colour 2, then the apps: laid out like "Settings" below (same
+        // line, same title, same spaces; core/css/base.css).
+        el('div', { className: 'd-flex flex-column' }, [
+          el('hr', { className: 'menu-section-line mt-0 mb-2' }),
+          el('div', { className: 'menu-section-title mb-2', textContent: t('menu') }),
+          el('nav', { 'aria-label': t('apps') }, [
+            el('div', { className: 'list-group' }, appLinks),
+          ]),
         ]),
         // Right after the apps, as Material Design does (one list, settings
         // last): a full-width line (core/css/base.css, .menu-section-line),
