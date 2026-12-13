@@ -343,9 +343,17 @@ function placeBadge(place) {
  * may have changed: after loading, and after you choose a place.
  */
 function drawPlace(date) {
-  const slot = rowList.querySelector(`[data-date="${date}"] .place-slot`);
+  const row = rowList.querySelector(`[data-date="${date}"]`);
+  const slot = row?.querySelector('.place-slot');
   if (!slot) return;
   const place = places.get(days.get(date)?.place_id);
+  // AWAY NIGHT (a vacation place, e.g. "afk"): the whole row is painted in
+  // that place's colour (lighter background, date text; calendar.css,
+  // .day-row.is-away). The colour goes in "--away-color" on the row.
+  const away = Boolean(place?.is_vacation);
+  row.classList.toggle('is-away', away);
+  if (away) row.style.setProperty('--away-color', place.color);
+  else row.style.removeProperty('--away-color');
   // replaceChildren() swaps whatever was inside for the new content
   // (or empties it, when there's no place).
   slot.replaceChildren(...(place ? [rowBadge(place)] : []));

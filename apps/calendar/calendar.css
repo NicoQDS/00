@@ -308,6 +308,25 @@ html {
   opacity: 0.5;
 }
 
+/* AWAY NIGHT rows (a vacation place, e.g. "afk"; app.js, drawPlace()):
+   the whole card in light orange (#feedcf); its border, the line right of
+   the date and the date text (day number and weekday) in the place's own
+   colour, the same as its pin icon (--away-color, from the database). Written after the weekend rules, so it wins
+   over them; a holiday wins over it (":not(.is-holiday)" = not on holiday
+   rows), and today's rules below still win over it.
+   !important on the date because its grey comes from Bootstrap's
+   "text-body-secondary", which uses !important. */
+.day-row.is-away:not(.is-holiday) {
+  background-color: #feedcf;      /* light orange, fixed (not from the database) */
+  border-color: var(--away-color);
+}
+.day-row.is-away:not(.is-holiday) .day-date {
+  border-right-color: var(--away-color);
+}
+.day-row.is-away:not(.is-holiday):not(.is-today) .day-date {
+  color: var(--away-color) !important;
+}
+
 /* TODAY's row: no label; instead its text (date and holiday name, NOT
    the events) is written in the "today" colour (magenta).
    The text inside the row takes the row's colour by itself; only the date and
