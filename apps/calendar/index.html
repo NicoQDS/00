@@ -74,8 +74,9 @@
       <i class="bi bi-search" aria-hidden="true"></i>
     </button>
     <!-- ⋮ MORE: a small Bootstrap dropdown menu, right of search.
-         For now it has one item, "Backup", which opens the settings window
-         below (docs/calendar.md §3.2). "dropdown-menu-end" lines the menu up
+         It has two items: "Backup", which opens the settings window
+         below (docs/calendar.md §3.2), and "Garbage", which opens the
+         garbage schedule (§3.10). "dropdown-menu-end" lines the menu up
          with the right edge of the screen. "hidden" until js/app.js has
          everything ready (the backup code must be set up first). -->
     <div id="top-more" class="dropdown" hidden>
@@ -88,6 +89,14 @@
           <button id="btn-settings" type="button" class="dropdown-item" data-bs-toggle="modal"
                   data-bs-target="#settings-modal">
             <i class="bi bi-database me-2" aria-hidden="true"></i><span data-i18n="cal.backup"></span>
+          </button>
+        </li>
+        <!-- "Garbage": opens the garbage schedule (#garbage-modal below).
+             Bootstrap opens it by itself (data-bs-toggle), no code needed. -->
+        <li>
+          <button type="button" class="dropdown-item" data-bs-toggle="modal"
+                  data-bs-target="#garbage-modal">
+            <i class="bi bi-trash3 me-2" aria-hidden="true"></i><span data-i18n="cal.garbage"></span>
           </button>
         </li>
       </ul>
@@ -416,6 +425,24 @@
           <button id="ev-save" type="submit" class="btn btn-primary" data-needs-online data-i18n="cal.save"></button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- THE GARBAGE SCHEDULE: a pop-up window (Bootstrap "modal") opened from
+       the ⋮ menu (docs/calendar.md §3.10). Read only: which garbage goes
+       out on which weekday, in Cartabbia and in Boffalora. On a phone it
+       slides up from the bottom, like the event form (see #garbage-modal
+       in calendar.css). js/garbage.js fills #garbage-body (table, legend,
+       note) once when the page starts. -->
+  <div id="garbage-modal" class="modal fade" tabindex="-1" aria-labelledby="garbage-modal-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable">
+      <div class="modal-content">
+        <!-- No top bar and no ✕: it closes by tapping outside it (or the
+             Esc key). The title is only for screen readers
+             ("visually-hidden", a Bootstrap class). -->
+        <h2 id="garbage-modal-title" class="visually-hidden" data-i18n="cal.garbageTitle"></h2>
+        <div id="garbage-body" class="modal-body"></div>
+      </div>
     </div>
   </div>
 

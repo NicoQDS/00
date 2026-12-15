@@ -29,6 +29,16 @@ addStrings({
     'cal.noResults': 'Nessun evento trovato.',
     // Settings (places)
     'cal.settings': 'Impostazioni',
+    // Garbage schedule (the ⋮ menu item, its pop-up, js/garbage.js)
+    'cal.garbage': 'Rifiuti',                 // the ⋮ menu item
+    'cal.garbageTitle': 'Calendario rifiuti',   // the pop-up's title
+    // The garbage types: names in the legend and for screen readers.
+    'cal.wasteUmido': 'Umido',
+    'cal.wastePlastica': 'Plastica',
+    'cal.wasteCarta': 'Carta',
+    'cal.wasteVetro': 'Vetro',
+    'cal.wasteResiduo': 'Residuo',
+    'cal.wastePannolini': 'Pannolini',
     // Backup
     'cal.backup': 'Backup',
     'cal.downloadBackup': 'Scarica backup',
@@ -98,6 +108,14 @@ addStrings({
     'cal.searchPlaceholder': 'Part of the title…',
     'cal.noResults': 'No events found.',
     'cal.settings': 'Settings',
+    'cal.garbage': 'Garbage',
+    'cal.garbageTitle': 'Garbage calendar',
+    'cal.wasteUmido': 'Organic',
+    'cal.wastePlastica': 'Plastic',
+    'cal.wasteCarta': 'Paper',
+    'cal.wasteVetro': 'Glass',
+    'cal.wasteResiduo': 'Residual',
+    'cal.wastePannolini': 'Diapers',
     'cal.backup': 'Backup',
     'cal.downloadBackup': 'Download backup',
     'cal.restoreBackup': 'Restore from backup',

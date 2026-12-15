@@ -45,7 +45,7 @@
  */
 
 // The version of 00. Increase it on every release, e.g. '1.0.0' → '1.0.1'.
-const APP_VERSION = '1.2.500';
+const APP_VERSION = '1.2.528';
 
 // The name of this version's cache (its box of saved copies).
 const CACHE_NAME = `00-v${APP_VERSION}`;
@@ -80,6 +80,7 @@ const SHELL_FILES = [
   'apps/calendar/js/strings.js',
   'apps/calendar/js/search.js',
   'apps/calendar/js/backup.js',
+  'apps/calendar/js/garbage.js',
   // Liste
   'apps/lists/',
   'apps/lists/index.html',

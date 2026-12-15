@@ -146,6 +146,13 @@ The shared rules are in `../SPEC.md` (§3.4 offline/ghost screen, §3.6 dates, �
 - You set **only your own** status: the app knows who you are from your name in `members` (`Nico` / `Cri`). An account with another name sees a short note instead of the buttons.
 - Choosing saves and **closes the sheet**; if saving fails, the sheet stays open with the red message. *nessuno* clears your status.
 
+### 3.10 Garbage schedule
+- **⋮ menu → "Rifiuti" / "Garbage"** (trash icon, `bi-trash3`) opens a read-only pop-up, without title bar or ✕: tap outside it to close it. On phones it slides up from the bottom, like the event form.
+- A **table**: a header row with the weekdays that have a collection in at least one house (short names, Monday first; Saturday and Sunday are left out as they have none), then **one row per house**, Cartabbia and Boffalora, without their names (the icon colour tells them apart; screen readers still hear the name). Each cell has one icon per garbage type collected that day. A day without collection is an empty cell.
+- The icons are blue on Cartabbia's row (`--color-2-cri`) and green on Boffalora's row (`--color-2-nico`). Screen readers hear each cell in words, e.g. "lunedì: Umido, Vetro".
+- **No legend:** tapping an icon shows its name above it in a small label (a Bootstrap tooltip): umido, plastica, carta, vetro, residuo, pannolini. Tapping elsewhere or closing the pop-up hides it.
+- The schedule is written in `apps/calendar/js/garbage.js` (`SCHEDULE`), not in the database. To change it, edit that file. The icons are Font Awesome Free pictures in `calendar.css` (`.waste-*`).
+
 ## 4. Screens & user flow
 
 ```
@@ -160,6 +167,7 @@ The shared rules are in `../SPEC.md` (§3.4 offline/ghost screen, §3.6 dates, �
         │                                      "repeats every year", time, emoji, title, owner)
         ├─ long-press + drag an event ──> drop on another day ──> "Moved — Undo"
         ├─ 🔍 Search ──> results ──> jump to day
+        ├─ ⋮ → 🗑 Rifiuti ──> garbage schedule pop-up (read only, §3.10)
         ├─ ⚙️ Settings (calendar only)
         │     ├─ Places (add / edit / reorder / delete)
         │     └─ Backup: download / restore (+ last backup date)
@@ -275,6 +283,7 @@ apps/calendar/
   js/db.js             calendar Supabase calls (places, days, events, backup/restore)
   js/event-form.js     the event pop-up form: add, change, delete an event
   js/holidays.js       Italian holidays + Sant'Ambrogio + Easter computation
+  js/garbage.js        the weekly garbage schedule (Cartabbia, Boffalora) and its pop-up
   js/strings.js        calendar IT / EN texts (added to the shared ones from core/js/i18n.js)
 supabase/calendar.sql  cal_ tables, RLS policies, cal_restore_backup(), seed places
 ```
@@ -305,6 +314,7 @@ supabase/calendar.sql  cal_ tables, RLS policies, cal_restore_backup(), seed pla
 - [ ] An event saved late in the evening stays on the correct day.
 - [ ] Places are fixed; CA and BO badges have their fixed colours.
 - [ ] Search finds events and jumps to their day.
+- [ ] ⋮ → Rifiuti shows the weekly garbage table for Cartabbia (blue icons) and Boffalora (green icons), and tapping an icon shows its name.
 - [ ] A backup can be downloaded and restored; an invalid file changes nothing.
 - [ ] A user without `calendar` access is blocked by RLS and is not shown the calendar.
 

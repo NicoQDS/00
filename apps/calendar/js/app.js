@@ -54,6 +54,7 @@ import {
 import { openEventForm } from './event-form.js';
 import { initSearch } from './search.js';
 import { initBackup } from './backup.js';
+import { initGarbage } from './garbage.js';
 import { holidayName } from './holidays.js';
 import './strings.js'; // adds the calendar's texts (runs that file once)
 
@@ -1591,6 +1592,8 @@ async function start() {
   // The ⋮ menu in the top bar (backup) too: initBackup() just below sets it up.
   document.getElementById('top-more').hidden = false;
   initBackup({ onChanged: refresh });
+  // The garbage schedule pop-up (the ⋮ menu's "Rifiuti" item): drawn once.
+  initGarbage();
 }
 
 start();
