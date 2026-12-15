@@ -918,7 +918,25 @@ html {
 
 /* BIRTHDAY form (js/event-form.js adds "is-birthday" to #event-modal):
    only the name and the date; the other fields are fixed for a birthday,
-   so they are hidden (index.html marks them "not-birthday"). */
+   so they are hidden (index.html marks them "not-birthday").
+   !important because the switches' row also has Bootstrap's "d-flex",
+   which forces "display: flex !important" and would keep it visible. */
 #event-modal.is-birthday .not-birthday {
-  display: none;
+  display: none !important;
 }
+/* ...and the name and the date side by side on ONE line: the form's body
+   (normally one field under the other, "flex-column") becomes a row; the
+   name takes the free space, the date its own width (the date field fills
+   its box: its "col-7" is widened to the whole box). The delete question,
+   when shown, still gets a whole line of its own. */
+#event-modal.is-birthday .modal-body {
+  flex-direction: row !important;   /* Bootstrap's "flex-column" uses !important */
+  flex-wrap: wrap;
+}
+#event-modal.is-birthday .ev-title-line { flex: 1 1 0; min-width: 0; }
+#event-modal.is-birthday .ev-date-line { flex: 0 0 auto; margin: 0; }
+/* margin-top 0: Bootstrap's "g-2" gives the column a 0.5rem top margin
+   (cancelled by the row's own negative margin, which we removed above);
+   without this the date sat lower than the name. */
+#event-modal.is-birthday .ev-date-line > .col-7 { width: auto; padding: 0; margin-top: 0; }
+#event-modal.is-birthday .ev-confirm { flex-basis: 100%; }

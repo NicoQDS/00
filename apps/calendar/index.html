@@ -331,7 +331,7 @@
                database). js/event-form.js checks that the emoji field holds
                exactly one emoji; if not, it turns red with the message under
                it. -->
-          <div class="d-flex gap-2 align-items-start">
+          <div class="ev-title-line d-flex gap-2 align-items-start">
             <div class="emoji-field not-birthday">
               <label for="ev-emoji" class="form-label" data-i18n="cal.emoji"></label>
               <input id="ev-emoji" class="form-control text-center" type="text" maxlength="32"
@@ -353,7 +353,7 @@
             <input id="ev-description" class="form-control" type="text" maxlength="500" autocomplete="off">
           </div>
           <!-- Date (required) and time (optional), side by side. -->
-          <div class="row g-2">
+          <div class="ev-date-line row g-2">
             <div class="col-7">
               <label for="ev-date" class="form-label" data-i18n="cal.date"></label>
               <input id="ev-date" class="form-control" type="date" required>
@@ -415,7 +415,7 @@
           </fieldset>
           <!-- Delete confirmation, shown only after tapping "Delete"
                (never the browser's confirm() box, SPEC.md §3.7). -->
-          <div id="ev-confirm-delete" class="alert alert-danger mb-0" hidden>
+          <div id="ev-confirm-delete" class="ev-confirm alert alert-danger mb-0" hidden>
             <p class="mb-2" data-i18n="cal.confirmDelete"></p>
             <div class="d-flex gap-2">
               <button id="ev-delete-yes" type="button" class="btn btn-danger" data-needs-online data-i18n="cal.yesDelete"></button>
