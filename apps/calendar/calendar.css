@@ -881,3 +881,19 @@ html {
   color: var(--color-month-start);   /* dark grey #87898B (core/css/base.css) */
   font-variant-numeric: tabular-nums;
 }
+
+/* "ADD EVENT" button in the day sheet: in the logged-in person's colour 2
+   (--color-dark: Cri's blue, Nico's green, core/css/base.css) instead of
+   Bootstrap's standard blue. Bootstrap's button reads its colours from
+   these --bs-btn-* variables (normal, finger on it, pressed); a slightly
+   darker shade (--color-dark-plus) while touched. */
+#btn-add-event {
+  --bs-btn-bg: var(--color-dark);
+  --bs-btn-border-color: var(--color-dark);
+  --bs-btn-hover-bg: var(--color-dark-plus);
+  --bs-btn-hover-border-color: var(--color-dark-plus);
+  --bs-btn-active-bg: var(--color-dark-plus);
+  --bs-btn-active-border-color: var(--color-dark-plus);
+  --bs-btn-disabled-bg: var(--color-dark);
+  --bs-btn-disabled-border-color: var(--color-dark);
+}
