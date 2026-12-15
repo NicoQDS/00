@@ -84,13 +84,19 @@ let endTouched = false;
  *   event        — an event to change, or nothing for a new event;
  *   date         — for a new event: its day ("YYYY-MM-DD");
  *   owner        — for a new event: who it starts as ('both');
+ *   birthday     — for a new event: true = a birthday ("+ compleanno"
+ *                  button). A birthday shows only the name and the date;
+ *                  the rest is fixed (see BIRTHDAY just below);
  *   onSaved(oldEvent, savedEvent) — called after saving (oldEvent is null
  *                  for a new event), so app.js can redraw the right days;
  *   onDeleted(event) — called after deleting.
  * Called from app.js when you tap an event, or "+ Add event".
  */
-export function openEventForm({ event = null, date, owner, onSaved, onDeleted }) {
-  current = { event, onSaved, onDeleted };
+export function openEventForm({ event = null, date, owner, birthday = false, onSaved, onDeleted }) {
+  // An existing event is a birthday if the database says so (cal_events.birthday).
+  current = { event, onSaved, onDeleted, birthday: event ? Boolean(event.birthday) : birthday };
+  // Show only name + date for a birthday (calendar.css, .is-birthday).
+  modalEl.classList.toggle('is-birthday', current.birthday);
 
   // 1. Title of the window, and the Delete / Duplicate buttons only for
   //    existing events.
@@ -105,7 +111,7 @@ export function openEventForm({ event = null, date, owner, onSaved, onDeleted })
   fieldDescription.value = event?.description ?? '';
   fieldDate.value = event?.date ?? date;
   fieldTime.value = event?.time ? event.time.slice(0, 5) : '';
-  fieldEmoji.value = event?.emoji ?? '';
+  fieldEmoji.value = event?.emoji ?? (current.birthday ? BIRTHDAY.emoji : '');
   // Multi-day: the switch is on only for an event that has an end date.
   fieldMulti.checked = Boolean(event?.end_date);
   fieldEnd.value = event?.end_date ?? '';
@@ -204,6 +210,22 @@ function setBusy(value) {
 }
 
 /*
+ * BIRTHDAY — what every birthday has (docs/calendar.md §3.4): the 🎂 emoji,
+ * the description "compleanno", repeats every year, one day, no time, not
+ * "maybe", owner Both. The database checks the same rules (supabase/calendar.sql).
+ */
+const BIRTHDAY = {
+  birthday: true,
+  emoji: '🎂',
+  description: 'compleanno',
+  yearly: true,
+  end_date: null,
+  time: null,
+  owner: 'both',
+  maybe: false,
+};
+
+/*
  * readForm() — the form's contents, ready for the database:
  * { date, end_date, yearly, time, emoji, title, description, owner, maybe }. An empty
  * time, title or description becomes null ("nothing"), and spaces around the
@@ -212,8 +234,14 @@ function setBusy(value) {
  * is the same day as the start.
  */
 function readForm() {
+  // A birthday: only the name and the date come from the form; everything
+  // else is always the same (BIRTHDAY below), whatever the hidden fields hold.
+  if (current.birthday) {
+    return { ...BIRTHDAY, title: fieldTitle.value.trim() || null, date: fieldDate.value };
+  }
   const multi = fieldMulti.checked && fieldEnd.value > fieldDate.value;
   return {
+    birthday: false,
     title: fieldTitle.value.trim() || null,
     description: fieldDescription.value.trim() || null,
     date: fieldDate.value,

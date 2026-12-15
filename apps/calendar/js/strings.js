@@ -70,6 +70,7 @@ addStrings({
     // Events (day sheet and event form)
     'cal.events': 'Eventi',
     'cal.addEvent': 'Aggiungi evento',
+    'cal.addBirthday': 'compleanno', // the "+ Compleanno" button: a new event with 🎂, every year
     'cal.newEvent': 'Nuovo evento',     // title of the form when adding
     'cal.editEvent': 'Modifica evento', // title of the form when changing
     'cal.eventTitle': 'Titolo',
@@ -143,6 +144,7 @@ addStrings({
     'cal.workNoPerson': 'Your account is not linked to Nico or Cri.',
     'cal.events': 'Events',
     'cal.addEvent': 'Add event',
+    'cal.addBirthday': 'birthday',
     'cal.newEvent': 'New event',
     'cal.editEvent': 'Edit event',
     'cal.eventTitle': 'Title',

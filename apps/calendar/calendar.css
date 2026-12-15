@@ -897,3 +897,28 @@ html {
   --bs-btn-disabled-bg: var(--color-dark);
   --bs-btn-disabled-border-color: var(--color-dark);
 }
+
+/* "+ BIRTHDAY" button under it: light grey with dark grey text (Bootstrap's
+   grey shades), a little darker grey while touched. Smaller than "Add
+   event": text 0.8rem (Bootstrap's buttons: 1rem) and the space above and
+   below the text shrunk in the same proportion (0.375rem × 0.8), so the
+   whole button is lower. */
+#btn-add-birthday {
+  --bs-btn-font-size: 0.8rem;
+  --bs-btn-padding-y: 0.3rem;
+  --bs-btn-bg: var(--bs-gray-200);
+  --bs-btn-color: var(--bs-gray-700);
+  --bs-btn-hover-bg: var(--bs-gray-300);
+  --bs-btn-hover-color: var(--bs-gray-700);
+  --bs-btn-active-bg: var(--bs-gray-300);
+  --bs-btn-active-color: var(--bs-gray-700);
+  --bs-btn-disabled-bg: var(--bs-gray-200);
+  --bs-btn-disabled-color: var(--bs-gray-700);
+}
+
+/* BIRTHDAY form (js/event-form.js adds "is-birthday" to #event-modal):
+   only the name and the date; the other fields are fixed for a birthday,
+   so they are hidden (index.html marks them "not-birthday"). */
+#event-modal.is-birthday .not-birthday {
+  display: none;
+}

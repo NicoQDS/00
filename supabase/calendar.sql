@@ -178,6 +178,16 @@ alter table public.cal_events add column if not exists maybe boolean not null de
 -- The optional description (empty for every existing event).
 alter table public.cal_events add column if not exists description text
   check (description is null or char_length(description) between 1 and 500);
+-- true = a BIRTHDAY (the "+ compleanno" button, docs/calendar.md §3.4).
+-- Existing events get false (normal events).
+alter table public.cal_events add column if not exists birthday boolean not null default false;
+-- A birthday is always: 🎂, "compleanno", every year, one day, no time, not
+-- "maybe", owner Both. The check refuses a birthday that breaks any of
+-- these. "drop ... if exists" first, so the file can run again.
+alter table public.cal_events drop constraint if exists cal_events_birthday_check;
+alter table public.cal_events add constraint cal_events_birthday_check
+  check (not birthday or (emoji = '🎂' and description = 'compleanno' and yearly
+         and end_date is null and time is null and not maybe and owner = 'both'));
 
 -- The title became OPTIONAL (an event can be just an emoji). A database made
 -- before that still has "title not null" and a check that refuses an empty
@@ -352,7 +362,7 @@ create policy "cal_work: calendar users"
 --     "places": [ { "id", "name", "color", "is_vacation", "sort" }, ... ],
 --     "days":   [ { "date", "place_id", "updated_by", "updated_at" }, ... ],
 --     "events": [ { "id", "date", "end_date", "yearly", "time", "emoji", "title",
---                   "description", "owner", "maybe", "created_by", "updated_at" }, ... ]
+--                   "description", "owner", "maybe", "birthday", "created_by", "updated_at" }, ... ]
 --   }
 --     "work":   [ { "date", "person", "mode", "updated_at" }, ... ]
 --   "maybe" may be missing (backups made before it existed): it then counts as
@@ -423,16 +433,17 @@ begin
             updated_by uuid, updated_at timestamptz);
 
   insert into public.cal_events
-         (id, date, end_date, yearly, time, emoji, title, description, owner, maybe, created_by, updated_at)
+         (id, date, end_date, yearly, time, emoji, title, description, owner, maybe, birthday, created_by, updated_at)
   select e.id, e.date, e.end_date,
          coalesce(e.yearly, false),
          e.time, e.emoji, e.title, e.description, e.owner,
          coalesce(e.maybe, false),
+         coalesce(e.birthday, false),   -- missing in older backups: not a birthday
          (select u.id from auth.users u where u.id = e.created_by),
          coalesce(e.updated_at, now())
   from jsonb_to_recordset(coalesce(payload->'events', '[]'::jsonb))
        as e(id bigint, date date, end_date date, yearly boolean, time time,
-            emoji text, title text, description text, owner text, maybe boolean, created_by uuid,
+            emoji text, title text, description text, owner text, maybe boolean, birthday boolean, created_by uuid,
             updated_at timestamptz);
 
   insert into public.cal_work (date, person, mode, updated_at)

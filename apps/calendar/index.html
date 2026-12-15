@@ -225,6 +225,13 @@
         <button id="btn-add-event" type="button" class="btn btn-primary w-100" data-needs-online>
           <i class="bi bi-plus-lg me-1" aria-hidden="true"></i><span data-i18n="cal.addEvent"></span>
         </button>
+        <!-- "+ Compleanno": the same event form, already with 🎂 and
+             "Repeats every year" on (js/app.js, openNewBirthday). Light
+             grey with dark grey text (calendar.css), so "Add event" stays
+             the main button. -->
+        <button id="btn-add-birthday" type="button" class="btn w-100 mt-2" data-needs-online>
+          <i class="bi bi-plus-lg me-1" aria-hidden="true"></i><span data-i18n="cal.addBirthday"></span>
+        </button>
       </div>
     </div>
   </div>
@@ -305,6 +312,11 @@
        the middle part scrolls; title and buttons stay visible.
        js/event-form.js fills it in, checks it and saves it. "novalidate" = we
        show our own messages instead of the browser's built-in ones. -->
+  <!-- A BIRTHDAY (docs/calendar.md §3.4) uses the same form: js/event-form.js
+       then adds the class "is-birthday" to it, and calendar.css hides every
+       part marked "not-birthday" (emoji, description, time, switches,
+       owner): a birthday is always 🎂, "compleanno", every year, no time,
+       Both. Only the name (title) and the date are left. -->
   <div id="event-modal" class="modal fade" tabindex="-1" aria-labelledby="event-modal-title" aria-hidden="true">
     <div class="modal-dialog modal-dialog-scrollable">
       <form id="event-form" class="modal-content" novalidate>
@@ -320,7 +332,7 @@
                exactly one emoji; if not, it turns red with the message under
                it. -->
           <div class="d-flex gap-2 align-items-start">
-            <div class="emoji-field">
+            <div class="emoji-field not-birthday">
               <label for="ev-emoji" class="form-label" data-i18n="cal.emoji"></label>
               <input id="ev-emoji" class="form-control text-center" type="text" maxlength="32"
                      autocomplete="off" required>
@@ -336,7 +348,7 @@
           <!-- Description (optional): a longer note, shown on the calendar
                after the title in small light letters. At most 500
                characters, like the database. -->
-          <div>
+          <div class="not-birthday">
             <label for="ev-description" class="form-label" data-i18n="cal.eventDescription"></label>
             <input id="ev-description" class="form-control" type="text" maxlength="500" autocomplete="off">
           </div>
@@ -346,7 +358,7 @@
               <label for="ev-date" class="form-label" data-i18n="cal.date"></label>
               <input id="ev-date" class="form-control" type="date" required>
             </div>
-            <div class="col-5">
+            <div class="col-5 not-birthday">
               <label for="ev-time" class="form-label" data-i18n="cal.time"></label>
               <input id="ev-time" class="form-control" type="time">
             </div>
@@ -356,7 +368,7 @@
                date field under it appears (js/event-form.js shows/hides it).
                The end date can't be before the start date: the form checks
                it and shows the red message under the field. -->
-          <div>
+          <div class="not-birthday">
             <div class="form-check form-switch">
               <input id="ev-multi" class="form-check-input" type="checkbox" role="switch">
               <label for="ev-multi" class="form-check-label" data-i18n="cal.multiDay"></label>
@@ -371,7 +383,7 @@
                ("d-flex" = a row, "flex-wrap" = they drop to two lines only
                if the screen is too narrow, "column-gap-4" = space between
                them). "Maybe" is on the left, "Repeats every year" on the right. -->
-          <div class="d-flex flex-wrap column-gap-4">
+          <div class="d-flex flex-wrap column-gap-4 not-birthday">
             <!-- "Maybe": not sure it will happen. The event is then shown in
                  red (calendar.css, .is-maybe), so the label is pure red
                  too (rgb 255 0 0, written straight on the label). -->
@@ -390,7 +402,7 @@
           </div>
           <!-- Owner: three buttons, exactly one chosen ("btn-check" turns
                radio buttons into Bootstrap buttons). -->
-          <fieldset>
+          <fieldset class="not-birthday">
             <legend class="form-label fs-6" data-i18n="cal.owner"></legend>
             <div class="btn-group w-100" role="group">
               <input type="radio" class="btn-check" name="ev-owner" id="ev-owner-nico" value="nico">

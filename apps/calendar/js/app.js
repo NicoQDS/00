@@ -94,6 +94,7 @@ const noteForm = noteSection;   // the section IS the form
 const noteInput = document.getElementById('note-input');
 const sheetEvents = document.getElementById('sheet-events');
 const addEventButton = document.getElementById('btn-add-event');
+const addBirthdayButton = document.getElementById('btn-add-birthday');
 
 // The first and last day currently drawn in the list (day strings).
 // They grow outwards as more days are added.
@@ -243,7 +244,13 @@ function eventsOn(date) {
     // While the filter switch is on (toggleFilter()), only my own events and
     // the shared ones ("both") are kept: the other person's are hidden.
     .filter((event) => !filterOn || event.owner === 'both' || event.owner === me)
+    // The filter hides the birthdays too (they are always "both").
+    .filter((event) => !filterOn || !event.birthday)
     .sort((a, b) => {
+      // Birthdays always last in their day: "a.birthday ? 1 : 0" is 1 for
+      // a birthday, 0 for anything else; if they differ, 0 goes first.
+      const birthdayLast = (a.birthday ? 1 : 0) - (b.birthday ? 1 : 0);
+      if (birthdayLast !== 0) return birthdayLast;
       // Multi-day first: "a.end_date ? 0 : 1" is 0 for a multi-day event,
       // 1 for a one-day one; if they differ, the smaller one goes first.
       const multiFirst = (a.end_date ? 0 : 1) - (b.end_date ? 0 : 1);
@@ -967,6 +974,16 @@ function openNewEvent(date) {
 }
 
 /*
+ * openNewBirthday(date) — the form for a new BIRTHDAY on that day: only the
+ * name and the date; it is always 🎂, "compleanno", every year, no time,
+ * Both (docs/calendar.md §3.4, event-form.js).
+ * Called by "+ compleanno" in the day sheet.
+ */
+function openNewBirthday(date) {
+  openForm({ date, owner: 'both', birthday: true });
+}
+
+/*
  * openEditEvent(id) — the form to change an existing event.
  * Called when you tap an event (on a row or in the day sheet).
  */
@@ -1204,6 +1221,7 @@ function listenToTaps() {
   });
   // "+ Add event" in the day sheet.
   addEventButton.addEventListener('click', () => openNewEvent(openDate));
+  addBirthdayButton.addEventListener('click', () => openNewBirthday(openDate));
   // "Salva" (or Enter) in a vacation day's text field.
   noteForm.addEventListener('submit', (event) => {
     event.preventDefault();   // stay on the page (a form would otherwise reload it)

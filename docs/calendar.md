@@ -96,6 +96,13 @@ The Excel file is only a reference for how the calendar works. **No data will be
 - **29 February:** in years without that day, the event shows on **28 February**.
 - No age or anniversary number is shown (e.g. no "(35)").
 
+#### Birthdays
+- **"+ compleanno" / "+ birthday"** in the day sheet, under "+ Add event" (small, light grey with dark grey text), adds a **birthday**.
+- A birthday is a yearly event that is always: emoji 🎂, description "compleanno", repeats every year, one day, **no time**, not "maybe", owner **Both**. The form shows only the **name** (title) and the **date**. Opening an existing birthday shows the same short form.
+- On the day row and in the day sheet it looks like a normal event, but it is always **last** in its day.
+- With the **filter** switch on, birthdays are hidden.
+- It is marked in the database by `cal_events.birthday = true` (set only by this button; older yearly 🎂 events stay normal events). The database refuses a birthday that breaks the rules above.
+
 #### Moving an event to another day
 Two ways, both available:
 1. **Change the date in the event form.** For a multi-day event, changing the start date keeps the same length (the end date moves with it), unless the end date is also changed by hand.
@@ -209,6 +216,7 @@ cal_events (
   title       text check (title is null or length(title) between 1 and 200),  -- optional
   owner       text not null check (owner in ('nico','cri','both')),
   maybe       boolean not null default false,  -- true = not sure it will happen (shown in red)
+  birthday    boolean not null default false,  -- true = a birthday (§3.4): 🎂, "compleanno", yearly, no time, both
   created_by  uuid references auth.users,
   updated_at  timestamptz not null default now(),
   check (end_date is null or end_date >= date),
