@@ -13,6 +13,7 @@ collects several **functionalities** ("apps"). Each app is a page of 00.
 |---|---|---|---|---|
 | **Calendario** — shared calendar for Cri & Nico (**landing page**) | `calendar` | `apps/calendar/` | [`docs/calendar.md`](docs/calendar.md) | Nico, Cri |
 | **Spesa** — shared shopping list | `lists` | `apps/lists/` | [`docs/lists.md`](docs/lists.md) | Nico, Cri |
+| **Patrimonio** — net worth tracker | `networth` | `apps/networth/` | [`docs/networth.md`](docs/networth.md) | Nico, Cri |
 | *(future apps are added here)* | | | | |
 
 Everything the apps have in common (login, access rules, the menu, phone install and
@@ -191,15 +192,18 @@ core/                    shared by all apps
 apps/
   calendar/              Calendario (files listed in docs/calendar.md §6.4)
   lists/                 Liste (files listed in docs/lists.md §6)
+  networth/              Patrimonio (files listed in docs/networth.md §6)
 
 supabase/
   00-core.sql            members, app_access, is_member(), has_app(), their RLS
   calendar.sql           the calendar's tables (see docs/calendar.md §5)
   lists.sql              Liste's tables + starting groups and items (see docs/lists.md §5)
+  networth.sql           Patrimonio's tables, empty (see docs/networth.md §5)
 
 docs/
   calendar.md            spec of the calendar
   lists.md               spec of Liste
+  networth.md            spec of Patrimonio
 SPEC.md                  this file
 GUIDE.md                 setup, deployment and usage guide (kept up to date with the code)
 ```

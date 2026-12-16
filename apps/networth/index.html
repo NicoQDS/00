@@ -1,0 +1,258 @@
+<!doctype html>
+<!--
+  =============================================================================
+  apps/networth/index.html — the PATRIMONIO page (docs/networth.md)
+  =============================================================================
+
+  WHAT THIS PAGE IS
+    The net worth tracker (PATRIMONIO in the ☰ menu). For now (first step)
+    it shows only the "Voci" card: every line of the snapshot, grouped by
+    category, with subtotals and the total. Read-only: editing, the total
+    card with the chart, the categories bar and the history come in the
+    next steps (docs/networth.md §3).
+
+  HOW IT FITS WITH THE OTHER FILES
+    - Same libraries and core/css/base.css as the other pages. Paths start
+      with "../../" because this page is two folders deeper than the root.
+    - networth.css has this page's own styles.
+    - js/app.js is this page's logic (it uses core/js/*.js, js/db.js and
+      js/strings.js).
+  =============================================================================
+-->
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Patrimonio · 00</title>
+
+  <!-- Installable app: the same lines as in the other pages (SPEC.md §3.3). -->
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <meta name="theme-color" content="#FFFFFF">
+  <link rel="icon" type="image/png" sizes="32x32" href="../../icons/favicon-round-32.png">
+  <link rel="apple-touch-icon" href="../../icons/apple-touch-icon-round.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="00">
+
+  <!-- The same libraries as the other pages, with the same fingerprints
+       (integrity), so the phone can reuse the saved copies. -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css" integrity="sha384-nWN3KqaaVcbEsCjLSV+2jMjh62Iny/+mN3srM8TZeM8N6aj7eDl5wwYggjAJ4/sJ" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/montserrat@5.2.8/index.css" integrity="sha384-8jDOv+ApqxPcTcTiickyn3l0lr/mHWtyOHCPEt1u4BpmwMPabmeiJ4CzYRHuAb4w" crossorigin="anonymous">
+  <link rel="stylesheet" href="../../core/css/base.css">
+  <!-- This page's own styles (top bar, cards, lines). -->
+  <link rel="stylesheet" href="networth.css">
+
+  <script defer src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
+</head>
+<body>
+  <!-- HEADER: the bar at the top, like Spesa's (networth.css copies its
+       look). ☰ opens the shared menu (renderMenu() in core/js/ui.js); the
+       title "PATRIMONIO" is filled in by js/app.js. + opens the item form,
+       empty, to add a line; ⋮ opens a small menu with "Salva mese"
+       (docs/networth.md §3.5). -->
+  <header id="nw-header" class="navbar sticky-top justify-content-start gap-2">
+    <button type="button" class="btn border-0" data-bs-toggle="offcanvas"
+            data-bs-target="#app-menu" aria-controls="app-menu" data-i18n-aria="menu">
+      <i class="bi bi-list" aria-hidden="true"></i>
+    </button>
+    <h1 id="page-title" class="navbar-brand h5 mb-0 me-auto"></h1>
+    <!-- TOOLS FRAME: the buttons in one rounded frame, like Spesa's
+         (networth.css, #more-menu). Icons only; screen readers still get
+         each button's name (data-i18n-aria). -->
+    <div id="more-menu">
+      <button id="btn-add-item" type="button" class="btn border-0" data-needs-online
+              data-i18n-aria="nw.newItem">
+        <i class="bi bi-plus-lg" aria-hidden="true"></i>
+      </button>
+      <!-- ⋮ MENU: a Bootstrap drop-down; "dropdown-menu-end" = it opens
+           towards the left, so it stays on screen. -->
+      <div class="dropdown">
+        <button type="button" class="btn border-0" data-bs-toggle="dropdown"
+                aria-expanded="false" data-i18n-aria="nw.more">
+          <i class="bi bi-three-dots-vertical" aria-hidden="true"></i>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end">
+          <li><button id="btn-save-month" type="button" class="dropdown-item" data-needs-online>
+            <i class="bi bi-calendar-check me-2" aria-hidden="true"></i><span data-i18n="nw.saveMonth"></span>
+          </button></li>
+        </ul>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT. Two views, one shown at a time by js/app.js. -->
+  <main>
+    <!-- 1. GHOST lines (Bootstrap's softly pulsing grey shapes) while the
+            access check and the lines load. -->
+    <div id="view-loading" class="view placeholder-glow px-3 pt-3" aria-busy="true">
+      <span class="visually-hidden" data-i18n="loading"></span>
+      <p><span class="placeholder col-6"></span></p>
+      <p><span class="placeholder col-4"></span></p>
+      <p><span class="placeholder col-7"></span></p>
+      <p><span class="placeholder col-5"></span></p>
+    </div>
+
+    <!-- 2. THE CARDS. -->
+    <div id="view-ready" class="view" hidden>
+      <!-- TOTAL CARD (docs/networth.md §3.2): label, the total in big
+           numbers, the range pills and the bar chart of the saved months.
+           The total and the chart are filled by js/app.js (drawTotal),
+           the chart itself by js/chart.js. -->
+      <section class="nw-card">
+        <div class="nw-total-label" data-i18n="nw.total"></div>
+        <div id="nw-total-big" class="nw-total-big"></div>
+        <!-- RANGE PILLS: 1 anno (the last 12 months, chosen at first) or
+             Tutto (every saved month). aria-pressed tells screen readers
+             which one is on; networth.css shows it darker. -->
+        <div class="nw-pills" role="group" data-i18n-aria="nw.range">
+          <button type="button" class="nw-pill" data-range="year" aria-pressed="true" data-i18n="nw.rangeYear"></button>
+          <button type="button" class="nw-pill" data-range="all" aria-pressed="false" data-i18n="nw.rangeAll"></button>
+        </div>
+        <!-- The chart is drawn in here; "position: relative" (networth.css)
+             lets the tooltip sit over it. -->
+        <div id="nw-chart" class="nw-chart"></div>
+        <p id="nw-chart-empty" class="nw-empty" data-i18n="nw.noMonths" hidden></p>
+      </section>
+
+      <!-- CATEGORIES CARD (docs/networth.md §3.3): one bar split in coloured
+           parts, one per category, sized by its share of the assets, and a
+           legend (dot, name, percentage) under it. Filled by js/app.js
+           (drawCategories). -->
+      <section class="nw-card">
+        <h2 class="nw-card-title" data-i18n="nw.categories"></h2>
+        <div id="nw-cat-bar" class="nw-cat-bar" aria-hidden="true"></div>
+        <ul id="nw-cat-legend" class="nw-cat-legend list-unstyled mb-0"></ul>
+      </section>
+
+      <!-- "VOCI" CARD (docs/networth.md §3.4): one block per category, filled
+           by js/app.js (drawItems), then the total at the bottom. -->
+      <section class="nw-card">
+        <h2 class="nw-card-title" data-i18n="nw.items"></h2>
+        <div id="nw-items"></div>
+      </section>
+
+      <!-- STORICO CARD (docs/networth.md §3.5): one line per saved month,
+           newest first (month and net worth). Tap a line → the month form.
+           Filled by js/app.js (drawHistory). -->
+      <section class="nw-card">
+        <h2 class="nw-card-title" data-i18n="nw.history"></h2>
+        <div id="nw-history"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- THE ITEM FORM: a pop-up window (Bootstrap "modal") to add or change a
+       line (docs/networth.md §3.4), the same look as Spesa's item form.
+       On a phone it slides up from the bottom (see #item-modal in networth.css).
+       js/item-form.js fills it in, checks it and saves it. "novalidate" = we
+       show our own messages instead of the browser's built-in ones. -->
+  <div id="item-modal" class="modal fade" tabindex="-1" aria-labelledby="item-modal-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable">
+      <form id="item-form" class="modal-content" novalidate>
+        <div class="modal-header">
+          <h2 id="item-modal-title" class="modal-title h5"></h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" data-i18n-aria="close"></button>
+        </div>
+        <div class="modal-body d-flex flex-column gap-3">
+          <!-- Name (REQUIRED, at most 50 characters like the database). -->
+          <div>
+            <label for="it-name" class="form-label" data-i18n="nw.name"></label>
+            <input id="it-name" class="form-control" type="text" maxlength="50" autocomplete="off" required>
+            <div id="it-name-error" class="invalid-feedback" data-i18n="nw.nameRequired"></div>
+          </div>
+          <!-- Category: the 4 fixed ones (docs/networth.md §3.3). The values
+               are the database's (supabase/networth.sql). -->
+          <div>
+            <label for="it-category" class="form-label" data-i18n="nw.category"></label>
+            <select id="it-category" class="form-select">
+              <option value="immobili" data-i18n="nw.cat.immobili"></option>
+              <option value="banche" data-i18n="nw.cat.banche"></option>
+              <option value="portafoglio" data-i18n="nw.cat.portafoglio"></option>
+              <option value="previdenza" data-i18n="nw.cat.previdenza"></option>
+            </select>
+          </div>
+          <!-- Amount (REQUIRED) and "counts as" side by side. The amount is a
+               text field with the phone's number keyboard ("decimal"), so a
+               comma and a minus can be typed: "-70000", "1234,56".
+               Counts as: 100% (normal), 50% (shared account), info (0%,
+               e.g. an interest rate, never added). -->
+          <div class="d-flex gap-2 align-items-start">
+            <div class="flex-grow-1">
+              <label for="it-amount" class="form-label" data-i18n="nw.amount"></label>
+              <input id="it-amount" class="form-control" type="text" inputmode="decimal" autocomplete="off" required>
+              <div id="it-amount-error" class="invalid-feedback" data-i18n="nw.amountInvalid"></div>
+            </div>
+            <div class="share-field">
+              <label for="it-share" class="form-label" data-i18n="nw.share"></label>
+              <select id="it-share" class="form-select">
+                <option value="1">100%</option>
+                <option value="0.5">50%</option>
+                <option value="0" data-i18n="nw.shareInfo"></option>
+              </select>
+            </div>
+          </div>
+          <!-- Note (optional), at most 100 characters like the database. -->
+          <div>
+            <label for="it-note" class="form-label" data-i18n="nw.note"></label>
+            <input id="it-note" class="form-control" type="text" maxlength="100" autocomplete="off">
+          </div>
+          <!-- Delete confirmation, shown only after tapping "Delete"
+               (never the browser's confirm() box, SPEC.md §3.7). -->
+          <div id="it-confirm-delete" class="alert alert-danger mb-0" hidden>
+            <p class="mb-2" data-i18n="nw.confirmDelete"></p>
+            <div class="d-flex gap-2">
+              <button id="it-delete-yes" type="button" class="btn btn-danger" data-needs-online data-i18n="nw.yesDelete"></button>
+              <button id="it-delete-no" type="button" class="btn btn-outline-secondary" data-i18n="nw.cancel"></button>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <!-- "Delete" only appears when changing an existing line;
+               "me-auto" pushes Cancel and Save to the right. -->
+          <button id="it-delete" type="button" class="btn btn-outline-danger me-auto" data-needs-online data-i18n="nw.delete"></button>
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal" data-i18n="nw.cancel"></button>
+          <button id="it-save" type="submit" class="btn btn-primary" data-needs-online data-i18n="nw.save"></button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- THE MONTH FORM: a small pop-up window to correct a saved month's net
+       worth or delete the month (docs/networth.md §3.5). The month itself
+       is the title and can't be changed. js/month-form.js runs it. -->
+  <div id="month-modal" class="modal fade" tabindex="-1" aria-labelledby="month-modal-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable">
+      <form id="month-form" class="modal-content" novalidate>
+        <div class="modal-header">
+          <h2 id="month-modal-title" class="modal-title h5"></h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" data-i18n-aria="close"></button>
+        </div>
+        <div class="modal-body d-flex flex-column gap-3">
+          <div>
+            <label for="mo-value" class="form-label" data-i18n="nw.total"></label>
+            <input id="mo-value" class="form-control" type="text" inputmode="decimal" autocomplete="off" required>
+            <div id="mo-value-error" class="invalid-feedback" data-i18n="nw.amountInvalid"></div>
+          </div>
+          <!-- Delete confirmation, shown only after tapping "Delete". -->
+          <div id="mo-confirm-delete" class="alert alert-danger mb-0" hidden>
+            <p class="mb-2" data-i18n="nw.confirmDeleteMonth"></p>
+            <div class="d-flex gap-2">
+              <button id="mo-delete-yes" type="button" class="btn btn-danger" data-needs-online data-i18n="nw.yesDelete"></button>
+              <button id="mo-delete-no" type="button" class="btn btn-outline-secondary" data-i18n="nw.cancel"></button>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button id="mo-delete" type="button" class="btn btn-outline-danger me-auto" data-needs-online data-i18n="nw.delete"></button>
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal" data-i18n="nw.cancel"></button>
+          <button id="mo-save" type="submit" class="btn btn-primary" data-needs-online data-i18n="nw.save"></button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

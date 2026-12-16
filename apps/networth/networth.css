@@ -1,0 +1,385 @@
+/*
+ * =============================================================================
+ * apps/networth/networth.css — the look of the Patrimonio page
+ * =============================================================================
+ *
+ * WHAT THIS FILE IS
+ *   Styles used only by apps/networth/index.html: the top bar (same look as
+ *   Spesa's and the calendar's), the cards and the lines of the "Voci" card.
+ *   Colours come from the variables at the top of core/css/base.css and
+ *   from Bootstrap's own variables (--bs-…).
+ *
+ * WHO USES IT
+ *   apps/networth/index.html loads it after core/css/base.css.
+ * =============================================================================
+ */
+
+/* SIZE: the same as the calendar and Spesa (85.5%), so text and buttons look
+   the same size in every app. The top bar keeps its usual size with "zoom"
+   (1 / 0.95 = 1.0526), as in the other apps. */
+html {
+  font-size: 85.5%;
+}
+
+/* -----------------------------------------------------------------------------
+ * TOP BAR — copied from #list-header in apps/lists/lists.css (which copies the
+ * calendar's), so every app looks the same. If you change one, change the
+ * others too.
+ * -------------------------------------------------------------------------- */
+#nw-header {
+  zoom: 1.0526;
+  background-color: var(--page-bg-solid);   /* white, like the page */
+  color: var(--color-dark);
+  --bs-navbar-brand-color: var(--color-dark);
+  --bs-navbar-brand-hover-color: var(--color-dark);
+  --bs-navbar-brand-font-size: 1rem;
+  margin: 0;
+  --bs-navbar-padding-y: 0.7rem;
+  padding-left: 0;
+  padding-right: calc(1rem / 1.0526);
+}
+/* The bar's buttons: icon only in the person's colour 2, see-through grey under the finger. */
+#nw-header .btn {
+  --bs-btn-color: var(--color-dark);
+  --bs-btn-hover-color: var(--color-dark);
+  --bs-btn-hover-bg: rgba(0, 0, 0, 0.06);
+  --bs-btn-active-color: var(--color-dark);
+  --bs-btn-active-bg: rgba(0, 0, 0, 0.12);
+  --bs-btn-disabled-color: var(--color-dark);
+  --bs-btn-font-size: 1.25rem;
+  --bs-btn-padding-y: 0.125rem;
+}
+#nw-header .btn[data-bs-target="#app-menu"] {
+  padding-left: calc(1rem / 1.0526);   /* ☰ icon 1rem from the left edge */
+  padding-right: 0.25rem;
+}
+/* TOOLS FRAME (+; index.html): copied from #more-menu in apps/lists/lists.css.
+   The icons side by side in one rounded "pill" frame: thin see-through grey
+   border, faint grey background. Each button: icon exactly its own height
+   (line-height 1), 0.3rem of space on every side, round. */
+#more-menu {
+  display: flex;
+  gap: 0.125rem;
+  align-items: center;           /* icons in the vertical middle */
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  border-radius: 50rem;          /* very big = fully rounded ends */
+  background-color: rgba(0, 0, 0, 0.03);
+  padding: 0 0.125rem;
+}
+#more-menu .btn {
+  --bs-btn-padding-y: 0.3rem;
+  --bs-btn-line-height: 1;
+  --bs-btn-padding-x: 0.3rem;
+  --bs-btn-border-radius: 50rem;
+}
+/* Phones keep the "finger over it" look after a tap: no hover background there. */
+@media (hover: none) {
+  #nw-header .btn {
+    --bs-btn-hover-bg: transparent;
+  }
+}
+/* The title "PATRIMONIO": bold, capitals, the same size as the bar's icons. */
+#page-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+/* -----------------------------------------------------------------------------
+ * CARDS (docs/networth.md §3.1): white boxes with rounded corners and a thin
+ * light-grey border, one under the other, like the inspiration picture but
+ * light. 0.75rem from the screen edges, like the lines of Spesa.
+ * -------------------------------------------------------------------------- */
+.nw-card {
+  margin: 0.75rem;
+  padding: 0.75rem 1rem;
+  border: var(--bs-border-width) solid var(--bs-border-color);
+  border-radius: 0.75rem;
+  background-color: var(--bs-body-bg);
+}
+/* The card's title ("Voci"): a bit bigger than the lines, normal weight. */
+.nw-card-title {
+  font-size: 1.15rem;
+  font-weight: 500;
+  margin-bottom: 0.5rem;
+}
+
+/* -----------------------------------------------------------------------------
+ * TOTAL CARD (docs/networth.md §3.2)
+ * -------------------------------------------------------------------------- */
+
+/* "Patrimonio netto": small and grey, above the big number. */
+.nw-total-label {
+  font-size: 0.9rem;
+  color: var(--bs-secondary-color);
+}
+/* The total in big numbers, digits all the same width. */
+.nw-total-big {
+  font-size: 2.2rem;
+  font-weight: 600;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+/* RANGE PILLS (1 anno / Tutto): small rounded buttons, the chosen one
+   (aria-pressed="true") darker with a dark border, like the inspiration. */
+.nw-pills {
+  display: flex;
+  gap: 0.4rem;
+  margin: 0.75rem 0;
+}
+.nw-pill {
+  padding: 0.2rem 0.8rem;
+  border: 1px solid transparent;
+  border-radius: 50rem;          /* fully rounded ends */
+  background-color: var(--bs-secondary-bg);
+  color: var(--bs-secondary-color);
+  font: inherit;
+  font-size: 0.85rem;
+}
+.nw-pill[aria-pressed="true"] {
+  border-color: var(--bs-emphasis-color);
+  color: var(--bs-emphasis-color);
+  font-weight: 600;
+}
+
+/* THE CHART (js/chart.js). "position: relative" = the tooltip is placed
+   from the chart's own top-left corner. */
+.nw-chart {
+  position: relative;
+}
+.nw-chart-svg {
+  display: block;
+  overflow: visible;             /* the right-hand values may touch the edge */
+}
+/* The bars: green; the tapped one darker. No blue focus ring around a bar
+   (its darker colour already shows which one is chosen). */
+.nw-bar {
+  fill: var(--color-nw-bar);
+  outline: none;
+}
+.nw-bar.is-selected {
+  fill: var(--color-nw-bar-selected);
+}
+/* Faint horizontal lines, and the small grey texts (values, months). */
+.nw-grid {
+  stroke: var(--bs-border-color);
+  stroke-width: 1;
+}
+.nw-axis {
+  fill: var(--bs-secondary-color);
+  font-size: 10px;
+}
+/* The tooltip over a tapped bar: a small white box with a shadow, like the
+   inspiration's. "pointer-events: none" = taps go through it to the chart. */
+.nw-tooltip {
+  position: absolute;
+  padding: 0.15rem 0.45rem;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 0.4rem;
+  background-color: var(--bs-body-bg);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+  font-size: 0.75rem;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+/* -----------------------------------------------------------------------------
+ * CATEGORIES CARD (docs/networth.md §3.3)
+ * -------------------------------------------------------------------------- */
+
+/* The bar: the parts side by side with a small gap, each one as wide as
+   its category's assets (flex-grow, set by js/app.js), rounded like the
+   inspiration's. "display: flex" only when not [hidden]. */
+.nw-cat-bar:not([hidden]) {
+  display: flex;
+  gap: 3px;
+  height: 0.9rem;
+  margin-bottom: 0.75rem;
+}
+.nw-cat-part {
+  flex-basis: 0;
+  min-width: 4px;                /* a very small category still shows */
+  border-radius: 0.25rem;
+}
+/* The legend: 2 columns; each entry = dot + name, percentage under it in grey. */
+.nw-cat-legend {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem 1rem;
+  font-size: 0.875rem;
+}
+.nw-cat-legend li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: 0.4rem;
+}
+.nw-cat-dot {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+}
+.nw-cat-percent {
+  grid-column: 2;                /* under the name, not under the dot */
+  color: var(--bs-secondary-color);
+  font-variant-numeric: tabular-nums;
+}
+/* The colour of each category: its part of the bar and its dot. */
+.cat-immobili { background-color: var(--color-nw-immobili); }
+.cat-banche { background-color: var(--color-nw-banche); }
+.cat-portafoglio { background-color: var(--color-nw-portafoglio); }
+.cat-previdenza { background-color: var(--color-nw-previdenza); }
+
+/* -----------------------------------------------------------------------------
+ * "VOCI" CARD (docs/networth.md §3.4)
+ * -------------------------------------------------------------------------- */
+
+/* Category heading: "BANCHE" left, "VALORE" right, small grey capitals.
+   Some space above, so each category is a clear block. */
+.nw-cat-head {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--bs-secondary-color);
+}
+
+/* One line: name (+ grey sub-line) on the left, value on the right.
+   It's a <button> (tap = item form) without the button look: full width,
+   no border or background, text aligned left, the page's font and colour. */
+.nw-line {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.4rem 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 0.875rem;           /* the same text size as the other apps' lines */
+  text-align: left;
+}
+/* Under the finger: a faint grey background, like the top bar's buttons. */
+.nw-line:active {
+  background-color: rgba(0, 0, 0, 0.06);
+}
+/* The left part takes the free space; "min-width: 0" lets a long name end
+   with "…" instead of pushing the value off screen. */
+.nw-line-main {
+  flex: 1;
+  min-width: 0;
+}
+.nw-line-name,
+.nw-line-sub {
+  display: block;                /* spans (allowed inside a button) as lines */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.nw-line-name {
+  font-size: 1rem;
+}
+/* The grey sub-line: "aggiornato 12/09/26 · note". */
+.nw-line-sub {
+  font-weight: 300;
+  font-size: 0.8rem;
+  color: var(--bs-secondary-color);
+}
+/* The small "50%" / "info" tag after the name. */
+.nw-tag {
+  margin-left: 0.35rem;
+  padding: 0 0.35em;
+  border: var(--bs-border-width) solid var(--bs-border-color);
+  border-radius: 0.5em;
+  font-size: 0.7rem;
+  color: var(--bs-secondary-color);
+  vertical-align: 0.1em;
+}
+/* The value: right-aligned, numbers all the same width ("tabular-nums")
+   so the digits line up under each other; it never shrinks. */
+.nw-line-value {
+  flex: none;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-size: 1rem;
+}
+/* A negative value (a debt): Bootstrap's red. */
+.nw-line-value.is-negative {
+  color: var(--bs-danger);
+}
+/* INFO LINE (counts 0%, e.g. an interest rate): everything grey. */
+.nw-line.is-info .nw-line-name,
+.nw-line.is-info .nw-line-value {
+  color: var(--bs-secondary-color);
+}
+
+/* Subtotal of a category: small, grey, with a thin line above it. */
+.nw-subtotal {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 0.3rem;
+  border-top: var(--bs-border-width) solid var(--bs-border-color);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--bs-secondary-color);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The total at the bottom of the card: bold, a thicker line above it. */
+.nw-total {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 1rem;
+  padding-top: 0.5rem;
+  border-top: 2px solid var(--bs-emphasis-color);
+  font-size: 1.1rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* "Nessuna voce." when there are no lines yet. */
+.nw-empty {
+  margin: 0.5rem 0;
+  color: var(--bs-secondary-color);
+}
+
+/* -----------------------------------------------------------------------------
+ * THE ITEM FORM (js/item-form.js) — copied from Spesa's (#item-modal in
+ * apps/lists/lists.css), so both look the same. If you change one, change
+ * the other too.
+ * -------------------------------------------------------------------------- */
+
+/* The "Conta" (counts as) choice next to the amount: just wide enough for
+   "info (0%)", so the amount field gets the rest. */
+.share-field {
+  flex: none;
+  width: 7.5rem;
+}
+
+/* ON A PHONE (screens under 576px): a sheet that slides up from the bottom
+   instead of a window at the top. The box is as tall as its content, at
+   most 85% of the screen (then its middle part scrolls). */
+@media (max-width: 575.98px) {
+  #item-modal .modal-dialog,
+  #month-modal .modal-dialog {
+    margin: 0;
+    height: 100%;
+    display: flex;
+    align-items: flex-end;
+  }
+  #item-modal .modal-content,
+  #month-modal .modal-content {
+    max-height: 85vh;
+    border-bottom-left-radius: 0;   /* square bottom corners: it touches the screen edge */
+    border-bottom-right-radius: 0;
+  }
+  #item-modal.fade .modal-dialog,
+  #month-modal.fade .modal-dialog { transform: translateY(100%); }
+  #item-modal.show .modal-dialog,
+  #month-modal.show .modal-dialog { transform: none; }
+}

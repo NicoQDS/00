@@ -1,0 +1,501 @@
+/*
+ * =============================================================================
+ * apps/networth/js/app.js — the logic of the Patrimonio page
+ * =============================================================================
+ *
+ * WHAT THIS FILE IS
+ *   Runs when apps/networth/index.html opens. It:
+ *     1. checks you may use the app (login + access), builds the ☰ menu;
+ *     2. loads the snapshot lines and the saved months from the database;
+ *     3. draws the Total card: the total in big numbers and the bar chart
+ *        of the saved months (js/chart.js), with the 1 anno / Tutto pills;
+ *     4. draws the Categories card: one bar split by category, sized by each
+ *        category's share of the assets, with a legend (dot, name, %);
+ *     5. draws the "Voci" card: the lines grouped by category, each category
+ *        with its subtotal, and the total at the bottom;
+ *     6. opens the item form (js/item-form.js): tap a line to change or
+ *        delete it, + in the top bar to add one;
+ *     7. draws the Storico card (saved months, newest first); tap a month
+ *        → the month form (js/month-form.js); ⋮ → Salva mese saves the
+ *        current snapshot as this month (asks before replacing it).
+ *   Spec: docs/networth.md.
+ *
+ * HOW IT FITS WITH THE OTHER FILES
+ *   - core/js/supabase.js (requirePage), core/js/ui.js (menu, views, el,
+ *     retry, toasts), core/js/i18n.js (texts), core/js/apps.js (app name).
+ *   - js/db.js for the database, js/item-form.js for the item form,
+ *     js/chart.js for the bar chart,
+ *     js/strings.js for this app's texts.
+ *
+ * HOW THE TOTALS ARE COUNTED (docs/networth.md §3.4)
+ *   Each line counts as amount × share:
+ *     share 1   → all of it;
+ *     share 0.5 → half (the shared account);
+ *     share 0   → nothing (info line, e.g. an interest rate, shown in grey).
+ *   Debts (the mortgage) are negative amounts, so they lower the total.
+ * =============================================================================
+ */
+
+import { requirePage, isNetworkError } from '../../../core/js/supabase.js';
+import { lang, t, applyTranslations, formatDate } from '../../../core/js/i18n.js';
+import { today } from '../../../core/js/dates.js';
+import { showView, renderMenu, el, withRetry, showToast, setPerson } from '../../../core/js/ui.js';
+import { APPS } from '../../../core/js/apps.js';
+import { loadItems, loadMonths, loadMyPerson, saveMonth } from './db.js';
+import { openItemForm } from './item-form.js';
+import { openMonthForm } from './month-form.js';
+import { drawBarChart } from './chart.js';
+import './strings.js'; // adds this app's texts (runs that file once)
+
+// This app's id, exactly as in core/js/apps.js and in the database.
+const APP_ID = 'networth';
+
+// The 4 categories, in the order they're shown (docs/networth.md §3.3).
+// Must match the "check" on nw_items.category in supabase/networth.sql.
+const CATEGORIES = ['immobili', 'banche', 'portafoglio', 'previdenza'];
+
+// The snapshot lines, as loaded from the database, kept in "sort" order
+// (see bySort).
+let items = [];
+
+// The saved months, oldest first: [{ month: '2026-11-01', net_worth: … }, …].
+let months = [];
+
+// The chart's range: 'year' (the last 12 months, the default) or 'all'.
+let range = 'year';
+
+/*
+ * bySort(a, b) — the order of the lines inside a category: by their "sort"
+ * number, then by id (= the order they were added). The same order as
+ * loadItems() in js/db.js, so a saved line goes back to its place.
+ */
+function bySort(a, b) {
+  return a.sort - b.sort || a.id - b.id;
+}
+
+// Number formats, the Italian way (dot for thousands, comma for decimals):
+//   EURO — whole euros, e.g. 123456.78 → "123.457";
+//   INFO — info lines, 2 decimals, e.g. 2.8 → "2,80".
+// useGrouping 'always' = put the dot also in 4-digit numbers ("1.234"):
+// by default Italian leaves them as "1234".
+const EURO = new Intl.NumberFormat('it-IT', { maximumFractionDigits: 0, useGrouping: 'always' });
+const INFO = new Intl.NumberFormat('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+/*
+ * money(amount) — an amount as shown on the page: "€ 12.345", or
+ * "€ -12.345" for a debt.
+ */
+function money(amount) {
+  return `€ ${EURO.format(amount)}`;
+}
+
+/*
+ * counted(item) — how much one line adds to the totals: amount × share
+ * (see "HOW THE TOTALS ARE COUNTED" at the top).
+ */
+function counted(item) {
+  return item.amount * item.share;
+}
+
+/*
+ * totalOf(lines) — the sum of what the lines count (see counted): the net
+ * worth of all the lines, or the subtotal of one category.
+ */
+function totalOf(lines) {
+  return lines.reduce((sum, item) => sum + counted(item), 0);
+}
+
+/*
+ * percentages(values) — whole percentages of the values that ALWAYS add up
+ * to exactly 100 (plain rounding can give 99 or 101: 33,3 + 33,3 + 33,3).
+ * How ("largest remainder"): round every percentage down, then give the
+ * missing points, one each, to those that lost the most when rounded down.
+ * Input: positive numbers, e.g. [1, 1, 1]. Returns e.g. [34, 33, 33].
+ */
+function percentages(values) {
+  const sum = values.reduce((a, b) => a + b, 0);
+  const exact = values.map((v) => (v / sum) * 100);
+  const result = exact.map(Math.floor);
+  let missing = 100 - result.reduce((a, b) => a + b, 0);
+  // Positions sorted by what they lost (biggest first).
+  const order = exact.map((e, i) => i).sort((a, b) => (exact[b] % 1) - (exact[a] % 1));
+  for (const i of order) {
+    if (missing <= 0) break;
+    result[i] += 1;
+    missing -= 1;
+  }
+  return result;
+}
+
+/*
+ * shortDate(isoDate) — '2026-09-12' → '12/09/26' (day/month/2-digit year),
+ * for the grey "aggiornato …" sub-line.
+ */
+function shortDate(isoDate) {
+  const [year, month, day] = isoDate.split('-');
+  return `${day}/${month}/${year.slice(2)}`;
+}
+
+/*
+ * itemLine(item) — builds one line of the card:
+ *   left:  the name (+ a small grey "50%" or "info" tag when the line
+ *          doesn't count 100%), and under it a grey sub-line with the
+ *          update date and the note;
+ *   right: the value — "€ 12.345" (red when negative), or for info lines
+ *          a plain number without € ("2,80").
+ * Info lines (share 0) are all grey (class "is-info", networth.css).
+ * The whole line is a <button> (tap = item form, see listenToTaps), so it
+ * works with the keyboard and screen readers too. Inside a button only
+ * <span>s are allowed; networth.css makes them behave like blocks.
+ * data-id = the line's id, to find it when tapped.
+ */
+function itemLine(item) {
+  const isInfo = item.share === 0;
+
+  // The small tag after the name: "50%" for half lines, "info" for info lines.
+  let tag = null;
+  if (isInfo) tag = el('span', { className: 'nw-tag', textContent: t('nw.info') });
+  else if (item.share !== 1) tag = el('span', { className: 'nw-tag', textContent: `${item.share * 100}%` });
+
+  // The grey sub-line: "aggiornato 12/09/26 · note".
+  const sub = [t('nw.updated').replace('{date}', shortDate(item.as_of))];
+  if (item.note) sub.push(item.note);
+
+  const value = isInfo ? INFO.format(item.amount) : money(item.amount);
+
+  return el('button', {
+    type: 'button',
+    className: 'nw-line' + (isInfo ? ' is-info' : ''),
+    'data-id': String(item.id),
+  }, [
+    el('span', { className: 'nw-line-main' }, [
+      el('span', { className: 'nw-line-name' }, tag ? [item.name, tag] : [item.name]),
+      el('span', { className: 'nw-line-sub', textContent: sub.join(' · ') }),
+    ]),
+    el('span', {
+      className: 'nw-line-value' + (!isInfo && item.amount < 0 ? ' is-negative' : ''),
+      textContent: value,
+    }),
+  ]);
+}
+
+/*
+ * drawItems() — (re)draws the whole "Voci" card:
+ *   for each category that has lines: its heading ("BANCHE" … "VALORE"),
+ *   its lines, its subtotal; then the total of everything at the bottom.
+ * Empty categories are skipped. With no lines at all: "Nessuna voce."
+ */
+function drawItems() {
+  const box = document.getElementById('nw-items');
+  box.replaceChildren(); // empty it first
+
+  if (items.length === 0) {
+    box.append(el('p', { className: 'nw-empty', textContent: t('nw.empty') }));
+    return;
+  }
+
+  for (const category of CATEGORIES) {
+    const lines = items.filter((item) => item.category === category);
+    if (lines.length === 0) continue;
+
+    // Subtotal of this category (info lines add 0, half lines half).
+    const subtotal = totalOf(lines);
+
+    box.append(
+      // Heading: category name on the left, "VALORE" on the right.
+      el('div', { className: 'nw-cat-head' }, [
+        el('span', { textContent: t(`nw.cat.${category}`) }),
+        el('span', { textContent: t('nw.value') }),
+      ]),
+      ...lines.map(itemLine),
+      // Subtotal line, under the category's lines.
+      el('div', { className: 'nw-subtotal' }, [
+        el('span', { textContent: t('nw.subtotal') }),
+        el('span', { textContent: money(subtotal) }),
+      ]),
+    );
+  }
+
+  // The total of everything (the same number the total card will show, §3.2).
+  box.append(el('div', { className: 'nw-total' }, [
+    el('span', { textContent: t('nw.total') }),
+    el('span', { textContent: money(totalOf(items)) }),
+  ]));
+}
+
+/*
+ * drawCategories() — (re)draws the Categories card (docs/networth.md §3.3):
+ *   - each category's ASSETS = what its lines count (counted), only the
+ *     positive ones: debts (the mortgage) are left out, so the parts are
+ *     shares of what is owned and add up to 100%;
+ *   - the bar: one coloured part per category with assets, as wide as its
+ *     percentage (colour: --color-nw-<category> in core/css/base.css);
+ *   - the legend: coloured dot, category name, percentage.
+ * Categories without assets are left out. With no assets at all: a message.
+ */
+function drawCategories() {
+  const bar = document.getElementById('nw-cat-bar');
+  const legend = document.getElementById('nw-cat-legend');
+  bar.replaceChildren();
+  legend.replaceChildren();
+
+  // [{ category, assets }] for the categories that own something.
+  const parts = CATEGORIES
+    .map((category) => ({
+      category,
+      assets: items
+        .filter((item) => item.category === category && counted(item) > 0)
+        .reduce((sum, item) => sum + counted(item), 0),
+    }))
+    .filter((part) => part.assets > 0);
+
+  bar.hidden = parts.length === 0;
+  if (parts.length === 0) {
+    legend.append(el('li', { className: 'nw-empty', textContent: t('nw.empty') }));
+    return;
+  }
+
+  const percents = percentages(parts.map((part) => part.assets));
+  parts.forEach((part, i) => {
+    // The part of the bar: its width is the exact share (not the rounded one),
+    // its colour comes from the category's class (networth.css).
+    bar.append(el('span', {
+      className: `nw-cat-part cat-${part.category}`,
+      style: `flex-grow: ${part.assets}`,
+    }));
+    legend.append(el('li', {}, [
+      el('span', { className: `nw-cat-dot cat-${part.category}`, 'aria-hidden': 'true' }),
+      el('span', { className: 'nw-cat-name', textContent: t(`nw.cat.${part.category}`) }),
+      el('span', { className: 'nw-cat-percent', textContent: `${percents[i]}%` }),
+    ]));
+  });
+}
+
+/*
+ * chartMonths() — the months the chart shows for the chosen range:
+ *   'all'  → every saved month;
+ *   'year' → the 12 months up to the newest saved one (e.g. dec 25 … nov 26).
+ * Months are 'YYYY-MM-01' strings, so comparing them as text works.
+ */
+function chartMonths() {
+  if (range === 'all' || months.length === 0) return months;
+  const [year, month] = months.at(-1).month.split('-').map(Number);
+  // 11 months before the newest: same month, one year back, plus one month.
+  const first = month === 12 ? `${year}-01-01` : `${year - 1}-${String(month + 1).padStart(2, '0')}-01`;
+  return months.filter((row) => row.month >= first);
+}
+
+/*
+ * drawTotal() — (re)draws the Total card: the total in big numbers (the same
+ * as at the bottom of the Voci card) and the bar chart for the chosen range.
+ * With no saved months, a short message instead of the chart.
+ */
+function drawTotal() {
+  document.getElementById('nw-total-big').textContent = money(totalOf(items));
+  document.getElementById('nw-chart-empty').hidden = months.length > 0;
+  drawBarChart(document.getElementById('nw-chart'), chartMonths());
+}
+
+/*
+ * monthLabel(month) — '2026-11-01' → "novembre 2026" (Storico lines and messages).
+ */
+function monthLabel(month) {
+  return formatDate(month, { month: 'long', year: 'numeric' });
+}
+
+/*
+ * drawHistory() — (re)draws the Storico card: one line per saved month,
+ * newest first, "novembre 2026 … € 123.456". Each line is a <button>
+ * (tap = month form, see listenToTaps) with the month in data-month.
+ */
+function drawHistory() {
+  const box = document.getElementById('nw-history');
+  box.replaceChildren();
+  if (months.length === 0) {
+    box.append(el('p', { className: 'nw-empty', textContent: t('nw.noMonths') }));
+    return;
+  }
+  for (const row of [...months].reverse()) {
+    box.append(el('button', { type: 'button', className: 'nw-line', 'data-month': row.month }, [
+      el('span', { className: 'nw-line-main nw-line-name', textContent: monthLabel(row.month) }),
+      el('span', {
+        className: 'nw-line-value' + (row.net_worth < 0 ? ' is-negative' : ''),
+        textContent: money(row.net_worth),
+      }),
+    ]));
+  }
+}
+
+/*
+ * putMonth(row) — puts a saved month into "months" (replacing the old copy
+ * of the same month), keeps them oldest first, and redraws the chart and
+ * Storico. Used after Salva mese and after the month form saves.
+ */
+function putMonth(row) {
+  months = months.filter((m) => m.month !== row.month).concat(row)
+    .sort((a, b) => a.month.localeCompare(b.month));
+  drawTotal();
+  drawHistory();
+}
+
+/*
+ * snapshotItems() — what "Salva mese" stores for each line: its name and
+ * what it counts (amount × share), e.g. { "Conto": 1234.56, "Mutuo": -70000 }.
+ * Info lines (they count 0) are left out. Two lines with the same name are
+ * added together. Rounded to cents, like the database.
+ */
+function snapshotItems() {
+  const values = {};
+  for (const item of items) {
+    if (item.share === 0) continue;
+    values[item.name] = Math.round(((values[item.name] ?? 0) + counted(item)) * 100) / 100;
+  }
+  return values;
+}
+
+/*
+ * saveThisMonth() — "⋮ → Salva mese" (docs/networth.md §3.5): stores the
+ * current total and line values as THIS month's row.
+ * If this month is already saved, it first asks (a message with a
+ * "Sovrascrivi" button, never the browser's confirm() box); nothing is
+ * changed unless you tap it.
+ */
+function saveThisMonth() {
+  const month = `${today().slice(0, 7)}-01`;   // '2026-12-16' → '2026-12-01'
+  const label = monthLabel(month);
+
+  const doSave = async () => {
+    try {
+      const saved = await saveMonth({ month, net_worth: Math.round(totalOf(items) * 100) / 100, items: snapshotItems() });
+      putMonth(saved);
+      showToast(t('nw.monthSaved').replace('{month}', label));
+    } catch (error) {
+      showToast(t(isNetworkError(error) ? 'errOffline' : 'errGeneric'), { danger: true });
+    }
+  };
+
+  if (months.some((m) => m.month === month)) {
+    showToast(t('nw.monthExists').replace('{month}', label), {
+      actionLabel: t('nw.overwrite'), onAction: doSave, keep: true,
+    });
+  } else {
+    doSave();
+  }
+}
+
+/*
+ * formCallbacks() — what the item form needs from this page: the "sort"
+ * number for a new line (after all the others, so it goes last in its
+ * category), and what to do after a save or a delete (update the line in
+ * memory and redraw the card).
+ */
+function formCallbacks() {
+  return {
+    nextSort: Math.max(0, ...items.map((item) => item.sort)) + 1,
+    onSaved: (saved) => {
+      items = items.filter((item) => item.id !== saved.id).concat(saved).sort(bySort);
+      drawItems();
+      drawTotal();
+      drawCategories();
+    },
+    onDeleted: (gone) => {
+      items = items.filter((item) => item.id !== gone.id);
+      drawItems();
+      drawTotal();
+      drawCategories();
+    },
+  };
+}
+
+/*
+ * listenToTaps() — connects the taps on the page to what they do:
+ *   - a line → the item form, to change or delete it;
+ *   - + in the top bar → the item form, empty, to add a line;
+ *   - the 1 anno / Tutto pills → change the chart's range;
+ *   - a month in Storico → the month form; ⋮ → Salva mese;
+ *   - the window changes size (e.g. the phone is turned) → redraw the chart
+ *     at the new width.
+ * One listener on the whole card catches taps on every line ("closest"
+ * finds the line even if the tap landed on its name or value).
+ * Called once, when the page is ready.
+ */
+function listenToTaps() {
+  document.getElementById('nw-items').addEventListener('click', (e) => {
+    const line = e.target.closest('.nw-line');
+    if (!line) return;
+    const item = items.find((i) => i.id === Number(line.dataset.id));
+    openItemForm({ item, ...formCallbacks() });
+  });
+  document.getElementById('btn-add-item').addEventListener('click', () => {
+    openItemForm(formCallbacks());
+  });
+  for (const pill of document.querySelectorAll('.nw-pill')) {
+    pill.addEventListener('click', () => {
+      range = pill.dataset.range;
+      for (const p of document.querySelectorAll('.nw-pill')) {
+        p.setAttribute('aria-pressed', String(p === pill));
+      }
+      drawTotal();
+    });
+  }
+  window.addEventListener('resize', drawTotal);
+
+  document.getElementById('nw-history').addEventListener('click', (e) => {
+    const line = e.target.closest('.nw-line');
+    if (!line) return;
+    const row = months.find((m) => m.month === line.dataset.month);
+    openMonthForm({
+      row,
+      onSaved: putMonth,
+      onDeleted: (gone) => {
+        months = months.filter((m) => m.month !== gone.month);
+        drawTotal();
+        drawHistory();
+      },
+    });
+  });
+  document.getElementById('btn-save-month').addEventListener('click', saveThisMonth);
+}
+
+/*
+ * start() — runs once when the page opens (see the list at the top).
+ */
+async function start() {
+  // 1. Texts in the chosen language; the title is the app's name
+  //    ("Patrimonio", from core/js/apps.js; networth.css writes it in capitals).
+  applyTranslations();
+  const app = APPS.find((a) => a.id === APP_ID);
+  document.title = `${app.name[lang]} · 00`;
+  document.getElementById('page-title').textContent = app.name[lang];
+
+  // 2. The access check (moves to another page if you may not be here).
+  const { apps } = await requirePage(APP_ID);
+
+  // 3. The ☰ menu, with a ✓ on this app.
+  renderMenu(APP_ID, apps);
+
+  // 4. Load the lines, the months and who is logged in, at the same time.
+  //    With no connection, withRetry() shows the banner and keeps trying.
+  try {
+    const [itemRows, monthRows, me] = await withRetry(() =>
+      Promise.all([loadItems(), loadMonths(), loadMyPerson()]));
+    items = itemRows;
+    months = monthRows;
+    // Nico gets his own main colours, as in the other apps (core/js/ui.js).
+    setPerson(me);
+  } catch {
+    // Not a connection problem (e.g. the database refused): say so.
+    showToast(t('errGeneric'), { danger: true });
+  }
+
+  // 5. Show the cards instead of the ghost lines, then draw them (the chart
+  //    needs the card to be visible, to know how wide it is), listen to taps.
+  showView('view-ready');
+  drawItems();
+  drawTotal();
+  drawCategories();
+  drawHistory();
+  listenToTaps();
+}
+
+start();
