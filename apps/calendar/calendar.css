@@ -421,9 +421,10 @@ html {
   --status-w: calc(var(--status-icon) + 1rem);
 }
 /* A vacation day's text: the same colour as its date (the vacation colour,
-   --away-color). On holidays and today it simply takes the holiday name's
-   colour, which is then the date's colour too. */
-.day-row.is-away:not(.is-holiday):not(.is-today) .away-note {
+   --away-color), also on today's row (where the date turns magenta, the
+   vacation text stays in its own colour). On holidays it simply takes the
+   holiday name's colour, which is then the date's colour too. */
+.day-row.is-away:not(.is-holiday) .away-note {
   color: var(--away-color);
 }
 /* The vacation day's "+" circle: in the vacation colour (--away-color,
