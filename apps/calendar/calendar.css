@@ -315,12 +315,15 @@ html {
    over them; a holiday wins over it (":not(.is-holiday)" = not on holiday
    rows), and today's rules below still win over it.
    !important on the date because its grey comes from Bootstrap's
-   "text-body-secondary", which uses !important. */
-.day-row.is-away:not(.is-holiday) {
+   "text-body-secondary", which uses !important.
+   ":not(.is-today)" = not on today's row. It is needed: each ":not(...)"
+   counts as one more class, and a rule with more classes wins even when
+   it comes earlier, so without it these rules would beat today's magenta. */
+.day-row.is-away:not(.is-holiday):not(.is-today) {
   background-color: #feedcf;      /* light orange, fixed (not from the database) */
   border-color: var(--away-color);
 }
-.day-row.is-away:not(.is-holiday) .day-date {
+.day-row.is-away:not(.is-holiday):not(.is-today) .day-date {
   border-right-color: var(--away-color);
 }
 .day-row.is-away:not(.is-holiday):not(.is-today) .day-date {
