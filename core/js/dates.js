@@ -62,6 +62,14 @@ export function parts(date) {
  * the morning, can give yesterday's or tomorrow's date.
  */
 export function today() {
+  // TEST SWITCH, only on the local test server (localhost), never on the
+  // live site: "?today=2026-12-25" in the address makes the app believe that
+  // day is today, to check how a given day looks (holidays, colours…).
+  // "typeof location" is checked first because the tests (Node) have no page.
+  if (typeof location !== 'undefined' && location.hostname === 'localhost') {
+    const fake = new URLSearchParams(location.search).get('today');
+    if (fake && /^\d{4}-\d{2}-\d{2}$/.test(fake)) return fake;
+  }
   const now = new Date();
   return makeDate(now.getFullYear(), now.getMonth() + 1, now.getDate());
   // (getMonth() counts from 0 = January, hence the "+ 1".)
