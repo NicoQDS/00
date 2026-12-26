@@ -74,6 +74,15 @@
   /* --- Liste (docs/lists.md §3.2) --- */
   --color-va: var(--color-2-cri);     /* VA checkbox: Cri's dark blue, fixed (the same for Nico) */
   --color-bo: var(--color-2-nico);    /* BO checkbox: Nico's dark green, fixed (the same for Cri) */
+
+  /* --- Patrimonio (docs/networth.md §3.2) --- */
+  --color-nw-bar: var(--color-2-nico);          /* chart bars: Nico's medium green, the same for Cri */
+  --color-nw-bar-selected: var(--color-3-nico); /* the tapped bar: Nico's darkest green */
+  /* The 4 categories (docs/networth.md §3.3): their part of the bar and their dot. */
+  --color-nw-immobili: #A07BE0;     /* Immobili: lilac */
+  --color-nw-banche: var(--color-2-cri); /* Banche: Cri's medium blue */
+  --color-nw-portafoglio: #4CC9B0;  /* Portafoglio: teal */
+  --color-nw-previdenza: #F2A541;   /* Previdenza: orange */
 }
 
 /* The blues above are Cri's main colours. When NICO is logged in, the page

@@ -1,2 +1,5 @@
-# Personal data: the original Excel calendar must never be committed
-*.xlsx
+# Personal data: nothing in this folder may ever be committed
+# (Excel files, pictures, anything). "*" ignores every file here;
+# "!.gitignore" keeps only this rules file itself in git.
+*
+!.gitignore

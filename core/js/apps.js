@@ -40,4 +40,12 @@ export const APPS = [
     icon: 'bi-cart2',   // an outlined shopping cart (Bootstrap Icons)
     path: 'apps/lists/',
   },
+  {
+    // Net worth tracker (docs/networth.md). Shown in the menu only to people
+    // with a ('networth') row in app_access.
+    id: 'networth',
+    name: { it: 'Patrimonio', en: 'Net worth' },
+    icon: 'bi-graph-up',   // a rising line chart (Bootstrap Icons)
+    path: 'apps/networth/',
+  },
 ];
