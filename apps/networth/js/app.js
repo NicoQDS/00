@@ -462,7 +462,7 @@ function listenToTaps() {
  */
 async function start() {
   // 1. Texts in the chosen language; the title is the app's name
-  //    ("Patrimonio", from core/js/apps.js; networth.css writes it in capitals).
+  //    ("Patrimonio", from core/js/apps.js).
   applyTranslations();
   const app = APPS.find((a) => a.id === APP_ID);
   document.title = `${app.name[lang]} · 00`;

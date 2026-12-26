@@ -41,9 +41,10 @@ Only two sheets are used (the CHF-EUR sheet is out of v1, §4):
 ### 3.1 Page layout
 - UI inspired by `asset/net worth inspiration.webp`, but in the app's **light** theme,
   same font and sizes as Calendario / Spesa, **one column** on the phone.
-- Top bar like Spesa's: ☰, title **PATRIMONIO**, a **+** button (new line, §3.4) and a
-  **⋮** menu with **Salva mese** (§3.5).
-- Below, four **cards** (white, rounded corners, thin light-grey border), top to bottom:
+- Top bar in Calendario's style: title **Patrimonio** (big, bold), and at the right, icons
+  only without a frame, a **+** button (new line, §3.4) and a **⋮** menu with **Salva mese** (§3.5).
+- Bottom bar in Calendario's style, stuck to the bottom of the screen, with **☰** in the same place.
+- Between them, four **cards** (white, rounded corners, thin light-grey border), top to bottom:
   Total (§3.2), Categories (§3.3), Assets (§3.4), History (§3.5).
 
 ### 3.2 Total card

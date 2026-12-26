@@ -47,40 +47,46 @@
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
 </head>
 <body>
-  <!-- HEADER: the bar at the top, like Spesa's (networth.css copies its
-       look). ☰ opens the shared menu (renderMenu() in core/js/ui.js); the
-       title "PATRIMONIO" is filled in by js/app.js. + opens the item form,
-       empty, to add a line; ⋮ opens a small menu with "Salva mese"
-       (docs/networth.md §3.5). -->
+  <!-- HEADER: the bar at the top, in the calendar's style (networth.css
+       copies its look). The title "Patrimonio" is filled in by js/app.js.
+       ☰ is in the bottom bar (below), as in the calendar.
+       At the right end, icons only as in the calendar (same spacing: ps-… /
+       pe-…): + opens the item form, empty, to add a line; ⋮ opens a small
+       menu with "Salva mese" (docs/networth.md §3.5). Screen readers still
+       get each button's name (data-i18n-aria). -->
   <header id="nw-header" class="navbar sticky-top justify-content-start gap-2">
-    <button type="button" class="btn border-0" data-bs-toggle="offcanvas"
-            data-bs-target="#app-menu" aria-controls="app-menu" data-i18n-aria="menu">
-      <i class="bi bi-list" aria-hidden="true"></i>
-    </button>
     <h1 id="page-title" class="navbar-brand h5 mb-0 me-auto"></h1>
-    <!-- TOOLS FRAME: the buttons in one rounded frame, like Spesa's
-         (networth.css, #more-menu). Icons only; screen readers still get
-         each button's name (data-i18n-aria). -->
-    <div id="more-menu">
-      <button id="btn-add-item" type="button" class="btn border-0" data-needs-online
-              data-i18n-aria="nw.newItem">
-        <i class="bi bi-plus-lg" aria-hidden="true"></i>
+    <button id="btn-add-item" type="button" class="btn border-0 ps-2 pe-1" data-needs-online
+            data-i18n-aria="nw.newItem">
+      <i class="bi bi-plus-lg" aria-hidden="true"></i>
+    </button>
+    <!-- ⋮ MENU: a Bootstrap drop-down; "dropdown-menu-end" = it opens
+         towards the left, so it stays on screen. -->
+    <div class="dropdown">
+      <button type="button" class="btn border-0 ps-1 pe-2" data-bs-toggle="dropdown"
+              aria-expanded="false" data-i18n-aria="nw.more">
+        <i class="bi bi-three-dots-vertical" aria-hidden="true"></i>
       </button>
-      <!-- ⋮ MENU: a Bootstrap drop-down; "dropdown-menu-end" = it opens
-           towards the left, so it stays on screen. -->
-      <div class="dropdown">
-        <button type="button" class="btn border-0" data-bs-toggle="dropdown"
-                aria-expanded="false" data-i18n-aria="nw.more">
-          <i class="bi bi-three-dots-vertical" aria-hidden="true"></i>
-        </button>
-        <ul class="dropdown-menu dropdown-menu-end">
-          <li><button id="btn-save-month" type="button" class="dropdown-item" data-needs-online>
-            <i class="bi bi-calendar-check me-2" aria-hidden="true"></i><span data-i18n="nw.saveMonth"></span>
-          </button></li>
-        </ul>
-      </div>
+      <ul class="dropdown-menu dropdown-menu-end">
+        <li><button id="btn-save-month" type="button" class="dropdown-item" data-needs-online>
+          <i class="bi bi-calendar-check me-2" aria-hidden="true"></i><span data-i18n="nw.saveMonth"></span>
+        </button></li>
+      </ul>
     </div>
   </header>
+
+  <!-- BOTTOM BAR: the same as the calendar's (networth.css, #nw-bottom-bar),
+       stuck to the bottom of the screen. For now it has one button, ☰, in the
+       same place as in the calendar: it opens the shared menu (renderMenu()
+       in core/js/ui.js). The icon sits in a rounded "pill"; its name is
+       read only by screen readers. -->
+  <nav id="nw-bottom-bar">
+    <button type="button" class="btn border-0" data-bs-toggle="offcanvas"
+            data-bs-target="#app-menu" aria-controls="app-menu">
+      <span class="bar-pill"><i class="bi bi-list" aria-hidden="true"></i></span>
+      <span class="visually-hidden" data-i18n="menu"></span>
+    </button>
+  </nav>
 
   <!-- MAIN CONTENT. Two views, one shown at a time by js/app.js. -->
   <main>
