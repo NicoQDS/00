@@ -32,6 +32,7 @@ after the calendar, named **Spesa**.
 
 ### 3.2 An item (one line)
 Left to right: emoji, name, description · quantity · VA · BO.
+The borders of the text frame and of the quantity field have the group's colour (grey without a group).
 
 | # | Field | Required | Where it's changed |
 |---|---|---|---|

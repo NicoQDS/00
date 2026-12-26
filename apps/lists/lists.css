@@ -77,13 +77,14 @@
 .item-main {
   flex: 1;
   min-width: 0;
-  /* A frame like the quantity field's: same thin grey border, small rounded
-     corners and height; the emoji, name and description sit centred inside. */
+  /* A frame like the quantity field's: same thin border in the group's colour
+     (--group-color, set by itemLine() in js/app.js; grey without a group),
+     small rounded corners and height; the emoji, name and description sit centred inside. */
   display: flex;
   align-items: center;
   height: var(--list-field-h);
   padding: 0 0.5rem;
-  border: var(--bs-border-width) solid var(--bs-border-color);
+  border: var(--bs-border-width) solid var(--group-color, var(--bs-border-color));
   border-radius: var(--bs-border-radius-sm);
   background-color: var(--bs-body-bg);   /* white, like the quantity field, over the coloured page */
 }
@@ -123,12 +124,14 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-/* The quantity field: small, no frame until you tap it. */
+/* The quantity field: small, its border in the group's colour like the text
+   frame's (while you type in it, Bootstrap's own colour shows instead). */
 .item-qty {
   flex: none;
   width: var(--list-qty-w);
   height: var(--list-field-h);
   padding: 0.1rem 0.25rem;
+  border-color: var(--group-color, var(--bs-border-color));
   font-size: 0.85em;
   text-align: center;
 }

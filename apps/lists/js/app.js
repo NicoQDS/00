@@ -171,9 +171,16 @@ function itemLine(item) {
   // 5. Put it all together: the text, the quantity, and the VA and BO
   //    checkboxes at the right end.
   //    "is-done" strikes the emoji, name and description through (lists.css).
-  return el('li', { className: `item${isDone(item) ? ' is-done' : ''}`, 'data-id': String(item.id) }, [
+  const line = el('li', { className: `item${isDone(item) ? ' is-done' : ''}`, 'data-id': String(item.id) }, [
     main, qty, check('va'), check('bo'),
   ]);
+
+  // 6. The group's colour, for the borders of the text frame and of the
+  //    quantity field (lists.css reads it as "--group-color"). No group →
+  //    not set, and the borders stay grey.
+  const group = groups.get(item.group_id);
+  if (group) line.style.setProperty('--group-color', group.color);
+  return line;
 }
 
 /*
