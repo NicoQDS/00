@@ -9,7 +9,7 @@
  *     2. loads the groups and the shopping-list items from the database;
  *     3. draws the list: a coloured line with the group's name, then one
  *        line per item of that group, by name; items with BOTH VA and BO
- *        ticked are struck through;
+ *        ticked are faded to light grey;
  *     4. handles the filters (Tutti / VA / BO, and the group filter you
  *        get by tapping a group's line);
  *     5. saves the quantity and the VA / BO ticks you change on the list;
@@ -65,8 +65,8 @@ const itemList = document.getElementById('item-list');
 const groupChip = document.getElementById('group-filter');
 
 /*
- * isDone(item) — true when BOTH VA and BO are ticked: the emoji, name and
- * description are then struck through (docs/lists.md §3.3).
+ * isDone(item) — true when BOTH VA and BO are ticked: the line is then
+ * faded to light grey (docs/lists.md §3.3).
  */
 function isDone(item) {
   return item.va && item.bo;
@@ -170,7 +170,7 @@ function itemLine(item) {
 
   // 5. Put it all together: the text, the quantity, and the VA and BO
   //    checkboxes at the right end.
-  //    "is-done" strikes the emoji, name and description through (lists.css).
+  //    "is-done" fades the whole line to light grey (lists.css).
   const line = el('li', { className: `item${isDone(item) ? ' is-done' : ''}`, 'data-id': String(item.id) }, [
     main, qty, check('va'), check('bo'),
   ]);
