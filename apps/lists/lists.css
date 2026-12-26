@@ -154,9 +154,20 @@
 .item-check .check-va:checked { background-color: var(--color-va); }
 .item-check .check-bo:checked { background-color: var(--color-bo); }
 
-/* BOTH VA and BO ticked (§3.3): the emoji, the name and the description are
-   struck through, nothing is greyed out (the boxes still work: tap one to
-   un-tick it). */
+/* BOTH VA and BO ticked (§3.3): the whole line is faded to a light grey look,
+   and the emoji, the name and the description are struck through. Everything
+   still works: tap a box to un-tick it.
+   To fade it more or less, change "opacity" (1 = not faded, 0 = invisible). */
+.item.is-done > * {
+  opacity: 0.4;
+}
+.item.is-done .item-main,
+.item.is-done .item-qty {
+  background-color: var(--bs-secondary-bg);   /* light grey instead of white */
+}
+.item.is-done .item-emoji {
+  filter: grayscale(1);          /* the emoji without its colours */
+}
 .item.is-done .item-emoji,
 .item.is-done .item-name,
 .item.is-done .item-desc {
