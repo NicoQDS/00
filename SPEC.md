@@ -50,7 +50,7 @@ and described in this file. An app's spec only describes what is specific to it.
 - Every app page checks on load: not logged in → back to the front door; no access to this app → to the landing app.
 
 ### 3.2 The ☰ menu (moving between apps)
-- Every app page has the same **☰ button** at the left of its header. It opens a panel from the left (Bootstrap `offcanvas-start`) with:
+- Every app page has the same **☰ button**, first in its bottom bar (§3.8). It opens a panel from the left (Bootstrap `offcanvas-start`) with:
   - the list of apps you can use (the current one marked ✓); tapping one opens it,
   - **Language** (IT / EN),
   - **Logout**.
@@ -96,6 +96,12 @@ A common bug is a date jumping to the wrong day because of time zones (e.g. a da
   - the form **stays open with everything you typed**, so nothing is lost and you can tap Save again,
   - the Save button is disabled while a save is in progress, to avoid saving the same thing twice.
 - Deleting something always asks for confirmation inside the app (never the browser's `confirm()`).
+
+### 3.8 Top bar and bottom bar
+- Every app page has the **same two bars**; the look is the calendar's:
+  - **top bar:** the app's name as title (big, bold) on the left, the app's own icons on the right (no frame; the last one is **⋮** when there is a menu);
+  - **bottom bar:** four equal places, icons only. **☰** is always the first; a **filter**, if the app has one, is always the last.
+- The styles are written once, in `core/css/base.css` part 3 (`.app-page`, `.app-header`, `.app-bottom-bar`). An app chooses only which buttons it has; it never restyles the bars.
 
 ## 4. Screens & flow (shared part)
 
@@ -244,7 +250,7 @@ Clear and simple code comes first: comments explain the code, they don't make up
 
 1. Choose an **id** (short, English, lowercase, e.g. `notes`) and a **table prefix** (e.g. `notes_`).
 2. Write its spec in `docs/<id>.md` and add a row to the table in §1.
-3. Create `apps/<id>/index.html` (+ its CSS and JS). It loads the shared `core/` files and calls the shared login/access check and ☰ menu.
+3. Create `apps/<id>/index.html` (+ its CSS and JS). It loads the shared `core/` files, uses the shared top and bottom bars (§3.8) and calls the shared login/access check and ☰ menu.
 4. Create `supabase/<id>.sql` with its tables (with the prefix) and RLS policies using `has_app('<id>')`. Run it in the Supabase SQL Editor.
 5. Give access: insert one `app_access` row per person who may use it (see `GUIDE.md`).
 6. Add one entry to `core/js/apps.js` so it appears in the ☰ menu.

@@ -7,6 +7,7 @@
  *   1. At the top: every colour used anywhere in 00, as "CSS variables"
  *      (named values like --color-2-nico). SPEC.md §6.3.
  *   2. Below: a few styles shared by all pages, added on top of Bootstrap.
+ *   3. At the end: the top bar and the bottom bar of every app.
  *
  * WHO USES IT
  *   Every HTML page loads it, right after Bootstrap's own CSS.
@@ -335,4 +336,143 @@ body {
   margin: 0 auto;
   border-radius: 0;
   z-index: 1060;
+}
+
+/* -----------------------------------------------------------------------------
+ * 3. TOP BAR AND BOTTOM BAR — the same in every app
+ * Written only here, so the bars can't become different from page to page
+ * (the look is the calendar's). An app's page uses them like this:
+ *   <body class="app-page">
+ *   <header class="app-header navbar sticky-top ..."> title, icons </header>
+ *   <nav class="app-bottom-bar"> four places: menu first, then the app's own </nav>
+ * Each app decides only WHICH buttons are in the bars, never how they look.
+ * The front door (login) has no bars.
+ * -------------------------------------------------------------------------- */
+
+/* SIZE of the app pages: everything 5% smaller than the front door
+   (85.5% = 95% of the 90% above). Bootstrap measures sizes in "rem"
+   (= this size), so this one number shrinks everything.
+   The top bar keeps its usual size: "zoom" enlarges it back by the same 5%
+   (1 / 0.95 = 1.0526). To change the size, change both numbers together.
+   ":has(...)" = only the pages whose body has the class "app-page". */
+html:has(> .app-page) {
+  font-size: 85.5%;
+}
+
+/* TOP BAR: a plain full-width white strip (not a card), square corners, stuck
+   at the top while scrolling (Bootstrap's "sticky-top"). Title at the left,
+   icons at the right, all in the logged-in person's colour 2 (--color-dark).
+   Sizes left and right are divided by 1.0526 because of the "zoom", so they
+   are exactly 1rem on screen. */
+.app-header {
+  zoom: 1.0526;
+  margin: 0;
+  background-color: var(--page-bg-solid);
+  color: var(--color-dark);
+  --bs-navbar-brand-color: var(--color-dark);
+  --bs-navbar-brand-hover-color: var(--color-dark);
+  --bs-navbar-padding-y: 0.7rem;   /* space above and below the bar's content */
+  padding-left: calc(1rem / 1.0526);
+  padding-right: calc(1rem / 1.0526);
+}
+/* The title (the app's name): bold, bigger than the icons, written as in
+   core/js/apps.js (only the first letter in capitals). */
+.app-header #page-title {
+  font-size: 1.7rem;
+  font-weight: 700;
+}
+/* The icons: no frame, 1.25rem, a see-through grey background under the
+   finger / pointer (6% black, 12% while pressed). Little space above and
+   below them, so they don't make the bar taller. */
+.app-header .btn {
+  --bs-btn-color: var(--color-dark);
+  --bs-btn-hover-color: var(--color-dark);
+  --bs-btn-hover-bg: rgba(0, 0, 0, 0.06);
+  --bs-btn-active-color: var(--color-dark);
+  --bs-btn-active-bg: rgba(0, 0, 0, 0.12);
+  --bs-btn-disabled-color: var(--color-dark);
+  --bs-btn-font-size: 1.25rem;
+  --bs-btn-padding-y: 0.125rem;
+}
+/* On phones (screens without a mouse, "hover: none") the browser keeps the
+   "finger over it" look after a tap, so a tapped button looked stuck
+   pressed. There: no background for "over it", only while pressed. */
+@media (hover: none) {
+  .app-header .btn {
+    --bs-btn-hover-bg: transparent;
+  }
+}
+
+/* BOTTOM BAR (like WhatsApp's): stuck to the bottom of the screen, as wide as
+   the page (at most 480px, centred), white, with a thin line above it. */
+.app-bottom-bar {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);   /* centred: half its width back to the left */
+  width: 100%;
+  max-width: 480px;
+  z-index: 1030;                 /* above the page; panels / windows (1045+) still cover it */
+  display: flex;
+  background-color: var(--page-bg-solid);
+  border-top: 1px solid var(--color-light);
+  /* Space below for the phone's gesture line (env() = the phone's own value, 0 elsewhere). */
+  padding: 0.375rem 2.25rem calc(0.375rem + env(safe-area-inset-bottom));
+}
+/* The bar has FOUR places, each a quarter of it, so a button is always in the
+   same spot whatever app is open, also in an app with fewer buttons.
+   ".bar-last" puts a button in the last place (e.g. the filter). */
+.app-bottom-bar .btn,
+.app-bottom-bar .dropup {
+  flex: 0 0 25%;
+}
+.app-bottom-bar .bar-last {
+  margin-left: auto;
+}
+.app-bottom-bar .btn {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;       /* pill in the middle, top to bottom */
+  align-items: center;
+  gap: 0.25rem;
+  height: 3.65rem;
+  padding: 0;
+  --bs-btn-color: var(--color-dark);
+  --bs-btn-hover-color: var(--color-dark);
+  --bs-btn-active-color: var(--color-dark);
+  --bs-btn-disabled-color: var(--color-dark);
+  /* No background on the whole button: the pill shows the state. */
+  --bs-btn-hover-bg: transparent;
+  --bs-btn-active-bg: transparent;
+}
+/* A button that opens a small menu upwards sits in a ".dropup" box: the box
+   takes the quarter, the button fills it. */
+.app-bottom-bar .dropup > .btn {
+  width: 100%;
+}
+/* The pill around the icon: wider than tall, fully rounded ends. */
+.app-bottom-bar .bar-pill {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 4.2rem;
+  height: 2.1rem;
+  border-radius: 50rem;
+  font-size: 1.444rem;           /* icon size */
+}
+/* Bolder icons: the icon font has only one thickness, so a thin outline
+   in the same colour (0.4px) is drawn around each icon's lines. */
+.app-bottom-bar .bar-pill .bi {
+  -webkit-text-stroke: 0.4px currentColor;
+}
+/* Pressed, and a switch / filter while on (class "active", set by the app's
+   js/app.js): the pill filled with the person's light colour. */
+.app-bottom-bar .btn:active .bar-pill,
+.app-bottom-bar .btn.active .bar-pill {
+  background-color: var(--color-light);
+}
+/* The page ends above the bar, so its last line isn't hidden behind it
+   (bar = button 3.65rem + spaces 0.75rem). */
+.app-page {
+  padding-bottom: calc(4.4rem + env(safe-area-inset-bottom));
 }

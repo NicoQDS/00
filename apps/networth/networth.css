@@ -4,8 +4,8 @@
  * =============================================================================
  *
  * WHAT THIS FILE IS
- *   Styles used only by apps/networth/index.html: the top bar (same look as
- *   the calendar's), the cards and the lines of the "Voci" card.
+ *   Styles used only by apps/networth/index.html: the cards and the lines of
+ *   the "Voci" card.
  *   Colours come from the variables at the top of core/css/base.css and
  *   from Bootstrap's own variables (--bs-…).
  *
@@ -14,115 +14,8 @@
  * =============================================================================
  */
 
-/* SIZE: the same as the calendar and Spesa (85.5%), so text and buttons look
-   the same size in every app. The top bar keeps its usual size with "zoom"
-   (1 / 0.95 = 1.0526), as in the other apps. */
-html {
-  font-size: 85.5%;
-}
-
-/* -----------------------------------------------------------------------------
- * TOP BAR — copied from #cal-header in apps/calendar/calendar.css, so both
- * apps look the same. If you change one, change the other too.
- * -------------------------------------------------------------------------- */
-#nw-header {
-  zoom: 1.0526;
-  background-color: var(--page-bg-solid);   /* white, like the page */
-  color: var(--color-dark);
-  --bs-navbar-brand-color: var(--color-dark);
-  --bs-navbar-brand-hover-color: var(--color-dark);
-  --bs-navbar-brand-font-size: 1rem;
-  margin: 0;
-  --bs-navbar-padding-y: 0.7rem;
-  padding-left: calc(1rem / 1.0526);
-  padding-right: calc(1rem / 1.0526);
-}
-/* The bar's buttons: icon only in the person's colour 2, see-through grey under the finger. */
-#nw-header .btn {
-  --bs-btn-color: var(--color-dark);
-  --bs-btn-hover-color: var(--color-dark);
-  --bs-btn-hover-bg: rgba(0, 0, 0, 0.06);
-  --bs-btn-active-color: var(--color-dark);
-  --bs-btn-active-bg: rgba(0, 0, 0, 0.12);
-  --bs-btn-disabled-color: var(--color-dark);
-  --bs-btn-font-size: 1.25rem;
-  --bs-btn-padding-y: 0.125rem;
-}
-/* Phones keep the "finger over it" look after a tap: no hover background there. */
-@media (hover: none) {
-  #nw-header .btn {
-    --bs-btn-hover-bg: transparent;
-  }
-}
-/* The title "Patrimonio": the calendar title's style: bold, bigger than the
-   bar's icons, only the first letter in capitals. */
-#page-title {
-  font-size: 1.7rem;
-  font-weight: 700;
-}
-
-/* -----------------------------------------------------------------------------
- * BOTTOM BAR (☰; index.html) — copied from #cal-bottom-bar in
- * apps/calendar/calendar.css, so both apps look the same. If you change one,
- * change the other too. White, as wide as the page (at most 480px, centred),
- * stuck to the bottom of the screen.
- * -------------------------------------------------------------------------- */
-#nw-bottom-bar {
-  position: fixed;
-  bottom: 0;
-  left: 50%;
-  transform: translateX(-50%);   /* centred: half its width back to the left */
-  width: 100%;
-  max-width: 480px;
-  z-index: 1030;                 /* above the cards; panels / windows (1045+) still cover it */
-  display: flex;
-  background-color: var(--page-bg-solid);
-  border-top: 1px solid var(--color-light);
-  /* Space below for the phone's gesture line (env() = the phone's own value, 0 elsewhere). */
-  padding: 0.375rem 2.25rem calc(0.375rem + env(safe-area-inset-bottom));
-}
-/* Each button is a quarter of the bar, as in the calendar (4 buttons), so ☰
-   is in the same place in both apps. */
-#nw-bottom-bar .btn {
-  flex: 0 0 25%;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  gap: 0.25rem;
-  height: 3.65rem;
-  padding: 0;
-  --bs-btn-color: var(--color-dark);
-  --bs-btn-hover-color: var(--color-dark);
-  --bs-btn-active-color: var(--color-dark);
-  --bs-btn-disabled-color: var(--color-dark);
-  /* No background on the whole button: the pill shows the state. */
-  --bs-btn-hover-bg: transparent;
-  --bs-btn-active-bg: transparent;
-}
-/* The pill around the icon: wider than tall, fully rounded ends. */
-#nw-bottom-bar .bar-pill {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 4.2rem;
-  height: 2.1rem;
-  border-radius: 50rem;
-  font-size: 1.444rem;           /* icon size */
-}
-/* Bolder icons: a thin outline in the same colour around the icon's lines. */
-#nw-bottom-bar .bar-pill .bi {
-  -webkit-text-stroke: 0.4px currentColor;
-}
-/* Pressed: the pill filled with the person's light colour. */
-#nw-bottom-bar .btn:active .bar-pill {
-  background-color: var(--color-light);
-}
-/* The page ends above the bar, so the last card isn't hidden behind it
-   (bar = button 3.65rem + spaces 0.75rem). */
-body {
-  padding-bottom: calc(4.4rem + env(safe-area-inset-bottom));
-}
+/* The TOP BAR, the BOTTOM BAR and the page's text size are shared by all the
+   apps: core/css/base.css, part 3. */
 
 /* -----------------------------------------------------------------------------
  * CARDS (docs/networth.md §3.1): white boxes with rounded corners and a thin

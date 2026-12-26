@@ -44,7 +44,7 @@ The Excel file is only a reference for how the calendar works. **No data will be
   - Turning it off goes back to today and hides the past again.
 - **Pull to reload** (past switch off only): at the very top of the list, pulling down (at least 80 px) reloads the page. A round arrow follows the finger and turns blue when letting go will reload. The browser's own pull-to-refresh is switched off (it doesn't exist in the installed app anyway).
 - A "Today" button jumps back to today (with the past switch off, it also hides past days shown by a search).
-- The header has the shared **☰ menu** of 00 on the left (`../SPEC.md` §3.2).
+- Top bar and bottom bar are the shared ones (`../SPEC.md` §3.8). Top bar: title, search, ⋮. Bottom bar: ☰, past, today, filter.
 
 ### 3.2 Night place (per day)
 - One **shared** value per day: where we both sleep that night.

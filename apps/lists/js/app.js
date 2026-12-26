@@ -291,7 +291,7 @@ function groupsChanged(newGroups) {
 
 /*
  * listenToTaps() — connects the taps on the page to what they do:
- *   - filter icon → Tutti / VA / BO → change the house filter;
+ *   - filter icon (bottom bar) → Tutti / VA / BO → change the house filter;
  *   - a group badge on an item → show only that group;
  *   - an item's name → the item form; + → the item form, empty;
  *   - the "✕ group" chip → show all groups again;
@@ -303,7 +303,7 @@ function listenToTaps() {
   for (const radio of document.querySelectorAll('input[name="house-filter"]')) {
     radio.addEventListener('change', () => {
       houseFilter = radio.value;
-      // The filter icon looks pressed while VA or BO is on.
+      // The filter icon's pill is filled while VA or BO is on.
       document.getElementById('btn-filter').classList.toggle('active', houseFilter !== 'all');
       drawList();
     });
@@ -349,7 +349,7 @@ function listenToTaps() {
  */
 async function start() {
   // 1. Texts in the chosen language; the title is the app's name
-  //    ("Spesa", from core/js/apps.js; lists.css writes it in capitals).
+  //    ("Spesa", from core/js/apps.js).
   applyTranslations();
   const app = APPS.find((a) => a.id === APP_ID);
   document.title = `${app.name[lang]} · 00`;
@@ -376,10 +376,11 @@ async function start() {
     showToast(t('errGeneric'), { danger: true });
   }
 
-  // 5. Draw the list, show it with the top bar instead of the loading circle
+  // 5. Draw the list, show it with the two bars instead of the loading circle
   //    (all at once, as in the calendar), listen to taps.
   drawList();
   document.getElementById('list-header').hidden = false;
+  document.getElementById('list-bottom-bar').hidden = false;
   showView('view-ready');
   listenToTaps();
   listenToChanges();

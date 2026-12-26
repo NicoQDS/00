@@ -184,7 +184,7 @@ The app then opens full-screen from its icon, like a normal app.
 
 ## Part 7 — Using 00, the calendar and Liste
 
-00 opens on the **calendar**. The **☰** button (top left, on every page) opens the menu: the apps you can use, **Language** and **Logout**.
+00 opens on the **calendar**. The **☰** button (bottom left, on every page) opens the menu: the apps you can use, **Language** and **Logout**.
 
 | To… | Do this |
 |---|---|
@@ -214,7 +214,7 @@ Each line is one item: **VA** (Varese) · **BO** (Boffalora) checkboxes · emoji
 |---|---|
 | Mark that an item must be bought for a house | Leave its **VA** / **BO** box unticked. Tick it when bought (or when not needed). Ticking **both** moves the item to the bottom, greyed and struck through; unticking one moves it back up |
 | Change the quantity | Tap the quantity field, type (e.g. `2 kg`), then tap elsewhere. Emptying it puts back `1` |
-| See only what is still to buy in one house | Tap **VA** or **BO** at the top (only the items with that box **unticked**). **Tutti** shows everything |
+| See only what is still to buy in one house | Tap the **filter** icon (bottom right) → **Cartabbia** (VA) or **Boffalora** (BO): only the items with that box **unticked**. **Tutti** shows everything |
 | See only one group (e.g. Frutta) | Tap the group's coloured label on any item. Tap **✕ group** at the top to see all again |
 | Add an item | Tap **+** in the top bar → name (required), emoji (one only; left empty = ⚪), description, group → **Save** |
 | Change or delete an item | Tap its name |

@@ -38,55 +38,69 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css" integrity="sha384-nWN3KqaaVcbEsCjLSV+2jMjh62Iny/+mN3srM8TZeM8N6aj7eDl5wwYggjAJ4/sJ" crossorigin="anonymous">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/montserrat@5.2.8/index.css" integrity="sha384-8jDOv+ApqxPcTcTiickyn3l0lr/mHWtyOHCPEt1u4BpmwMPabmeiJ4CzYRHuAb4w" crossorigin="anonymous">
   <link rel="stylesheet" href="../../core/css/base.css">
-  <!-- This page's own styles (top bar, filters, item lines). -->
+  <!-- This page's own styles (filters, item lines). -->
   <link rel="stylesheet" href="lists.css">
 
   <script defer src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
 </head>
-<body>
-  <!-- HEADER: the bar at the top, like the calendar's (lists.css copies its
-       look). ☰ opens the shared menu (renderMenu() in core/js/ui.js); the
-       title is the open list's name ("SPESA", ...), filled in by js/app.js.
-       + opens the item form, empty, to add an item (shown only on the
-       shopping list, by js/app.js). -->
-  <header id="list-header" class="navbar sticky-top justify-content-start gap-2" hidden>
-    <button type="button" class="btn border-0" data-bs-toggle="offcanvas"
-            data-bs-target="#app-menu" aria-controls="app-menu" data-i18n-aria="menu">
-      <i class="bi bi-list" aria-hidden="true"></i>
-    </button>
+<body class="app-page">
+  <!-- HEADER: the bar at the top, the same as the calendar's
+       (core/css/base.css, .app-header). The title "Spesa" is filled in by
+       js/app.js. ☰ is in the bottom bar (below), as in the calendar.
+       At the right end, icons only as in the calendar (same spacing: ps-… /
+       pe-…): + opens the item form, empty, to add an item; ⋮ opens a small
+       menu with "Gruppi" (the groups form, js/groups-form.js). Screen readers
+       still get each button's name (data-i18n-aria). -->
+  <header id="list-header" class="app-header navbar sticky-top justify-content-start gap-2" hidden>
     <h1 id="page-title" class="navbar-brand h5 mb-0 me-auto"></h1>
-    <!-- TOOLS FRAME: filter, "+"
-         (new item) and "Gruppi" (opens the groups form below,
-         js/groups-form.js) side by side, icons only, in one rounded frame
-         like the calendar's (lists.css, #more-menu). Screen readers still
-         get each button's name (data-i18n-aria). -->
-    <div id="more-menu">
-      <!-- HOUSE FILTER (§3.3): the filter icon opens a small menu with
-           Tutti / VA / BO (VA = only items with VA not ticked yet, BO the
-           same for BO), as radio buttons, exactly one chosen. While VA or
-           BO is on, the icon looks pressed (js/app.js, "active"). -->
-      <div class="dropdown">
-        <button id="btn-filter" type="button" class="btn border-0" data-bs-toggle="dropdown"
-                aria-expanded="false" data-i18n-aria="lst.filter">
-          <i class="bi bi-funnel" aria-hidden="true"></i>
-        </button>
-        <ul class="dropdown-menu dropdown-menu-end">
-          <li><label class="dropdown-item"><input type="radio" class="form-check-input me-2" name="house-filter" value="all" checked><span data-i18n="lst.all"></span></label></li>
-          <li><label class="dropdown-item"><input type="radio" class="form-check-input me-2" name="house-filter" value="va">Cartabbia</label></li>
-          <li><label class="dropdown-item"><input type="radio" class="form-check-input me-2" name="house-filter" value="bo">Boffalora</label></li>
-        </ul>
-      </div>
-      <button id="btn-add-item" type="button" class="btn border-0" data-needs-online
-              data-i18n-aria="lst.newItem">
-        <i class="bi bi-plus-lg" aria-hidden="true"></i>
+    <button id="btn-add-item" type="button" class="btn border-0 ps-2 pe-1" data-needs-online
+            data-i18n-aria="lst.newItem">
+      <i class="bi bi-plus-lg" aria-hidden="true"></i>
+    </button>
+    <!-- ⋮ MENU: a Bootstrap drop-down; "dropdown-menu-end" = it opens
+         towards the left, so it stays on screen. -->
+    <div class="dropdown">
+      <button type="button" class="btn border-0 ps-1 pe-2" data-bs-toggle="dropdown"
+              aria-expanded="false" data-i18n-aria="lst.more">
+        <i class="bi bi-three-dots-vertical" aria-hidden="true"></i>
       </button>
-      <button id="btn-groups" type="button" class="btn border-0" data-needs-online
-              data-i18n-aria="lst.groups">
-        <i class="bi bi-tags" aria-hidden="true"></i>
-      </button>
+      <ul class="dropdown-menu dropdown-menu-end">
+        <li><button id="btn-groups" type="button" class="dropdown-item" data-needs-online>
+          <i class="bi bi-tags me-2" aria-hidden="true"></i><span data-i18n="lst.groups"></span>
+        </button></li>
+      </ul>
     </div>
   </header>
+
+  <!-- BOTTOM BAR: the same as the calendar's (core/css/base.css,
+       .app-bottom-bar), stuck to the bottom of the screen. Two buttons, in
+       the same places as in the calendar: ☰ first, the filter last. Each icon
+       sits in a rounded "pill"; its name is read only by screen readers. -->
+  <nav id="list-bottom-bar" class="app-bottom-bar" hidden>
+    <!-- ☰ MENU: opens the shared menu (renderMenu() in core/js/ui.js). -->
+    <button type="button" class="btn border-0" data-bs-toggle="offcanvas"
+            data-bs-target="#app-menu" aria-controls="app-menu">
+      <span class="bar-pill"><i class="bi bi-list" aria-hidden="true"></i></span>
+      <span class="visually-hidden" data-i18n="menu"></span>
+    </button>
+    <!-- HOUSE FILTER (docs/lists.md §3.3): opens a small menu upwards
+         ("dropup") with Tutti / VA / BO (VA = only items with VA not ticked
+         yet, BO the same for BO), as radio buttons, exactly one chosen.
+         While VA or BO is on, the pill is filled (js/app.js, "active"). -->
+    <div class="dropup bar-last">
+      <button id="btn-filter" type="button" class="btn border-0" data-bs-toggle="dropdown"
+              aria-expanded="false">
+        <span class="bar-pill"><i class="bi bi-funnel" aria-hidden="true"></i></span>
+        <span class="visually-hidden" data-i18n="lst.filter"></span>
+      </button>
+      <ul class="dropdown-menu dropdown-menu-end">
+        <li><label class="dropdown-item"><input type="radio" class="form-check-input me-2" name="house-filter" value="all" checked><span data-i18n="lst.all"></span></label></li>
+        <li><label class="dropdown-item"><input type="radio" class="form-check-input me-2" name="house-filter" value="va">Cartabbia</label></li>
+        <li><label class="dropdown-item"><input type="radio" class="form-check-input me-2" name="house-filter" value="bo">Boffalora</label></li>
+      </ul>
+    </div>
+  </nav>
 
   <!-- MAIN CONTENT. Two views, one shown at a time by js/app.js. -->
   <main>
@@ -112,7 +126,7 @@
         <!-- ACTIVE GROUP row: only while a group is chosen (you tapped a
              group badge), with the group chip ("✕ Frutta", ✕ clears it).
              Filled and shown by js/app.js (drawGroupFilter). The Tutti / VA /
-             BO filter is in the top bar's frame (filter icon). -->
+             BO filter is in the bottom bar (filter icon). -->
         <div id="filter-row" class="px-2 py-2" hidden>
           <button id="group-filter" type="button" class="group-badge border-0" hidden></button>
         </div>

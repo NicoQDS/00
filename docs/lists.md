@@ -23,8 +23,9 @@ after the calendar, named **Spesa**.
   CALENDARIO
   SPESA
   ```
-- The top bar looks like the calendar's: ☰, the open list's name as title (**SPESA**), a
-  **+** button (new item) and a **⋮** menu with **Gruppi** (§3.4).
+- Top bar and bottom bar are the shared ones (`../SPEC.md` §3.8). Top bar: title **Spesa**, a
+  **+** button (new item) and a **⋮** menu with **Gruppi** (§3.4). Bottom bar: **☰** first,
+  the **filter** (§3.3) last.
 - Same font and sizes as the calendar. Items are a **simple list**: one item per line,
   no cards, no borders.
 
@@ -49,10 +50,10 @@ after the calendar, named **Spesa**.
 - Every filter (Tutti, VA, BO): by group name, then by item name inside the same group (items
   without a group last). Items with both ticked stay in their place.
 - A thin grey line separates the last item of a group from the first item of the next one.
-- **VA / BO filter** at the top of the list: *Tutti* (all), *VA* (only items with VA **not** ticked),
+- **VA / BO filter** (filter icon in the bottom bar, its pill is filled while VA or BO is chosen): *Tutti* (all), *VA* (only items with VA **not** ticked),
   *BO* (only items with BO **not** ticked).
 - **Group filter**: tapping an item's group badge shows only that group's items; a small
-  "✕ group" chip next to the VA / BO filter shows the active group and clears it.
+  "✕ group" chip above the list shows the active group and clears it.
 
 ### 3.4 Menus
 - **Item menu** (tap the item's name): name, description, emoji, group. Save, cancel,
