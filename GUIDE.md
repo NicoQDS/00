@@ -215,7 +215,7 @@ Each line is one item: **VA** (Varese) · **BO** (Boffalora) checkboxes · emoji
 | Mark that an item must be bought for a house | Leave its **VA** / **BO** box unticked. Tick it when bought (or when not needed). Ticking **both** moves the item to the bottom, greyed and struck through; unticking one moves it back up |
 | Change the quantity | Tap the quantity field, type (e.g. `2 kg`), then tap elsewhere. Emptying it puts back `1` |
 | See only what is still to buy in one house | Tap the **filter** icon (bottom right) → **Cartabbia** (VA) or **Boffalora** (BO): only the items with that box **unticked**. **Tutti** shows everything |
-| See only one group (e.g. Frutta) | Tap the group's coloured label on any item. Tap **✕ group** at the top to see all again |
+| See only one group (e.g. Frutta) | Tap the group's coloured line in the list. Tap **✕ group** at the top to see all again |
 | Add an item | Tap **+** in the top bar → name (required), emoji (one only; left empty = ⚪), description, group → **Save** |
 | Change or delete an item | Tap its name |
 | Add, rename, recolour or delete groups | **⋮ → Gruppi**. Every change is saved at once. Deleting a group keeps its items, without a group. Groups are always in alphabetical order |

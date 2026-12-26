@@ -7,10 +7,11 @@
  *   Runs when apps/lists/index.html opens. It:
  *     1. checks you may use the app (login + access), builds the ☰ menu;
  *     2. loads the groups and the shopping-list items from the database;
- *     3. draws one line per item, by group then by name; items with BOTH
- *        VA and BO ticked are struck through;
+ *     3. draws the list: a coloured line with the group's name, then one
+ *        line per item of that group, by name; items with BOTH VA and BO
+ *        ticked are struck through;
  *     4. handles the filters (Tutti / VA / BO, and the group filter you
- *        get by tapping a group badge);
+ *        get by tapping a group's line);
  *     5. saves the quantity and the VA / BO ticks you change on the list;
  *     6. opens the item form (js/item-form.js): tap an item's name to
  *        change or delete it, + in the top bar to add one;
@@ -112,32 +113,36 @@ function visibleItems() {
 }
 
 /*
- * groupBadge(group) — the small coloured rectangle with the first 4 letters
- * of the group's name (e.g. "FRUT" for Frutta, in capitals via lists.css);
- * the full name is in its tooltip and for screen readers.
+ * groupLine(group) — builds the <li> above the items of one group: a
+ * coloured line, as wide as the list, with the group's full name (in
+ * capitals via lists.css).
  * Tapping it shows only that group's items (see listenToTaps: the button
  * carries the group id in data-group).
+ * No group (undefined, for the items without one) → a grey line with
+ * "Nessun gruppo", which can't be tapped.
  */
-function groupBadge(group) {
-  const badge = el('button', { type: 'button', className: 'group-badge border-0',
-    textContent: Array.from(group.name).slice(0, 4).join(''), // Array.from: an accented letter counts as one
-    title: group.name, 'aria-label': group.name, 'data-group': String(group.id) });
-  paintBadge(badge, group);
-  return badge;
+function groupLine(group) {
+  let badge;
+  if (group) {
+    badge = el('button', { type: 'button', className: 'group-badge border-0',
+      textContent: group.name, 'data-group': String(group.id) });
+    paintBadge(badge, group);
+  } else {
+    badge = el('span', { className: 'group-badge dark-text', textContent: t('lst.noGroup') });
+  }
+  return el('li', { className: 'group-line' }, [badge]);
 }
 
 /*
  * itemLine(item) — builds the <li> of one item:
  *   (tapping the name opens the item form, see listenToTaps)
- *   VA · BO · emoji + name + description · quantity · group badge
+ *   emoji + name + description · quantity · VA · BO
  * The quantity and the checkboxes are changed straight on the list (see
  * listenToChanges). "data-needs-online" disables them while offline
  * (updateOnlineButtons() in core/js/ui.js), so nothing is lost.
  */
 function itemLine(item) {
-  // 1. Emoji (⚪ for an old item saved without one), then the name. The
-  //    group badge goes after the quantity (step 5).
-  const group = groups.get(item.group_id);
+  // 1. Emoji (⚪ for an old item saved without one), then the name.
   const top = el('div', { className: 'item-top' }, [
     // The name is a button: tapping it opens the item form (listenToTaps).
     el('span', { className: 'item-emoji', textContent: item.emoji || '⚪' }),
@@ -146,7 +151,7 @@ function itemLine(item) {
     ...(item.description ? [el('span', { className: 'item-desc', textContent: item.description })] : []),
   ]);
 
-  // 2. The middle block: the line above (it takes all the free space).
+  // 2. The first block: the line above (it takes all the free space).
   const main = el('div', { className: 'item-main' }, [
     top,
   ]);
@@ -163,13 +168,11 @@ function itemLine(item) {
       'data-field': house, 'data-needs-online': '', 'aria-label': house.toUpperCase() }),
   ]);
 
-  // 5. Put it all together: the VA and BO checkboxes on the left, then the
-  //    text, the quantity, and the group badge at the right end. No group →
-  //    an invisible empty badge, so every quantity field stays lined up.
+  // 5. Put it all together: the text, the quantity, and the VA and BO
+  //    checkboxes at the right end.
   //    "is-done" strikes the emoji, name and description through (lists.css).
   return el('li', { className: `item${isDone(item) ? ' is-done' : ''}`, 'data-id': String(item.id) }, [
-    check('va'), check('bo'), main, qty,
-    group ? groupBadge(group) : el('span', { className: 'group-badge no-group', 'aria-hidden': 'true' }),
+    main, qty, check('va'), check('bo'),
   ]);
 }
 
@@ -180,13 +183,15 @@ function itemLine(item) {
  */
 function drawList() {
   const shown = visibleItems();
-  const lines = shown.map(itemLine);
-  // A grey line between two groups: the first item whose group differs from
-  // the item above gets "group-start" (lists.css draws the line on top of it).
-  // The very first item (i = 0) gets none: nothing above it to separate from.
-  for (let i = 1; i < shown.length; i++) {
-    if (shown[i].group_id !== shown[i - 1].group_id) lines[i].classList.add('group-start');
-  }
+  const lines = [];
+  shown.forEach((item, i) => {
+    // The first item of each group gets the group's line above it. Not while
+    // only one group is shown: the "✕ group" chip already says which one.
+    if (groupFilter === null && (i === 0 || item.group_id !== shown[i - 1].group_id)) {
+      lines.push(groupLine(groups.get(item.group_id)));
+    }
+    lines.push(itemLine(item));
+  });
   itemList.replaceChildren(...(lines.length > 0
     ? lines
     : [el('li', { className: 'p-3 text-body-secondary', textContent: t('lst.empty') })]));
@@ -292,7 +297,7 @@ function groupsChanged(newGroups) {
 /*
  * listenToTaps() — connects the taps on the page to what they do:
  *   - filter icon (bottom bar) → Tutti / VA / BO → change the house filter;
- *   - a group badge on an item → show only that group;
+ *   - a group's line → show only that group;
  *   - an item's name → the item form; + → the item form, empty;
  *   - the "✕ group" chip → show all groups again;
  *   - ⋮ → Gruppi → the groups form.
@@ -310,11 +315,12 @@ function listenToTaps() {
   }
 
   // Taps on the list: one listener on the whole list catches taps on any
-  // line ("closest" finds the badge / name even if the tap landed inside it).
-  //   - a group badge → show only that group;
+  // line ("closest" finds the group / name even if the tap landed inside it).
+  //   - a group's line → show only that group (the "Nessun gruppo" line has
+  //     no data-group, so tapping it does nothing);
   //   - an item's name → open the item form to change or delete it.
   itemList.addEventListener('click', (e) => {
-    const badge = e.target.closest('.group-badge');
+    const badge = e.target.closest('[data-group]');
     if (badge) {
       groupFilter = Number(badge.dataset.group);
       drawList();

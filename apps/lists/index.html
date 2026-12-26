@@ -124,13 +124,13 @@
       <!-- SHOPPING LIST (docs/lists.md §3). -->
       <section id="list-shopping">
         <!-- ACTIVE GROUP row: only while a group is chosen (you tapped a
-             group badge), with the group chip ("✕ Frutta", ✕ clears it).
+             group line), with the group chip ("✕ Frutta", ✕ clears it).
              Filled and shown by js/app.js (drawGroupFilter). The Tutti / VA /
              BO filter is in the bottom bar (filter icon). -->
         <div id="filter-row" class="px-2 py-2" hidden>
           <button id="group-filter" type="button" class="group-badge border-0" hidden></button>
         </div>
-        <!-- One line per item, filled by js/app.js (drawList). -->
+        <!-- One line per group, then one per item, filled by js/app.js (drawList). -->
         <ul id="item-list" class="list-unstyled mb-0"></ul>
       </section>
     </div>

@@ -2,7 +2,7 @@
 
 > Part of **00**. Shared rules (login, access, phone app, offline screen, language, colours,
 > code comments) are in [`../SPEC.md`](../SPEC.md) and are not repeated here.
-> Status: in development on branch `lists` · Last updated: 2026-12-09 · App id: `lists` · Folder: `apps/lists/`
+> Status: in development on branch `lists` · Last updated: 2026-12-26 · App id: `lists` · Folder: `apps/lists/`
 
 ## 1. Purpose
 
@@ -27,9 +27,12 @@ after the calendar, named **Spesa**.
   **+** button (new item) and a **⋮** menu with **Gruppi** (§3.4). Bottom bar: **☰** first,
   the **filter** (§3.3) last.
 - Same font and sizes as the calendar. Items are a **simple list**: one item per line,
-  no cards, no borders.
+  no cards, no borders. Above the items of each group, a **group line**: a coloured line as wide
+  as the list, with the group's full name in capitals (grey *Nessun gruppo* for items without one).
 
 ### 3.2 An item (one line)
+Left to right: emoji, name, description · quantity · VA · BO.
+
 | # | Field | Required | Where it's changed |
 |---|---|---|---|
 | 1 | Name | **yes** | item menu |
@@ -38,7 +41,7 @@ after the calendar, named **Spesa**.
 | 4 | Quantity (free text field, "1" by default; emptied → "1") | no | **directly on the list** |
 | 5 | VA checkbox — to buy for the Varese house | — | **directly on the list** |
 | 6 | BO checkbox — to buy for the Boffalora house | — | **directly on the list** |
-| 7 | Group badge (coloured rectangle, rounded corners; first 4 letters of the name, in capitals, white or dark grey per group) | no | item menu |
+| 7 | Group (shown as the group line above the items, §3.1; text white or dark grey per group) | no | item menu |
 
 - VA checkbox in **dark blue** (`#268EBB`), BO checkbox in **dark green** (`#2EC07A`),
   not the "dark plus" shades, the same for both users.
@@ -49,11 +52,11 @@ after the calendar, named **Spesa**.
 - Items with **both** VA and BO ticked have emoji, name and description struck through (nothing greyed out).
 - Every filter (Tutti, VA, BO): by group name, then by item name inside the same group (items
   without a group last). Items with both ticked stay in their place.
-- A thin grey line separates the last item of a group from the first item of the next one.
+- The group line (§3.1) comes before the first item of each group; groups with no item to show have none.
 - **VA / BO filter** (filter icon in the bottom bar, its pill is filled while VA or BO is chosen): *Tutti* (all), *VA* (only items with VA **not** ticked),
   *BO* (only items with BO **not** ticked).
-- **Group filter**: tapping an item's group badge shows only that group's items; a small
-  "✕ group" chip above the list shows the active group and clears it.
+- **Group filter**: tapping a group line shows only that group's items; a small
+  "✕ group" chip above the list replaces the group line, shows the active group and clears it.
 
 ### 3.4 Menus
 - **Item menu** (tap the item's name): name, description, emoji, group. Save, cancel,
@@ -92,7 +95,7 @@ In `supabase/lists.sql`:
 - [ ] The starting items appear, with groups and emojis.
 - [ ] Ticking VA and BO on an item strikes its emoji, name and description through (it stays in place, not greyed); unticking one removes the line.
 - [ ] Quantity typed on the list is still there after reloading.
-- [ ] Tutti / VA / BO filter works; tapping a group badge shows only that group; ✕ clears it.
+- [ ] Tutti / VA / BO filter works; tapping a group line shows only that group; ✕ clears it.
 - [ ] + creates an item (name required); the item menu edits and deletes it.
 - [ ] The groups menu adds, renames, recolours and deletes groups, in alphabetical order; a deleted group's items stay, without group.
 - [ ] VA checkboxes dark blue, BO dark green, the same for Nico and Cri.
