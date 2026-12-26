@@ -516,8 +516,11 @@ async function start() {
     showToast(t('errGeneric'), { danger: true });
   }
 
-  // 5. Show the cards instead of the ghost lines, then draw them (the chart
+  // 5. Show the bars and the cards instead of the loading circle (all at
+  //    once, as in the calendar), then draw the cards (the chart
   //    needs the card to be visible, to know how wide it is), listen to taps.
+  document.getElementById('nw-header').hidden = false;
+  document.getElementById('nw-bottom-bar').hidden = false;
   showView('view-ready');
   drawItems();
   drawTotal();

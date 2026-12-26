@@ -69,12 +69,12 @@ and described in this file. An app's spec only describes what is specific to it.
 - All files (own and libraries) are served **cache-first**: the app opens from the cached copy without waiting for the network. Updates arrive as a whole new version: the browser checks `sw.js` in the background on every open; when `APP_VERSION` changed, the new version downloads all its files and the page offers "Reload".
 - When a new version has been downloaded, a message appears: *"New version available — Reload"*. Tapping it reloads the page on the new version.
 
-### 3.4 Loading & offline state ("ghost" screen)
-- While data loads, a page shows **ghost** content: grey, softly pulsing placeholder shapes in the same layout as the real content (Bootstrap `placeholder` / `placeholder-glow`). Each app decides what its ghost looks like.
-- When there is **no connection**, the ghost stays, with a banner: *"No connection"*.
+### 3.4 Loading & offline state (loading circle)
+- While data loads, **every page** shows the same **turning circle** in the middle of the screen (Bootstrap `spinner-border` in `.loading-late`, `core/css/base.css`), only if loading takes longer than half a second. The top and bottom bars stay hidden until the data is ready, so the whole page appears at once.
+- When there is **no connection**, the circle stays, with a banner: *"No connection"*.
   - The app retries automatically when the phone reports it is back online (`online` event), and also every 10 seconds.
   - Buttons that change data are disabled while offline.
-  - When the connection returns, the banner disappears and the real data replaces the ghost.
+  - When the connection returns, the banner disappears and the real data replaces the circle.
 - The banner and the retry logic are shared (`core/js/ui.js`).
 
 ### 3.5 Language
@@ -149,7 +149,7 @@ Nothing has to be installed: every library is loaded by the browser from the **j
 
 | Library | What it's for | Used by |
 |---|---|---|
-| Bootstrap 5.3 (CSS + `bootstrap.bundle.min.js`) | Layout, styling, panels, pop-ups, messages, ghost placeholders | all pages |
+| Bootstrap 5.3 (CSS + `bootstrap.bundle.min.js`) | Layout, styling, panels, pop-ups, messages, loading circle | all pages |
 | Bootstrap Icons | Icons | all pages |
 | Montserrat (`@fontsource-variable/montserrat`) | The font of all text (set once in `core/css/base.css`) | all pages |
 | `@supabase/supabase-js` v2 | Talking to Supabase: login, reading and saving data | all pages |
@@ -159,7 +159,7 @@ The exact versions are chosen when the code is written and listed in `GUIDE.md`.
 
 ### 6.2 Bootstrap
 - Bootstrap ships its own JavaScript bundle (`bootstrap.bundle.min.js`, which already includes Popper). It handles opening and closing panels and pop-ups, so the code only calls Bootstrap's API (e.g. `bootstrap.Offcanvas.getOrCreateInstance(el).show()`) and does not reimplement that behaviour.
-- Shared pieces: ☰ menu = `offcanvas offcanvas-start`; login form = `form-control` + `btn`; messages = `toast` / `alert`; ghost = `placeholder-glow`.
+- Shared pieces: ☰ menu = `offcanvas offcanvas-start`; login form = `form-control` + `btn`; messages = `toast` / `alert`; loading = `spinner-border`.
 - **Light colours only:** 00 has no dark mode. It always uses Bootstrap's light colours, even when the phone is set to dark mode.
 
 ### 6.3 Colours: one place to change them all
@@ -228,7 +228,7 @@ Clear and simple code comes first: comments explain the code, they don't make up
 
 ## 7. Non-goals (v1)
 
-- Offline editing / offline sync (offline shows the ghost screen only)
+- Offline editing / offline sync (offline shows the loading circle only)
 - Notifications or reminders
 - More than 2 users, or an access-management screen inside 00 (access is set in the Supabase dashboard)
 - A desktop-specific layout
@@ -259,7 +259,7 @@ Clear and simple code comes first: comments explain the code, they don't make up
 - [ ] The ☰ menu shows only the apps the logged-in person can use, and switches between them without logging in again.
 - [ ] Opening an app page without access sends you to the landing app, and its data is blocked by RLS.
 - [ ] The IT / EN choice in the ☰ menu switches all text and dates in every app.
-- [ ] With no connection, the ghost screen and the "No connection" banner show, and data appears when the connection returns.
+- [ ] With no connection, the loading circle and the "No connection" banner show, and data appears when the connection returns.
 - [ ] A failed save shows an error and keeps the typed data.
 - [ ] 00 can be installed to the home screen as one app; after `APP_VERSION` is increased, phones get the new version.
 - [ ] Changing one colour variable at the top of `core/css/base.css` changes that colour everywhere.

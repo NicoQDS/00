@@ -38,7 +38,7 @@ These libraries are downloaded **by the browser** from the jsDelivr CDN, at a fi
 
 | Library | What it does in the app |
 |---|---|
-| **Bootstrap 5.3** | Look and layout: buttons, forms, the panel that slides up, pop-ups, messages, the grey "ghost" loading rows |
+| **Bootstrap 5.3** | Look and layout: buttons, forms, the panel that slides up, pop-ups, messages, the loading circle |
 | **Bootstrap Icons** | The small icons (search, settings, add, today) |
 | **Montserrat** (Fontsource) | The font used for all text |
 | **supabase-js v2** | Login and reading/saving data in Supabase |
@@ -259,8 +259,8 @@ After changing the code, publish it as in Part 5.
 
 | Problem | Likely cause and fix |
 |---|---|
-| Grey "ghost" rows and **"No connection"** | The phone is offline. The app will load by itself when the connection returns. |
-| Ghost rows forever, but the phone is online | The Supabase project may be **paused** (free projects pause after ~1 week of no use). Log in to supabase.com, open the project and click **Restore / Resume**. |
+| The turning circle and **"No connection"** | The phone is offline. The app will load by itself when the connection returns. |
+| The circle turns forever, but the phone is online | The Supabase project may be **paused** (free projects pause after ~1 week of no use). Log in to supabase.com, open the project and click **Restore / Resume**. |
 | "Invalid login credentials" | Wrong email or password. Use **Forgot password?** |
 | You can log in but see no data / get permission errors | Your user is missing from `members` or from `app_access` for that app. Redo step 2.5 / 2.6. |
 | An app is missing from the ☰ menu | You have no `app_access` row for it. See step 2.6. |

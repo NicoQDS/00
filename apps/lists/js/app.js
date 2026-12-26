@@ -376,8 +376,10 @@ async function start() {
     showToast(t('errGeneric'), { danger: true });
   }
 
-  // 5. Draw the list, show it instead of the ghost lines, listen to taps.
+  // 5. Draw the list, show it with the top bar instead of the loading circle
+  //    (all at once, as in the calendar), listen to taps.
   drawList();
+  document.getElementById('list-header').hidden = false;
   showView('view-ready');
   listenToTaps();
   listenToChanges();

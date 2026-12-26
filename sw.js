@@ -15,7 +15,7 @@
  *   file, the service worker can answer from its own saved copies (a "cache")
  *   or fetch it from the internet. This is what lets 00:
  *     - be installed on the phone's home screen like a normal app;
- *     - open even without a connection (showing the ghost screen + banner);
+ *     - open even without a connection (showing the loading circle + banner);
  *     - tell you when a new version has been published.
  *   SPEC.md §3.3. It is registered by core/js/ui.js (on every page).
  *
@@ -45,7 +45,7 @@
  */
 
 // The version of 00. Increase it on every release, e.g. '1.0.0' → '1.0.1'.
-const APP_VERSION = '1.2.549';
+const APP_VERSION = '1.2.550';
 
 // The name of this version's cache (its box of saved copies).
 const CACHE_NAME = `00-v${APP_VERSION}`;

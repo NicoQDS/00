@@ -170,7 +170,7 @@ export async function requirePage(appId) {
   if (!session) return leaveFor(ROOT_URL);
 
   // 2. Which apps may this person use? (Keeps retrying while offline, with the
-  //    "No connection" banner; the page shows its ghost meanwhile.)
+  //    "No connection" banner; the page shows its loading circle meanwhile.)
   const apps = await withRetry(loadMyApps);
 
   // 3. Is this page's app one of them?

@@ -197,7 +197,7 @@ body {
   padding-right: 1.5625rem;
 }
 
-/* LOADING CIRCLE (#view-loading in index.html and apps/calendar/index.html):
+/* LOADING CIRCLE (#view-loading in index.html and in every app's page):
    in the exact middle of the screen, across and down, in mid grey (see
    below). "position: fixed" + "inset: 0" (covers the whole screen) + flex
    centring = always at the same spot on the screen, whatever page it is in,

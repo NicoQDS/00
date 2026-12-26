@@ -300,7 +300,7 @@ function setOfflineBanner(visible) {
  * Input:   task — e.g. () => loadMyApps()
  * Returns: whatever "task" returns, once it has worked.
  * Used by: requirePage() and every page that loads data. Meanwhile the page
- *          keeps showing its grey "ghost" placeholders.
+ *          keeps showing its loading circle.
  */
 export function withRetry(task) {
   // "new Promise((resolve, reject) => ...)" creates an answer-that-comes-later

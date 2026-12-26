@@ -54,7 +54,7 @@
        pe-…): + opens the item form, empty, to add a line; ⋮ opens a small
        menu with "Salva mese" (docs/networth.md §3.5). Screen readers still
        get each button's name (data-i18n-aria). -->
-  <header id="nw-header" class="navbar sticky-top justify-content-start gap-2">
+  <header id="nw-header" class="navbar sticky-top justify-content-start gap-2" hidden>
     <h1 id="page-title" class="navbar-brand h5 mb-0 me-auto"></h1>
     <button id="btn-add-item" type="button" class="btn border-0 ps-2 pe-1" data-needs-online
             data-i18n-aria="nw.newItem">
@@ -80,7 +80,7 @@
        same place as in the calendar: it opens the shared menu (renderMenu()
        in core/js/ui.js). The icon sits in a rounded "pill"; its name is
        read only by screen readers. -->
-  <nav id="nw-bottom-bar">
+  <nav id="nw-bottom-bar" hidden>
     <button type="button" class="btn border-0" data-bs-toggle="offcanvas"
             data-bs-target="#app-menu" aria-controls="app-menu">
       <span class="bar-pill"><i class="bi bi-list" aria-hidden="true"></i></span>
@@ -90,14 +90,18 @@
 
   <!-- MAIN CONTENT. Two views, one shown at a time by js/app.js. -->
   <main>
-    <!-- 1. GHOST lines (Bootstrap's softly pulsing grey shapes) while the
-            access check and the lines load. -->
-    <div id="view-loading" class="view placeholder-glow px-3 pt-3" aria-busy="true">
-      <span class="visually-hidden" data-i18n="loading"></span>
-      <p><span class="placeholder col-6"></span></p>
-      <p><span class="placeholder col-4"></span></p>
-      <p><span class="placeholder col-7"></span></p>
-      <p><span class="placeholder col-5"></span></p>
+    <!-- 1. LOADING: the same turning circle as the calendar's, in the middle
+            of the screen, shown while the access check and the data load, but
+            only if that takes longer than half a second (.loading-late in
+            core/css/base.css). The bars stay hidden meanwhile, so the whole
+            page appears at once.
+            role="status" + the hidden text tell screen readers "loading". -->
+    <div id="view-loading" class="view" aria-busy="true">
+      <div class="loading-late">
+        <div class="spinner-border" role="status">
+          <span class="visually-hidden" data-i18n="loading"></span>
+        </div>
+      </div>
     </div>
 
     <!-- 2. THE CARDS. -->

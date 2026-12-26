@@ -141,8 +141,8 @@ The free Supabase plan keeps **no automatic backups**, so the calendar has its o
 - Only calendar data is in this file. Other 00 apps have their own backup (if they need one).
 
 ### 3.8 Calendar-specific loading, dates and saving
-The shared rules are in `../SPEC.md` (§3.4 offline/ghost screen, §3.6 dates, §3.7 saving). For the calendar:
-- **Ghost rows** look like real day rows: date, place badge and a couple of event bars, plus a ghost header. The day sheet and the search results use the same ghost style while they load.
+The shared rules are in `../SPEC.md` (§3.4 loading / offline screen, §3.6 dates, §3.7 saving). For the calendar:
+- The page loads with the shared turning circle (`../SPEC.md` §3.4). Only the search results show grey pulsing bars while they load.
 - **Dates:** event days are `date` columns and event times are `time` columns (no time zone), so an event saved at 23:30 never jumps to another day. All date maths (adding days, moving a multi-day event, Easter, yearly events) uses `core/js/dates.js`.
 - If you try to edit or move an event that the other person has **deleted** in the meantime, the app shows *"This event no longer exists"* and refreshes the day.
 
@@ -261,7 +261,7 @@ Besides the shared libraries (`../SPEC.md` §6.1), the calendar uses **SortableJ
 | Forms (event, places) | `form-control`, `form-select`, `form-check form-switch`, `form-label`, `btn`, `input-group` |
 | Search results | `list-group` inside an `offcanvas` or a `modal` |
 | Messages / "Undo" | `alert` and `toast` (shared helpers in `core/js/ui.js`) |
-| Ghost loading screen | `placeholder` + `placeholder-glow` |
+| Loading screen | `spinner-border` (search results: `placeholder-glow`) |
 
 ### 6.3 Calendar colours
 Defined, like every 00 colour, in the single colour block at the top of **`core/css/base.css`** (`../SPEC.md` §6.3), in the "Calendar" group:
@@ -287,7 +287,7 @@ Defined, like every 00 colour, in the single colour block at the top of **`core/
 apps/calendar/
   index.html           the calendar page (landing page of 00)
   calendar.css         calendar-only styles (uses the colour variables from core/css/base.css)
-  js/app.js            UI: day list, day sheet, forms, drag & drop, search, settings, ghost rows
+  js/app.js            UI: day list, day sheet, forms, drag & drop, search, settings
   js/db.js             calendar Supabase calls (places, days, events, backup/restore)
   js/event-form.js     the event pop-up form: add, change, delete an event
   js/holidays.js       Italian holidays + Sant'Ambrogio + Easter computation
@@ -299,7 +299,7 @@ supabase/calendar.sql  cal_ tables, RLS policies, cal_restore_backup(), seed pla
 ## 7. Non-goals (v1)
 
 - Importing the Excel data
-- Offline editing / offline sync (offline shows the ghost screen only)
+- Offline editing / offline sync (offline shows the loading circle only)
 - Notifications or reminders
 - Repeat patterns other than yearly (weekly, monthly…), one-year exceptions to a yearly event, and showing ages / anniversary numbers
 - Showing who last changed a day's place (`updated_by` is saved in the database but not shown)
