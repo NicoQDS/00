@@ -214,7 +214,7 @@ Each line is one item: **VA** (Varese) · **BO** (Boffalora) checkboxes · emoji
 |---|---|
 | Mark that an item must be bought for a house | Leave its **VA** / **BO** box unticked. Tick it when bought (or when not needed). Ticking **both** makes the item light grey, in its place; unticking one brings it back to normal |
 | Change the quantity | Tap the quantity field, type (e.g. `2 kg`), then tap elsewhere. Emptying it puts back `1` |
-| See only what is still to buy in one house | Tap the **filter** icon (bottom right) → **Cartabbia** (VA) or **Boffalora** (BO): only the items with that box **unticked**. **Tutti** shows everything |
+| See only what is still to buy in one house | Tap the **cart** icon (bottom right) → **Cartabbia** (VA) or **Boffalora** (BO): only the items with that box **unticked**. **Tutti** shows everything |
 | Find an item | Tap the **search** icon in the bottom bar and type part of its name or description. Tap **✕** (or the icon again) to see all again |
 | See only one group (e.g. Frutta) | Tap the group's coloured line in the list. Tap **✕ group** at the top to see all again |
 | Add an item | Tap **+** in the top bar → name (required), emoji (one only; left empty = ⚪), description, group → **Save** |

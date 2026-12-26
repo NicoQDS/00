@@ -85,14 +85,14 @@
       <span class="bar-pill"><i class="bi bi-search" aria-hidden="true"></i></span>
       <span class="visually-hidden" data-i18n="lst.search"></span>
     </button>
-    <!-- HOUSE FILTER (docs/lists.md §3.3): opens a small menu upwards
+    <!-- HOUSE FILTER, the cart icon (docs/lists.md §3.3): opens a small menu upwards
          ("dropup") with Tutti / VA / BO (VA = only items with VA not ticked
          yet, BO the same for BO), as radio buttons, exactly one chosen.
          While VA or BO is on, the pill is filled (js/app.js, "active"). -->
     <div class="dropup bar-last">
       <button id="btn-filter" type="button" class="btn border-0" data-bs-toggle="dropdown"
               aria-expanded="false">
-        <span class="bar-pill"><i class="bi bi-funnel" aria-hidden="true"></i></span>
+        <span class="bar-pill"><i class="bi bi-cart2" aria-hidden="true"></i></span>
         <span class="visually-hidden" data-i18n="lst.filter"></span>
       </button>
       <ul class="dropdown-menu dropdown-menu-end">
@@ -136,7 +136,7 @@
         <!-- ACTIVE GROUP row: only while a group is chosen (you tapped a
              group line), with the group chip ("✕ Frutta", ✕ clears it).
              Filled and shown by js/app.js (drawGroupFilter). The Tutti / VA /
-             BO filter is in the bottom bar (filter icon). -->
+             BO filter is in the bottom bar (cart icon). -->
         <div id="filter-row" class="px-2 py-2" hidden>
           <button id="group-filter" type="button" class="group-badge border-0" hidden></button>
         </div>

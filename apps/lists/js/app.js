@@ -337,7 +337,7 @@ function groupsChanged(newGroups) {
 
 /*
  * listenToTaps() — connects the taps on the page to what they do:
- *   - filter icon (bottom bar) → Tutti / VA / BO → change the house filter;
+ *   - cart icon (bottom bar) → Tutti / VA / BO → change the house filter;
  *   - a group's line → show only that group;
  *   - an item's name → the item form; + → the item form, empty;
  *   - the "✕ group" chip → show all groups again;
@@ -350,7 +350,7 @@ function listenToTaps() {
   for (const radio of document.querySelectorAll('input[name="house-filter"]')) {
     radio.addEventListener('change', () => {
       houseFilter = radio.value;
-      // The filter icon's pill is filled while VA or BO is on.
+      // The cart icon's pill is filled while VA or BO is on.
       document.getElementById('btn-filter').classList.toggle('active', houseFilter !== 'all');
       drawList();
     });

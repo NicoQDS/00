@@ -26,7 +26,7 @@ after the calendar, named **Spesa**.
 - Top bar and bottom bar are the shared ones (`../SPEC.md` §3.8). Top bar: title **Spesa**, a
   **+** button (new item). Bottom bar: **☰** first, **Gruppi** (tags icon, §3.4) and
   **search** (§3.3) next to it,
-  the **filter** (§3.3) last.
+  the **filter** (cart icon, §3.3) last.
 - Same font and sizes as the calendar. Items are a **simple list**: one item per line,
   no cards, no borders. Above the items of each group, a **group line**: a coloured line as wide
   as the list, with the group's full name in capitals (grey *Nessun gruppo* for items without one).
@@ -55,7 +55,7 @@ The borders of the text frame and of the quantity field have the group's colour 
 - Every filter (Tutti, VA, BO): by group name, then by item name inside the same group (items
   without a group last). Items with both ticked stay in their place.
 - The group line (§3.1) comes before the first item of each group; groups with no item to show have none.
-- **VA / BO filter** (filter icon in the bottom bar, its pill is filled while VA or BO is chosen): *Tutti* (all), *VA* (only items with VA **not** ticked),
+- **VA / BO filter** (cart icon in the bottom bar, its pill is filled while VA or BO is chosen): *Tutti* (all), *VA* (only items with VA **not** ticked),
   *BO* (only items with BO **not** ticked).
 - **Search** (search icon in the bottom bar, its pill is filled while on): shows a field above the list; only the
   items whose name or description contains the typed text stay, letter by letter (capitals and accents ignored).
