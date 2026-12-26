@@ -161,10 +161,6 @@
 .item.is-done > * {
   opacity: 0.4;
 }
-.item.is-done .item-main,
-.item.is-done .item-qty {
-  background-color: var(--bs-secondary-bg);   /* light grey instead of white */
-}
 .item.is-done .item-emoji {
   filter: grayscale(1);          /* the emoji without its colours */
 }

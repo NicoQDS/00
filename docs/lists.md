@@ -50,7 +50,7 @@ The borders of the text frame and of the quantity field have the group's colour 
 - A "Quantità" column name sits over the quantity fields, next to "VA" and "BO".
 
 ### 3.3 Order and filters
-- Items with **both** VA and BO ticked are faded to light grey, with emoji, name and description struck through.
+- Items with **both** VA and BO ticked are faded to light grey (no grey background), with emoji, name and description struck through.
 - Every filter (Tutti, VA, BO): by group name, then by item name inside the same group (items
   without a group last). Items with both ticked stay in their place.
 - The group line (§3.1) comes before the first item of each group; groups with no item to show have none.
