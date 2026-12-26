@@ -10,12 +10,12 @@
  *     3. draws the list: a coloured line with the group's name, then one
  *        line per item of that group, by name; items with BOTH VA and BO
  *        ticked are faded to light grey;
- *     4. handles the filters (Tutti / VA / BO, and the group filter you
- *        get by tapping a group's line);
+ *     4. handles the filters (Tutti / VA / BO, the group filter you get by
+ *        tapping a group's line, and the search);
  *     5. saves the quantity and the VA / BO ticks you change on the list;
  *     6. opens the item form (js/item-form.js): tap an item's name to
  *        change or delete it, + in the top bar to add one;
- *     7. opens the groups form (js/groups-form.js) from ⋮ → Gruppi.
+ *     7. opens the groups form (js/groups-form.js) from the groups icon (bottom bar).
  *   Spec: docs/lists.md.
  *
  * HOW IT FITS WITH THE OTHER FILES
@@ -52,9 +52,12 @@ const items = new Map();  // item id → { id, name, description, emoji, quantit
 // The filters chosen right now:
 //   houseFilter — 'all', 'va' (only items with VA NOT ticked yet, i.e.
 //                 still to buy for Varese) or 'bo' (the same for Boffalora);
-//   groupFilter — a group id (only that group's items), or null for all.
+//   groupFilter — a group id (only that group's items), or null for all;
+//   searchText  — only items whose name or description contains it, already
+//                 simplified by plain() below; '' = no search.
 let houseFilter = 'all';
 let groupFilter = null;
+let searchText = '';
 
 // The quantity shown when an item has none saved, and saved when you empty
 // the field (docs/lists.md §3.2).
@@ -63,6 +66,9 @@ const DEFAULT_QTY = '1';
 // Elements of the page we use often.
 const itemList = document.getElementById('item-list');
 const groupChip = document.getElementById('group-filter');
+const searchButton = document.getElementById('btn-search');
+const searchRow = document.getElementById('search-row');
+const searchField = document.getElementById('search-text');
 
 /*
  * isDone(item) — true when BOTH VA and BO are ticked: the line is then
@@ -99,8 +105,17 @@ function byGroupThenName(a, b) {
 }
 
 /*
+ * plain(text) — the text in small letters and without accents, so searching
+ * "caffe" also finds "Caffè". normalize('NFD') splits "è" into "e" + its
+ * accent; the replace then removes the accents (\p{M} = accent marks).
+ */
+function plain(text) {
+  return text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+}
+
+/*
  * visibleItems() — the items to show, in the order to show them:
- *   1. keep only those matching the filters (house and group);
+ *   1. keep only those matching the filters (house, group and search);
  *   2. sort them by group, then by name (byGroupThenName), with every
  *      filter. Finished items (both ticked) stay in their place, only
  *      greyed out.
@@ -108,7 +123,8 @@ function byGroupThenName(a, b) {
 function visibleItems() {
   return [...items.values()].filter((item) =>
     (houseFilter === 'all' || !item[houseFilter]) &&      // VA / BO filter: only the NOT-ticked ones
-    (groupFilter === null || item.group_id === groupFilter))
+    (groupFilter === null || item.group_id === groupFilter) &&
+    (searchText === '' || plain(`${item.name} ${item.description ?? ''}`).includes(searchText)))
     .sort(byGroupThenName);
 }
 
@@ -272,6 +288,24 @@ function drawGroupFilter() {
 }
 
 /*
+ * toggleSearch(on) — shows the search field (and opens the keyboard), or
+ * hides and empties it, so the whole list is back. The search icon's pill is
+ * filled while the search is on.
+ */
+function toggleSearch(on) {
+  searchRow.hidden = !on;
+  searchButton.classList.toggle('active', on);
+  searchButton.setAttribute('aria-pressed', String(on));
+  searchField.value = '';
+  searchText = '';
+  drawList();
+  if (on) {
+    window.scrollTo({ top: 0 });   // the field is at the top of the list
+    searchField.focus();
+  }
+}
+
+/*
  * formCallbacks() — what the item form needs from this page: the groups
  * (for its group choice) and what to do after a save or a delete (update
  * the item in memory and redraw the list).
@@ -307,7 +341,8 @@ function groupsChanged(newGroups) {
  *   - a group's line → show only that group;
  *   - an item's name → the item form; + → the item form, empty;
  *   - the "✕ group" chip → show all groups again;
- *   - ⋮ → Gruppi → the groups form.
+ *   - groups icon (bottom bar) → the groups form;
+ *   - search icon (bottom bar) → show / hide the search field.
  * Called once, when the page is ready.
  */
 function listenToTaps() {
@@ -351,7 +386,20 @@ function listenToTaps() {
     drawList();
   });
 
-  // ⋮ → Gruppi: the groups form.
+  // Search icon in the bottom bar: on / off; ✕ next to the field: off.
+  searchButton.addEventListener('click', () => toggleSearch(searchRow.hidden));
+  document.getElementById('search-close').addEventListener('click', () => toggleSearch(false));
+  // The list follows what you type, letter by letter.
+  searchField.addEventListener('input', () => {
+    searchText = plain(searchField.value.trim());
+    drawList();
+  });
+  // Enter / the keyboard's search key: just close the keyboard ("blur").
+  searchField.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') searchField.blur();
+  });
+
+  // Groups icon in the bottom bar: the groups form.
   document.getElementById('btn-groups').addEventListener('click', () => {
     openGroupsForm({ groups: [...groups.values()], onChanged: groupsChanged });
   });

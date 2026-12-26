@@ -4,7 +4,7 @@
  * =============================================================================
  *
  * WHAT THIS FILE IS
- *   The groups form (docs/lists.md §3.4), opened from ⋮ → Gruppi. One line
+ *   The groups form (docs/lists.md §3.4), opened from the bottom bar. One line
  *   per group, in alphabetical order:
  *     colour · text colour (A) · name · 🗑
  *   and at the bottom an empty line to add a new group.
@@ -101,7 +101,7 @@ function drawNewText() {
  *   groups         — all the groups, in alphabetical order;
  *   onChanged(groups) — called after every saved change with all the
  *                       groups, in alphabetical order.
- * Called from app.js when you tap ⋮ → Gruppi.
+ * Called from app.js when you tap the groups icon (bottom bar).
  */
 export function openGroupsForm({ groups, onChanged: callback }) {
   list = [...groups];

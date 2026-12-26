@@ -48,34 +48,21 @@
   <!-- HEADER: the bar at the top, the same as the calendar's
        (core/css/base.css, .app-header). The title "Spesa" is filled in by
        js/app.js. ☰ is in the bottom bar (below), as in the calendar.
-       At the right end, icons only as in the calendar (same spacing: ps-… /
-       pe-…): + opens the item form, empty, to add an item; ⋮ opens a small
-       menu with "Gruppi" (the groups form, js/groups-form.js). Screen readers
-       still get each button's name (data-i18n-aria). -->
+       At the right end, an icon only as in the calendar (same spacing: ps-… /
+       pe-…): + opens the item form, empty, to add an item. Screen readers
+       still get the button's name (data-i18n-aria). -->
   <header id="list-header" class="app-header navbar sticky-top justify-content-start gap-2" hidden>
     <h1 id="page-title" class="navbar-brand h5 mb-0 me-auto"></h1>
-    <button id="btn-add-item" type="button" class="btn border-0 ps-2 pe-1" data-needs-online
+    <button id="btn-add-item" type="button" class="btn border-0 ps-2 pe-2" data-needs-online
             data-i18n-aria="lst.newItem">
       <i class="bi bi-plus-lg" aria-hidden="true"></i>
     </button>
-    <!-- ⋮ MENU: a Bootstrap drop-down; "dropdown-menu-end" = it opens
-         towards the left, so it stays on screen. -->
-    <div class="dropdown">
-      <button type="button" class="btn border-0 ps-1 pe-2" data-bs-toggle="dropdown"
-              aria-expanded="false" data-i18n-aria="lst.more">
-        <i class="bi bi-three-dots-vertical" aria-hidden="true"></i>
-      </button>
-      <ul class="dropdown-menu dropdown-menu-end">
-        <li><button id="btn-groups" type="button" class="dropdown-item" data-needs-online>
-          <i class="bi bi-tags me-2" aria-hidden="true"></i><span data-i18n="lst.groups"></span>
-        </button></li>
-      </ul>
-    </div>
   </header>
 
   <!-- BOTTOM BAR: the same as the calendar's (core/css/base.css,
-       .app-bottom-bar), stuck to the bottom of the screen. Two buttons, in
-       the same places as in the calendar: ☰ first, the filter last. Each icon
+       .app-bottom-bar), stuck to the bottom of the screen. Four buttons:
+       ☰ first and the filter last, in the same places as in the calendar;
+       the groups and the search between them. Each icon
        sits in a rounded "pill"; its name is read only by screen readers. -->
   <nav id="list-bottom-bar" class="app-bottom-bar" hidden>
     <!-- ☰ MENU: opens the shared menu (renderMenu() in core/js/ui.js). -->
@@ -83,6 +70,20 @@
             data-bs-target="#app-menu" aria-controls="app-menu">
       <span class="bar-pill"><i class="bi bi-list" aria-hidden="true"></i></span>
       <span class="visually-hidden" data-i18n="menu"></span>
+    </button>
+    <!-- GROUPS: opens the groups form (js/groups-form.js) to add, rename,
+         recolour or delete the groups. Disabled while offline. -->
+    <button id="btn-groups" type="button" class="btn border-0" data-needs-online>
+      <span class="bar-pill"><i class="bi bi-tags" aria-hidden="true"></i></span>
+      <span class="visually-hidden" data-i18n="lst.groups"></span>
+    </button>
+    <!-- SEARCH switch (docs/lists.md §3.3): shows / hides the search field
+         above the list. aria-pressed = on / off; while on, js/app.js adds the
+         "active" class, which fills the pill. Works offline too: it looks
+         only in the items already on the page. -->
+    <button id="btn-search" type="button" class="btn border-0" aria-pressed="false">
+      <span class="bar-pill"><i class="bi bi-search" aria-hidden="true"></i></span>
+      <span class="visually-hidden" data-i18n="lst.search"></span>
     </button>
     <!-- HOUSE FILTER (docs/lists.md §3.3): opens a small menu upwards
          ("dropup") with Tutti / VA / BO (VA = only items with VA not ticked
@@ -123,6 +124,15 @@
 
       <!-- SHOPPING LIST (docs/lists.md §3). -->
       <section id="list-shopping">
+        <!-- SEARCH row: only while the search is on (search icon in the
+             bottom bar): the field, and ✕ to close it (js/app.js,
+             toggleSearch). -->
+        <div id="search-row" class="py-2" hidden>
+          <input id="search-text" type="text" class="form-control form-control-sm" maxlength="50"
+                 autocomplete="off" enterkeyhint="search"
+                 data-i18n-placeholder="lst.search" data-i18n-aria="lst.search">
+          <button id="search-close" type="button" class="btn-close" data-i18n-aria="lst.closeSearch"></button>
+        </div>
         <!-- ACTIVE GROUP row: only while a group is chosen (you tapped a
              group line), with the group chip ("✕ Frutta", ✕ clears it).
              Filled and shown by js/app.js (drawGroupFilter). The Tutti / VA /

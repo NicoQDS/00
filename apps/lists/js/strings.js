@@ -22,6 +22,8 @@ addStrings({
   it: {
     'lst.filter': 'Filtro casa',        // screen readers: the Tutti / VA / BO buttons
     'lst.all': 'Tutti',
+    'lst.search': 'Cerca',
+    'lst.closeSearch': 'Chiudi ricerca', // screen readers: the ✕ next to the search field
     'lst.clearGroup': 'Mostra tutti i gruppi', // screen readers: the ✕ group chip
     'lst.quantity': 'Quantità',
     'lst.empty': 'Nessun elemento.',
@@ -41,8 +43,7 @@ addStrings({
     'lst.confirmDelete': 'Eliminare questo elemento?',
     'lst.yesDelete': 'Sì, elimina',
     'lst.itemGone': 'Questo elemento non esiste più.', // the other person deleted it meanwhile
-    // The ⋮ menu and the groups form (js/groups-form.js)
-    'lst.more': 'Altro',                  // screen readers: the ⋮ button
+    // The groups form (js/groups-form.js); 'lst.groups' is also its button's name
     'lst.groups': 'Gruppi',
     'lst.color': 'Colore',
     'lst.darkText': 'Testo grigio scuro', // screen readers: the "A" button
@@ -55,6 +56,8 @@ addStrings({
   en: {
     'lst.filter': 'House filter',
     'lst.all': 'All',
+    'lst.search': 'Search',
+    'lst.closeSearch': 'Close search',
     'lst.clearGroup': 'Show all groups',
     'lst.quantity': 'Quantity',
     'lst.empty': 'No items.',
@@ -73,7 +76,6 @@ addStrings({
     'lst.confirmDelete': 'Delete this item?',
     'lst.yesDelete': 'Yes, delete',
     'lst.itemGone': 'This item no longer exists.',
-    'lst.more': 'More',
     'lst.groups': 'Groups',
     'lst.color': 'Colour',
     'lst.darkText': 'Dark grey text',

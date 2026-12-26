@@ -198,6 +198,18 @@
   font-size: 1rem;
   font-weight: 700;
 }
+/* The search row above the list: shown only while the search is on. Its sides
+   line up with the item lines (0.75rem). */
+#search-row:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-left: 0.75rem;
+  padding-right: 0.75rem;
+}
+#search-text {
+  font-size: 16px;               /* not smaller: iPhones zoom the page in on smaller fields */
+}
 /* The active-group row above the list: shown only while a group is chosen
    ("display: flex" only when not [hidden]). */
 #filter-row:not([hidden]) {
