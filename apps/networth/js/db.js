@@ -23,6 +23,9 @@ import { client } from '../../../core/js/supabase.js';
 // The snapshot-line columns the app reads.
 const ITEM_COLUMNS = 'id, category, name, amount, share, note, as_of, sort';
 
+// The saved-month columns the app reads.
+const MONTH_COLUMNS = 'month, net_worth, items';
+
 /*
  * check(result) — gives back the rows of a Supabase answer, or throws its
  * error. Used by every function below, so each one stays short.
@@ -42,6 +45,14 @@ function toItem(row) {
 }
 
 /*
+ * toMonth(row) — a saved month as the database sent it, with net_worth made
+ * sure to be a real number (see toItem).
+ */
+function toMonth(row) {
+  return { ...row, net_worth: Number(row.net_worth) };
+}
+
+/*
  * loadItems() — all the snapshot lines, by "sort" then by id (the order
  * inside each category; app.js groups them by category).
  * Returns a list like:
@@ -56,42 +67,43 @@ export async function loadItems() {
 }
 
 /*
- * loadMonths() — all the saved months, oldest first, for the bar chart
+ * loadMonths() — all the saved months, oldest first, for the chart
  * and the "Storico" card.
- * Returns a list like: [{ month: '2026-11-01', net_worth: 123456.78 }, …]
- * ("items", the value of each line that month, isn't needed yet.)
+ * Returns a list like:
+ *   [{ month: '2026-11-01', net_worth: 123456.78, items: { 'Conto': 1234.56, … } }, …]
+ * "items" = what each line counted that month; {} if only the total is known.
  * Called when the page opens.
  */
 export async function loadMonths() {
-  const rows = check(await client.from('nw_months').select('month, net_worth').order('month'));
-  return rows.map((row) => ({ ...row, net_worth: Number(row.net_worth) }));
+  const rows = check(await client.from('nw_months').select(MONTH_COLUMNS).order('month'));
+  return rows.map(toMonth);
 }
 
 /*
  * saveMonth(row) — saves one month: adds it, or REPLACES it if that month is
  * already saved ("upsert" = update or insert, matched on the month).
  * row: { month: '2026-12-01', net_worth: 123456.78, items: { name: value, … } }.
- * Gives back { month, net_worth } as saved.
+ * Gives back { month, net_worth, items } as saved.
  * Called by "⋮ → Salva mese" (js/app.js); app.js asks before replacing.
  */
 export async function saveMonth(row) {
   const saved = check(await client.from('nw_months').upsert(row, { onConflict: 'month' })
-    .select('month, net_worth').single());
-  return { ...saved, net_worth: Number(saved.net_worth) };
+    .select(MONTH_COLUMNS).single());
+  return toMonth(saved);
 }
 
 /*
  * updateMonthValue(month, netWorth) — corrects the net worth of one saved
  * month (its line values in "items" are kept) and gives back
- * { month, net_worth } as saved. If the other person deleted the month
+ * { month, net_worth, items } as saved. If the other person deleted the month
  * meanwhile, it throws an error with code 'gone'.
  * Called by the month form (js/month-form.js).
  */
 export async function updateMonthValue(month, netWorth) {
   const rows = check(await client.from('nw_months').update({ net_worth: netWorth })
-    .eq('month', month).select('month, net_worth'));
+    .eq('month', month).select(MONTH_COLUMNS));
   if (rows.length === 0) throw Object.assign(new Error('month gone'), { code: 'gone' });
-  return { ...rows[0], net_worth: Number(rows[0].net_worth) };
+  return toMonth(rows[0]);
 }
 
 /*

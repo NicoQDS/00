@@ -7,8 +7,8 @@
  *   Runs when apps/networth/index.html opens. It:
  *     1. checks you may use the app (login + access), builds the ☰ menu;
  *     2. loads the snapshot lines and the saved months from the database;
- *     3. draws the Total card: the total in big numbers and the bar chart
- *        of the saved months (js/chart.js), with the 1 anno / Tutto pills;
+ *     3. draws the Total card: the total in big numbers and the chart of
+ *        the saved months, split by category (js/chart.js), with the 1 anno / Tutto pills;
  *     4. draws the Categories card: one bar split by category, sized by each
  *        category's share of the assets, with a legend (dot, name, %);
  *     5. draws the "Voci" card: the lines grouped by category, each category
@@ -24,7 +24,7 @@
  *   - core/js/supabase.js (requirePage), core/js/ui.js (menu, views, el,
  *     retry, toasts), core/js/i18n.js (texts), core/js/apps.js (app name).
  *   - js/db.js for the database, js/item-form.js for the item form,
- *     js/chart.js for the bar chart,
+ *     js/chart.js for the chart,
  *     js/strings.js for this app's texts.
  *
  * HOW THE TOTALS ARE COUNTED (docs/networth.md §3.4)
@@ -44,7 +44,7 @@ import { APPS } from '../../../core/js/apps.js';
 import { loadItems, loadMonths, loadMyPerson, saveMonth } from './db.js';
 import { openItemForm } from './item-form.js';
 import { openMonthForm } from './month-form.js';
-import { drawBarChart } from './chart.js';
+import { drawAreaChart } from './chart.js';
 import './strings.js'; // adds this app's texts (runs that file once)
 
 // This app's id, exactly as in core/js/apps.js and in the database.
@@ -58,7 +58,7 @@ const CATEGORIES = ['immobili', 'banche', 'portafoglio', 'previdenza'];
 // (see bySort).
 let items = [];
 
-// The saved months, oldest first: [{ month: '2026-11-01', net_worth: … }, …].
+// The saved months, oldest first: [{ month: '2026-11-01', net_worth: …, items: {…} }, …].
 let months = [];
 
 // The chart's range: 'year' (the last 12 months, the default) or 'all'.
@@ -286,14 +286,42 @@ function chartMonths() {
 }
 
 /*
+ * partsOf(row) — one saved month split by category, for the chart:
+ * { banche: 1234, immobili: …, other: … }.
+ * A month stores the value of each line by NAME ("items"), not its category,
+ * so each name is looked up among today's lines (capitals and spaces at the
+ * ends don't matter). What can't be placed goes in "other" (grey on the
+ * chart): months with only the total, lines since renamed or deleted, and
+ * a net worth corrected by hand. So the parts always add up to net_worth.
+ */
+function partsOf(row) {
+  const key = (name) => name.trim().toLowerCase();
+  const categoryOf = new Map(items.map((item) => [key(item.name), item.category]));
+  const parts = {};
+  let placed = 0;
+  for (const [name, value] of Object.entries(row.items ?? {})) {
+    const category = categoryOf.get(key(name));
+    const amount = Number(value);
+    if (!category || !Number.isFinite(amount)) continue;
+    parts[category] = (parts[category] ?? 0) + amount;
+    placed += amount;
+  }
+  // Less than 1 euro is only rounding, not a missing part.
+  const rest = row.net_worth - placed;
+  if (Math.abs(rest) >= 1) parts.other = rest;
+  return parts;
+}
+
+/*
  * drawTotal() — (re)draws the Total card: the total in big numbers (the same
- * as at the bottom of the Voci card) and the bar chart for the chosen range.
+ * as at the bottom of the Voci card) and the chart for the chosen range.
  * With no saved months, a short message instead of the chart.
  */
 function drawTotal() {
   document.getElementById('nw-total-big').textContent = money(totalOf(items));
   document.getElementById('nw-chart-empty').hidden = months.length > 0;
-  drawBarChart(document.getElementById('nw-chart'), chartMonths());
+  const rows = chartMonths().map((row) => ({ ...row, parts: partsOf(row) }));
+  drawAreaChart(document.getElementById('nw-chart'), rows, [...CATEGORIES, 'other']);
 }
 
 /*

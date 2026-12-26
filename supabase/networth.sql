@@ -99,7 +99,7 @@ comment on table public.nw_items is
 -- -----------------------------------------------------------------------------
 -- 2. TABLE: nw_months — the history
 -- -----------------------------------------------------------------------------
--- One row per saved month ("Storico" card and bar chart). docs/networth.md §3.5.
+-- One row per saved month ("Storico" card and chart). docs/networth.md §3.5.
 create table if not exists public.nw_months (
   -- The month, always stored as its 1st day (e.g. 2026-11-01 = November 2026).
   -- "primary key" = each month can be saved only once (saving again overwrites).

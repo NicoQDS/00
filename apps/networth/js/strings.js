@@ -32,6 +32,7 @@ addStrings({
     'nw.cat.banche': 'Banche',
     'nw.cat.portafoglio': 'Portafoglio',
     'nw.cat.previdenza': 'Previdenza',
+    'nw.cat.other': 'Non suddiviso',      // chart: the part of a month whose category isn't known
     'nw.categories': 'Categorie',         // title of the Categories card
     // The Storico card, ⋮ → Salva mese and the month form (js/month-form.js)
     'nw.history': 'Storico',
@@ -42,7 +43,7 @@ addStrings({
     'nw.overwrite': 'Sovrascrivi',
     'nw.confirmDeleteMonth': 'Eliminare questo mese?',
     'nw.monthGone': 'Questo mese non esiste più.',
-    // The Total card (bar chart, js/chart.js)
+    // The Total card (the chart, js/chart.js)
     'nw.range': 'Periodo del grafico',   // screen readers: the two pills
     'nw.rangeYear': '1 anno',
     'nw.rangeAll': 'Tutto',
@@ -77,6 +78,7 @@ addStrings({
     'nw.cat.banche': 'Banks',
     'nw.cat.portafoglio': 'Portfolio',
     'nw.cat.previdenza': 'Retirement',
+    'nw.cat.other': 'Not split',
     'nw.categories': 'Categories',
     'nw.history': 'History',
     'nw.more': 'More',

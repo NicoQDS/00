@@ -51,10 +51,15 @@ Only two sheets are used (the CHF-EUR sheet is out of v1, §4):
 - Small grey label "Patrimonio netto", then the total in big numbers: `€ 123.456`
   (Italian format: dot for thousands, no decimals).
 - Two **range pills** under the total: **1 anno** (default, last 12 months) and **Tutto**.
-- **Bar chart**: one green bar per saved month (§3.5), month labels under the bars
-  (`gen`, `feb`…), a few values on the right axis (`110k`, `120k`…). The bar axis does
-  not start at 0, so small changes are visible (like the inspiration).
-- Tapping a bar highlights it and shows a small tooltip: month and value (`set 26 · € 123.456`).
+- **Stacked area chart**: one coloured area per category (§3.3, same colours) over the saved
+  months (§3.5), so the top edge is the net worth. Values on the left axis (`50k`, `100k`…)
+  starting from 0, month labels at the bottom (`gen 26`), a legend under it.
+- A category below zero in a month (debts) is drawn under the 0 line; then a dark line shows
+  the net worth itself.
+- A month stores its values by line **name**, not category: each name is looked up among today's
+  lines. What can't be placed (months with only the total, lines renamed or deleted since,
+  a corrected net worth) is a grey area, **Non suddiviso**.
+- Tapping a month shows a thin line and a small box: month, total and each category's value.
 - Drawn with plain SVG: no new library.
 
 ### 3.3 Categories card
@@ -92,7 +97,7 @@ Only two sheets are used (the CHF-EUR sheet is out of v1, §4):
   asks to overwrite it.
 - **Tap a month** → small form: the net worth value can be corrected; delete (with an
   in-app confirmation). The month itself can't be changed.
-- The bar chart (§3.2) uses these rows.
+- The chart (§3.2) uses these rows.
 
 ### 3.6 Starting data
 - The existing months and today's snapshot lines are imported **once** with an SQL script
@@ -141,12 +146,12 @@ line later needs no database change.
 | File | What |
 |---|---|
 | `apps/networth/index.html` | the page (copied from `apps/lists/index.html`) |
-| `apps/networth/networth.css` | card and bar chart styles |
+| `apps/networth/networth.css` | card and chart styles |
 | `apps/networth/js/app.js` | loads data, draws the four cards |
 | `apps/networth/js/db.js` | Supabase reads and writes |
 | `apps/networth/js/item-form.js` | the item form (§3.4) |
 | `apps/networth/js/month-form.js` | the month form (§3.5) |
-| `apps/networth/js/chart.js` | the SVG bar chart (§3.2) |
+| `apps/networth/js/chart.js` | the SVG stacked area chart (§3.2) |
 | `apps/networth/js/strings.js` | Italian / English texts |
 | `core/js/apps.js` | new `networth` entry in `APPS` |
 | `core/css/base.css` | category and up/down colours |
@@ -156,7 +161,7 @@ line later needs no database change.
 ## 7. Acceptance checklist (net worth v1 is done when…)
 
 - [ ] Patrimonio appears in the ☰ menu after Spesa for both Nico and Cri.
-- [ ] The total card shows the total and the bar chart; **1 anno** / **Tutto** change the bars; tapping a bar shows month and value.
+- [ ] The total card shows the total and the chart by category; **1 anno** / **Tutto** change the months; tapping a month shows its total and each category.
 - [ ] The categories bar and legend add up to 100%.
 - [ ] Lines can be created, edited and deleted; a 50% line adds half its amount, a 0% (info) line is grey and adds nothing, a negative line is subtracted.
 - [ ] Changing an amount updates its "aggiornato" date to today.

@@ -1,42 +1,48 @@
 /*
  * =============================================================================
- * apps/networth/js/chart.js — the bar chart of the Total card
+ * apps/networth/js/chart.js — the stacked area chart of the Total card
  * =============================================================================
  *
  * WHAT THIS FILE IS
- *   Draws the net worth bar chart (docs/networth.md §3.2) with plain SVG
+ *   Draws the net worth over time (docs/networth.md §3.2) with plain SVG
  *   (the browser's built-in drawing language), no chart library:
- *     - one green bar per saved month;
- *     - the month under each bar ("gen", "feb"…; when there are many bars,
- *       only some of them, so the labels don't overlap);
- *     - 4–5 values on the right ("110k", "120k"…) with faint lines across;
- *     - tap (or focus with the keyboard) a bar → it turns dark and a small
- *       tooltip shows its month and value ("set 26 · € 123.456").
- *   The value axis does NOT start at 0: it starts a little under the lowest
- *   month, so small changes are visible (like the inspiration picture).
+ *     - one coloured area per category, stacked on top of each other, so the
+ *       top edge is the net worth and each colour shows its category's part;
+ *     - values on the left ("50k", "100k"…) with faint lines across,
+ *       starting from 0 (needed, or the areas' heights would be misleading);
+ *     - some months along the bottom ("gen 26"), as many as fit;
+ *     - a legend under it (coloured dot + category name);
+ *     - tap a month (or move the mouse, or the keyboard's Tab) → a thin line
+ *       and a small box with the month, its total and each category's value.
+ *   DEBTS: a category that is below zero in a month (e.g. a mortgage bigger
+ *   than the rest) is drawn BELOW the 0 line. The coloured top is then higher
+ *   than the net worth, so a dark line shows the net worth itself.
  *
  * WHO USES IT
- *   apps/networth/js/app.js calls drawBarChart().
+ *   apps/networth/js/app.js calls drawAreaChart().
  *
  * WORDS USED BELOW
- *   - "SVG": a picture described with shapes (<rect> = rectangle,
+ *   - "SVG": a picture described with shapes (<path> = any outline,
  *     <line>, <text>). Coordinates are in pixels from the top-left corner,
  *     so y grows DOWNWARDS: a higher value = a smaller y.
  *   - "namespace": SVG elements must be created with createElementNS and
  *     the SVG address below, or the browser treats them as unknown HTML.
+ *   - "series": one coloured area (a category).
  * =============================================================================
  */
 
-import { formatDate } from '../../../core/js/i18n.js';
+import { formatDate, t } from '../../../core/js/i18n.js';
+import { el } from '../../../core/js/ui.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
 
 // Sizes in pixels (the chart is as wide as its card; these don't change).
-const HEIGHT = 180;        // the whole chart
-const AXIS_W = 40;         // room on the right for "120k"
-const LABELS_H = 18;       // room at the bottom for the month names
-const TOP = 8;             // a little air above the highest bar
-const MIN_LABEL_GAP = 28;  // at least this much room per month name
+const HEIGHT = 240;        // the whole chart, without the legend
+const AXIS_W = 36;         // room on the left for "120k"
+const RIGHT = 14;          // room on the right for half of the last month's name
+const LABELS_H = 20;       // room at the bottom for the month names
+const TOP = 8;             // a little air above the highest value
+const MIN_LABEL_GAP = 48;  // at least this much room per month name
 
 // Number formats, the Italian way: "123.457" and "12,5".
 const EURO = new Intl.NumberFormat('it-IT', { maximumFractionDigits: 0, useGrouping: 'always' });
@@ -68,24 +74,6 @@ export function niceStep(range) {
 }
 
 /*
- * axisRange(values) — the lowest and highest value of the axis, and its step:
- * a round number a little under the lowest month, and a round number at or
- * above the highest. If every month has the same value, the axis still
- * gets some height (10% of the value, or 1000).
- * Returns { lo, hi, step }.
- */
-export function axisRange(values) {
-  const min = Math.min(...values);
-  const max = Math.max(...values);
-  const range = max - min || Math.abs(max) * 0.1 || 1000;
-  const step = niceStep(range);
-  // One step under the lowest month, so the shortest bar is still visible.
-  const lo = Math.floor(min / step) * step - step;
-  const hi = Math.ceil(max / step) * step;
-  return { lo, hi: hi > lo ? hi : lo + step, step };
-}
-
-/*
  * shortValue(value) — an axis value: "120k" for thousands, "1,2M" for
  * millions, the plain number below 1000.
  */
@@ -104,98 +92,184 @@ function monthName(month) {
 }
 
 /*
- * drawBarChart(box, rows) — draws the chart inside "box" (an empty <div>),
- * replacing what was there.
- * Inputs: box  — the element to draw in (its width decides the chart's width);
- *         rows — the months to show, oldest first:
- *                [{ month: '2026-09-01', net_worth: 123456.78 }, …].
- * With no rows, the box is left empty (app.js shows a message instead).
- * Called by app.js when the page opens, when the range (1 anno / Tutto)
- * changes, and when the window changes size.
+ * monthLabel(month) — "2026-09-01" → "set 26".
  */
-export function drawBarChart(box, rows) {
-  box.replaceChildren();
-  if (rows.length === 0) return;
-
-  const width = box.clientWidth;
-  const plotW = width - AXIS_W;                  // where the bars go
-  const plotH = HEIGHT - LABELS_H - TOP;
-  const { lo, hi, step } = axisRange(rows.map((r) => r.net_worth));
-
-  // y(value) — the vertical pixel of a value (hi at the top, lo at the bottom).
-  const y = (value) => TOP + plotH * (1 - (value - lo) / (hi - lo));
-
-  // Each month gets an equal slot; the bar fills 60% of it (the rest is air).
-  const slot = plotW / rows.length;
-  const barW = Math.max(2, slot * 0.6);
-
-  const chart = svg('svg', { width, height: HEIGHT, class: 'nw-chart-svg' });
-
-  // 1. The faint horizontal lines and their values on the right.
-  for (let value = lo; value <= hi + step / 2; value += step) {
-    chart.append(svg('line', { x1: 0, x2: plotW, y1: y(value), y2: y(value), class: 'nw-grid' }));
-    const label = svg('text', { x: width - 2, y: y(value) + 4, class: 'nw-axis', 'text-anchor': 'end' });
-    label.textContent = shortValue(value);
-    chart.append(label);
-  }
-
-  // 2. The month names: every month if there's room, else every 2nd, 3rd…
-  //    always counting back from the newest month, so it always has its name.
-  const every = Math.ceil(MIN_LABEL_GAP / slot);
-
-  // 3. The bars. Each one is a <rect> that can get keyboard focus
-  //    (tabindex 0) and has a name for screen readers (aria-label).
-  const bars = rows.map((row, i) => {
-    const x = i * slot + (slot - barW) / 2;
-    const bar = svg('rect', {
-      x, width: barW, y: y(row.net_worth), height: Math.max(1, y(lo) - y(row.net_worth)),
-      rx: Math.min(3, barW / 2), class: 'nw-bar', tabindex: 0, role: 'img',
-      'aria-label': tooltipText(row),
-    });
-    chart.append(bar);
-
-    if ((rows.length - 1 - i) % every === 0) {
-      const label = svg('text', { x: i * slot + slot / 2, y: HEIGHT - 4, class: 'nw-axis', 'text-anchor': 'middle' });
-      label.textContent = monthName(row.month);
-      chart.append(label);
-    }
-    return bar;
-  });
-
-  // 4. The tooltip: a small HTML box placed over the chart, above the bar
-  //    that was tapped (networth.css, .nw-tooltip). Hidden at first.
-  const tooltip = document.createElement('div');
-  tooltip.className = 'nw-tooltip';
-  tooltip.hidden = true;
-
-  // select(i) — highlights bar i and shows its tooltip, centred over it but
-  // never sticking out of the chart's sides.
-  const select = (i) => {
-    bars.forEach((bar, j) => bar.classList.toggle('is-selected', j === i));
-    tooltip.textContent = tooltipText(rows[i]);
-    tooltip.hidden = false;
-    const centre = i * slot + slot / 2;
-    const left = Math.min(Math.max(0, centre - tooltip.offsetWidth / 2), width - tooltip.offsetWidth);
-    tooltip.style.left = `${left}px`;
-    tooltip.style.top = `${Math.max(0, y(rows[i].net_worth) - tooltip.offsetHeight - 6)}px`;
-  };
-
-  // A tap anywhere in a month's slot (not only on the thin bar) selects it:
-  // easier with a finger. Keyboard focus on a bar selects it too.
-  chart.addEventListener('click', (e) => {
-    const x = e.clientX - chart.getBoundingClientRect().left;
-    const i = Math.floor(x / slot);
-    if (i >= 0 && i < rows.length) select(i);
-  });
-  bars.forEach((bar, i) => bar.addEventListener('focus', () => select(i)));
-
-  box.append(chart, tooltip);
+function monthLabel(month) {
+  return `${monthName(month)} ${month.slice(2, 4)}`;
 }
 
 /*
- * tooltipText(row) — "set 26 · € 123.456": the month (short name and
- * 2-digit year) and the value.
+ * monthNumber(month) — "2026-09-01" → a counter that grows by 1 each month,
+ * so a month that was never saved leaves its true distance on the chart.
  */
-function tooltipText(row) {
-  return `${monthName(row.month)} ${row.month.slice(2, 4)} · € ${EURO.format(row.net_worth)}`;
+function monthNumber(month) {
+  const [year, m] = month.split('-').map(Number);
+  return year * 12 + m - 1;
+}
+
+/*
+ * stack(rows, series) — where each area starts and ends, in euro.
+ * Values above 0 pile up from 0 upwards, values below 0 from 0 downwards.
+ * Returns, for each series, one [from, to] pair per month.
+ */
+export function stack(rows, series) {
+  const up = rows.map(() => 0);
+  const down = rows.map(() => 0);
+  return series.map((id) => rows.map((row, i) => {
+    const value = row.parts[id] ?? 0;
+    const pile = value < 0 ? down : up;
+    const from = pile[i];
+    pile[i] += value;
+    return [from, pile[i]];
+  }));
+}
+
+/*
+ * drawAreaChart(box, rows, series) — draws the chart and its legend inside
+ * "box" (an empty <div>), replacing what was there.
+ * Inputs: box    — the element to draw in (its width decides the chart's width);
+ *         rows   — the months to show, oldest first:
+ *                  [{ month: '2026-09-01', net_worth: 123, parts: { banche: 23, … } }, …];
+ *         series — the areas, from the bottom one to the top one:
+ *                  ['immobili', 'banche', …]. Names: t('nw.cat.<id>');
+ *                  colours: --color-nw-<id> in core/css/base.css.
+ * With no rows, the box is left empty (app.js shows a message instead).
+ * Called by app.js when the page opens, when the data or the range
+ * (1 anno / Tutto) changes, and when the window changes size.
+ */
+export function drawAreaChart(box, rows, series) {
+  box.replaceChildren();
+  if (rows.length === 0) return;
+
+  // Only the series that have a value in at least one of these months.
+  const shown = series.filter((id) => rows.some((row) => row.parts[id]));
+  const bands = stack(rows, shown);
+
+  const width = box.clientWidth;
+  const right = width - RIGHT;
+  const plotW = right - AXIS_W;
+  const bottom = HEIGHT - LABELS_H;
+
+  // The axis: from 0 (or lower, with debts) to a round number above the top.
+  const ends = [0, ...rows.map((r) => r.net_worth), ...bands.flat(2)];
+  const min = Math.min(...ends);
+  const max = Math.max(...ends);
+  const step = niceStep(max - min || 1000);
+  const lo = Math.floor(min / step) * step;
+  const hi = Math.max(Math.ceil(max / step) * step, lo + step);
+  const y = (value) => TOP + (bottom - TOP) * (1 - (value - lo) / (hi - lo));
+
+  // x(n) — the horizontal pixel of a month number. A single month goes in
+  // the middle.
+  const first = monthNumber(rows[0].month);
+  const last = monthNumber(rows.at(-1).month);
+  const perMonth = last > first ? plotW / (last - first) : plotW;
+  const x = (n) => (last > first ? AXIS_W + (n - first) * perMonth : AXIS_W + plotW / 2);
+  const xs = rows.map((row) => x(monthNumber(row.month)));
+
+  const chart = svg('svg', { width, height: HEIGHT, class: 'nw-chart-svg' });
+
+  // outline(values) — the points of a line through one value per month. A
+  // single month has no width, so its line spans the whole chart instead.
+  const outline = (values) => (rows.length === 1
+    ? [`${AXIS_W},${y(values[0])}`, `${right},${y(values[0])}`]
+    : values.map((value, i) => `${xs[i]},${y(value)}`));
+
+  // 1. The areas: along the top edge, then back along the bottom edge. The
+  //    thin white outline (networth.css) keeps neighbours apart.
+  shown.forEach((id, s) => {
+    const upper = outline(bands[s].map((band) => band[1]));
+    const lower = outline(bands[s].map((band) => band[0])).reverse();
+    chart.append(svg('path', {
+      d: `M${[...upper, ...lower].join('L')}Z`, class: 'nw-area', style: `fill: var(--color-nw-${id})`,
+    }));
+  });
+
+  // 2. The faint horizontal lines and their values on the left; 0 is darker.
+  for (let value = lo; value <= hi + step / 2; value += step) {
+    const isZero = Math.abs(value) < step / 2;
+    chart.append(svg('line', {
+      x1: AXIS_W, x2: right, y1: y(value), y2: y(value), class: isZero ? 'nw-grid is-zero' : 'nw-grid',
+    }));
+    const label = svg('text', { x: AXIS_W - 6, y: y(value) + 4, class: 'nw-axis', 'text-anchor': 'end' });
+    label.textContent = shortValue(isZero ? 0 : value);
+    chart.append(label);
+  }
+
+  // 3. With debts, the net worth line (see DEBTS at the top).
+  const hasDebts = bands.some((band) => band.some(([, to]) => to < 0));
+  if (hasDebts) {
+    chart.append(svg('path', { d: `M${outline(rows.map((r) => r.net_worth)).join('L')}`, class: 'nw-net-line' }));
+  }
+
+  // 4. The month names, as many as fit, counting back from the newest month,
+  //    so it always has its name.
+  const every = Math.ceil(MIN_LABEL_GAP / perMonth);
+  for (let n = last; n >= first; n -= every) {
+    const month = `${Math.floor(n / 12)}-${String((n % 12) + 1).padStart(2, '0')}-01`;
+    const label = svg('text', { x: x(n), y: HEIGHT - 4, class: 'nw-axis', 'text-anchor': 'middle' });
+    label.textContent = monthLabel(month);
+    chart.append(label);
+  }
+
+  // 5. The tapped month: a thin vertical line, and the box with its values
+  //    (networth.css, .nw-tooltip). Both hidden at first.
+  const cursor = svg('line', { y1: TOP, y2: bottom, class: 'nw-cursor', visibility: 'hidden' });
+  chart.append(cursor);
+  const tooltip = el('div', { className: 'nw-tooltip' });
+  tooltip.hidden = true;
+
+  // select(i) — shows the line and the box of month i. The box sits on the
+  // side of the line with more room, inside the chart.
+  const select = (i) => {
+    cursor.setAttribute('x1', String(xs[i]));
+    cursor.setAttribute('x2', String(xs[i]));
+    cursor.setAttribute('visibility', 'visible');
+    tooltip.replaceChildren(
+      el('div', { className: 'nw-tooltip-head' }, [
+        el('span', { textContent: monthLabel(rows[i].month) }),
+        el('span', { textContent: `€ ${EURO.format(rows[i].net_worth)}` }),
+      ]),
+      // The same order as on the chart: the top area first.
+      ...[...shown].reverse().filter((id) => rows[i].parts[id]).map((id) => el('div', { className: 'nw-tooltip-line' }, [
+        el('span', { className: `nw-cat-dot cat-${id}` }),
+        el('span', { textContent: t(`nw.cat.${id}`) }),
+        el('span', { textContent: `€ ${EURO.format(rows[i].parts[id])}` }),
+      ])),
+    );
+    tooltip.hidden = false;
+    const wanted = xs[i] < width / 2 ? xs[i] + 8 : xs[i] - 8 - tooltip.offsetWidth;
+    tooltip.style.left = `${Math.min(Math.max(0, wanted), width - tooltip.offsetWidth)}px`;
+    tooltip.style.top = `${TOP}px`;
+  };
+
+  // 6. One see-through strip per month, from halfway to the previous month to
+  //    halfway to the next: easy to hit with a finger. It can get keyboard
+  //    focus (tabindex 0) and has a name for screen readers (aria-label).
+  rows.forEach((row, i) => {
+    const from = i === 0 ? AXIS_W : (xs[i - 1] + xs[i]) / 2;
+    const to = i === rows.length - 1 ? right : (xs[i] + xs[i + 1]) / 2;
+    const parts = shown.filter((id) => row.parts[id])
+      .map((id) => `${t(`nw.cat.${id}`)} € ${EURO.format(row.parts[id])}`);
+    const strip = svg('rect', {
+      x: from, width: to - from, y: TOP, height: bottom - TOP, class: 'nw-hit', tabindex: 0, role: 'img',
+      'aria-label': [`${monthLabel(row.month)}: € ${EURO.format(row.net_worth)}`, ...parts].join(', '),
+    });
+    for (const event of ['click', 'focus', 'pointerenter']) strip.addEventListener(event, () => select(i));
+    chart.append(strip);
+  });
+
+  // 7. The legend, in the order of the areas from the bottom up.
+  const legend = el('ul', { className: 'nw-chart-legend list-unstyled mb-0' }, [
+    ...shown.map((id) => el('li', {}, [
+      el('span', { className: `nw-cat-dot cat-${id}`, 'aria-hidden': 'true' }),
+      el('span', { textContent: t(`nw.cat.${id}`) }),
+    ])),
+    ...(hasDebts ? [el('li', {}, [
+      el('span', { className: 'nw-legend-line', 'aria-hidden': 'true' }),
+      el('span', { textContent: t('nw.total') }),
+    ])] : []),
+  ]);
+
+  box.append(chart, tooltip, legend);
 }

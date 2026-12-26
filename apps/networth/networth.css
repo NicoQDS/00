@@ -189,27 +189,46 @@ body {
 }
 .nw-chart-svg {
   display: block;
-  overflow: visible;             /* the right-hand values may touch the edge */
+  overflow: visible;             /* the month names may touch the edge */
 }
-/* The bars: green; the tapped one darker. No blue focus ring around a bar
-   (its darker colour already shows which one is chosen). */
-.nw-bar {
-  fill: var(--color-nw-bar);
+/* The areas (colour set by js/chart.js); the thin white outline keeps
+   neighbouring colours apart. */
+.nw-area {
+  stroke: var(--bs-body-bg);
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+/* The net worth line, drawn only when a category is below zero. */
+.nw-net-line {
+  fill: none;
+  stroke: var(--bs-emphasis-color);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+/* The see-through strip over each month (tap area), and the thin vertical
+   line on the chosen month. No blue focus ring: the line shows the choice. */
+.nw-hit {
+  fill: transparent;
   outline: none;
 }
-.nw-bar.is-selected {
-  fill: var(--color-nw-bar-selected);
+.nw-cursor {
+  stroke: var(--bs-emphasis-color);
+  stroke-width: 1;
 }
 /* Faint horizontal lines, and the small grey texts (values, months). */
 .nw-grid {
-  stroke: var(--bs-border-color);
+  stroke: var(--bs-emphasis-color);
+  stroke-opacity: 0.12;          /* see-through: also visible over the areas */
   stroke-width: 1;
+}
+.nw-grid.is-zero {
+  stroke-opacity: 0.45;
 }
 .nw-axis {
   fill: var(--bs-secondary-color);
   font-size: 10px;
 }
-/* The tooltip over a tapped bar: a small white box with a shadow, like the
+/* The tooltip of the chosen month: a small white box with a shadow, like the
    inspiration's. "pointer-events: none" = taps go through it to the chart. */
 .nw-tooltip {
   position: absolute;
@@ -222,6 +241,40 @@ body {
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
   pointer-events: none;
+}
+/* Its first line: month left, total right, bold. Then one line per category:
+   dot, name, value at the right. */
+.nw-tooltip-head,
+.nw-tooltip-line {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.nw-tooltip-head {
+  justify-content: space-between;
+  font-weight: 600;
+}
+.nw-tooltip-line > :last-child {
+  margin-left: auto;
+  padding-left: 0.5rem;
+}
+/* The legend under the chart: dot + name, side by side, centred. */
+.nw-chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem 0.9rem;
+  margin-top: 0.5rem;
+  font-size: 0.8rem;
+}
+.nw-chart-legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.nw-legend-line {
+  width: 0.9rem;
+  border-top: 2px solid var(--bs-emphasis-color);
 }
 
 /* -----------------------------------------------------------------------------
@@ -270,6 +323,7 @@ body {
 .cat-banche { background-color: var(--color-nw-banche); }
 .cat-portafoglio { background-color: var(--color-nw-portafoglio); }
 .cat-previdenza { background-color: var(--color-nw-previdenza); }
+.cat-other { background-color: var(--color-nw-other); }
 
 /* -----------------------------------------------------------------------------
  * "VOCI" CARD (docs/networth.md §3.4)
