@@ -24,7 +24,7 @@
 /* Widths of the quantity field and of the two checkbox columns. */
 :root {
   --list-qty-w: 3.5rem;
-  --list-group-w: 3.15rem;       /* width of the group's short name in the card (4 letters + "…") */
+  --list-group-w: 2.2rem;        /* width of the group's short name in the card (3 letters) */
   /* Height of the quantity field and of the card (at least). Not smaller than
      ~1.74rem: Bootstrap's "form-control-sm" gives the field that min-height
      (1.5 lines of its text + padding + border), which beats a smaller height. */
@@ -46,14 +46,15 @@
    the card, like the date block of the calendar's day cards (.day-date in
    apps/calendar/calendar.css), as tall as the card. Its background is the
    group's colour (paintBadge, js/groups-form.js; light grey without a group),
-   its text white or dark grey (chosen per group, below). All the same width, so the items line up. Only the first 4 letters are shown (shortName() in
-   js/app.js).
+   its text white or dark grey (chosen per group, below). All the same
+   width, so the items line up. Only the first 3 letters are shown, centred
+   (shortName() in js/app.js).
    To change the width, change --list-group-w above. */
 .item-group {
   flex: none;
   align-self: stretch;           /* the whole height of the card */
   width: var(--list-group-w);
-  padding: 0 0.25rem;
+  padding: 0;
   border: 0;                     /* it's a <button> without the button look */
   background-color: var(--bs-secondary-bg);
   color: var(--color-text-on-dark-badge);
@@ -61,7 +62,8 @@
   font-size: 0.75rem;
   font-weight: 600;              /* a bit bold: easier to read on the colour */
   line-height: calc(var(--list-field-h) - 2 * var(--bs-border-width));
-  text-align: left;
+  text-align: center;
+  text-transform: uppercase;     /* in capitals */
   white-space: nowrap;
   overflow: hidden;
 }

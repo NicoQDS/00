@@ -129,16 +129,14 @@ function visibleItems() {
 }
 
 /*
- * shortName(name) — the first 4 letters of a group's name, then "…"
- * ("Dispensa" → "Disp…"). A name of 4 letters or fewer stays whole ("Casa").
- * "[...name]" cuts the text into letters, so an emoji is never cut in half.
+ * shortName(name) — the first 3 letters of a group's name ("Dispensa" →
+ * "Dis"); a shorter name stays whole. "[...name]" cuts the text into
+ * letters, so an emoji is never cut in half.
  * To show more letters, change SHORT_LETTERS (and --list-group-w in lists.css).
  */
-const SHORT_LETTERS = 4;
+const SHORT_LETTERS = 3;
 function shortName(name) {
-  const letters = [...name];
-  if (letters.length <= SHORT_LETTERS) return name;
-  return `${letters.slice(0, SHORT_LETTERS).join('').trim()}…`;
+  return [...name].slice(0, SHORT_LETTERS).join('').trim();
 }
 
 /*
@@ -147,7 +145,7 @@ function shortName(name) {
  * day cards, on the group's colour. Screen readers get the full name.
  * Tapping it shows only that group's items (see listenToTaps: the button
  * carries the group id in data-group).
- * No group (undefined) → a "–" on grey that can't be tapped; screen readers get
+ * No group (undefined) → an empty grey block that can't be tapped; screen readers get
  * "Nessun gruppo" from a hidden text.
  */
 function groupCell(group) {
@@ -158,7 +156,6 @@ function groupCell(group) {
     return cell;
   }
   return el('span', { className: 'item-group dark-text' }, [
-    el('span', { 'aria-hidden': 'true', textContent: '–' }),
     el('span', { className: 'visually-hidden', textContent: t('lst.noGroup') }),
   ]);
 }
@@ -366,7 +363,7 @@ function listenToTaps() {
 
   // Taps on the list: one listener on the whole list catches taps on any
   // line ("closest" finds the group / name even if the tap landed inside it).
-  //   - a group's name → show only that group (the "–" of no group has
+  //   - a group's name → show only that group (the empty block of no group has
   //     no data-group, so tapping it does nothing);
   //   - an item's name → open the item form to change or delete it.
   itemList.addEventListener('click', (e) => {
