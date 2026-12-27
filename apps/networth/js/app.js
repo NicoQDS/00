@@ -8,7 +8,7 @@
  *     1. checks you may use the app (login + access), builds the ☰ menu;
  *     2. loads the snapshot lines and the saved months from the database;
  *     3. draws the Total card: the total in big numbers and the chart of
- *        the saved months, split by category (js/chart.js), with the range pills (1, 3, 5 anni / Tutto);
+ *        the saved months, split by category (js/chart.js), with the range pills (6M … Max);
  *     4. draws the Categories card: one bar per category, biggest first,
  *        with its share of the total (%) and its euros;
  *     5. draws the lines card (category | name | value), each category
@@ -61,9 +61,10 @@ let items = [];
 // The saved months, oldest first: [{ month: '2026-11-01', net_worth: …, items: {…} }, …].
 let months = [];
 
-// The chart's range: how many years, '1' (the default), '3' or '5', or 'all'.
+// The chart's range: how many months, '6', '12' (the default), '24', '36' or
+// '60', or 'all'.
 // The same values as the pills' data-range in index.html.
-let range = '1';
+let range = '12';
 
 /*
  * bySort(a, b) — the order of the lines inside a category: by their "sort"
@@ -264,20 +265,18 @@ function drawCategories() {
 
 /*
  * chartMonths() — the months the chart shows for the chosen range:
- *   'all'         → every saved month;
- *   '1', '3', '5' → the 12, 36 or 60 months up to the newest saved one
- *                   (e.g. '1': dec 25 … nov 26). With fewer saved months,
- *                   the ones there are.
+ *   'all'       → every saved month;
+ *   '6', '12' … → that many months, up to the newest saved one (e.g. '12':
+ *                 dec 25 … nov 26). With fewer saved months, the ones there are.
  * Months are 'YYYY-MM-01' strings, so comparing them as text works.
  */
 function chartMonths() {
   if (range === 'all' || months.length === 0) return months;
   const [year, month] = months.at(-1).month.split('-').map(Number);
-  // The first month: the newest one, "range" years back, plus one month.
-  const back = Number(range);
-  const first = month === 12
-    ? `${year - back + 1}-01-01`
-    : `${year - back}-${String(month + 1).padStart(2, '0')}-01`;
+  // The first month, counting the months from year 0: the newest one, minus
+  // "range" months, plus one (both ends are shown).
+  const n = year * 12 + (month - 1) - Number(range) + 1;
+  const first = `${Math.floor(n / 12)}-${String((n % 12) + 1).padStart(2, '0')}-01`;
   return months.filter((row) => row.month >= first);
 }
 
@@ -435,7 +434,7 @@ function formCallbacks() {
  * listenToTaps() — connects the taps on the page to what they do:
  *   - a line → the item form, to change or delete it;
  *   - + in the top bar → the item form, empty, to add a line;
- *   - the range pills (1, 3, 5 anni / Tutto) → change the chart's range;
+ *   - the range pills (6M … Max) → change the chart's range;
  *   - a month in Storico → the month form; ⋮ → Salva mese;
  *   - the window changes size (e.g. the phone is turned) → redraw the chart
  *     at the new width.

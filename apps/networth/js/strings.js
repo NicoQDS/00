@@ -43,10 +43,12 @@ addStrings({
     'nw.monthGone': 'Questo mese non esiste più.',
     // The Total card (the chart, js/chart.js)
     'nw.range': 'Periodo del grafico',   // screen readers: the range pills
-    'nw.range1': '1 anno',
-    'nw.range3': '3 anni',
-    'nw.range5': '5 anni',
-    'nw.rangeAll': 'Tutto',
+    'nw.range6': '6M',                   // months; the next ones: years
+    'nw.range12': '1A',
+    'nw.range24': '2A',
+    'nw.range36': '3A',
+    'nw.range60': '5A',
+    'nw.rangeAll': 'Max',
     'nw.noMonths': 'Nessun mese salvato.',
     // The item form (js/item-form.js)
     'nw.newItem': 'Nuova voce',          // form title when adding; also the + button for screen readers
@@ -87,10 +89,12 @@ addStrings({
     'nw.confirmDeleteMonth': 'Delete this month?',
     'nw.monthGone': 'This month no longer exists.',
     'nw.range': 'Chart period',
-    'nw.range1': '1 year',
-    'nw.range3': '3 years',
-    'nw.range5': '5 years',
-    'nw.rangeAll': 'All',
+    'nw.range6': '6M',                   // months; the next ones: years
+    'nw.range12': '1Y',
+    'nw.range24': '2Y',
+    'nw.range36': '3Y',
+    'nw.range60': '5Y',
+    'nw.rangeAll': 'Max',
     'nw.noMonths': 'No saved months.',
     'nw.newItem': 'New item',
     'nw.editItem': 'Edit item',

@@ -114,13 +114,15 @@
       <section class="nw-card">
         <div class="visually-hidden" data-i18n="nw.total"></div>
         <div id="nw-total-big" class="nw-total-big"></div>
-        <!-- RANGE PILLS: 1 anno (the last 12 months, chosen at first),
-             3 anni, 5 anni or Tutto (every saved month). aria-pressed tells screen readers
+        <!-- RANGE PILLS: the last 6 months, 1 year (chosen at first), 2, 3,
+             5 years or Max (every saved month); data-range = how many months. aria-pressed tells screen readers
              which one is on; networth.css shows it filled with the light colour. -->
         <div class="nw-pills" role="group" data-i18n-aria="nw.range">
-          <button type="button" class="nw-pill" data-range="1" aria-pressed="true" data-i18n="nw.range1"></button>
-          <button type="button" class="nw-pill" data-range="3" aria-pressed="false" data-i18n="nw.range3"></button>
-          <button type="button" class="nw-pill" data-range="5" aria-pressed="false" data-i18n="nw.range5"></button>
+          <button type="button" class="nw-pill" data-range="6" aria-pressed="false" data-i18n="nw.range6"></button>
+          <button type="button" class="nw-pill" data-range="12" aria-pressed="true" data-i18n="nw.range12"></button>
+          <button type="button" class="nw-pill" data-range="24" aria-pressed="false" data-i18n="nw.range24"></button>
+          <button type="button" class="nw-pill" data-range="36" aria-pressed="false" data-i18n="nw.range36"></button>
+          <button type="button" class="nw-pill" data-range="60" aria-pressed="false" data-i18n="nw.range60"></button>
           <button type="button" class="nw-pill" data-range="all" aria-pressed="false" data-i18n="nw.rangeAll"></button>
         </div>
         <!-- The chart is drawn in here; "position: relative" (networth.css)

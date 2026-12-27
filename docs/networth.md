@@ -50,9 +50,10 @@ Only two sheets are used (the CHF-EUR sheet is out of v1, §4):
 ### 3.2 Total card
 - The total in big numbers, without a label: `€ 123.456` (Italian format: dot for thousands,
   no decimals), **green for Nico, light blue for Cri** (who is logged in).
-- Four **range pills** under the total: **1 anno** (default, last 12 months), **3 anni**,
-  **5 anni** and **Tutto**. Like the bottom bar's buttons: text in the profile's
-  main colour, the chosen one a pill filled with its light colour.
+- Six **range pills** under the total: **6M**, **1A** (default, last 12 months), **2A**, **3A**,
+  **5A** and **Max** (in English **1Y**, **2Y**…). Like the bottom bar's buttons: text in the
+  profile's main colour, the chosen one a pill filled with its light colour, the others with a
+  border in that light colour.
 - **Stacked area chart**: one coloured area per category (§3.3, same colours) over the saved
   months (§3.5), so the top edge is the net worth. Values on the left axis (`50k`, `100k`…)
   starting from 0, month labels at the bottom (`gen 26`), a legend under it.
@@ -169,7 +170,7 @@ line later needs no database change.
 ## 7. Acceptance checklist (net worth v1 is done when…)
 
 - [ ] Patrimonio appears in the ☰ menu after Spesa for both Nico and Cri.
-- [ ] The total card shows the total and the chart by category; **1 anno** / **3 anni** / **5 anni** / **Tutto** change the months; tapping a month shows its total and each category.
+- [ ] The total card shows the total and the chart by category; the range pills (**6M** … **Max**) change the months; tapping a month shows its total and each category.
 - [ ] The categories' percentages add up to 100%.
 - [ ] Lines can be created, edited and deleted; a 50% line adds half its amount, a 0% (info) line is grey and adds nothing, a negative line is subtracted.
 - [ ] Changing an amount updates its date (`as_of`, not shown) to today.
