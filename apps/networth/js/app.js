@@ -12,7 +12,7 @@
  *     4. draws the Categories card: one bar per category, biggest first,
  *        with its share of the total (%) and its euros;
  *     5. draws the lines card (category | name | value), each category
- *        with its subtotal, and the total at the bottom;
+ *        with its subtotal;
  *     6. opens the item form (js/item-form.js): tap a line to change or
  *        delete it, + in the top bar to add one;
  *     7. draws the Storico card (saved months, newest first); tap a month
@@ -170,8 +170,7 @@ function itemLine(item) {
 /*
  * drawItems() — (re)draws the whole lines card, in 3 columns:
  *   category | line name | value. The category is written once, beside its
- *   first line; its subtotal comes under its lines; then the total of
- *   everything at the bottom.
+ *   first line; its subtotal comes under its lines.
  * Empty categories are skipped. With no lines at all: "Nessuna voce."
  */
 function drawItems() {
@@ -203,12 +202,6 @@ function drawItems() {
       ]),
     ]));
   }
-
-  // The total of everything (the same number the total card will show, §3.2).
-  box.append(el('div', { className: 'nw-total' }, [
-    el('span', { textContent: t('nw.total') }),
-    el('span', { textContent: money(totalOf(items)) }),
-  ]));
 }
 
 /*
@@ -308,8 +301,8 @@ function partsOf(row) {
 }
 
 /*
- * drawTotal() — (re)draws the Total card: the total in big numbers (the same
- * as at the bottom of the Voci card) and the chart for the chosen range.
+ * drawTotal() — (re)draws the Total card: the total in big numbers
+ * and the chart for the chosen range.
  * With no saved months, a short message instead of the chart.
  */
 function drawTotal() {

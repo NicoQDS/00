@@ -360,18 +360,6 @@ main,
   font-variant-numeric: tabular-nums;
 }
 
-/* The total at the bottom of the card: bold, a thicker line above it. */
-.nw-total {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 1rem;
-  padding-top: 0.5rem;
-  border-top: 2px solid var(--bs-emphasis-color);
-  font-size: 1.1rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-
 /* "Nessuna voce." when there are no lines yet. */
 .nw-empty {
   margin: 0.5rem 0;

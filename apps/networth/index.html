@@ -7,7 +7,7 @@
   WHAT THIS PAGE IS
     The net worth tracker (PATRIMONIO in the ☰ menu). For now (first step)
     it shows only the "Voci" card: every line of the snapshot, grouped by
-    category, with subtotals and the total. Read-only: editing, the total
+    category, with subtotals. Read-only: editing, the total
     card with the chart, the categories bar and the history come in the
     next steps (docs/networth.md §3).
 
@@ -141,8 +141,7 @@
       </section>
 
       <!-- LINES CARD (docs/networth.md §3.4): 3 columns (category, name,
-           value), filled by js/app.js (drawItems), then the total at the
-           bottom. Its title is read only by screen readers. -->
+           value), filled by js/app.js (drawItems). Its title is read only by screen readers. -->
       <section class="nw-card">
         <h2 class="visually-hidden" data-i18n="nw.items"></h2>
         <div id="nw-items"></div>
