@@ -83,7 +83,8 @@ Only two sheets are used (the CHF-EUR sheet is out of v1, §4):
 
 ### 3.4 Assets cards (the snapshot)
 - One card per category, like the other cards of the page, with half the usual gap between them.
-- No title. Three columns: **category** (small, grey, written once beside its first line),
+  All the text has the same size as in the categories card; only the notes and tags are smaller.
+- No title. Three columns: **category** (grey, bold, written once beside its first line),
   **line name**, **value**.
 - One line per item:
   | # | Field | Required | Shown as |

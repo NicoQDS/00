@@ -265,11 +265,11 @@ main,
   grid-template-columns: 5.5rem minmax(0, 1fr);
   column-gap: 0.75rem;
 }
-/* The category's name: small, grey, level with its first line. */
+/* The category's name: grey, as big as its lines, level with the first one. */
 .nw-cat-head {
   margin: 0;
   padding-top: 0.55rem;
-  font-size: 0.8rem;
+  font-size: 0.875rem;
   font-weight: 600;
   color: var(--bs-secondary-color);
 }
@@ -343,16 +343,22 @@ main,
 .nw-line-value.is-negative {
   color: var(--bs-danger);
 }
+/* In the category cards the names and values are smaller than in Storico:
+   the same size as in the Categories card. */
+.nw-cat-lines .nw-line-name,
+.nw-cat-lines .nw-line-value {
+  font-size: 0.875rem;
+}
 /* INFO LINE (counts 0%, e.g. an interest rate): everything grey. */
 .nw-line.is-info .nw-line-name,
 .nw-line.is-info .nw-line-value {
   color: var(--bs-secondary-color);
 }
 
-/* Subtotal of a category, under its name: small, grey, on one line; red when
+/* Subtotal of a category, under its name: grey, on one line; red when
    it's below zero (more debts than assets). */
 .nw-subtotal {
-  font-size: 0.8rem;
+  font-size: 0.875rem;
   white-space: nowrap;
   color: var(--bs-secondary-color);
   font-variant-numeric: tabular-nums;
