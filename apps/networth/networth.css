@@ -50,26 +50,29 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* RANGE PILLS (1 anno / Tutto): small rounded buttons, the chosen one
-   (aria-pressed="true") darker with a dark border, like the inspiration. */
+/* RANGE PILLS (1 anno / 3 anni / 5 anni / Tutto): like the bottom bar's
+   buttons (core/css/base.css, .bar-pill): text in the main colour of who is
+   logged in (green for Nico, light blue for Cri), no background; the chosen
+   one (aria-pressed="true"), or the one under the finger, is a pill filled
+   with the person's light colour. */
 .nw-pills {
   display: flex;
   gap: 0.4rem;
   margin: 0.75rem 0;
 }
 .nw-pill {
-  padding: 0.2rem 0.8rem;
-  border: 1px solid transparent;
+  padding: 0.3rem 0.9rem;
+  border: 0;
   border-radius: 50rem;          /* fully rounded ends */
-  background-color: var(--bs-secondary-bg);
-  color: var(--bs-secondary-color);
+  background: none;
+  color: var(--color-dark);
   font: inherit;
   font-size: 0.85rem;
+  font-weight: 500;
 }
+.nw-pill:active,
 .nw-pill[aria-pressed="true"] {
-  border-color: var(--bs-emphasis-color);
-  color: var(--bs-emphasis-color);
-  font-weight: 600;
+  background-color: var(--color-light);
 }
 
 /* THE CHART (js/chart.js). "position: relative" = the tooltip is placed
@@ -194,8 +197,8 @@
 .nw-cat-fill {
   display: block;
   height: 0.9rem;
-  min-width: 3px;                /* a very small category still shows */
-  border-radius: 0 0.25rem 0.25rem 0;  /* flat where all the bars start */
+  min-width: 0.9rem;             /* a very small category: a full circle */
+  border-radius: 50rem;          /* both ends are half circles */
 }
 .nw-cat-percent,
 .nw-cat-euro {
@@ -203,15 +206,14 @@
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
-/* The name and the percentage: the main colour of who is logged in, like
-   the total: green for Nico, light blue for Cri (core/css/base.css). */
-.nw-cat-name,
+/* The percentage: the main colour of who is logged in, like the total:
+   green for Nico, light blue for Cri (core/css/base.css). */
 .nw-cat-percent {
   color: var(--color-dark);
-}
-.nw-cat-percent {
   font-weight: 600;
 }
+/* The name and the euros: the same grey. */
+.nw-cat-name,
 .nw-cat-euro {
   color: var(--bs-secondary-color);
 }

@@ -50,7 +50,9 @@ Only two sheets are used (the CHF-EUR sheet is out of v1, §4):
 ### 3.2 Total card
 - The total in big numbers, without a label: `€ 123.456` (Italian format: dot for thousands,
   no decimals), **green for Nico, light blue for Cri** (who is logged in).
-- Two **range pills** under the total: **1 anno** (default, last 12 months) and **Tutto**.
+- Four **range pills** under the total: **1 anno** (default, last 12 months), **3 anni**,
+  **5 anni** and **Tutto**. Like the bottom bar's buttons: text in the profile's
+  main colour, the chosen one a pill filled with its light colour.
 - **Stacked area chart**: one coloured area per category (§3.3, same colours) over the saved
   months (§3.5), so the top edge is the net worth. Values on the left axis (`50k`, `100k`…)
   starting from 0, month labels at the bottom (`gen 26`), a legend under it.
@@ -65,9 +67,10 @@ Only two sheets are used (the CHF-EUR sheet is out of v1, §4):
 ### 3.3 Categories card
 - No title.
 - One row per category, biggest first: name, horizontal bar, percentage (`38%`), euros.
-  The biggest category's bar is full width, the others in proportion.
-- Names and percentages are in the profile's main colour, like the total: green for Nico,
-  light blue for Cri.
+  The biggest category's bar is full width, the others in proportion; both ends are half
+  circles, so the smallest bar is a full circle.
+- Percentages are in the profile's main colour, like the total: green for Nico, light blue
+  for Cri. Names are grey, like the euros.
 - A category's value is its subtotal in §3.4, **debts included** (Immobili = home + mortgage),
   so the euros add up to the net worth and the percentages to 100%.
 - A category below zero shows only its value, in red: no bar, no percentage (the others'
@@ -166,7 +169,7 @@ line later needs no database change.
 ## 7. Acceptance checklist (net worth v1 is done when…)
 
 - [ ] Patrimonio appears in the ☰ menu after Spesa for both Nico and Cri.
-- [ ] The total card shows the total and the chart by category; **1 anno** / **Tutto** change the months; tapping a month shows its total and each category.
+- [ ] The total card shows the total and the chart by category; **1 anno** / **3 anni** / **5 anni** / **Tutto** change the months; tapping a month shows its total and each category.
 - [ ] The categories' percentages add up to 100%.
 - [ ] Lines can be created, edited and deleted; a 50% line adds half its amount, a 0% (info) line is grey and adds nothing, a negative line is subtracted.
 - [ ] Changing an amount updates its date (`as_of`, not shown) to today.

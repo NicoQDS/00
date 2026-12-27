@@ -135,7 +135,7 @@ export function stack(rows, series) {
  *                  colours: --color-nw-<id> in core/css/base.css.
  * With no rows, the box is left empty (app.js shows a message instead).
  * Called by app.js when the page opens, when the data or the range
- * (1 anno / Tutto) changes, and when the window changes size.
+ * (1, 3, 5 anni / Tutto) changes, and when the window changes size.
  */
 export function drawAreaChart(box, rows, series) {
   box.replaceChildren();

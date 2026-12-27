@@ -114,11 +114,13 @@
       <section class="nw-card">
         <div class="visually-hidden" data-i18n="nw.total"></div>
         <div id="nw-total-big" class="nw-total-big"></div>
-        <!-- RANGE PILLS: 1 anno (the last 12 months, chosen at first) or
-             Tutto (every saved month). aria-pressed tells screen readers
-             which one is on; networth.css shows it darker. -->
+        <!-- RANGE PILLS: 1 anno (the last 12 months, chosen at first),
+             3 anni, 5 anni or Tutto (every saved month). aria-pressed tells screen readers
+             which one is on; networth.css shows it filled with the light colour. -->
         <div class="nw-pills" role="group" data-i18n-aria="nw.range">
-          <button type="button" class="nw-pill" data-range="year" aria-pressed="true" data-i18n="nw.rangeYear"></button>
+          <button type="button" class="nw-pill" data-range="1" aria-pressed="true" data-i18n="nw.range1"></button>
+          <button type="button" class="nw-pill" data-range="3" aria-pressed="false" data-i18n="nw.range3"></button>
+          <button type="button" class="nw-pill" data-range="5" aria-pressed="false" data-i18n="nw.range5"></button>
           <button type="button" class="nw-pill" data-range="all" aria-pressed="false" data-i18n="nw.rangeAll"></button>
         </div>
         <!-- The chart is drawn in here; "position: relative" (networth.css)
