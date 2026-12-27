@@ -24,7 +24,7 @@ after the calendar, named **Spesa**.
   SPESA
   ```
 - Top bar and bottom bar are the shared ones (`../SPEC.md` §3.8). Top bar: title **Spesa**, a
-  **search** button (§3.3), **⋮** menu with **Gruppi** (§3.4). Bottom bar: **☰** first, **A-Z order** (alphabet icon, §3.3) and
+  **search** button (§3.3), **⋮** menu with **Gruppi** (§3.4). Bottom bar: **☰** first, **A-Z order** (A-Z arrow icon, §3.3) and
   **+** (new item) next to it,
   the **filter** (cart icon, §3.3) last.
 - Same font and sizes as the calendar. Items are a **simple list**, one item per line. Each item has a **card**
@@ -55,7 +55,7 @@ The borders of the card and of the quantity field have the group's colour (grey 
 - Items with **both** VA and BO ticked are faded to light grey (no grey background, not struck through).
 - Every filter (Tutti, VA, BO): by group name, then by item name inside the same group (items
   without a group last). Items with both ticked stay in their place.
-- **A-Z order** (alphabet icon in the bottom bar, its pill is filled while on; off when the page opens): all the
+- **A-Z order** (A-Z arrow icon in the bottom bar, its pill is filled while on; off when the page opens): all the
   items in alphabetical order by name, not divided by group (each card keeps its group's name and colour).
   Works together with the filters and the search, and offline. Tapping it again goes back to the order by group.
 - **VA / BO filter** (cart icon in the bottom bar, its pill is filled while VA or BO is chosen): *Tutti* (all), *VA* (only items with VA **not** ticked),

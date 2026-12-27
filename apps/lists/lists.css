@@ -208,15 +208,6 @@
   font-size: 1rem;
   font-weight: 700;
 }
-/* The ABC icon in the bottom bar: its letters fill only about half of the
-   icon's height, so it looked smaller than the other icons. Here it's
-   enlarged to look as big as them. To change its size, change 1.55
-   (1.55 = letters 13px high). */
-#btn-alphabet .bi {
-  font-size: 1.55em;
-  position: relative;
-  top: 1px;                      /* enlarged, it sits 1px too high */
-}
 /* The search row above the list: shown only while the search is on. Its sides
    line up with the item lines (0.75rem). */
 #search-row:not([hidden]) {
