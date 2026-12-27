@@ -20,8 +20,7 @@ import { addStrings } from '../../../core/js/i18n.js';
 
 addStrings({
   it: {
-    'lst.filter': 'Filtro casa',        // screen readers: the Tutti / VA / BO buttons
-    'lst.all': 'Tutti',
+    'lst.filter': 'Filtro casa',        // screen readers: the cart button (Cartabbia / Boffalora)
     'lst.search': 'Cerca',
     'lst.more': 'Altre opzioni',        // screen readers: the ⋮ menu button in the top bar
     'lst.alphabet': 'Ordine alfabetico', // screen readers: the A-Z switch in the bottom bar
@@ -57,7 +56,6 @@ addStrings({
   },
   en: {
     'lst.filter': 'House filter',
-    'lst.all': 'All',
     'lst.search': 'Search',
     'lst.more': 'More options',
     'lst.alphabet': 'Alphabetical order',

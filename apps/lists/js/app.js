@@ -10,7 +10,7 @@
  *     3. draws the list: one line per item, sorted by group and then by
  *        name, with the group's name at the left end of its card; items with BOTH VA and BO
  *        ticked are faded to light grey;
- *     4. handles the filters (Tutti / VA / BO, the group filter you get by
+ *     4. handles the filters (Cartabbia / Boffalora, the group filter you get by
  *        tapping a group's name, and the search);
  *     5. saves the quantity and the VA / BO ticks you change on the list;
  *     6. opens the item form (js/item-form.js): tap an item's name to
@@ -50,12 +50,14 @@ const groups = new Map(); // group id → { id, name, color }, in alphabetical o
 const items = new Map();  // item id → { id, name, description, emoji, quantity, va, bo, group_id }
 
 // The filters chosen right now:
-//   houseFilter — 'all', 'va' (only items with VA NOT ticked yet, i.e.
-//                 still to buy for Varese) or 'bo' (the same for Boffalora);
+//   houseFilter — the houses ticked in the cart menu: 'va' (Cartabbia) and /
+//                 or 'bo' (Boffalora). Only items NOT ticked yet for that
+//                 house stay, i.e. still to buy there; with both houses, the
+//                 items still to buy in at least one. Empty = every item;
 //   groupFilter — a group id (only that group's items), or null for all;
 //   searchText  — only items whose name or description contains it, already
 //                 simplified by plain() below; '' = no search.
-let houseFilter = 'all';
+let houseFilter = [];
 let groupFilter = null;
 let searchText = '';
 
@@ -127,7 +129,7 @@ function plain(text) {
  */
 function visibleItems() {
   return [...items.values()].filter((item) =>
-    (houseFilter === 'all' || !item[houseFilter]) &&      // VA / BO filter: only the NOT-ticked ones
+    (houseFilter.length === 0 || houseFilter.some((house) => !item[house])) &&   // house filter: only the NOT-ticked ones
     (groupFilter === null || item.group_id === groupFilter) &&
     (searchText === '' || plain(`${item.name} ${item.description ?? ''}`).includes(searchText)))
     .sort(alphabetical ? byName : byGroupThenName);
@@ -347,7 +349,7 @@ function groupsChanged(newGroups) {
 
 /*
  * listenToTaps() — connects the taps on the page to what they do:
- *   - cart icon (bottom bar) → Tutti / VA / BO → change the house filter;
+ *   - cart icon (bottom bar) → Cartabbia / Boffalora → change the house filter;
  *   - a group's name → show only that group;
  *   - an item's name → the item form; + → the item form, empty;
  *   - the "✕ group" chip → show all groups again;
@@ -357,12 +359,14 @@ function groupsChanged(newGroups) {
  * Called once, when the page is ready.
  */
 function listenToTaps() {
-  // House filter: the radio buttons send a "change" event when one is chosen.
-  for (const radio of document.querySelectorAll('input[name="house-filter"]')) {
-    radio.addEventListener('change', () => {
-      houseFilter = radio.value;
-      // The cart icon's pill is filled while VA or BO is on.
-      document.getElementById('btn-filter').classList.toggle('active', houseFilter !== 'all');
+  // House filter: a checkbox sends a "change" event when it's ticked or
+  // unticked; then we read which ones are ticked now.
+  const houseBoxes = [...document.querySelectorAll('input[name="house-filter"]')];
+  for (const box of houseBoxes) {
+    box.addEventListener('change', () => {
+      houseFilter = houseBoxes.filter((b) => b.checked).map((b) => b.value);
+      // The cart icon's pill is filled while at least one house is ticked.
+      document.getElementById('btn-filter').classList.toggle('active', houseFilter.length > 0);
       drawList();
     });
   }

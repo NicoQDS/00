@@ -53,13 +53,14 @@ The borders of the card and of the quantity field have the group's colour (grey 
 
 ### 3.3 Order and filters
 - Items with **both** VA and BO ticked are faded to light grey (no grey background, not struck through).
-- Every filter (Tutti, VA, BO): by group name, then by item name inside the same group (items
+- With every filter: by group name, then by item name inside the same group (items
   without a group last). Items with both ticked stay in their place.
 - **A-Z order** (A-Z arrow icon in the bottom bar, its pill is filled while on; off when the page opens): all the
   items in alphabetical order by name, not divided by group (each card keeps its group's name and colour).
   Works together with the filters and the search, and offline. Tapping it again goes back to the order by group.
-- **VA / BO filter** (cart icon in the bottom bar, its pill is filled while VA or BO is chosen): *Tutti* (all), *VA* (only items with VA **not** ticked),
-  *BO* (only items with BO **not** ticked).
+- **VA / BO filter** (cart icon in the bottom bar, its pill is filled while at least one is ticked): two checkboxes, *Cartabbia* (only items with VA **not** ticked)
+  and *Boffalora* (only items with BO **not** ticked). None ticked: all the items, ticked and not. Both ticked: the items
+  still to buy in at least one of the two houses.
 - **Search** (search icon in the top bar, with a grey background while on): shows a field above the list; only the
   items whose name or description contains the typed text stay, letter by letter (capitals and accents ignored).
   Works together with the other filters, and offline. ✕ or the icon again closes it and shows everything.
@@ -103,7 +104,7 @@ In `supabase/lists.sql`:
 - [ ] The starting items appear, with groups and emojis.
 - [ ] Ticking VA and BO on an item fades it to light grey (it stays in place, not struck through); unticking one brings it back to normal.
 - [ ] Quantity typed on the list is still there after reloading.
-- [ ] Tutti / VA / BO filter works; tapping a group's name shows only that group; ✕ clears it.
+- [ ] Cart icon: Cartabbia / Boffalora show only the items not ticked for that house; with none ticked, all the items show; tapping a group's name shows only that group; ✕ clears it.
 - [ ] The A-Z icon sorts all the items by name, not divided by group; tapping it again brings the groups back.
 - [ ] Search finds items by name or description ("caffe" finds "Caffè"); closing it shows the whole list again.
 - [ ] + creates an item (name required); the item menu edits and deletes it.

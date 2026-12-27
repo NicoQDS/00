@@ -105,9 +105,11 @@
       <span class="visually-hidden" data-i18n="lst.newItem"></span>
     </button>
     <!-- HOUSE FILTER, the cart icon (docs/lists.md §3.3): opens a small menu upwards
-         ("dropup") with Tutti / VA / BO (VA = only items with VA not ticked
-         yet, BO the same for BO), as radio buttons, exactly one chosen.
-         While VA or BO is on, the pill is filled (js/app.js, "active"). -->
+         ("dropup") with a checkbox for Cartabbia (only items with VA not ticked
+         yet) and one for Boffalora (the same for BO). None ticked = all the
+         items; both = the items still to buy in at least one house.
+         While one is ticked, the pill is filled (js/app.js, "active").
+         autocomplete="off": both start unticked, also after a reload. -->
     <div class="dropup bar-last">
       <button id="btn-filter" type="button" class="btn border-0" data-bs-toggle="dropdown"
               aria-expanded="false">
@@ -115,9 +117,8 @@
         <span class="visually-hidden" data-i18n="lst.filter"></span>
       </button>
       <ul class="dropdown-menu dropdown-menu-end">
-        <li><label class="dropdown-item"><input type="radio" class="form-check-input me-2" name="house-filter" value="all" checked><span data-i18n="lst.all"></span></label></li>
-        <li><label class="dropdown-item"><input type="radio" class="form-check-input me-2" name="house-filter" value="va">Cartabbia</label></li>
-        <li><label class="dropdown-item"><input type="radio" class="form-check-input me-2" name="house-filter" value="bo">Boffalora</label></li>
+        <li><label class="dropdown-item"><input type="checkbox" class="form-check-input me-2" name="house-filter" autocomplete="off" value="va">Cartabbia</label></li>
+        <li><label class="dropdown-item"><input type="checkbox" class="form-check-input me-2" name="house-filter" autocomplete="off" value="bo">Boffalora</label></li>
       </ul>
     </div>
   </nav>
@@ -154,8 +155,8 @@
         </div>
         <!-- ACTIVE GROUP row: only while a group is chosen (you tapped a
              group's name), with the group chip ("✕ Frutta", ✕ clears it).
-             Filled and shown by js/app.js (drawGroupFilter). The Tutti / VA /
-             BO filter is in the bottom bar (cart icon). -->
+             Filled and shown by js/app.js (drawGroupFilter). The house
+             filter is in the bottom bar (cart icon). -->
         <div id="filter-row" class="px-2 py-2" hidden>
           <button id="group-filter" type="button" class="group-badge border-0" hidden></button>
         </div>
