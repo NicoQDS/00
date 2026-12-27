@@ -106,13 +106,13 @@
 
     <!-- 2. THE CARDS. -->
     <div id="view-ready" class="view" hidden>
-      <!-- TOTAL CARD (docs/networth.md §3.2): label, the total in big
-           numbers, the range pills and the chart of the saved months, one
+      <!-- TOTAL CARD (docs/networth.md §3.2): the total in big
+           numbers (its name is read only by screen readers), the range pills and the chart of the saved months, one
            coloured area per category.
            The total and the chart are filled by js/app.js (drawTotal),
            the chart itself by js/chart.js. -->
       <section class="nw-card">
-        <div class="nw-total-label" data-i18n="nw.total"></div>
+        <div class="visually-hidden" data-i18n="nw.total"></div>
         <div id="nw-total-big" class="nw-total-big"></div>
         <!-- RANGE PILLS: 1 anno (the last 12 months, chosen at first) or
              Tutto (every saved month). aria-pressed tells screen readers
@@ -128,8 +128,8 @@
       </section>
 
       <!-- CATEGORIES CARD (docs/networth.md §3.3): one bar split in coloured
-           parts, one per category, sized by its share of the assets, and a
-           legend (dot, name, percentage) under it. Filled by js/app.js
+           parts, one per category, sized by its share of the assets with the
+           percentage written in it, and a legend (dot, name) under it. Filled by js/app.js
            (drawCategories). -->
       <section class="nw-card">
         <h2 class="nw-card-title" data-i18n="nw.categories"></h2>
@@ -137,10 +137,11 @@
         <ul id="nw-cat-legend" class="nw-cat-legend list-unstyled mb-0"></ul>
       </section>
 
-      <!-- "VOCI" CARD (docs/networth.md §3.4): one block per category, filled
-           by js/app.js (drawItems), then the total at the bottom. -->
+      <!-- LINES CARD (docs/networth.md §3.4): 3 columns (category, name,
+           value), filled by js/app.js (drawItems), then the total at the
+           bottom. Its title is read only by screen readers. -->
       <section class="nw-card">
-        <h2 class="nw-card-title" data-i18n="nw.items"></h2>
+        <h2 class="visually-hidden" data-i18n="nw.items"></h2>
         <div id="nw-items"></div>
       </section>
 

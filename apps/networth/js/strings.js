@@ -20,11 +20,9 @@ import { addStrings } from '../../../core/js/i18n.js';
 
 addStrings({
   it: {
-    'nw.items': 'Voci',                  // title of the lines card
-    'nw.value': 'Valore',                // column name over the amounts
+    'nw.items': 'Voci',                  // name of the lines card (screen readers)
     'nw.total': 'Patrimonio netto',      // the total at the bottom
     'nw.subtotal': 'Totale',             // the subtotal of one category
-    'nw.updated': 'aggiornato {date}',   // grey sub-line, e.g. "aggiornato 12/09/26"
     'nw.info': 'info',                   // small grey tag on lines that count 0%
     'nw.empty': 'Nessuna voce.',
     // The 4 categories (docs/networth.md §3.3); keys = the database values.
@@ -68,10 +66,8 @@ addStrings({
   },
   en: {
     'nw.items': 'Items',
-    'nw.value': 'Value',
     'nw.total': 'Net worth',
     'nw.subtotal': 'Total',
-    'nw.updated': 'updated {date}',
     'nw.info': 'info',
     'nw.empty': 'No items.',
     'nw.cat.immobili': 'Real estate',

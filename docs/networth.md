@@ -48,8 +48,8 @@ Only two sheets are used (the CHF-EUR sheet is out of v1, §4):
   Total (§3.2), Categories (§3.3), Assets (§3.4), History (§3.5).
 
 ### 3.2 Total card
-- Small grey label "Patrimonio netto", then the total in big numbers: `€ 123.456`
-  (Italian format: dot for thousands, no decimals).
+- The total in big numbers, without a label: `€ 123.456` (Italian format: dot for thousands,
+  no decimals), **green for Nico, light blue for Cri** (who is logged in).
 - Two **range pills** under the total: **1 anno** (default, last 12 months) and **Tutto**.
 - **Stacked area chart**: one coloured area per category (§3.3, same colours) over the saved
   months (§3.5), so the top edge is the net worth. Values on the left axis (`50k`, `100k`…)
@@ -66,22 +66,24 @@ Only two sheets are used (the CHF-EUR sheet is out of v1, §4):
 - Title "Categorie".
 - One horizontal bar split in coloured parts, one per category, sized by its share of the
   total **assets** (debts are left out of the bar, so the parts add up to 100%).
-- Under it, a legend: coloured dot, category name, percentage (`38%`).
+  The percentage (`38%`) is written in each part.
+- Under it, a legend: coloured dot, category name (and the percentage, only for a part under
+  8%, too narrow to hold it).
 - Categories (fixed list in v1, Italian names): **Immobili**, **Banche**, **Portafoglio**,
   **Previdenza**. Each has a fixed colour in `core/css/base.css`.
 
 ### 3.4 Assets card (the snapshot)
-- Title "Voci". Lines grouped by category: a small grey category heading in capitals
-  (`BANCHE`) with the column name `VALORE` on the right.
+- No title. Three columns: **category** (small, grey, written once beside its first line),
+  **line name**, **value**.
 - One line per item:
   | # | Field | Required | Shown as |
   |---|---|---|---|
-  | 1 | Name | **yes** | left, normal text |
-  | 2 | Category | **yes** | the heading it sits under |
+  | 1 | Name | **yes** | column 2, normal text |
+  | 2 | Category | **yes** | column 1 |
   | 3 | Amount in € (negative for debts) | **yes** | right, `€ 12.345` (red for negative) |
   | 4 | Counts as: 100% / 50% / 0% | yes, default 100% | small grey "50%" or "info" next to the name when not 100% |
-  | 5 | Updated on (date) | set automatically when the amount changes | grey sub-line `aggiornato 12/09/26` |
-  | 6 | Note | no | grey sub-line, after the date |
+  | 5 | Updated on (date) | set automatically when the amount changes | not shown (kept in the database) |
+  | 6 | Note | no | grey sub-line under the name |
 - **Info lines** (Counts as 0%, e.g. an interest rate): the whole line is grey, the value is
   shown as a plain number without € (e.g. `2,80`), and it is never added to any total or
   to the categories bar.
@@ -164,7 +166,7 @@ line later needs no database change.
 - [ ] The total card shows the total and the chart by category; **1 anno** / **Tutto** change the months; tapping a month shows its total and each category.
 - [ ] The categories bar and legend add up to 100%.
 - [ ] Lines can be created, edited and deleted; a 50% line adds half its amount, a 0% (info) line is grey and adds nothing, a negative line is subtracted.
-- [ ] Changing an amount updates its "aggiornato" date to today.
+- [ ] Changing an amount updates its date (`as_of`, not shown) to today.
 - [ ] **Salva mese** saves this month; saving again asks to overwrite; the new month appears in Storico and in the chart.
 - [ ] A month can be corrected and deleted.
 - [ ] The imported months match the Excel history.

@@ -10,8 +10,8 @@
  *     3. draws the Total card: the total in big numbers and the chart of
  *        the saved months, split by category (js/chart.js), with the 1 anno / Tutto pills;
  *     4. draws the Categories card: one bar split by category, sized by each
- *        category's share of the assets, with a legend (dot, name, %);
- *     5. draws the "Voci" card: the lines grouped by category, each category
+ *        category's share of the assets (% written in it), with a legend;
+ *     5. draws the lines card (category | name | value), each category
  *        with its subtotal, and the total at the bottom;
  *     6. opens the item form (js/item-form.js): tap a line to change or
  *        delete it, + in the top bar to add one;
@@ -128,19 +128,9 @@ function percentages(values) {
 }
 
 /*
- * shortDate(isoDate) — '2026-09-12' → '12/09/26' (day/month/2-digit year),
- * for the grey "aggiornato …" sub-line.
- */
-function shortDate(isoDate) {
-  const [year, month, day] = isoDate.split('-');
-  return `${day}/${month}/${year.slice(2)}`;
-}
-
-/*
  * itemLine(item) — builds one line of the card:
  *   left:  the name (+ a small grey "50%" or "info" tag when the line
- *          doesn't count 100%), and under it a grey sub-line with the
- *          update date and the note;
+ *          doesn't count 100%), and under it the note, if any, in grey;
  *   right: the value — "€ 12.345" (red when negative), or for info lines
  *          a plain number without € ("2,80").
  * Info lines (share 0) are all grey (class "is-info", networth.css).
@@ -157,10 +147,6 @@ function itemLine(item) {
   if (isInfo) tag = el('span', { className: 'nw-tag', textContent: t('nw.info') });
   else if (item.share !== 1) tag = el('span', { className: 'nw-tag', textContent: `${item.share * 100}%` });
 
-  // The grey sub-line: "aggiornato 12/09/26 · note".
-  const sub = [t('nw.updated').replace('{date}', shortDate(item.as_of))];
-  if (item.note) sub.push(item.note);
-
   const value = isInfo ? INFO.format(item.amount) : money(item.amount);
 
   return el('button', {
@@ -170,7 +156,7 @@ function itemLine(item) {
   }, [
     el('span', { className: 'nw-line-main' }, [
       el('span', { className: 'nw-line-name' }, tag ? [item.name, tag] : [item.name]),
-      el('span', { className: 'nw-line-sub', textContent: sub.join(' · ') }),
+      ...(item.note ? [el('span', { className: 'nw-line-sub', textContent: item.note })] : []),
     ]),
     el('span', {
       className: 'nw-line-value' + (!isInfo && item.amount < 0 ? ' is-negative' : ''),
@@ -180,9 +166,10 @@ function itemLine(item) {
 }
 
 /*
- * drawItems() — (re)draws the whole "Voci" card:
- *   for each category that has lines: its heading ("BANCHE" … "VALORE"),
- *   its lines, its subtotal; then the total of everything at the bottom.
+ * drawItems() — (re)draws the whole lines card, in 3 columns:
+ *   category | line name | value. The category is written once, beside its
+ *   first line; its subtotal comes under its lines; then the total of
+ *   everything at the bottom.
  * Empty categories are skipped. With no lines at all: "Nessuna voce."
  */
 function drawItems() {
@@ -201,19 +188,18 @@ function drawItems() {
     // Subtotal of this category (info lines add 0, half lines half).
     const subtotal = totalOf(lines);
 
-    box.append(
-      // Heading: category name on the left, "VALORE" on the right.
-      el('div', { className: 'nw-cat-head' }, [
-        el('span', { textContent: t(`nw.cat.${category}`) }),
-        el('span', { textContent: t('nw.value') }),
+    box.append(el('div', { className: 'nw-cat-group' }, [
+      // Column 1: the category's name.
+      el('h3', { className: 'nw-cat-head', textContent: t(`nw.cat.${category}`) }),
+      // Columns 2 and 3: the lines (name, value), then the subtotal.
+      el('div', { className: 'nw-cat-lines' }, [
+        ...lines.map(itemLine),
+        el('div', { className: 'nw-subtotal' }, [
+          el('span', { textContent: t('nw.subtotal') }),
+          el('span', { textContent: money(subtotal) }),
+        ]),
       ]),
-      ...lines.map(itemLine),
-      // Subtotal line, under the category's lines.
-      el('div', { className: 'nw-subtotal' }, [
-        el('span', { textContent: t('nw.subtotal') }),
-        el('span', { textContent: money(subtotal) }),
-      ]),
-    );
+    ]));
   }
 
   // The total of everything (the same number the total card will show, §3.2).
@@ -223,14 +209,19 @@ function drawItems() {
   ]));
 }
 
+// The narrowest part of the categories bar (in %) that has room for its number.
+const MIN_PERCENT_IN_BAR = 8;
+
 /*
  * drawCategories() — (re)draws the Categories card (docs/networth.md §3.3):
  *   - each category's ASSETS = what its lines count (counted), only the
  *     positive ones: debts (the mortgage) are left out, so the parts are
  *     shares of what is owned and add up to 100%;
  *   - the bar: one coloured part per category with assets, as wide as its
- *     percentage (colour: --color-nw-<category> in core/css/base.css);
- *   - the legend: coloured dot, category name, percentage.
+ *     percentage, with the percentage written in it (colour:
+ *     --color-nw-<category> in core/css/base.css);
+ *   - the legend: coloured dot, category name. A part too narrow for its
+ *     percentage (under MIN_PERCENT_IN_BAR) has it here, after the name.
  * Categories without assets are left out. With no assets at all: a message.
  */
 function drawCategories() {
@@ -257,16 +248,20 @@ function drawCategories() {
 
   const percents = percentages(parts.map((part) => part.assets));
   parts.forEach((part, i) => {
+    const percent = `${percents[i]}%`;
+    const fits = percents[i] >= MIN_PERCENT_IN_BAR;
     // The part of the bar: its width is the exact share (not the rounded one),
     // its colour comes from the category's class (networth.css).
     bar.append(el('span', {
       className: `nw-cat-part cat-${part.category}`,
       style: `flex-grow: ${part.assets}`,
+      textContent: fits ? percent : '',
     }));
     legend.append(el('li', {}, [
       el('span', { className: `nw-cat-dot cat-${part.category}`, 'aria-hidden': 'true' }),
       el('span', { className: 'nw-cat-name', textContent: t(`nw.cat.${part.category}`) }),
-      el('span', { className: 'nw-cat-percent', textContent: `${percents[i]}%` }),
+      // Always there for screen readers (the bar is hidden from them).
+      el('span', { className: fits ? 'visually-hidden' : 'nw-cat-percent', textContent: percent }),
     ]));
   });
 }
