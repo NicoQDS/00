@@ -44,8 +44,8 @@ Only two sheets are used (the CHF-EUR sheet is out of v1, §4):
 - Top bar and bottom bar are the shared ones (`../SPEC.md` §3.8). Top bar: title **Patrimonio** (big, bold), and at the right, icons
   only without a frame, a **+** button (new line, §3.4) and a **⋮** menu with **Salva mese** (§3.5).
 - Bottom bar: **☰**, in the same place as in every app.
-- Between them, four **cards** (white, rounded corners, thin light-grey border), top to bottom:
-  Total (§3.2), Categories (§3.3), Assets (§3.4), History (§3.5).
+- Between them, the **cards** (white, rounded corners, thin light-grey border), top to bottom:
+  Total (§3.2), Categories (§3.3), Assets (one card per category, §3.4), History (§3.5).
 - **Text colour**: grey, never black, in the cards, the forms and the ⋮ menu; only the coloured
   texts (total, percentages, range pills, negative values) differ.
 
@@ -81,8 +81,8 @@ Only two sheets are used (the CHF-EUR sheet is out of v1, §4):
 - Categories (fixed list in v1, Italian names): **Immobili**, **Banche**, **Portafoglio**,
   **Previdenza**. Each has a fixed colour in `core/css/base.css`.
 
-### 3.4 Assets card (the snapshot)
-- Each category is a small card (same border and round corners) inside the big one.
+### 3.4 Assets cards (the snapshot)
+- One card per category, like the other cards of the page.
 - No title. Three columns: **category** (small, grey, written once beside its first line),
   **line name**, **value**.
 - One line per item:

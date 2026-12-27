@@ -5,7 +5,7 @@
  *
  * WHAT THIS FILE IS
  *   Styles used only by apps/networth/index.html: the cards and the lines of
- *   the "Voci" card.
+ *   the "Voci" cards.
  *   Colours come from the variables at the top of core/css/base.css and
  *   from Bootstrap's own variables (--bs-…).
  *
@@ -248,21 +248,18 @@ main,
 .cat-other { background-color: var(--color-nw-other); }
 
 /* -----------------------------------------------------------------------------
- * "VOCI" CARD (docs/networth.md §3.4)
+ * THE LINES ("VOCI"): one card per category (docs/networth.md §3.4)
  * -------------------------------------------------------------------------- */
 
-/* One category: a small card inside the big one (the same border and round
-   corners), with its name in column 1, its lines (name, value) beside it. */
+/* One category: a card of its own (.nw-card, above), with its name in
+   column 1, its lines (name, value) beside it. Less space above and below
+   than the other cards, because the lines have their own. */
 .nw-cat-group {
-  padding: 0.35rem 0.75rem 0.5rem;
-  border: var(--bs-border-width) solid var(--bs-border-color);
-  border-radius: 0.75rem;
+  padding-top: 0.35rem;
+  padding-bottom: 0.5rem;
   display: grid;
   grid-template-columns: 5.5rem minmax(0, 1fr);
   column-gap: 0.75rem;
-}
-.nw-cat-group + .nw-cat-group {
-  margin-top: 0.75rem;
 }
 /* The category's name: small, grey, level with its first line. */
 .nw-cat-head {

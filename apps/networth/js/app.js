@@ -11,8 +11,8 @@
  *        the saved months, split by category (js/chart.js), with the range pills (6M … Max);
  *     4. draws the Categories card: one bar per category, biggest first,
  *        with its share of the total (%) and its euros;
- *     5. draws the lines card (category | name | value), each category
- *        with its subtotal;
+ *     5. draws the lines, one card per category (category | name |
+ *        value), each with its subtotal;
  *     6. opens the item form (js/item-form.js): tap a line to change or
  *        delete it, + in the top bar to add one;
  *     7. draws the Storico card (saved months, newest first); tap a month
@@ -168,7 +168,7 @@ function itemLine(item) {
 }
 
 /*
- * drawItems() — (re)draws the whole lines card, in 3 columns:
+ * drawItems() — (re)draws the lines: one card per category, in 3 columns:
  *   category | line name | value. The category is written once, beside its
  *   first line; its subtotal comes under its lines.
  * Empty categories are skipped. With no lines at all: "Nessuna voce."
@@ -178,7 +178,9 @@ function drawItems() {
   box.replaceChildren(); // empty it first
 
   if (items.length === 0) {
-    box.append(el('p', { className: 'nw-empty', textContent: t('nw.empty') }));
+    box.append(el('div', { className: 'nw-card' }, [
+      el('p', { className: 'nw-empty', textContent: t('nw.empty') }),
+    ]));
     return;
   }
 
@@ -189,7 +191,7 @@ function drawItems() {
     // Subtotal of this category (info lines add 0, half lines half).
     const subtotal = totalOf(lines);
 
-    box.append(el('div', { className: 'nw-cat-group' }, [
+    box.append(el('div', { className: 'nw-card nw-cat-group' }, [
       // Column 1: the category's name.
       el('h3', { className: 'nw-cat-head', textContent: t(`nw.cat.${category}`) }),
       // Columns 2 and 3: the lines (name, value), then the subtotal.
@@ -206,7 +208,7 @@ function drawItems() {
 
 /*
  * drawCategories() — (re)draws the Categories card (docs/networth.md §3.3):
- *   - each category's value = its subtotal in the lines card, debts
+ *   - each category's value = its subtotal in its lines card, debts
  *     included (Immobili = home + mortgage), so the values add up to the
  *     net worth and the percentages to 100%;
  *   - one row per category, the biggest first: name, bar, percentage, euros.
