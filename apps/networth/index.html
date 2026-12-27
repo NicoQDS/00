@@ -127,14 +127,12 @@
         <p id="nw-chart-empty" class="nw-empty" data-i18n="nw.noMonths" hidden></p>
       </section>
 
-      <!-- CATEGORIES CARD (docs/networth.md §3.3): one bar split in coloured
-           parts, one per category, sized by its share of the assets with the
-           percentage written in it, and a legend (dot, name) under it. Filled by js/app.js
-           (drawCategories). -->
+      <!-- CATEGORIES CARD (docs/networth.md §3.3): one row per category,
+           biggest first: name, coloured bar, share of the assets (%), euros.
+           Filled by js/app.js (drawCategories). -->
       <section class="nw-card">
         <h2 class="nw-card-title" data-i18n="nw.categories"></h2>
-        <div id="nw-cat-bar" class="nw-cat-bar" aria-hidden="true"></div>
-        <ul id="nw-cat-legend" class="nw-cat-legend list-unstyled mb-0"></ul>
+        <ul id="nw-cat-list" class="nw-cat-list list-unstyled mb-0"></ul>
       </section>
 
       <!-- LINES CARD (docs/networth.md §3.4): 3 columns (category, name,

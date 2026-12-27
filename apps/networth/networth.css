@@ -162,6 +162,13 @@
   align-items: center;
   gap: 0.35rem;
 }
+/* The coloured dot of a category: in the legend and in the tooltip. */
+.nw-cat-dot {
+  flex: none;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+}
 .nw-legend-line {
   width: 0.9rem;
   border-top: 2px solid var(--bs-emphasis-color);
@@ -171,51 +178,42 @@
  * CATEGORIES CARD (docs/networth.md §3.3)
  * -------------------------------------------------------------------------- */
 
-/* The bar: the parts side by side with a small gap, each one as wide as
-   its category's assets (flex-grow, set by js/app.js), rounded like the
-   inspiration's. "display: flex" only when not [hidden]. */
-.nw-cat-bar:not([hidden]) {
-  display: flex;
-  gap: 3px;
-  height: 1.5rem;
-  margin-bottom: 0.75rem;
-}
-.nw-cat-part {
-  display: flex;                 /* the percentage, in the middle */
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: var(--color-text-on-badge);
-  font-variant-numeric: tabular-nums;
-  flex-basis: 0;
-  min-width: 4px;                /* a very small category still shows */
-  border-radius: 0.25rem;
-}
-/* The legend: 2 columns; each entry = dot + name (+ percentage beside it
-   in grey, only when it doesn't fit in the bar). */
-.nw-cat-legend {
+/* One row per category: name, bar, percentage, euros. The columns belong to
+   the whole list (the rows are "display: contents"), so they line up; the
+   bar takes the space the texts leave. */
+.nw-cat-list {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.5rem 1rem;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.5rem;
   font-size: 0.875rem;
 }
-.nw-cat-legend li {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
+.nw-cat-row {
+  display: contents;
 }
-.nw-cat-dot {
-  width: 0.55rem;
-  height: 0.55rem;
-  border-radius: 50%;
+.nw-cat-fill {
+  display: block;
+  height: 0.9rem;
+  min-width: 3px;                /* a very small category still shows */
+  border-radius: 0 0.25rem 0.25rem 0;  /* flat where all the bars start */
 }
-.nw-cat-percent {
-  color: var(--bs-secondary-color);
+.nw-cat-percent,
+.nw-cat-euro {
+  text-align: right;
+  white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
-/* The colour of each category: its part of the bar and its dot. */
+.nw-cat-percent {
+  font-weight: 600;
+}
+.nw-cat-euro {
+  color: var(--bs-secondary-color);
+}
+/* "Nessuna voce." takes the whole width, not only the first column. */
+.nw-cat-list .nw-empty {
+  grid-column: 1 / -1;
+}
+/* The colour of each category: its bar here, its dot in the chart. */
 .cat-immobili { background-color: var(--color-nw-immobili); }
 .cat-banche { background-color: var(--color-nw-banche); }
 .cat-portafoglio { background-color: var(--color-nw-portafoglio); }

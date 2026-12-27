@@ -9,8 +9,8 @@
  *     2. loads the snapshot lines and the saved months from the database;
  *     3. draws the Total card: the total in big numbers and the chart of
  *        the saved months, split by category (js/chart.js), with the 1 anno / Tutto pills;
- *     4. draws the Categories card: one bar split by category, sized by each
- *        category's share of the assets (% written in it), with a legend;
+ *     4. draws the Categories card: one bar per category, biggest first,
+ *        with its share of the assets (%) and its euros;
  *     5. draws the lines card (category | name | value), each category
  *        with its subtotal, and the total at the bottom;
  *     6. opens the item form (js/item-form.js): tap a line to change or
@@ -209,59 +209,47 @@ function drawItems() {
   ]));
 }
 
-// The narrowest part of the categories bar (in %) that has room for its number.
-const MIN_PERCENT_IN_BAR = 8;
-
 /*
  * drawCategories() — (re)draws the Categories card (docs/networth.md §3.3):
  *   - each category's ASSETS = what its lines count (counted), only the
- *     positive ones: debts (the mortgage) are left out, so the parts are
- *     shares of what is owned and add up to 100%;
- *   - the bar: one coloured part per category with assets, as wide as its
- *     percentage, with the percentage written in it (colour:
- *     --color-nw-<category> in core/css/base.css);
- *   - the legend: coloured dot, category name. A part too narrow for its
- *     percentage (under MIN_PERCENT_IN_BAR) has it here, after the name.
+ *     positive ones: debts (the mortgage) are left out, so the percentages
+ *     are shares of what is owned and add up to 100%;
+ *   - one row per category, the biggest first: name, bar, percentage, euros.
+ *     The biggest category's bar is full width, the others in proportion
+ *     (colour: --color-nw-<category> in core/css/base.css).
  * Categories without assets are left out. With no assets at all: a message.
  */
 function drawCategories() {
-  const bar = document.getElementById('nw-cat-bar');
-  const legend = document.getElementById('nw-cat-legend');
-  bar.replaceChildren();
-  legend.replaceChildren();
+  const list = document.getElementById('nw-cat-list');
+  list.replaceChildren();
 
-  // [{ category, assets }] for the categories that own something.
+  // [{ category, assets }] for the categories that own something, biggest first.
   const parts = CATEGORIES
     .map((category) => ({
       category,
-      assets: items
-        .filter((item) => item.category === category && counted(item) > 0)
-        .reduce((sum, item) => sum + counted(item), 0),
+      assets: totalOf(items.filter((item) => item.category === category && counted(item) > 0)),
     }))
-    .filter((part) => part.assets > 0);
+    .filter((part) => part.assets > 0)
+    .sort((a, b) => b.assets - a.assets);
 
-  bar.hidden = parts.length === 0;
   if (parts.length === 0) {
-    legend.append(el('li', { className: 'nw-empty', textContent: t('nw.empty') }));
+    list.append(el('li', { className: 'nw-empty', textContent: t('nw.empty') }));
     return;
   }
 
   const percents = percentages(parts.map((part) => part.assets));
   parts.forEach((part, i) => {
-    const percent = `${percents[i]}%`;
-    const fits = percents[i] >= MIN_PERCENT_IN_BAR;
-    // The part of the bar: its width is the exact share (not the rounded one),
-    // its colour comes from the category's class (networth.css).
-    bar.append(el('span', {
-      className: `nw-cat-part cat-${part.category}`,
-      style: `flex-grow: ${part.assets}`,
-      textContent: fits ? percent : '',
-    }));
-    legend.append(el('li', {}, [
-      el('span', { className: `nw-cat-dot cat-${part.category}`, 'aria-hidden': 'true' }),
-      el('span', { className: 'nw-cat-name', textContent: t(`nw.cat.${part.category}`) }),
-      // Always there for screen readers (the bar is hidden from them).
-      el('span', { className: fits ? 'visually-hidden' : 'nw-cat-percent', textContent: percent }),
+    list.append(el('li', { className: 'nw-cat-row' }, [
+      el('span', { textContent: t(`nw.cat.${part.category}`) }),
+      // The bar only repeats the percentage: hidden from screen readers.
+      el('span', { className: 'nw-cat-track', 'aria-hidden': 'true' }, [
+        el('span', {
+          className: `nw-cat-fill cat-${part.category}`,
+          style: `width: ${(part.assets / parts[0].assets) * 100}%`,
+        }),
+      ]),
+      el('span', { className: 'nw-cat-percent', textContent: `${percents[i]}%` }),
+      el('span', { className: 'nw-cat-euro', textContent: money(part.assets) }),
     ]));
   });
 }

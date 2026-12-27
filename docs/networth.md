@@ -64,11 +64,10 @@ Only two sheets are used (the CHF-EUR sheet is out of v1, §4):
 
 ### 3.3 Categories card
 - Title "Categorie".
-- One horizontal bar split in coloured parts, one per category, sized by its share of the
-  total **assets** (debts are left out of the bar, so the parts add up to 100%).
-  The percentage (`38%`) is written in each part.
-- Under it, a legend: coloured dot, category name (and the percentage, only for a part under
-  8%, too narrow to hold it).
+- One row per category, biggest first: name, horizontal bar, percentage (`38%`), euros.
+  The biggest category's bar is full width, the others in proportion.
+- Percentages and euros count only the **assets** (debts are left out), so the percentages add
+  up to 100% and a category's euros can be higher than its subtotal in §3.4.
 - Categories (fixed list in v1, Italian names): **Immobili**, **Banche**, **Portafoglio**,
   **Previdenza**. Each has a fixed colour in `core/css/base.css`.
 
@@ -86,7 +85,7 @@ Only two sheets are used (the CHF-EUR sheet is out of v1, §4):
   | 6 | Note | no | grey sub-line under the name |
 - **Info lines** (Counts as 0%, e.g. an interest rate): the whole line is grey, the value is
   shown as a plain number without € (e.g. `2,80`), and it is never added to any total or
-  to the categories bar.
+  to the categories card.
 - Under each category, its subtotal; at the very bottom the total (same as §3.2).
 - **Tap a line** → item form (same look as Spesa's item form): name, category, amount,
   counts as, note. Save, cancel, delete (with an in-app confirmation).
@@ -164,7 +163,7 @@ line later needs no database change.
 
 - [ ] Patrimonio appears in the ☰ menu after Spesa for both Nico and Cri.
 - [ ] The total card shows the total and the chart by category; **1 anno** / **Tutto** change the months; tapping a month shows its total and each category.
-- [ ] The categories bar and legend add up to 100%.
+- [ ] The categories' percentages add up to 100%.
 - [ ] Lines can be created, edited and deleted; a 50% line adds half its amount, a 0% (info) line is grey and adds nothing, a negative line is subtracted.
 - [ ] Changing an amount updates its date (`as_of`, not shown) to today.
 - [ ] **Salva mese** saves this month; saving again asks to overwrite; the new month appears in Storico and in the chart.
