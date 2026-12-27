@@ -28,8 +28,9 @@ after the calendar, named **Spesa**.
   **+** (new item) next to it,
   the **filter** (cart icon, §3.3) last.
 - Same font and sizes as the calendar. Items are a **simple list**: one item per line,
-  no cards, no borders. Above the items of each group, a **group line**: a coloured line that
-  ends where the quantity field ends (nothing over VA and BO), with the group's full name in capitals (grey *Nessun gruppo* for items without one).
+  no cards, no borders. Left of the items of each group, a **group band**: a vertical coloured
+  band as tall as all the group's items, with the group's full name in capitals, read from bottom to top (grey *Nessun gruppo* for items without one).
+  In a group taller than the screen the name stays in view while scrolling; a group with very few items grows a little so its name fits.
 
 ### 3.2 An item (one line)
 Left to right: emoji, name, description · quantity · VA · BO.
@@ -43,7 +44,7 @@ The borders of the text frame and of the quantity field have the group's colour 
 | 4 | Quantity (free text field, "1" by default; emptied → "1") | no | **directly on the list** |
 | 5 | VA checkbox — to buy for the Varese house | — | **directly on the list** |
 | 6 | BO checkbox — to buy for the Boffalora house | — | **directly on the list** |
-| 7 | Group (shown as the group line above the items, §3.1; text white or dark grey per group) | no | item menu |
+| 7 | Group (shown as the group band left of the items, §3.1; text white or dark grey per group) | no | item menu |
 
 - VA checkbox in **dark blue** (`#268EBB`), BO checkbox in **dark green** (`#2EC07A`),
   not the "dark plus" shades, the same for both users.
@@ -54,14 +55,14 @@ The borders of the text frame and of the quantity field have the group's colour 
 - Items with **both** VA and BO ticked are faded to light grey (no grey background, not struck through).
 - Every filter (Tutti, VA, BO): by group name, then by item name inside the same group (items
   without a group last). Items with both ticked stay in their place.
-- The group line (§3.1) comes before the first item of each group; groups with no item to show have none.
+- Each group with at least one item to show has its group band (§3.1); the others have none.
 - **VA / BO filter** (cart icon in the bottom bar, its pill is filled while VA or BO is chosen): *Tutti* (all), *VA* (only items with VA **not** ticked),
   *BO* (only items with BO **not** ticked).
 - **Search** (search icon in the top bar, with a grey background while on): shows a field above the list; only the
   items whose name or description contains the typed text stay, letter by letter (capitals and accents ignored).
   Works together with the other filters, and offline. ✕ or the icon again closes it and shows everything.
-- **Group filter**: tapping a group line shows only that group's items; a small
-  "✕ group" chip above the list replaces the group line, shows the active group and clears it.
+- **Group filter**: tapping a group band shows only that group's items; a small
+  "✕ group" chip above the list replaces the group band, shows the active group and clears it.
 
 ### 3.4 Menus
 - **Item menu** (tap the item's name): name, description, emoji, group. Save, cancel,
@@ -100,7 +101,7 @@ In `supabase/lists.sql`:
 - [ ] The starting items appear, with groups and emojis.
 - [ ] Ticking VA and BO on an item fades it to light grey (it stays in place, not struck through); unticking one brings it back to normal.
 - [ ] Quantity typed on the list is still there after reloading.
-- [ ] Tutti / VA / BO filter works; tapping a group line shows only that group; ✕ clears it.
+- [ ] Tutti / VA / BO filter works; tapping a group band shows only that group; ✕ clears it.
 - [ ] Search finds items by name or description ("caffe" finds "Caffè"); closing it shows the whole list again.
 - [ ] + creates an item (name required); the item menu edits and deletes it.
 - [ ] The groups menu adds, renames, recolours and deletes groups, in alphabetical order; a deleted group's items stay, without group.

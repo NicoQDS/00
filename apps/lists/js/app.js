@@ -7,11 +7,11 @@
  *   Runs when apps/lists/index.html opens. It:
  *     1. checks you may use the app (login + access), builds the ☰ menu;
  *     2. loads the groups and the shopping-list items from the database;
- *     3. draws the list: a coloured line with the group's name, then one
- *        line per item of that group, by name; items with BOTH VA and BO
+ *     3. draws the list: for each group a vertical coloured band with its
+ *        name and, beside it, one line per item, by name; items with BOTH VA and BO
  *        ticked are faded to light grey;
  *     4. handles the filters (Tutti / VA / BO, the group filter you get by
- *        tapping a group's line, and the search);
+ *        tapping a group's band, and the search);
  *     5. saves the quantity and the VA / BO ticks you change on the list;
  *     6. opens the item form (js/item-form.js): tap an item's name to
  *        change or delete it, + in the bottom bar to add one;
@@ -129,24 +129,32 @@ function visibleItems() {
 }
 
 /*
- * groupLine(group) — builds the <li> above the items of one group: a
- * coloured line, ending where the quantity field ends, with the group's full name (in
- * capitals via lists.css).
- * Tapping it shows only that group's items (see listenToTaps: the button
- * carries the group id in data-group).
- * No group (undefined, for the items without one) → a grey line with
- * "Nessun gruppo", which can't be tapped.
+ * groupBlock(group, lines, withBand) — builds the <li> of one group: on the
+ * left a vertical coloured band with the group's full name (in capitals via
+ * lists.css), as tall as all the group's items; on the right the items.
+ * Inputs: group    — the group, or undefined for the items without one;
+ *         lines    — the <li> of its items (itemLine);
+ *         withBand — false = no band, only the items.
+ * Tapping the band shows only that group's items (see listenToTaps: the
+ * button carries the group id in data-group).
+ * No group → a grey band with "Nessun gruppo", which can't be tapped.
  */
-function groupLine(group) {
-  let badge;
+function groupBlock(group, lines, withBand) {
+  const list = el('ul', { className: 'group-items list-unstyled' }, lines);
+  if (!withBand) return el('li', { className: 'group-block' }, [list]);
+
+  // The name has its own <span>: lists.css turns it and keeps it in view.
+  const name = el('span', { className: 'group-band-name',
+    textContent: group ? group.name : t('lst.noGroup') });
+  let band;
   if (group) {
-    badge = el('button', { type: 'button', className: 'group-badge border-0',
-      textContent: group.name, 'data-group': String(group.id) });
-    paintBadge(badge, group);
+    band = el('button', { type: 'button', className: 'group-badge group-band border-0',
+      'data-group': String(group.id) }, [name]);
+    paintBadge(band, group);
   } else {
-    badge = el('span', { className: 'group-badge dark-text', textContent: t('lst.noGroup') });
+    band = el('div', { className: 'group-badge group-band dark-text' }, [name]);
   }
-  return el('li', { className: 'group-line' }, [badge]);
+  return el('li', { className: 'group-block' }, [band, list]);
 }
 
 /*
@@ -206,17 +214,19 @@ function itemLine(item) {
  */
 function drawList() {
   const shown = visibleItems();
-  const lines = [];
+  // 1. Cut the sorted items into groups: a new one starts at every item
+  //    whose group differs from the item before.
+  const blocks = [];
   shown.forEach((item, i) => {
-    // The first item of each group gets the group's line above it. Not while
-    // only one group is shown: the "✕ group" chip already says which one.
-    if (groupFilter === null && (i === 0 || item.group_id !== shown[i - 1].group_id)) {
-      lines.push(groupLine(groups.get(item.group_id)));
+    if (i === 0 || item.group_id !== shown[i - 1].group_id) {
+      blocks.push({ group: groups.get(item.group_id), lines: [] });
     }
-    lines.push(itemLine(item));
+    blocks[blocks.length - 1].lines.push(itemLine(item));
   });
-  itemList.replaceChildren(...(lines.length > 0
-    ? lines
+  // 2. Draw them, each with its band. No band while only one group is
+  //    shown: the "✕ group" chip already says which one.
+  itemList.replaceChildren(...(blocks.length > 0
+    ? blocks.map(({ group, lines }) => groupBlock(group, lines, groupFilter === null))
     : [el('li', { className: 'p-3 text-body-secondary', textContent: t('lst.empty') })]));
   drawGroupFilter();
   updateOnlineButtons(); // new fields start disabled if we're offline
@@ -338,7 +348,7 @@ function groupsChanged(newGroups) {
 /*
  * listenToTaps() — connects the taps on the page to what they do:
  *   - cart icon (bottom bar) → Tutti / VA / BO → change the house filter;
- *   - a group's line → show only that group;
+ *   - a group's band → show only that group;
  *   - an item's name → the item form; + → the item form, empty;
  *   - the "✕ group" chip → show all groups again;
  *   - groups icon (bottom bar) → the groups form;
@@ -358,7 +368,7 @@ function listenToTaps() {
 
   // Taps on the list: one listener on the whole list catches taps on any
   // line ("closest" finds the group / name even if the tap landed inside it).
-  //   - a group's line → show only that group (the "Nessun gruppo" line has
+  //   - a group's band → show only that group (the "Nessun gruppo" band has
   //     no data-group, so tapping it does nothing);
   //   - an item's name → open the item form to change or delete it.
   itemList.addEventListener('click', (e) => {

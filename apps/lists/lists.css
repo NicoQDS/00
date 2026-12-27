@@ -16,8 +16,8 @@
    apps: core/css/base.css, part 3. */
 
 /* -----------------------------------------------------------------------------
- * GROUP LINES AND ITEM LINES (docs/lists.md §3.2): no cards, no borders.
- * Above the items of each group, a coloured line with the group's name.
+ * GROUP BANDS AND ITEM LINES (docs/lists.md §3.2): no cards, no borders.
+ * Left of the items of each group, a vertical coloured band with its name.
  * Layout of one item line, left to right:
  *   emoji + name + description · quantity · VA · BO
  * -------------------------------------------------------------------------- */
@@ -25,7 +25,8 @@
 /* Widths of the quantity field and of the two checkbox columns. */
 :root {
   --list-qty-w: 3.5rem;
-  /* Height of the quantity field AND of the group line. Not smaller than
+  --list-band-w: 1.5rem;         /* width of the group's vertical band */
+  /* Height of the quantity field and of the text frame. Not smaller than
      ~1.74rem: Bootstrap's "form-control-sm" gives the field that min-height
      (1.5 lines of its text + padding + border), which beats a smaller height. */
   --list-field-h: 1.75rem;
@@ -42,30 +43,53 @@
   padding: 0.3rem calc(0.75rem - var(--list-check-air) / 2) 0.3rem 0.75rem;
   font-size: 0.875rem;           /* the same text size as the calendar's rows */
 }
-/* The line above the items of a group (groupLine() in js/app.js): the group's
-   badge, from the left edge of the text frame to the right edge of the quantity
-   field: the space over the VA and BO boxes stays empty. */
-.group-line {
-  padding: 0.3rem 0.75rem;
-  /* Right: the item line's own right padding + the two checkbox columns + the
-     two 0.5rem gaps before them (see .item above). */
-  padding-right: calc(0.75rem - var(--list-check-air) / 2 + 2 * var(--list-check-w) + 2 * 0.5rem);
+/* ONE GROUP (groupBlock() in js/app.js): the vertical band on the left, the
+   items on the right. The band is as tall as all the items of the group. */
+.group-block {
+  display: flex;
 }
-/* A little more space above it, to separate it from the previous group. */
-.item + .group-line {
+/* A little space above it, to separate it from the previous group. */
+.group-block + .group-block {
   margin-top: 0.5rem;
 }
-.group-line > .group-badge {
-  display: block;
-  width: 100%;
-  height: var(--list-field-h);
-  margin-left: 0;
-  padding: 0 0.5rem;             /* the name starts in line with the emojis below */
+/* The items take all the width left by the band ("min-width: 0" lets the
+   long names end with "…"). */
+.group-items {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+/* The band. It starts at the page's left space (0.75rem); above and below it
+   leaves the items' own 0.3rem, so its ends line up with the first and the
+   last text frame. */
+.group-badge.group-band {
+  flex: none;
+  display: flex;
+  align-items: center;           /* the name in the middle, top to bottom */
+  justify-content: center;
+  width: var(--list-band-w);
+  margin: 0.3rem 0 0.3rem 0.75rem;
+  padding: 0.4rem 0;
   font-size: 0.8rem;
   font-weight: 700;
-  /* As high as the badge minus its border: the name is centred vertically. */
-  line-height: calc(var(--list-field-h) - 2 * var(--bs-border-width));
-  text-align: left;
+}
+/* With a band, the items need less space on their left. */
+.group-band + .group-items .item {
+  padding-left: 0.4rem;
+}
+/* The name, read from bottom to top: "vertical-rl" writes it downwards and
+   the half turn (rotate) flips it. A group with few items grows a little if
+   its name needs more room; a name longer than 9rem ends with "…".
+   "sticky": in a group taller than the screen the name follows the scrolling
+   between the top bar and the bottom bar, so it is always visible. */
+.group-band-name {
+  position: sticky;
+  top: 5rem;
+  bottom: 5.5rem;
+  max-height: 9rem;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  line-height: 1.2;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -150,7 +174,7 @@
 }
 .item-check .form-check-input {
   margin: 0;
-  width: var(--list-field-h);    /* as tall as the quantity field and the group line */
+  width: var(--list-field-h);    /* as tall as the quantity field */
   height: var(--list-field-h);
 }
 .item-check .check-va { border-color: var(--color-va); }
@@ -169,7 +193,7 @@
 }
 
 /* GROUP BADGE: a coloured rectangle (rounded corners) with the group's name,
-   used for the group lines on the list, the "✕ group" chip and the "A" of the
+   used for the group bands on the list, the "✕ group" chip and the "A" of the
    groups form. Its colour is set from the group (paintBadge,
    js/groups-form.js); the text is in capitals, white or dark grey (chosen
    per group). It's a <button> with the button look removed. */
@@ -225,7 +249,7 @@
   margin-left: 0;
   font-size: 0.8rem;
   font-weight: 700;
-  height: var(--list-field-h);   /* as high as the group lines on the list */
+  height: var(--list-field-h);   /* as high as the item lines' fields */
   padding: 0 8px;
 }
 
