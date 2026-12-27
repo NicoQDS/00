@@ -130,7 +130,7 @@ function visibleItems() {
 
 /*
  * groupLine(group) — builds the <li> above the items of one group: a
- * coloured line, as wide as the list, with the group's full name (in
+ * coloured line, ending where the quantity field ends, with the group's full name (in
  * capitals via lists.css).
  * Tapping it shows only that group's items (see listenToTaps: the button
  * carries the group id in data-group).

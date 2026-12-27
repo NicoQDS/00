@@ -43,9 +43,13 @@
   font-size: 0.875rem;           /* the same text size as the calendar's rows */
 }
 /* The line above the items of a group (groupLine() in js/app.js): the group's
-   badge, as wide as the item lines below it. */
+   badge, from the left edge of the text frame to the right edge of the quantity
+   field: the space over the VA and BO boxes stays empty. */
 .group-line {
   padding: 0.3rem 0.75rem;
+  /* Right: the item line's own right padding + the two checkbox columns + the
+     two 0.5rem gaps before them (see .item above). */
+  padding-right: calc(0.75rem - var(--list-check-air) / 2 + 2 * var(--list-check-w) + 2 * 0.5rem);
 }
 /* A little more space above it, to separate it from the previous group. */
 .item + .group-line {

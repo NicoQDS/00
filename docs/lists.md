@@ -28,8 +28,8 @@ after the calendar, named **Spesa**.
   **search** (§3.3) next to it,
   the **filter** (cart icon, §3.3) last.
 - Same font and sizes as the calendar. Items are a **simple list**: one item per line,
-  no cards, no borders. Above the items of each group, a **group line**: a coloured line as wide
-  as the list, with the group's full name in capitals (grey *Nessun gruppo* for items without one).
+  no cards, no borders. Above the items of each group, a **group line**: a coloured line that
+  ends where the quantity field ends (nothing over VA and BO), with the group's full name in capitals (grey *Nessun gruppo* for items without one).
 
 ### 3.2 An item (one line)
 Left to right: emoji, name, description · quantity · VA · BO.
