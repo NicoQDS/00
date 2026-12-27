@@ -82,7 +82,7 @@ Only two sheets are used (the CHF-EUR sheet is out of v1, §4):
   **Previdenza**. Each has a fixed colour in `core/css/base.css`.
 
 ### 3.4 Assets cards (the snapshot)
-- One card per category, like the other cards of the page.
+- One card per category, like the other cards of the page, with half the usual gap between them.
 - No title. Three columns: **category** (small, grey, written once beside its first line),
   **line name**, **value**.
 - One line per item:
@@ -97,7 +97,7 @@ Only two sheets are used (the CHF-EUR sheet is out of v1, §4):
 - **Info lines** (Counts as 0%, e.g. an interest rate): the whole line is grey, the value is
   shown as a plain number without € (e.g. `2,80`), and it is never added to any total or
   to the categories card.
-- Under each category, its subtotal. The total of everything is only in the total card (§3.2).
+- Under each category's name, its subtotal (red below zero). The total of everything is only in the total card (§3.2).
 - **Tap a line** → item form (same look as Spesa's item form): name, category, amount,
   counts as, note. Save, cancel, delete (with an in-app confirmation).
 - **+** in the top bar opens the same form, empty.

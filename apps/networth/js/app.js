@@ -170,7 +170,7 @@ function itemLine(item) {
 /*
  * drawItems() — (re)draws the lines: one card per category, in 3 columns:
  *   category | line name | value. The category is written once, beside its
- *   first line; its subtotal comes under its lines.
+ *   first line, with its subtotal under it.
  * Empty categories are skipped. With no lines at all: "Nessuna voce."
  */
 function drawItems() {
@@ -192,16 +192,16 @@ function drawItems() {
     const subtotal = totalOf(lines);
 
     box.append(el('div', { className: 'nw-card nw-cat-group' }, [
-      // Column 1: the category's name.
-      el('h3', { className: 'nw-cat-head', textContent: t(`nw.cat.${category}`) }),
-      // Columns 2 and 3: the lines (name, value), then the subtotal.
-      el('div', { className: 'nw-cat-lines' }, [
-        ...lines.map(itemLine),
-        el('div', { className: 'nw-subtotal' }, [
-          el('span', { textContent: t('nw.subtotal') }),
-          el('span', { textContent: money(subtotal) }),
-        ]),
+      // Column 1: the category's name, its subtotal under it.
+      el('div', {}, [
+        el('h3', { className: 'nw-cat-head', textContent: t(`nw.cat.${category}`) }),
+        el('div', {
+          className: 'nw-subtotal' + (subtotal < 0 ? ' is-negative' : ''),
+          textContent: money(subtotal),
+        }),
       ]),
+      // Columns 2 and 3: the lines (name, value).
+      el('div', { className: 'nw-cat-lines' }, lines.map(itemLine)),
     ]));
   }
 }

@@ -22,7 +22,6 @@ addStrings({
   it: {
     'nw.items': 'Voci',                  // name of the lines card (screen readers)
     'nw.total': 'Patrimonio netto',      // the total at the bottom
-    'nw.subtotal': 'Totale',             // the subtotal of one category
     'nw.info': 'info',                   // small grey tag on lines that count 0%
     'nw.empty': 'Nessuna voce.',
     // The 4 categories (docs/networth.md §3.3); keys = the database values.
@@ -71,7 +70,6 @@ addStrings({
   en: {
     'nw.items': 'Items',
     'nw.total': 'Net worth',
-    'nw.subtotal': 'Total',
     'nw.info': 'info',
     'nw.empty': 'No items.',
     'nw.cat.immobili': 'Real estate',
