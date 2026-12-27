@@ -10,7 +10,7 @@
  *     3. draws the Total card: the total in big numbers and the chart of
  *        the saved months, split by category (js/chart.js), with the 1 anno / Tutto pills;
  *     4. draws the Categories card: one bar per category, biggest first,
- *        with its share of the assets (%) and its euros;
+ *        with its share of the total (%) and its euros;
  *     5. draws the lines card (category | name | value), each category
  *        with its subtotal, and the total at the bottom;
  *     6. opens the item form (js/item-form.js): tap a line to change or
@@ -211,45 +211,52 @@ function drawItems() {
 
 /*
  * drawCategories() — (re)draws the Categories card (docs/networth.md §3.3):
- *   - each category's ASSETS = what its lines count (counted), only the
- *     positive ones: debts (the mortgage) are left out, so the percentages
- *     are shares of what is owned and add up to 100%;
+ *   - each category's value = its subtotal in the lines card, debts
+ *     included (Immobili = home + mortgage), so the values add up to the
+ *     net worth and the percentages to 100%;
  *   - one row per category, the biggest first: name, bar, percentage, euros.
  *     The biggest category's bar is full width, the others in proportion
  *     (colour: --color-nw-<category> in core/css/base.css).
- * Categories without assets are left out. With no assets at all: a message.
+ * A category below zero (more debts than assets) has its red value only: no
+ * bar and no percentage, and the others' percentages don't count it.
+ * Categories worth 0 are left out. With nothing to show: a message.
  */
 function drawCategories() {
   const list = document.getElementById('nw-cat-list');
   list.replaceChildren();
 
-  // [{ category, assets }] for the categories that own something, biggest first.
+  // [{ category, value }] for the categories worth something, biggest first.
   const parts = CATEGORIES
     .map((category) => ({
       category,
-      assets: totalOf(items.filter((item) => item.category === category && counted(item) > 0)),
+      value: totalOf(items.filter((item) => item.category === category)),
     }))
-    .filter((part) => part.assets > 0)
-    .sort((a, b) => b.assets - a.assets);
+    .filter((part) => part.value !== 0)
+    .sort((a, b) => b.value - a.value);
 
   if (parts.length === 0) {
     list.append(el('li', { className: 'nw-empty', textContent: t('nw.empty') }));
     return;
   }
 
-  const percents = percentages(parts.map((part) => part.assets));
+  // The categories above zero come first, so percents[i] belongs to parts[i].
+  const percents = percentages(parts.filter((part) => part.value > 0).map((part) => part.value));
   parts.forEach((part, i) => {
+    const isNegative = part.value < 0;
     list.append(el('li', { className: 'nw-cat-row' }, [
       el('span', { textContent: t(`nw.cat.${part.category}`) }),
       // The bar only repeats the percentage: hidden from screen readers.
-      el('span', { className: 'nw-cat-track', 'aria-hidden': 'true' }, [
+      el('span', { 'aria-hidden': 'true' }, isNegative ? [] : [
         el('span', {
           className: `nw-cat-fill cat-${part.category}`,
-          style: `width: ${(part.assets / parts[0].assets) * 100}%`,
+          style: `width: ${(part.value / parts[0].value) * 100}%`,
         }),
       ]),
-      el('span', { className: 'nw-cat-percent', textContent: `${percents[i]}%` }),
-      el('span', { className: 'nw-cat-euro', textContent: money(part.assets) }),
+      el('span', { className: 'nw-cat-percent', textContent: isNegative ? '' : `${percents[i]}%` }),
+      el('span', {
+        className: 'nw-cat-euro' + (isNegative ? ' is-negative' : ''),
+        textContent: money(part.value),
+      }),
     ]));
   });
 }

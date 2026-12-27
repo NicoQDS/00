@@ -209,6 +209,10 @@
 .nw-cat-euro {
   color: var(--bs-secondary-color);
 }
+/* A category below zero: Bootstrap's red, like the debts in the list. */
+.nw-cat-euro.is-negative {
+  color: var(--bs-danger);
+}
 /* "Nessuna voce." takes the whole width, not only the first column. */
 .nw-cat-list .nw-empty {
   grid-column: 1 / -1;

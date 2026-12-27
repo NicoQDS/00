@@ -63,11 +63,13 @@ Only two sheets are used (the CHF-EUR sheet is out of v1, §4):
 - Drawn with plain SVG: no new library.
 
 ### 3.3 Categories card
-- Title "Categorie".
+- No title.
 - One row per category, biggest first: name, horizontal bar, percentage (`38%`), euros.
   The biggest category's bar is full width, the others in proportion.
-- Percentages and euros count only the **assets** (debts are left out), so the percentages add
-  up to 100% and a category's euros can be higher than its subtotal in §3.4.
+- A category's value is its subtotal in §3.4, **debts included** (Immobili = home + mortgage),
+  so the euros add up to the net worth and the percentages to 100%.
+- A category below zero shows only its value, in red: no bar, no percentage (the others'
+  percentages don't count it).
 - Categories (fixed list in v1, Italian names): **Immobili**, **Banche**, **Portafoglio**,
   **Previdenza**. Each has a fixed colour in `core/css/base.css`.
 
