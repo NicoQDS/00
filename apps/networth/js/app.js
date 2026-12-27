@@ -244,7 +244,7 @@ function drawCategories() {
   parts.forEach((part, i) => {
     const isNegative = part.value < 0;
     list.append(el('li', { className: 'nw-cat-row' }, [
-      el('span', { textContent: t(`nw.cat.${part.category}`) }),
+      el('span', { className: 'nw-cat-name', textContent: t(`nw.cat.${part.category}`) }),
       // The bar only repeats the percentage: hidden from screen readers.
       el('span', { 'aria-hidden': 'true' }, isNegative ? [] : [
         el('span', {

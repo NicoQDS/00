@@ -203,6 +203,12 @@
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
+/* The name and the percentage: the main colour of who is logged in, like
+   the total: green for Nico, light blue for Cri (core/css/base.css). */
+.nw-cat-name,
+.nw-cat-percent {
+  color: var(--color-dark);
+}
 .nw-cat-percent {
   font-weight: 600;
 }

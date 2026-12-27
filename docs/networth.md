@@ -66,6 +66,8 @@ Only two sheets are used (the CHF-EUR sheet is out of v1, §4):
 - No title.
 - One row per category, biggest first: name, horizontal bar, percentage (`38%`), euros.
   The biggest category's bar is full width, the others in proportion.
+- Names and percentages are in the profile's main colour, like the total: green for Nico,
+  light blue for Cri.
 - A category's value is its subtotal in §3.4, **debts included** (Immobili = home + mortgage),
   so the euros add up to the net worth and the percentages to 100%.
 - A category below zero shows only its value, in red: no bar, no percentage (the others'
