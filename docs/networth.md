@@ -82,6 +82,8 @@ Only two sheets are used (the CHF-EUR sheet is out of v1, §4):
   **Previdenza**. Each has a fixed colour in `core/css/base.css`.
 
 ### 3.4 Assets card (the snapshot)
+- Each category is a small card (same border and round corners) inside the big one; the total
+  of everything is under them.
 - No title. Three columns: **category** (small, grey, written once beside its first line),
   **line name**, **value**.
 - One line per item:

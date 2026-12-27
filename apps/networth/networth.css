@@ -251,8 +251,12 @@ main,
  * "VOCI" CARD (docs/networth.md §3.4)
  * -------------------------------------------------------------------------- */
 
-/* One category: its name in column 1, its lines (name, value) beside it. */
+/* One category: a small card inside the big one (the same border and round
+   corners), with its name in column 1, its lines (name, value) beside it. */
 .nw-cat-group {
+  padding: 0.35rem 0.75rem 0.5rem;
+  border: var(--bs-border-width) solid var(--bs-border-color);
+  border-radius: 0.75rem;
   display: grid;
   grid-template-columns: 5.5rem minmax(0, 1fr);
   column-gap: 0.75rem;
