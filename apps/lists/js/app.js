@@ -15,7 +15,7 @@
  *     5. saves the quantity and the VA / BO ticks you change on the list;
  *     6. opens the item form (js/item-form.js): tap an item's name to
  *        change or delete it, + in the bottom bar to add one;
- *     7. opens the groups form (js/groups-form.js) from the groups icon (bottom bar).
+ *     7. opens the groups form (js/groups-form.js) from the ⋮ menu (top bar).
  *   Spec: docs/lists.md.
  *
  * HOW IT FITS WITH THE OTHER FILES
@@ -59,6 +59,10 @@ let houseFilter = 'all';
 let groupFilter = null;
 let searchText = '';
 
+// The order: false = by group, then by name; true = only by name, groups
+// mixed (the A-Z switch in the bottom bar).
+let alphabetical = false;
+
 // The quantity shown when an item has none saved, and saved when you empty
 // the field (docs/lists.md §3.2).
 const DEFAULT_QTY = '1';
@@ -88,7 +92,8 @@ function byName(a, b) {
 }
 
 /*
- * byGroupThenName(a, b) — the order of the list (every filter): by the
+ * byGroupThenName(a, b) — the order of the list (every filter), unless the A-Z
+ * switch is on (then only byName is used): by the
  * group's name (alphabetical, the Italian way), and inside the same group
  * by the item's name. Items with no group go after all the groups.
  */
@@ -116,8 +121,8 @@ function plain(text) {
 /*
  * visibleItems() — the items to show, in the order to show them:
  *   1. keep only those matching the filters (house, group and search);
- *   2. sort them by group, then by name (byGroupThenName), with every
- *      filter. Finished items (both ticked) stay in their place, only
+ *   2. sort them by group, then by name (byGroupThenName), or only by name
+ *      while the A-Z switch is on, with every filter. Finished items (both ticked) stay in their place, only
  *      greyed out.
  */
 function visibleItems() {
@@ -125,7 +130,7 @@ function visibleItems() {
     (houseFilter === 'all' || !item[houseFilter]) &&      // VA / BO filter: only the NOT-ticked ones
     (groupFilter === null || item.group_id === groupFilter) &&
     (searchText === '' || plain(`${item.name} ${item.description ?? ''}`).includes(searchText)))
-    .sort(byGroupThenName);
+    .sort(alphabetical ? byName : byGroupThenName);
 }
 
 /*
@@ -346,7 +351,8 @@ function groupsChanged(newGroups) {
  *   - a group's name → show only that group;
  *   - an item's name → the item form; + → the item form, empty;
  *   - the "✕ group" chip → show all groups again;
- *   - groups icon (bottom bar) → the groups form;
+ *   - ⋮ (top bar) → Gruppi → the groups form;
+ *   - A-Z icon (bottom bar) → alphabetical order on / off;
  *   - search icon (top bar) → show / hide the search field.
  * Called once, when the page is ready.
  */
@@ -404,7 +410,18 @@ function listenToTaps() {
     if (e.key === 'Enter') searchField.blur();
   });
 
-  // Groups icon in the bottom bar: the groups form.
+  // A-Z icon in the bottom bar: alphabetical order on / off, its pill filled
+  // while on; the list goes back to its top.
+  const alphabetButton = document.getElementById('btn-alphabet');
+  alphabetButton.addEventListener('click', () => {
+    alphabetical = !alphabetical;
+    alphabetButton.classList.toggle('active', alphabetical);
+    alphabetButton.setAttribute('aria-pressed', String(alphabetical));
+    drawList();
+    window.scrollTo({ top: 0 });
+  });
+
+  // ⋮ → Gruppi in the top bar: the groups form.
   document.getElementById('btn-groups').addEventListener('click', () => {
     openGroupsForm({ groups: [...groups.values()], onChanged: groupsChanged });
   });

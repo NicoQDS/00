@@ -215,11 +215,12 @@ Each line is one item: **VA** (Varese) · **BO** (Boffalora) checkboxes · emoji
 | Mark that an item must be bought for a house | Leave its **VA** / **BO** box unticked. Tick it when bought (or when not needed). Ticking **both** makes the item light grey, in its place; unticking one brings it back to normal |
 | Change the quantity | Tap the quantity field, type (e.g. `2 kg`), then tap elsewhere. Emptying it puts back `1` |
 | See only what is still to buy in one house | Tap the **cart** icon (bottom right) → **Cartabbia** (VA) or **Boffalora** (BO): only the items with that box **unticked**. **Tutti** shows everything |
+| See all items from A to Z, not divided by group | Tap the **alphabet** icon in the bottom bar (next to ☰). Tap it again to go back to the groups |
 | Find an item | Tap the **search** icon in the top bar and type part of its name or description. Tap **✕** (or the icon again) to see all again |
 | See only one group (e.g. Frutta) | Tap the group's name, at the left end of any of its items' cards. Tap **✕ group** at the top to see all again |
 | Add an item | Tap **+** in the bottom bar → name (required), emoji (one only; left empty = ⚪), description, group → **Save** |
 | Change or delete an item | Tap its name |
-| Add, rename, recolour or delete groups | Tap the **tags** icon in the bottom bar (next to ☰). Every change is saved at once. Deleting a group keeps its items, without a group. Groups are always in alphabetical order |
+| Add, rename, recolour or delete groups | Tap **⋮** in the top bar → **Gruppi**. Every change is saved at once. Deleting a group keeps its items, without a group. Groups are always in alphabetical order |
 
 Everything is shared: Cri and Nico see and change the same list. Without a connection the
 fields are greyed out (nothing can be changed offline).
@@ -250,7 +251,7 @@ The free Supabase plan **does not back up your data**. Do it yourself, about onc
   Change the colour code on that one line and the colour changes everywhere in 00. (00 has no dark mode, so there is only this one block.)
   To pick colour codes, search "color picker" on Google.
 - **Place colours:** in the app, ⚙️ **Settings → Places**.
-- **Liste group colours:** in the app, the **tags** icon in the bottom bar. (The VA / BO checkbox colours are `--color-va` / `--color-bo` in `core/css/base.css`.)
+- **Liste group colours:** in the app, **⋮** in the top bar → **Gruppi**. (The VA / BO checkbox colours are `--color-va` / `--color-bo` in `core/css/base.css`.)
 
 After changing the code, publish it as in Part 5.
 

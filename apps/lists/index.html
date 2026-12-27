@@ -53,19 +53,35 @@
        field above the list. aria-pressed = on / off; while on, js/app.js adds
        the "active" class, which gives it a grey background. Works offline too:
        it looks only in the items already on the page. Screen readers still
-       get the button's name (data-i18n-aria). -->
+       get the button's name (data-i18n-aria).
+       Right of it, the ⋮ MENU, as in the calendar, with "Gruppi". -->
   <header id="list-header" class="app-header navbar sticky-top justify-content-start gap-2" hidden>
     <h1 id="page-title" class="navbar-brand h5 mb-0 me-auto"></h1>
-    <button id="btn-search" type="button" class="btn border-0 ps-2 pe-2" aria-pressed="false"
+    <button id="btn-search" type="button" class="btn border-0 ps-2 pe-1" aria-pressed="false"
             data-i18n-aria="lst.search">
       <i class="bi bi-search" aria-hidden="true"></i>
     </button>
+    <!-- ⋮ MENU: a Bootstrap drop-down; "dropdown-menu-end" = it opens
+         towards the left, so it stays on screen. "Gruppi" opens the groups
+         form (js/groups-form.js) to add, rename, recolour or delete the
+         groups. Disabled while offline. -->
+    <div class="dropdown">
+      <button type="button" class="btn border-0 ps-1 pe-2" data-bs-toggle="dropdown"
+              aria-expanded="false" data-i18n-aria="lst.more">
+        <i class="bi bi-three-dots-vertical" aria-hidden="true"></i>
+      </button>
+      <ul class="dropdown-menu dropdown-menu-end">
+        <li><button id="btn-groups" type="button" class="dropdown-item" data-needs-online>
+          <i class="bi bi-tags me-2" aria-hidden="true"></i><span data-i18n="lst.groups"></span>
+        </button></li>
+      </ul>
+    </div>
   </header>
 
   <!-- BOTTOM BAR: the same as the calendar's (core/css/base.css,
        .app-bottom-bar), stuck to the bottom of the screen. Four buttons:
        ☰ first and the filter last, in the same places as in the calendar;
-       the groups and + (new item) between them. Each icon
+       the A-Z order and + (new item) between them. Each icon
        sits in a rounded "pill"; its name is read only by screen readers. -->
   <nav id="list-bottom-bar" class="app-bottom-bar" hidden>
     <!-- ☰ MENU: opens the shared menu (renderMenu() in core/js/ui.js). -->
@@ -74,11 +90,13 @@
       <span class="bar-pill"><i class="bi bi-list" aria-hidden="true"></i></span>
       <span class="visually-hidden" data-i18n="menu"></span>
     </button>
-    <!-- GROUPS: opens the groups form (js/groups-form.js) to add, rename,
-         recolour or delete the groups. Disabled while offline. -->
-    <button id="btn-groups" type="button" class="btn border-0" data-needs-online>
-      <span class="bar-pill"><i class="bi bi-tags" aria-hidden="true"></i></span>
-      <span class="visually-hidden" data-i18n="lst.groups"></span>
+    <!-- A-Z ORDER switch, off when the page opens (docs/lists.md §3.3). On: all
+         the items in alphabetical order, not divided by group. aria-pressed =
+         on / off; while on, js/app.js adds the "active" class, which fills
+         the pill. Works offline too. -->
+    <button id="btn-alphabet" type="button" class="btn border-0" aria-pressed="false">
+      <span class="bar-pill"><i class="bi bi-alphabet" aria-hidden="true"></i></span>
+      <span class="visually-hidden" data-i18n="lst.alphabet"></span>
     </button>
     <!-- ADD: opens the item form, empty, to add an item (js/item-form.js).
          Disabled while offline. -->

@@ -24,7 +24,7 @@ after the calendar, named **Spesa**.
   SPESA
   ```
 - Top bar and bottom bar are the shared ones (`../SPEC.md` §3.8). Top bar: title **Spesa**, a
-  **search** button (§3.3). Bottom bar: **☰** first, **Gruppi** (tags icon, §3.4) and
+  **search** button (§3.3), **⋮** menu with **Gruppi** (§3.4). Bottom bar: **☰** first, **A-Z order** (alphabet icon, §3.3) and
   **+** (new item) next to it,
   the **filter** (cart icon, §3.3) last.
 - Same font and sizes as the calendar. Items are a **simple list**, one item per line. Each item has a **card**
@@ -55,6 +55,9 @@ The borders of the card and of the quantity field have the group's colour (grey 
 - Items with **both** VA and BO ticked are faded to light grey (no grey background, not struck through).
 - Every filter (Tutti, VA, BO): by group name, then by item name inside the same group (items
   without a group last). Items with both ticked stay in their place.
+- **A-Z order** (alphabet icon in the bottom bar, its pill is filled while on; off when the page opens): all the
+  items in alphabetical order by name, not divided by group (each card keeps its group's name and colour).
+  Works together with the filters and the search, and offline. Tapping it again goes back to the order by group.
 - **VA / BO filter** (cart icon in the bottom bar, its pill is filled while VA or BO is chosen): *Tutti* (all), *VA* (only items with VA **not** ticked),
   *BO* (only items with BO **not** ticked).
 - **Search** (search icon in the top bar, with a grey background while on): shows a field above the list; only the
@@ -67,7 +70,7 @@ The borders of the card and of the quantity field have the group's colour (grey 
 - **Item menu** (tap the item's name): name, description, emoji, group. Save, cancel,
   delete (with an in-app confirmation). Same look as the calendar's event form.
   **+** in the bottom bar opens the same menu, empty, to create an item.
-- **Groups menu** (tags icon in the bottom bar): list of groups, always in alphabetical order; add, rename,
+- **Groups menu** (**⋮** in the top bar → **Gruppi**): list of groups, always in alphabetical order; add, rename,
   change colour, delete (with confirmation). Each change is saved at once (no Save button).
   The group choice in the item menu is alphabetical too. Deleting a group keeps its items, without a group.
   Same look as the calendar's event form.
@@ -101,6 +104,7 @@ In `supabase/lists.sql`:
 - [ ] Ticking VA and BO on an item fades it to light grey (it stays in place, not struck through); unticking one brings it back to normal.
 - [ ] Quantity typed on the list is still there after reloading.
 - [ ] Tutti / VA / BO filter works; tapping a group's name shows only that group; ✕ clears it.
+- [ ] The A-Z icon sorts all the items by name, not divided by group; tapping it again brings the groups back.
 - [ ] Search finds items by name or description ("caffe" finds "Caffè"); closing it shows the whole list again.
 - [ ] + creates an item (name required); the item menu edits and deletes it.
 - [ ] The groups menu adds, renames, recolours and deletes groups, in alphabetical order; a deleted group's items stay, without group.

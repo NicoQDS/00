@@ -23,6 +23,8 @@ addStrings({
     'lst.filter': 'Filtro casa',        // screen readers: the Tutti / VA / BO buttons
     'lst.all': 'Tutti',
     'lst.search': 'Cerca',
+    'lst.more': 'Altre opzioni',        // screen readers: the ⋮ menu button in the top bar
+    'lst.alphabet': 'Ordine alfabetico', // screen readers: the A-Z switch in the bottom bar
     'lst.closeSearch': 'Chiudi ricerca', // screen readers: the ✕ next to the search field
     'lst.clearGroup': 'Mostra tutti i gruppi', // screen readers: the ✕ group chip
     'lst.quantity': 'Quantità',
@@ -43,7 +45,7 @@ addStrings({
     'lst.confirmDelete': 'Eliminare questo elemento?',
     'lst.yesDelete': 'Sì, elimina',
     'lst.itemGone': 'Questo elemento non esiste più.', // the other person deleted it meanwhile
-    // The groups form (js/groups-form.js); 'lst.groups' is also its button's name
+    // The groups form (js/groups-form.js); 'lst.groups' is also its name in the ⋮ menu
     'lst.groups': 'Gruppi',
     'lst.color': 'Colore',
     'lst.darkText': 'Testo grigio scuro', // screen readers: the "A" button
@@ -57,6 +59,8 @@ addStrings({
     'lst.filter': 'House filter',
     'lst.all': 'All',
     'lst.search': 'Search',
+    'lst.more': 'More options',
+    'lst.alphabet': 'Alphabetical order',
     'lst.closeSearch': 'Close search',
     'lst.clearGroup': 'Show all groups',
     'lst.quantity': 'Quantity',
