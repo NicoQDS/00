@@ -14,7 +14,7 @@
  *        tapping a group's line, and the search);
  *     5. saves the quantity and the VA / BO ticks you change on the list;
  *     6. opens the item form (js/item-form.js): tap an item's name to
- *        change or delete it, + in the top bar to add one;
+ *        change or delete it, + in the bottom bar to add one;
  *     7. opens the groups form (js/groups-form.js) from the groups icon (bottom bar).
  *   Spec: docs/lists.md.
  *
@@ -342,7 +342,7 @@ function groupsChanged(newGroups) {
  *   - an item's name → the item form; + → the item form, empty;
  *   - the "✕ group" chip → show all groups again;
  *   - groups icon (bottom bar) → the groups form;
- *   - search icon (bottom bar) → show / hide the search field.
+ *   - search icon (top bar) → show / hide the search field.
  * Called once, when the page is ready.
  */
 function listenToTaps() {
@@ -375,7 +375,7 @@ function listenToTaps() {
     }
   });
 
-  // + in the top bar: the item form, empty, to add an item.
+  // + in the bottom bar: the item form, empty, to add an item.
   document.getElementById('btn-add-item').addEventListener('click', () => {
     openItemForm(formCallbacks());
   });
@@ -386,7 +386,7 @@ function listenToTaps() {
     drawList();
   });
 
-  // Search icon in the bottom bar: on / off; ✕ next to the field: off.
+  // Search icon in the top bar: on / off; ✕ next to the field: off.
   searchButton.addEventListener('click', () => toggleSearch(searchRow.hidden));
   document.getElementById('search-close').addEventListener('click', () => toggleSearch(false));
   // The list follows what you type, letter by letter.

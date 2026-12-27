@@ -69,7 +69,7 @@ let busy = false;
  *   groups    — all the groups, in alphabetical order (for the group choice);
  *   onSaved(savedItem)  — called after saving, so app.js can redraw;
  *   onDeleted(item)     — called after deleting.
- * Called from app.js when you tap an item's name, or + in the top bar.
+ * Called from app.js when you tap an item's name, or + in the bottom bar.
  */
 export function openItemForm({ item = null, groups, onSaved, onDeleted }) {
   current = { item, onSaved, onDeleted };

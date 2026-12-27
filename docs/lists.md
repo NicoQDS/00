@@ -24,8 +24,8 @@ after the calendar, named **Spesa**.
   SPESA
   ```
 - Top bar and bottom bar are the shared ones (`../SPEC.md` §3.8). Top bar: title **Spesa**, a
-  **+** button (new item). Bottom bar: **☰** first, **Gruppi** (tags icon, §3.4) and
-  **search** (§3.3) next to it,
+  **search** button (§3.3). Bottom bar: **☰** first, **Gruppi** (tags icon, §3.4) and
+  **+** (new item) next to it,
   the **filter** (cart icon, §3.3) last.
 - Same font and sizes as the calendar. Items are a **simple list**: one item per line,
   no cards, no borders. Above the items of each group, a **group line**: a coloured line that
@@ -57,7 +57,7 @@ The borders of the text frame and of the quantity field have the group's colour 
 - The group line (§3.1) comes before the first item of each group; groups with no item to show have none.
 - **VA / BO filter** (cart icon in the bottom bar, its pill is filled while VA or BO is chosen): *Tutti* (all), *VA* (only items with VA **not** ticked),
   *BO* (only items with BO **not** ticked).
-- **Search** (search icon in the bottom bar, its pill is filled while on): shows a field above the list; only the
+- **Search** (search icon in the top bar, with a grey background while on): shows a field above the list; only the
   items whose name or description contains the typed text stay, letter by letter (capitals and accents ignored).
   Works together with the other filters, and offline. ✕ or the icon again closes it and shows everything.
 - **Group filter**: tapping a group line shows only that group's items; a small
@@ -66,7 +66,7 @@ The borders of the text frame and of the quantity field have the group's colour 
 ### 3.4 Menus
 - **Item menu** (tap the item's name): name, description, emoji, group. Save, cancel,
   delete (with an in-app confirmation). Same look as the calendar's event form.
-  **+** in the top bar opens the same menu, empty, to create an item.
+  **+** in the bottom bar opens the same menu, empty, to create an item.
 - **Groups menu** (tags icon in the bottom bar): list of groups, always in alphabetical order; add, rename,
   change colour, delete (with confirmation). Each change is saved at once (no Save button).
   The group choice in the item menu is alphabetical too. Deleting a group keeps its items, without a group.

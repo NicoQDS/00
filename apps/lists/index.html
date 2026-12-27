@@ -49,20 +49,23 @@
        (core/css/base.css, .app-header). The title "Spesa" is filled in by
        js/app.js. ☰ is in the bottom bar (below), as in the calendar.
        At the right end, an icon only as in the calendar (same spacing: ps-… /
-       pe-…): + opens the item form, empty, to add an item. Screen readers
-       still get the button's name (data-i18n-aria). -->
+       pe-…): the SEARCH switch (docs/lists.md §3.3) shows / hides the search
+       field above the list. aria-pressed = on / off; while on, js/app.js adds
+       the "active" class, which gives it a grey background. Works offline too:
+       it looks only in the items already on the page. Screen readers still
+       get the button's name (data-i18n-aria). -->
   <header id="list-header" class="app-header navbar sticky-top justify-content-start gap-2" hidden>
     <h1 id="page-title" class="navbar-brand h5 mb-0 me-auto"></h1>
-    <button id="btn-add-item" type="button" class="btn border-0 ps-2 pe-2" data-needs-online
-            data-i18n-aria="lst.newItem">
-      <i class="bi bi-plus-lg" aria-hidden="true"></i>
+    <button id="btn-search" type="button" class="btn border-0 ps-2 pe-2" aria-pressed="false"
+            data-i18n-aria="lst.search">
+      <i class="bi bi-search" aria-hidden="true"></i>
     </button>
   </header>
 
   <!-- BOTTOM BAR: the same as the calendar's (core/css/base.css,
        .app-bottom-bar), stuck to the bottom of the screen. Four buttons:
        ☰ first and the filter last, in the same places as in the calendar;
-       the groups and the search between them. Each icon
+       the groups and + (new item) between them. Each icon
        sits in a rounded "pill"; its name is read only by screen readers. -->
   <nav id="list-bottom-bar" class="app-bottom-bar" hidden>
     <!-- ☰ MENU: opens the shared menu (renderMenu() in core/js/ui.js). -->
@@ -77,13 +80,11 @@
       <span class="bar-pill"><i class="bi bi-tags" aria-hidden="true"></i></span>
       <span class="visually-hidden" data-i18n="lst.groups"></span>
     </button>
-    <!-- SEARCH switch (docs/lists.md §3.3): shows / hides the search field
-         above the list. aria-pressed = on / off; while on, js/app.js adds the
-         "active" class, which fills the pill. Works offline too: it looks
-         only in the items already on the page. -->
-    <button id="btn-search" type="button" class="btn border-0" aria-pressed="false">
-      <span class="bar-pill"><i class="bi bi-search" aria-hidden="true"></i></span>
-      <span class="visually-hidden" data-i18n="lst.search"></span>
+    <!-- ADD: opens the item form, empty, to add an item (js/item-form.js).
+         Disabled while offline. -->
+    <button id="btn-add-item" type="button" class="btn border-0" data-needs-online>
+      <span class="bar-pill"><i class="bi bi-plus-lg" aria-hidden="true"></i></span>
+      <span class="visually-hidden" data-i18n="lst.newItem"></span>
     </button>
     <!-- HOUSE FILTER, the cart icon (docs/lists.md §3.3): opens a small menu upwards
          ("dropup") with Tutti / VA / BO (VA = only items with VA not ticked
@@ -125,7 +126,7 @@
       <!-- SHOPPING LIST (docs/lists.md §3). -->
       <section id="list-shopping">
         <!-- SEARCH row: only while the search is on (search icon in the
-             bottom bar): the field, and ✕ to close it (js/app.js,
+             top bar): the field, and ✕ to close it (js/app.js,
              toggleSearch). -->
         <div id="search-row" class="py-2" hidden>
           <input id="search-text" type="text" class="form-control form-control-sm" maxlength="50"
