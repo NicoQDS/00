@@ -29,7 +29,7 @@ after the calendar, named **Spesa**.
   the **filter** (cart icon, §3.3) last.
 - Same font and sizes as the calendar. Items are a **simple list**, one item per line. Each item has a **card**
   laid out like the calendar's day card: where the day card has the date, it has the **group's name**,
-  only its first 3 letters, in capitals and centred, to save space (on the group's colour, text white or dark grey per group; empty and light grey without a group), then the item.
+  only its first 3 letters, in small letters and centred, to save space (on the group's colour, text white or dark grey per group; empty and light grey without a group), then the item.
 
 ### 3.2 An item (one line)
 Left to right: card (group | emoji, name, description) · quantity · VA · BO.

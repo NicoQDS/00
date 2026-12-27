@@ -63,7 +63,7 @@
   font-weight: 600;              /* a bit bold: easier to read on the colour */
   line-height: calc(var(--list-field-h) - 2 * var(--bs-border-width));
   text-align: center;
-  text-transform: uppercase;     /* in capitals */
+  text-transform: lowercase;     /* all in small letters */
   white-space: nowrap;
   overflow: hidden;
 }
