@@ -18,6 +18,19 @@
    apps: core/css/base.css, part 3. */
 
 /* -----------------------------------------------------------------------------
+ * TEXT COLOUR: grey instead of black, the same as the category names, in the
+ * cards, the forms and the ⋮ menu. Changing Bootstrap's own variable also
+ * reaches the form fields. Coloured texts (red, green, light blue) keep
+ * their colour.
+ * -------------------------------------------------------------------------- */
+main,
+.modal,
+.app-header .dropdown-menu {
+  --bs-body-color: var(--bs-secondary-color);
+  color: var(--bs-body-color);
+}
+
+/* -----------------------------------------------------------------------------
  * CARDS (docs/networth.md §3.1): white boxes with rounded corners and a thin
  * light-grey border, one under the other, like the inspiration picture but
  * light. 0.75rem from the screen edges, like the lines of Spesa.

@@ -46,6 +46,8 @@ Only two sheets are used (the CHF-EUR sheet is out of v1, §4):
 - Bottom bar: **☰**, in the same place as in every app.
 - Between them, four **cards** (white, rounded corners, thin light-grey border), top to bottom:
   Total (§3.2), Categories (§3.3), Assets (§3.4), History (§3.5).
+- **Text colour**: grey, never black, in the cards, the forms and the ⋮ menu; only the coloured
+  texts (total, percentages, range pills, negative values) differ.
 
 ### 3.2 Total card
 - The total in big numbers, without a label: `€ 123.456` (Italian format: dot for thousands,
