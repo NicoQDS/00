@@ -7,11 +7,11 @@
  *   Runs when apps/lists/index.html opens. It:
  *     1. checks you may use the app (login + access), builds the ☰ menu;
  *     2. loads the groups and the shopping-list items from the database;
- *     3. draws the list: for each group a vertical coloured band with its
- *        name and, beside it, one line per item, by name; items with BOTH VA and BO
+ *     3. draws the list: one line per item, sorted by group and then by
+ *        name, with the group's name at the left end of its card; items with BOTH VA and BO
  *        ticked are faded to light grey;
  *     4. handles the filters (Tutti / VA / BO, the group filter you get by
- *        tapping a group's band, and the search);
+ *        tapping a group's name, and the search);
  *     5. saves the quantity and the VA / BO ticks you change on the list;
  *     6. opens the item form (js/item-form.js): tap an item's name to
  *        change or delete it, + in the bottom bar to add one;
@@ -129,38 +129,44 @@ function visibleItems() {
 }
 
 /*
- * groupBlock(group, lines, withBand) — builds the <li> of one group: on the
- * left a vertical coloured band with the group's full name (in capitals via
- * lists.css), as tall as all the group's items; on the right the items.
- * Inputs: group    — the group, or undefined for the items without one;
- *         lines    — the <li> of its items (itemLine);
- *         withBand — false = no band, only the items.
- * Tapping the band shows only that group's items (see listenToTaps: the
- * button carries the group id in data-group).
- * No group → a grey band with "Nessun gruppo", which can't be tapped.
+ * shortName(name) — the first 4 letters of a group's name, then "…"
+ * ("Dispensa" → "Disp…"). A name of 4 letters or fewer stays whole ("Casa").
+ * "[...name]" cuts the text into letters, so an emoji is never cut in half.
+ * To show more letters, change SHORT_LETTERS (and --list-group-w in lists.css).
  */
-function groupBlock(group, lines, withBand) {
-  const list = el('ul', { className: 'group-items list-unstyled' }, lines);
-  if (!withBand) return el('li', { className: 'group-block' }, [list]);
+const SHORT_LETTERS = 4;
+function shortName(name) {
+  const letters = [...name];
+  if (letters.length <= SHORT_LETTERS) return name;
+  return `${letters.slice(0, SHORT_LETTERS).join('').trim()}…`;
+}
 
-  // The name has its own <span>: lists.css turns it and keeps it in view.
-  const name = el('span', { className: 'group-band-name',
-    textContent: group ? group.name : t('lst.noGroup') });
-  let band;
+/*
+ * groupCell(group) — builds the block at the left end of an item's card, with
+ * the group's short name (shortName), like the date block of the calendar's
+ * day cards, on the group's colour. Screen readers get the full name.
+ * Tapping it shows only that group's items (see listenToTaps: the button
+ * carries the group id in data-group).
+ * No group (undefined) → a "–" on grey that can't be tapped; screen readers get
+ * "Nessun gruppo" from a hidden text.
+ */
+function groupCell(group) {
   if (group) {
-    band = el('button', { type: 'button', className: 'group-badge group-band border-0',
-      'data-group': String(group.id) }, [name]);
-    paintBadge(band, group);
-  } else {
-    band = el('div', { className: 'group-badge group-band dark-text' }, [name]);
+    const cell = el('button', { type: 'button', className: 'item-group',
+      textContent: shortName(group.name), 'aria-label': group.name, 'data-group': String(group.id) });
+    paintBadge(cell, group);   // the group's colour, with its white or dark grey text
+    return cell;
   }
-  return el('li', { className: 'group-block' }, [band, list]);
+  return el('span', { className: 'item-group dark-text' }, [
+    el('span', { 'aria-hidden': 'true', textContent: '–' }),
+    el('span', { className: 'visually-hidden', textContent: t('lst.noGroup') }),
+  ]);
 }
 
 /*
  * itemLine(item) — builds the <li> of one item:
  *   (tapping the name opens the item form, see listenToTaps)
- *   emoji + name + description · quantity · VA · BO
+ *   card (group | emoji + name + description) · quantity · VA · BO
  * The quantity and the checkboxes are changed straight on the list (see
  * listenToChanges). "data-needs-online" disables them while offline
  * (updateOnlineButtons() in core/js/ui.js), so nothing is lost.
@@ -170,14 +176,18 @@ function itemLine(item) {
   const top = el('div', { className: 'item-top' }, [
     // The name is a button: tapping it opens the item form (listenToTaps).
     el('span', { className: 'item-emoji', textContent: item.emoji || '⚪' }),
-    el('button', { type: 'button', className: 'item-name', textContent: item.name }),
-    // The description (if any), on the same line, small and grey.
-    ...(item.description ? [el('span', { className: 'item-desc', textContent: item.description })] : []),
+    el('div', { className: 'item-text' }, [
+      el('button', { type: 'button', className: 'item-name', textContent: item.name }),
+      // The description (if any), after the name (or under it if there's no
+      // room), small and grey.
+      ...(item.description ? [el('span', { className: 'item-desc', textContent: item.description })] : []),
+    ]),
   ]);
 
-  // 2. The first block: the line above (it takes all the free space).
+  // 2. The card: the group's name on the left, then the line above.
+  const group = groups.get(item.group_id);
   const main = el('div', { className: 'item-main' }, [
-    top,
+    groupCell(group), top,
   ]);
 
   // 3. Quantity: a small text field (Bootstrap "form-control-sm").
@@ -199,10 +209,9 @@ function itemLine(item) {
     main, qty, check('va'), check('bo'),
   ]);
 
-  // 6. The group's colour, for the borders of the text frame and of the
+  // 6. The group's colour, for the borders of the card and of the
   //    quantity field (lists.css reads it as "--group-color"). No group →
   //    not set, and the borders stay grey.
-  const group = groups.get(item.group_id);
   if (group) line.style.setProperty('--group-color', group.color);
   return line;
 }
@@ -214,19 +223,8 @@ function itemLine(item) {
  */
 function drawList() {
   const shown = visibleItems();
-  // 1. Cut the sorted items into groups: a new one starts at every item
-  //    whose group differs from the item before.
-  const blocks = [];
-  shown.forEach((item, i) => {
-    if (i === 0 || item.group_id !== shown[i - 1].group_id) {
-      blocks.push({ group: groups.get(item.group_id), lines: [] });
-    }
-    blocks[blocks.length - 1].lines.push(itemLine(item));
-  });
-  // 2. Draw them, each with its band. No band while only one group is
-  //    shown: the "✕ group" chip already says which one.
-  itemList.replaceChildren(...(blocks.length > 0
-    ? blocks.map(({ group, lines }) => groupBlock(group, lines, groupFilter === null))
+  itemList.replaceChildren(...(shown.length > 0
+    ? shown.map(itemLine)
     : [el('li', { className: 'p-3 text-body-secondary', textContent: t('lst.empty') })]));
   drawGroupFilter();
   updateOnlineButtons(); // new fields start disabled if we're offline
@@ -348,7 +346,7 @@ function groupsChanged(newGroups) {
 /*
  * listenToTaps() — connects the taps on the page to what they do:
  *   - cart icon (bottom bar) → Tutti / VA / BO → change the house filter;
- *   - a group's band → show only that group;
+ *   - a group's name → show only that group;
  *   - an item's name → the item form; + → the item form, empty;
  *   - the "✕ group" chip → show all groups again;
  *   - groups icon (bottom bar) → the groups form;
@@ -368,7 +366,7 @@ function listenToTaps() {
 
   // Taps on the list: one listener on the whole list catches taps on any
   // line ("closest" finds the group / name even if the tap landed inside it).
-  //   - a group's band → show only that group (the "Nessun gruppo" band has
+  //   - a group's name → show only that group (the "–" of no group has
   //     no data-group, so tapping it does nothing);
   //   - an item's name → open the item form to change or delete it.
   itemList.addEventListener('click', (e) => {

@@ -16,17 +16,16 @@
    apps: core/css/base.css, part 3. */
 
 /* -----------------------------------------------------------------------------
- * GROUP BANDS AND ITEM LINES (docs/lists.md §3.2): no cards, no borders.
- * Left of the items of each group, a vertical coloured band with its name.
+ * ITEM LINES (docs/lists.md §3.2).
  * Layout of one item line, left to right:
- *   emoji + name + description · quantity · VA · BO
+ *   card (group | emoji + name + description) · quantity · VA · BO
  * -------------------------------------------------------------------------- */
 
 /* Widths of the quantity field and of the two checkbox columns. */
 :root {
   --list-qty-w: 3.5rem;
-  --list-band-w: 1.5rem;         /* width of the group's vertical band */
-  /* Height of the quantity field and of the text frame. Not smaller than
+  --list-group-w: 3.15rem;       /* width of the group's short name in the card (4 letters + "…") */
+  /* Height of the quantity field and of the card (at least). Not smaller than
      ~1.74rem: Bootstrap's "form-control-sm" gives the field that min-height
      (1.5 lines of its text + padding + border), which beats a smaller height. */
   --list-field-h: 1.75rem;
@@ -38,61 +37,33 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  /* Right: the BO box sits as far from the right edge as the text frame from
+  /* Right: the BO box sits as far from the right edge as the card from
      the left edge (0.75rem); the checkbox already has half its air on the right. */
   padding: 0.3rem calc(0.75rem - var(--list-check-air) / 2) 0.3rem 0.75rem;
   font-size: 0.875rem;           /* the same text size as the calendar's rows */
 }
-/* ONE GROUP (groupBlock() in js/app.js): the vertical band on the left, the
-   items on the right. The band is as tall as all the items of the group. */
-.group-block {
-  display: flex;
-}
-/* A little space above it, to separate it from the previous group. */
-.group-block + .group-block {
-  margin-top: 0.5rem;
-}
-/* The items take all the width left by the band ("min-width: 0" lets the
-   long names end with "…"). */
-.group-items {
-  flex: 1;
-  min-width: 0;
-  margin: 0;
-}
-/* The band. It starts at the page's left space (0.75rem); above and below it
-   leaves the items' own 0.3rem, so its ends line up with the first and the
-   last text frame. */
-.group-badge.group-band {
+/* THE GROUP'S NAME (groupCell() in js/app.js): the block at the left end of
+   the card, like the date block of the calendar's day cards (.day-date in
+   apps/calendar/calendar.css), as tall as the card. Its background is the
+   group's colour (paintBadge, js/groups-form.js; light grey without a group),
+   its text white or dark grey (chosen per group, below). All the same width, so the items line up. Only the first 4 letters are shown (shortName() in
+   js/app.js).
+   To change the width, change --list-group-w above. */
+.item-group {
   flex: none;
-  display: flex;
-  align-items: center;           /* the name in the middle, top to bottom */
-  justify-content: center;
-  width: var(--list-band-w);
-  margin: 0.3rem 0 0.3rem 0.75rem;
-  padding: 0.4rem 0;
-  font-size: 0.8rem;
-  font-weight: 700;
-}
-/* With a band, the items need less space on their left. */
-.group-band + .group-items .item {
-  padding-left: 0.4rem;
-}
-/* The name, read from bottom to top: "vertical-rl" writes it downwards and
-   the half turn (rotate) flips it. A group with few items grows a little if
-   its name needs more room; a name longer than 9rem ends with "…".
-   "sticky": in a group taller than the screen the name follows the scrolling
-   between the top bar and the bottom bar, so it is always visible. */
-.group-band-name {
-  position: sticky;
-  top: 5rem;
-  bottom: 5.5rem;
-  max-height: 9rem;
-  writing-mode: vertical-rl;
-  transform: rotate(180deg);
-  line-height: 1.2;
+  align-self: stretch;           /* the whole height of the card */
+  width: var(--list-group-w);
+  padding: 0 0.25rem;
+  border: 0;                     /* it's a <button> without the button look */
+  background-color: var(--bs-secondary-bg);
+  color: var(--color-text-on-dark-badge);
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;              /* a bit bold: easier to read on the colour */
+  line-height: calc(var(--list-field-h) - 2 * var(--bs-border-width));
+  text-align: left;
   white-space: nowrap;
   overflow: hidden;
-  text-overflow: ellipsis;
 }
 /* The emoji, just before the name; it never shrinks. */
 .item-emoji {
@@ -100,35 +71,47 @@
   font-size: 1rem;
   margin-right: 0.35rem;
 }
-/* Emoji, name and description take all the free space; "min-width: 0" lets
-   a long name shrink and end with "…" instead of pushing the boxes off screen. */
+/* A group with dark-grey text (its "text_dark" is on), and no group. */
+.item-group.dark-text {
+  color: var(--color-text-on-badge);
+}
+/* THE CARD: the group's name, then emoji, name and description. It takes all
+   the free space of the line ("min-width: 0" lets it shrink instead of
+   pushing the boxes off screen). Its border has the group's colour
+   (--group-color, set by itemLine() in js/app.js; grey without a group).
+   As high as the quantity field, or higher if the name needs two lines. */
 .item-main {
   flex: 1;
   min-width: 0;
-  /* A frame like the quantity field's: same thin border in the group's colour
-     (--group-color, set by itemLine() in js/app.js; grey without a group),
-     small rounded corners and height; the emoji, name and description sit centred inside. */
   display: flex;
   align-items: center;
-  height: var(--list-field-h);
-  padding: 0 0.5rem;
+  min-height: var(--list-field-h);
   border: var(--bs-border-width) solid var(--group-color, var(--bs-border-color));
   border-radius: var(--bs-border-radius-sm);
   background-color: var(--bs-body-bg);   /* white, like the quantity field, over the coloured page */
+  overflow: hidden;
 }
-/* The line inside the frame takes all its width (so "…" still works). */
-.item-main > .item-top {
-  flex: 1;
-}
-/* First line: emoji, then the name. The name is cut with "…" if there's
-   no room. */
+/* Right part of the card: the emoji, then the name with the description. */
 .item-top {
+  flex: 1;
   display: flex;
   align-items: baseline;
   min-width: 0;
+  padding: 0.15rem 0.4rem;
+  line-height: 1.2;
+}
+/* The description goes after the name, or under it when there's no room. */
+.item-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.35rem;
 }
 .item-name {
-  /* It's a <button> (tap = item form) without the button look. */
+  /* It's a <button> (tap = item form) without the button look. A long name
+     goes on a second line. */
   padding: 0;
   border: 0;
   background: none;
@@ -137,16 +120,13 @@
   font-size: 1rem;
   text-align: left;
   min-width: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 /* The description: small, light and grey. */
 .item-desc {
   font-weight: 300;
   font-size: 0.8rem;
   color: var(--bs-secondary-color);
-  margin-left: 0.35rem;          /* a little space after the name */
   min-width: 0;                  /* lets it shrink and end with "…" */
   white-space: nowrap;
   overflow: hidden;
@@ -193,7 +173,7 @@
 }
 
 /* GROUP BADGE: a coloured rectangle (rounded corners) with the group's name,
-   used for the group bands on the list, the "✕ group" chip and the "A" of the
+   used for the "✕ group" chip and the "A" of the
    groups form. Its colour is set from the group (paintBadge,
    js/groups-form.js); the text is in capitals, white or dark grey (chosen
    per group). It's a <button> with the button look removed. */
