@@ -464,6 +464,15 @@ html:has(> .app-page) {
 .app-bottom-bar .bar-pill .bi {
   -webkit-text-stroke: 0.4px currentColor;
 }
+/* ☰ and + fill less of their square than the other icons, so they looked
+   smaller. Here they're enlarged to about 18px wide, like the others, in
+   every app. To change their size, change the numbers. */
+.app-bottom-bar .bar-pill .bi-list {
+  font-size: 1.3em;
+}
+.app-bottom-bar .bar-pill .bi-plus-lg {
+  font-size: 1.2em;
+}
 /* Pressed, and a switch / filter while on (class "active", set by the app's
    js/app.js): the pill filled with the person's light colour. */
 .app-bottom-bar .btn:active .bar-pill,
