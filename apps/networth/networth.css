@@ -63,10 +63,12 @@ main,
   font-variant-numeric: tabular-nums;
 }
 
-/* RANGE PILLS (6M / 1A / 2A / 3A / 5A / Max): text and border in the same
-   colour as the total above (green for Nico, light blue for Cri); the chosen
+/* RANGE PILLS (6M / 1A / 2A / 3A / 5A / Max): like the bottom bar's
+   buttons (core/css/base.css, .bar-pill): text in the main colour of who is
+   logged in (green for Nico, light blue for Cri), a border in the person's
+   light colour; the chosen
    one (aria-pressed="true"), or the one under the finger, is a pill filled
-   with that colour, with white text. */
+   with the person's light colour. */
 .nw-pills {
   display: flex;                 /* side by side, at the left */
   gap: 0.4rem;
@@ -74,7 +76,7 @@ main,
 }
 .nw-pill {
   padding: 0.3rem 0.6rem;        /* each is as wide as its text needs */
-  border: 1px solid var(--color-dark);
+  border: 1px solid var(--color-light);
   border-radius: 50rem;          /* fully rounded ends */
   background: none;
   color: var(--color-dark);
@@ -84,8 +86,8 @@ main,
 }
 .nw-pill:active,
 .nw-pill[aria-pressed="true"] {
-  background-color: var(--color-dark);
-  color: #FFFFFF;
+  background-color: var(--color-light);
+  border-color: transparent;     /* the background fills the border's place too */
 }
 
 /* THE CHART (js/chart.js). "position: relative" = the tooltip is placed

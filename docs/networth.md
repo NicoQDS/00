@@ -53,8 +53,9 @@ Only two sheets are used (the CHF-EUR sheet is out of v1, §4):
 - The total in big numbers, without a label: `€ 123.456` (Italian format: dot for thousands,
   no decimals), **green for Nico, light blue for Cri** (who is logged in).
 - Six **range pills** under the total: **6M**, **1A** (default, last 12 months), **2A**, **3A**,
-  **5A** and **Max** (in English **1Y**, **2Y**…). Text and border in the same
-  colour as the total; the chosen one is a pill filled with that colour, with white text.
+  **5A** and **Max** (in English **1Y**, **2Y**…). Like the bottom bar's buttons: text in the
+  profile's main colour, the chosen one a pill filled with its light colour, the others with a
+  border in that light colour.
 - **Stacked area chart**: one coloured area per category (§3.3, same colours) over the saved
   months (§3.5), so the top edge is the net worth. Values on the left axis (`50k`, `100k`…)
   starting from 0, month labels at the bottom (`gen 26`), a legend under it.
