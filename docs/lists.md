@@ -58,7 +58,7 @@ The borders of the card and of the quantity field have the group's colour (grey 
 - **A-Z order** (A-Z arrow icon in the bottom bar, its pill is filled while on; off when the page opens): all the
   items in alphabetical order by name, not divided by group (each card keeps its group's name and colour).
   Works together with the filters and the search, and offline. Tapping it again goes back to the order by group.
-- **VA / BO filter** (cart icon in the bottom bar, its pill is filled while at least one is ticked): two checkboxes, each at the right of its name, *Cartabbia* (only items with VA **not** ticked)
+- **VA / BO filter** (cart icon in the bottom bar, its pill is filled while at least one is ticked): two checkboxes, each at the right of its name, in the VA / BO colours (pressing a line changes only its checkbox, the line is not highlighted), *Cartabbia* (only items with VA **not** ticked)
   and *Boffalora* (only items with BO **not** ticked). None ticked: all the items, ticked and not. Both ticked: the items
   still to buy in at least one of the two houses.
 - **Search** (search icon in the top bar, with a grey background while on): shows a field above the list; only the

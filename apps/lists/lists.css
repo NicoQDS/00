@@ -164,6 +164,22 @@
 .item-check .check-va:checked { background-color: var(--color-va); }
 .item-check .check-bo:checked { background-color: var(--color-bo); }
 
+/* THE CART MENU (Cartabbia / Boffalora, bottom bar): its checkboxes have the
+   same colours as VA and BO on the list, and pressing a line doesn't
+   highlight it: only the checkbox changes. */
+#house-menu .check-va { border-color: var(--color-va); }
+#house-menu .check-bo { border-color: var(--color-bo); }
+#house-menu .check-va:checked { background-color: var(--color-va); }
+#house-menu .check-bo:checked { background-color: var(--color-bo); }
+#house-menu .dropdown-item,
+#house-menu .dropdown-item:hover,
+#house-menu .dropdown-item:focus,
+#house-menu .dropdown-item:active {
+  background-color: transparent;
+  color: inherit;
+  -webkit-tap-highlight-color: transparent;   /* no grey flash on phones */
+}
+
 /* BOTH VA and BO ticked (§3.3): the whole line is faded to a light grey look.
    Everything still works: tap a box to un-tick it.
    To fade it more or less, change "opacity" (1 = not faded, 0 = invisible). */
