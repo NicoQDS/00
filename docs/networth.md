@@ -86,20 +86,20 @@ Only two sheets are used (the CHF-EUR sheet is out of v1, §4):
   All the text has the same size as in the categories card; only the tags are smaller.
 - The cards are in a **2 × 2 grid**: two per row, the same width; the cards of a row are as tall
   as the taller one.
-- **No amounts in euros** (2026-12-29): a category's total is in the categories card (§3.3),
-  a line's amount is in its form (tap the line). Only info lines show their value, at the right.
-- First row, in bold: the **category**, in the colour of the category's bar (§3.3).
+- Two columns in every card: **line name** (long names wrap) and **value**.
+- First row, in bold: the **category**, in the colour of the category's bar (§3.3). Its total
+  isn't repeated here: it's in the categories card (2026-12-29).
 - Then one row per line.
 - One line per item:
   | # | Field | Required | Shown as |
   |---|---|---|---|
   | 1 | Name | **yes** | left, normal text |
   | 2 | Category | **yes** | first row, once per card |
-  | 3 | Amount in € (negative for debts) | **yes** | only in the item form |
+  | 3 | Amount in € (negative for debts) | **yes** | right, `€ 12.345` |
   | 4 | Counts as: 100% / 50% / 0% | yes, default 100% | small grey "50%" or "info" next to the name when not 100%; "100%" too when another line of the card has the same name |
   | 5 | Updated on (date) | set automatically when the amount changes | not shown (kept in the database) |
   | 6 | Note | no | a small **ⓘ** after the name; tap ⓘ → a small label with the note; tap the label → the item form |
-- **Debts** (negative amounts): same colour as the other lines.
+- **Debts** (negative amounts): same colour as the other lines, with the minus sign.
 - **Info lines** (Counts as 0%, e.g. an interest rate): the whole line is grey, the value is
   shown as a plain number without € (e.g. `2,80`), and it is never added to any total or
   to the categories card.

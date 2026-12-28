@@ -270,7 +270,7 @@ main,
   grid-column: 1 / -1;
 }
 /* One category: a card of its own (.nw-card, above), in 2 columns: names
-   (they take the space left, long ones wrap) and values (only info lines have one). First row:
+   (they take the space left, long ones wrap) and values. First row:
    its name; then its lines, in the same columns ("subgrid"). */
 .nw-cat-group {
   display: grid;
@@ -297,10 +297,6 @@ main,
   display: grid;
   grid-template-columns: subgrid;
   padding: 0.25rem 0;            /* the same distance as the rows of the Categories card */
-}
-/* A line without a value: its name takes both columns. */
-.nw-cat-group .nw-line-main:last-child {
-  grid-column: 1 / -1;
 }
 /* A long name goes on a new line, not "…". */
 .nw-cat-group .nw-line-name {

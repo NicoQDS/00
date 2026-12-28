@@ -12,7 +12,7 @@
  *     4. draws the Categories card: one bar per category, biggest first,
  *        with its share of the total (%) and its euros;
  *     5. draws the lines, one card per category, two cards per row
- *        (names only, no amounts);
+ *        (the category's total is only in the Categories card);
  *     6. opens the item form (js/item-form.js): tap a line to change or
  *        delete it, + in the top bar to add one;
  *     7. draws the Storico card (saved months, newest first); tap a month
@@ -134,8 +134,8 @@ function percentages(values) {
  * columns:
  *   1. the name (+ a small grey "50%" or "info" tag when the line doesn't
  *      count 100%), then an "i" for the note, if any: tap it to read it;
- *   2. only for info lines: the value, a plain number without € ("2,80").
- *      The other lines show no amount: tap the line to see it in the form.
+ *   2. the value — "€ 12.345" or for info lines
+ *      a plain number without € ("2,80").
  * Debts (negative amounts) look like the other lines. Info lines (share 0)
  * are all grey (class "is-info", networth.css).
  * hasTwin = another line of the card has the same name: then "100%" is shown
@@ -184,7 +184,7 @@ function itemLine(item, infos = [], hasTwin = false) {
         'aria-label': label.text,
       }, [el('i', { className: 'bi bi-info-circle', 'aria-hidden': 'true' })])),
     ]),
-    ...(isInfo ? [el('span', { className: 'nw-line-value', textContent: INFO.format(item.amount) })] : []),
+    el('span', { className: 'nw-line-value', textContent: isInfo ? INFO.format(item.amount) : money(item.amount) }),
   ]);
 }
 
@@ -237,7 +237,7 @@ function splitInfo(lines) {
  * drawItems() — (re)draws the lines: one card per category, in a
  * 2 x 2 grid of cards (networth.css, #nw-items). In each card, 2 columns:
  *   first row: the category's name (its total is in the Categories card);
- *   then one row per line: name | value, only for info lines (see itemLine).
+ *   then one row per line: name | value (see itemLine).
  * Empty categories are skipped. With no lines at all: "Nessuna voce."
  */
 function drawItems() {
