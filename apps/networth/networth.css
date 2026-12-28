@@ -301,16 +301,14 @@ main,
   grid-template-columns: subgrid;
   padding: 0.25rem 0;            /* the same distance as the rows of the Categories card */
 }
-/* The note follows the name on the same line. What doesn't fit
-   goes on a new line, not "…". */
-.nw-cat-group .nw-line-name,
-.nw-cat-group .nw-line-sub {
+/* A long name goes on a new line, not "…". */
+.nw-cat-group .nw-line-name {
   display: inline;
   white-space: normal;
   overflow-wrap: anywhere;
 }
 
-/* One line: name (+ grey sub-line) on the left, value on the right.
+/* One line: name on the left, value on the right.
    It's a <button> (tap = item form) without the button look: full width,
    no border or background, text aligned left, the page's font and colour. */
 .nw-line {
@@ -336,9 +334,8 @@ main,
   flex: 1;
   min-width: 0;
 }
-.nw-line-name,
-.nw-line-sub {
-  display: block;                /* spans (allowed inside a button) as lines */
+.nw-line-name {
+  display: block;                /* a span (allowed inside a button) as a line */
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -346,16 +343,9 @@ main,
 .nw-line-name {
   font-size: 1rem;
 }
-/* The note: smaller and grey. */
-.nw-line-sub {
-  font-weight: 300;
-  font-size: 0.8rem;
-  color: var(--bs-secondary-color);
-}
-/* The small "50%" / "info" tag after the name. */
+/* The small "100%" / "50%" / "info" tag after the name. */
 .nw-tag {
   display: inline-block;         /* never split over two lines */
-  margin-left: 0.35rem;
   padding: 0 0.35em;
   border: var(--bs-border-width) solid var(--bs-border-color);
   border-radius: 0.5em;
@@ -392,7 +382,7 @@ main,
   font: inherit;
   text-align: left;
 }
-/* The "i" after the name: opens the small label with the info line. The
+/* The "i" after the name: opens the small label with the note or info line. The
    padding makes it easier to tap; the negative margin keeps the line as tall
    as the others. */
 .nw-info-btn {

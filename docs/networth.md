@@ -22,7 +22,7 @@ PATRIMONIO
 ### How the spreadsheet works today (reference)
 Only two sheets are used (the CHF-EUR sheet is out of v1, §4):
 - **NetWorth** — the *snapshot*: today's value of everything, grouped by category
-  (Real Estate, Banks, Portfolio, Retirement). Each line has a name, an amount, the date it
+  (Real Estate, Liquidity, Portfolio, Retirement). Each line has a name, an amount, the date it
   was last updated and sometimes a note. The total is a sum with special rules:
   - debts (the mortgage) are negative amounts;
   - one shared account counts for **half** its amount;
@@ -78,12 +78,12 @@ Only two sheets are used (the CHF-EUR sheet is out of v1, §4):
   so the euros add up to the net worth and the percentages to 100%.
 - A category below zero shows only its name and value, in red (`#FF0000`): no bar, no percentage (the others'
   percentages don't count it).
-- Categories (fixed list in v1, Italian names): **Immobili**, **Banche**, **Portafoglio**,
+- Categories (fixed list in v1, Italian names): **Immobili**, **Liquidità** (`banche` in the database), **Portafoglio**,
   **Previdenza**. Each has a fixed colour in `core/css/base.css`.
 
 ### 3.4 Assets cards (the snapshot)
 - One card per category, like the other cards of the page, with half the usual gap between them.
-  All the text has the same size as in the categories card; only the notes and tags are smaller.
+  All the text has the same size as in the categories card; only the tags are smaller.
 - The cards are in a **2 × 2 grid**: two per row, the same width; the cards of a row are as tall
   as the taller one.
 - Two columns in every card: **line name** (long names wrap) and **value**.
@@ -96,9 +96,9 @@ Only two sheets are used (the CHF-EUR sheet is out of v1, §4):
   | 1 | Name | **yes** | left, normal text |
   | 2 | Category | **yes** | first row, once per card |
   | 3 | Amount in € (negative for debts) | **yes** | right, `€ 12.345` |
-  | 4 | Counts as: 100% / 50% / 0% | yes, default 100% | small grey "50%" or "info" next to the name when not 100% |
+  | 4 | Counts as: 100% / 50% / 0% | yes, default 100% | small grey "50%" or "info" next to the name when not 100%; "100%" too when another line of the card has the same name |
   | 5 | Updated on (date) | set automatically when the amount changes | not shown (kept in the database) |
-  | 6 | Note | no | small and grey, after the name on the same line |
+  | 6 | Note | no | a small **ⓘ** after the name; tap ⓘ → a small label with the note; tap the label → the item form |
 - **Debts** (negative amounts): same colour as the other lines, with the minus sign.
 - **Info lines** (Counts as 0%, e.g. an interest rate): the whole line is grey, the value is
   shown as a plain number without € (e.g. `2,80`), and it is never added to any total or
@@ -196,7 +196,8 @@ line later needs no database change.
 
 No open questions remain.
 
-- ~~Q1~~ Category names Immobili, Banche, Portafoglio, Previdenza: **yes** (2026-12-16).
+- ~~Q1~~ Category names Immobili, Banche, Portafoglio, Previdenza: **yes** (2026-12-16);
+  Banche is shown as **Liquidità** (2026-12-29).
 - ~~Q2~~ The 50% of the shared account is **permanent**: "counts as" stays a fixed choice
   (100% / 50% / 0%), no free percentage (2026-12-16).
 - ~~Q5~~ **Everything** in `asset/` stays out of git: `asset/.gitignore` ignores every file

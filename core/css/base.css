@@ -81,7 +81,7 @@
      part of the Categories bar and their dot. */
   --color-nw-debt: #FF0000;         /* totals below zero (a category, a saved month): pure red */
   --color-nw-immobili: #A07BE0;     /* Immobili: lilac */
-  --color-nw-banche: var(--color-2-cri); /* Banche: Cri's medium blue */
+  --color-nw-banche: var(--color-2-cri); /* Liquidità: Cri's medium blue */
   --color-nw-portafoglio: #4CC9B0;  /* Portafoglio: teal */
   --color-nw-previdenza: #F2A541;   /* Previdenza: orange */
   --color-nw-other: #ADB5BD;        /* chart only: the part of a month with no known category: grey */

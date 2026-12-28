@@ -26,7 +26,7 @@ addStrings({
     'nw.empty': 'Nessuna voce.',
     // The 4 categories (docs/networth.md §3.3); keys = the database values.
     'nw.cat.immobili': 'Immobili',
-    'nw.cat.banche': 'Banche',
+    'nw.cat.banche': 'Liquidità',        // shown as Liquidità; the database value stays "banche"
     'nw.cat.portafoglio': 'Portafoglio',
     'nw.cat.previdenza': 'Previdenza',
     'nw.cat.other': 'Non suddiviso',      // chart: the part of a month whose category isn't known
@@ -73,7 +73,7 @@ addStrings({
     'nw.info': 'info',
     'nw.empty': 'No items.',
     'nw.cat.immobili': 'Real estate',
-    'nw.cat.banche': 'Banks',
+    'nw.cat.banche': 'Liquidity',
     'nw.cat.portafoglio': 'Portfolio',
     'nw.cat.previdenza': 'Retirement',
     'nw.cat.other': 'Not split',

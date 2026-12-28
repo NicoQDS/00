@@ -130,14 +130,16 @@ function percentages(values) {
 }
 
 /*
- * itemLine(item) — builds one line of a category's card, in the card's 2
+ * itemLine(item, infos, hasTwin) — builds one line of a category's card, in the card's 2
  * columns:
  *   1. the name (+ a small grey "50%" or "info" tag when the line doesn't
- *      count 100%), then on the same line the note, if any, in grey;
+ *      count 100%), then an "i" for the note, if any: tap it to read it;
  *   2. the value — "€ 12.345" or for info lines
  *      a plain number without € ("2,80").
  * Debts (negative amounts) look like the other lines. Info lines (share 0)
  * are all grey (class "is-info", networth.css).
+ * hasTwin = another line of the card has the same name: then "100%" is shown
+ * too, to tell them apart ("Conto 100%" and "Conto 50%").
  * infos = the info lines about this one (see splitInfo), e.g. the mortgage's
  * rate: they become an "i" after the name; tap it = a small label, "Tasso: 2,80"
  * (see infoText and listenToInfo). A button can't contain another button,
@@ -147,18 +149,25 @@ function percentages(values) {
  * <span>s are allowed; networth.css makes them behave like blocks.
  * data-id = the line's id, to find it when tapped.
  */
-function itemLine(item, infos = []) {
+function itemLine(item, infos = [], hasTwin = false) {
   const isInfo = item.share === 0;
 
-  // The small tag after the name: "50%" for half lines, "info" for info lines.
+  // The small tag after the name: "50%" for half lines, "info" for info lines,
+  // "100%" only next to a line with the same name.
   let tag = null;
   if (isInfo) tag = el('span', { className: 'nw-tag', textContent: t('nw.info') });
-  else if (item.share !== 1) tag = el('span', { className: 'nw-tag', textContent: `${item.share * 100}%` });
+  else if (item.share !== 1 || hasTwin) tag = el('span', { className: 'nw-tag', textContent: `${item.share * 100}%` });
 
   const value = isInfo ? INFO.format(item.amount) : money(item.amount);
 
-  const name = el('span', { className: 'nw-line-name' }, tag ? [item.name, tag] : [item.name]);
-  const hasInfo = infos.length > 0;
+  const name = el('span', { className: 'nw-line-name', textContent: item.name });
+  // The labels behind the "i"s: the note first, then the info lines. "id" = the
+  // line whose form opens when you tap the label (see listenToInfo).
+  const labels = [
+    ...(item.note ? [{ id: item.id, text: item.note }] : []),
+    ...infos.map((info) => ({ id: info.id, text: infoText(info, item) })),
+  ];
+  const hasInfo = labels.length > 0;
 
   return el(hasInfo ? 'div' : 'button', {
     ...(hasInfo ? {} : { type: 'button' }),
@@ -167,14 +176,15 @@ function itemLine(item, infos = []) {
   }, [
     el('span', { className: 'nw-line-main' }, [
       hasInfo ? el('button', { type: 'button', className: 'nw-line-open' }, [name]) : name,
-      ...infos.map((info) => el('button', {
+      // The ' ' lets the tag go on a new line after a long name; the "i" stays
+      // next to the tag.
+      ...(tag ? [' ', tag] : []),
+      ...labels.map((label) => el('button', {
         type: 'button',
         className: 'nw-info-btn',
-        'data-info': String(info.id),
-        'aria-label': infoText(info, item),
+        'data-info': String(label.id),
+        'aria-label': label.text,
       }, [el('i', { className: 'bi bi-info-circle', 'aria-hidden': 'true' })])),
-      // The ' ' keeps name and note apart, and lets a long note go on a new line.
-      ...(item.note ? [' ', el('span', { className: 'nw-line-sub', textContent: item.note })] : []),
     ]),
     el('span', { className: 'nw-line-value', textContent: value }),
   ]);
@@ -251,6 +261,8 @@ function drawItems() {
     const subtotal = totalOf(lines);
     // Info lines about another line become its "i".
     const { shown, infosOf } = splitInfo(lines);
+    // True when another line shown in this card has the same name.
+    const hasTwin = (item) => shown.some((other) => other !== item && other.name === item.name);
 
     box.append(el('div', { className: 'nw-card nw-cat-group' }, [
       el('h3', {
@@ -261,7 +273,7 @@ function drawItems() {
         className: `nw-subtotal cat-text-${category}` + (subtotal < 0 ? ' is-negative' : ''),
         textContent: money(subtotal),
       }),
-      ...shown.map((item) => itemLine(item, infosOf.get(item))),
+      ...shown.map((item) => itemLine(item, infosOf.get(item), hasTwin(item))),
     ]));
   }
 }
@@ -490,9 +502,9 @@ function formCallbacks() {
 }
 
 /*
- * listenToInfo() — tap an "i" in the lines: its info line appears above it in
+ * listenToInfo() — tap an "i" in the lines: its note or info line appears above it in
  * a small label (a Bootstrap "tooltip", as for the calendar's garbage icons).
- * Tap the label = the item form, to change or delete the info line; tap the
+ * Tap the label = the item form, to change the note or info line; tap the
  * "i" again or anywhere else = the label goes away.
  */
 function listenToInfo() {
