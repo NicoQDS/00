@@ -270,8 +270,8 @@ main,
   grid-column: 1 / -1;
 }
 /* One category: a card of its own (.nw-card, above), in 2 columns: names
-   (they take the space left, long ones wrap) and values. First row: its name
-   and its subtotal; then its lines, in the same columns ("subgrid"). */
+   (they take the space left, long ones wrap) and values (only info lines have one). First row:
+   its name; then its lines, in the same columns ("subgrid"). */
 .nw-cat-group {
   display: grid;
   grid-template-columns: minmax(0, 1fr) max-content;
@@ -279,9 +279,10 @@ main,
   align-items: center;
   align-content: start;          /* in a taller row, the space left stays at the bottom */
 }
-/* The category's name (column 1) and its subtotal (column 2): bold, as big
+/* The category's name: bold, as wide as the card, as big
    as the lines. */
 .nw-cat-head {
+  grid-column: 1 / -1;
   margin: 0;
   padding: 0.25rem 0;
   font-size: 0.875rem;
@@ -290,16 +291,16 @@ main,
   white-space: nowrap;
   color: var(--bs-secondary-color);
 }
-.nw-cat-group .nw-subtotal {
-  font-weight: 600;
-  text-align: right;
-}
 /* A line: name (column 1), value (column 2). */
 .nw-cat-group .nw-line {
   grid-column: 1 / -1;
   display: grid;
   grid-template-columns: subgrid;
   padding: 0.25rem 0;            /* the same distance as the rows of the Categories card */
+}
+/* A line without a value: its name takes both columns. */
+.nw-cat-group .nw-line-main:last-child {
+  grid-column: 1 / -1;
 }
 /* A long name goes on a new line, not "…". */
 .nw-cat-group .nw-line-name {
@@ -400,24 +401,12 @@ main,
   color: var(--bs-secondary-color);
 }
 
-/* Subtotal of a category, at the right of its name: on one line, in the
-   category's colour; red when it's below zero (more debts than assets). */
-.nw-subtotal {
-  font-size: 0.875rem;
-  white-space: nowrap;
-  color: var(--bs-secondary-color);
-  font-variant-numeric: tabular-nums;
-}
-/* Category name and subtotal: the colour of the category's bar
-   (core/css/base.css, --color-nw-…). Below zero they are red (next rule). */
+/* Category name: the colour of the category's bar
+   (core/css/base.css, --color-nw-…). */
 .cat-text-immobili { color: var(--color-nw-immobili); }
 .cat-text-banche { color: var(--color-nw-banche); }
 .cat-text-portafoglio { color: var(--color-nw-portafoglio); }
 .cat-text-previdenza { color: var(--color-nw-previdenza); }
-.nw-cat-head.is-negative,
-.nw-subtotal.is-negative {
-  color: var(--color-nw-debt);
-}
 
 /* "Nessuna voce." when there are no lines yet. */
 .nw-empty {

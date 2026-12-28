@@ -11,8 +11,8 @@
  *        the saved months, split by category (js/chart.js), with the range pills (6M … Max);
  *     4. draws the Categories card: one bar per category, biggest first,
  *        with its share of the total (%) and its euros;
- *     5. draws the lines, one card per category, two cards per row, each
- *        with its subtotal;
+ *     5. draws the lines, one card per category, two cards per row
+ *        (names only, no amounts);
  *     6. opens the item form (js/item-form.js): tap a line to change or
  *        delete it, + in the top bar to add one;
  *     7. draws the Storico card (saved months, newest first); tap a month
@@ -134,8 +134,8 @@ function percentages(values) {
  * columns:
  *   1. the name (+ a small grey "50%" or "info" tag when the line doesn't
  *      count 100%), then an "i" for the note, if any: tap it to read it;
- *   2. the value — "€ 12.345" or for info lines
- *      a plain number without € ("2,80").
+ *   2. only for info lines: the value, a plain number without € ("2,80").
+ *      The other lines show no amount: tap the line to see it in the form.
  * Debts (negative amounts) look like the other lines. Info lines (share 0)
  * are all grey (class "is-info", networth.css).
  * hasTwin = another line of the card has the same name: then "100%" is shown
@@ -157,8 +157,6 @@ function itemLine(item, infos = [], hasTwin = false) {
   let tag = null;
   if (isInfo) tag = el('span', { className: 'nw-tag', textContent: t('nw.info') });
   else if (item.share !== 1 || hasTwin) tag = el('span', { className: 'nw-tag', textContent: `${item.share * 100}%` });
-
-  const value = isInfo ? INFO.format(item.amount) : money(item.amount);
 
   const name = el('span', { className: 'nw-line-name', textContent: item.name });
   // The labels behind the "i"s: the note first, then the info lines. "id" = the
@@ -186,7 +184,7 @@ function itemLine(item, infos = [], hasTwin = false) {
         'aria-label': label.text,
       }, [el('i', { className: 'bi bi-info-circle', 'aria-hidden': 'true' })])),
     ]),
-    el('span', { className: 'nw-line-value', textContent: value }),
+    ...(isInfo ? [el('span', { className: 'nw-line-value', textContent: INFO.format(item.amount) })] : []),
   ]);
 }
 
@@ -238,8 +236,8 @@ function splitInfo(lines) {
 /*
  * drawItems() — (re)draws the lines: one card per category, in a
  * 2 x 2 grid of cards (networth.css, #nw-items). In each card, 2 columns:
- *   first row: the category's name | its subtotal;
- *   then one row per line: name | value (see itemLine).
+ *   first row: the category's name (its total is in the Categories card);
+ *   then one row per line: name | value, only for info lines (see itemLine).
  * Empty categories are skipped. With no lines at all: "Nessuna voce."
  */
 function drawItems() {
@@ -257,8 +255,6 @@ function drawItems() {
     const lines = items.filter((item) => item.category === category);
     if (lines.length === 0) continue;
 
-    // Subtotal of this category (info lines add 0, half lines half).
-    const subtotal = totalOf(lines);
     // Info lines about another line become its "i".
     const { shown, infosOf } = splitInfo(lines);
     // True when another line shown in this card has the same name.
@@ -266,12 +262,8 @@ function drawItems() {
 
     box.append(el('div', { className: 'nw-card nw-cat-group' }, [
       el('h3', {
-        className: `nw-cat-head cat-text-${category}` + (subtotal < 0 ? ' is-negative' : ''),
+        className: `nw-cat-head cat-text-${category}`,
         textContent: t(`nw.cat.${category}`),
-      }),
-      el('div', {
-        className: `nw-subtotal cat-text-${category}` + (subtotal < 0 ? ' is-negative' : ''),
-        textContent: money(subtotal),
       }),
       ...shown.map((item) => itemLine(item, infosOf.get(item), hasTwin(item))),
     ]));
@@ -280,7 +272,7 @@ function drawItems() {
 
 /*
  * drawCategories() — (re)draws the Categories card (docs/networth.md §3.3):
- *   - each category's value = its subtotal in its lines card, debts
+ *   - each category's value = the total of its lines, debts
  *     included (Immobili = home + mortgage), so the values add up to the
  *     net worth and the percentages to 100%;
  *   - one row per category, the biggest first: name, bar, percentage, euros.
