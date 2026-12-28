@@ -108,6 +108,8 @@
          ("dropup") with a checkbox for Cartabbia (only items with VA not ticked
          yet) and one for Boffalora (the same for BO). None ticked = all the
          items; both = the items still to buy in at least one house.
+         The names are on the left, the checkboxes lined up at the right
+         end ("ms-auto" pushes them there).
          While one is ticked, the pill is filled (js/app.js, "active").
          autocomplete="off": both start unticked, also after a reload. -->
     <div class="dropup bar-last">
@@ -117,8 +119,8 @@
         <span class="visually-hidden" data-i18n="lst.filter"></span>
       </button>
       <ul class="dropdown-menu dropdown-menu-end">
-        <li><label class="dropdown-item"><input type="checkbox" class="form-check-input me-2" name="house-filter" autocomplete="off" value="va">Cartabbia</label></li>
-        <li><label class="dropdown-item"><input type="checkbox" class="form-check-input me-2" name="house-filter" autocomplete="off" value="bo">Boffalora</label></li>
+        <li><label class="dropdown-item d-flex align-items-center">Cartabbia<input type="checkbox" class="form-check-input mt-0 ms-auto" name="house-filter" autocomplete="off" value="va"></label></li>
+        <li><label class="dropdown-item d-flex align-items-center">Boffalora<input type="checkbox" class="form-check-input mt-0 ms-auto" name="house-filter" autocomplete="off" value="bo"></label></li>
       </ul>
     </div>
   </nav>
