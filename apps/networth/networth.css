@@ -232,7 +232,7 @@ main,
 .nw-cat-euro {
   color: var(--bs-secondary-color);
 }
-/* A category below zero: name and euros red, like the debts in the list. */
+/* A category below zero: name and euros red. */
 .nw-cat-name.is-negative,
 .nw-cat-euro.is-negative {
   color: var(--color-nw-debt);
@@ -381,12 +381,28 @@ main,
 .nw-cat-group .nw-line-value {
   font-size: 0.875rem;
 }
-/* DEBT (a negative amount, e.g. the mortgage): everything red, also its tag
-   and its note. */
-.nw-line.is-debt,
-.nw-line.is-debt .nw-line-sub,
-.nw-line.is-debt .nw-tag {
-  color: var(--color-nw-debt);
+/* The name of a line that has an "i" is a <button> of its own, without the
+   button look; the line around it is a <div> (js/app.js, itemLine). */
+.nw-line-open {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+/* The "i" after the name: opens the small label with the info line. The
+   padding makes it easier to tap; the negative margin keeps the line as tall
+   as the others. */
+.nw-info-btn {
+  margin: -0.4rem 0;
+  padding: 0.4rem;
+  border: 0;
+  background: none;
+  color: var(--bs-secondary-color);
+  font-size: 0.875rem;
+  line-height: 1;
 }
 /* INFO LINE (counts 0%, e.g. an interest rate): everything grey. */
 .nw-line.is-info .nw-line-name,
@@ -394,14 +410,20 @@ main,
   color: var(--bs-secondary-color);
 }
 
-/* Subtotal of a category, at the right of its name: grey, on one line; red when
-   it's below zero (more debts than assets). */
+/* Subtotal of a category, at the right of its name: on one line, in the
+   category's colour; red when it's below zero (more debts than assets). */
 .nw-subtotal {
   font-size: 0.875rem;
   white-space: nowrap;
   color: var(--bs-secondary-color);
   font-variant-numeric: tabular-nums;
 }
+/* Category name and subtotal: the colour of the category's bar
+   (core/css/base.css, --color-nw-…). Below zero they are red (next rule). */
+.cat-text-immobili { color: var(--color-nw-immobili); }
+.cat-text-banche { color: var(--color-nw-banche); }
+.cat-text-portafoglio { color: var(--color-nw-portafoglio); }
+.cat-text-previdenza { color: var(--color-nw-previdenza); }
 .nw-cat-head.is-negative,
 .nw-subtotal.is-negative {
   color: var(--color-nw-debt);

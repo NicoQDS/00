@@ -87,7 +87,8 @@ Only two sheets are used (the CHF-EUR sheet is out of v1, §4):
 - The cards are in a **2 × 2 grid**: two per row, the same width; the cards of a row are as tall
   as the taller one.
 - Two columns in every card: **line name** (long names wrap) and **value**.
-- First row, in bold: the **category** and its **subtotal** (both red below zero).
+- First row, in bold: the **category** and its **subtotal**, both in the colour of the
+  category's bar (§3.3), red below zero.
 - Then one row per line.
 - One line per item:
   | # | Field | Required | Shown as |
@@ -98,10 +99,13 @@ Only two sheets are used (the CHF-EUR sheet is out of v1, §4):
   | 4 | Counts as: 100% / 50% / 0% | yes, default 100% | small grey "50%" or "info" next to the name when not 100% |
   | 5 | Updated on (date) | set automatically when the amount changes | not shown (kept in the database) |
   | 6 | Note | no | small and grey, after the name on the same line |
-- **Debts** (negative amounts): the whole line is red (`#FF0000`), name and amount.
+- **Debts** (negative amounts): same colour as the other lines, with the minus sign.
 - **Info lines** (Counts as 0%, e.g. an interest rate): the whole line is grey, the value is
   shown as a plain number without € (e.g. `2,80`), and it is never added to any total or
   to the categories card.
+- **An info line about another line** of the same category (they share a word of 4+ letters:
+  "Tasso del mutuo" → "Mutuo") has no line of its own: it's a small **ⓘ** after that line's name.
+  Tap ⓘ → a small label with only what's new in its name, and its value (`Tasso: 2,80`); tap the label → its item form.
 - The total of everything is only in the total card (§3.2).
 - **Tap a line** → item form (same look as Spesa's item form): name, category, amount,
   counts as, note. Save, cancel, delete (with an in-app confirmation).
@@ -197,5 +201,6 @@ No open questions remain.
   (100% / 50% / 0%), no free percentage (2026-12-16).
 - ~~Q5~~ **Everything** in `asset/` stays out of git: `asset/.gitignore` ignores every file
   except itself (2026-12-16).
-- ~~Q3~~ Info lines (e.g. the interest rate) **stay** as info: grey, never added (§3.4) (2026-12-16).
+- ~~Q3~~ Info lines (e.g. the interest rate) **stay** as info: grey, never added (§3.4) (2026-12-16);
+  as a ⓘ next to the line they are about (2026-12-28).
 - ~~Q4~~ **No change badges** anywhere: the Excel has none (2026-12-16).

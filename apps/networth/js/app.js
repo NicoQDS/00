@@ -134,18 +134,21 @@ function percentages(values) {
  * columns:
  *   1. the name (+ a small grey "50%" or "info" tag when the line doesn't
  *      count 100%), then on the same line the note, if any, in grey;
- *   2. the value — "€ 12.345" (red when negative), or for info lines
+ *   2. the value — "€ 12.345" or for info lines
  *      a plain number without € ("2,80").
- * Info lines (share 0) are all grey (class "is-info", networth.css); debts
- * (negative amounts) are all red (class "is-debt").
+ * Debts (negative amounts) look like the other lines. Info lines (share 0)
+ * are all grey (class "is-info", networth.css).
+ * infos = the info lines about this one (see splitInfo), e.g. the mortgage's
+ * rate: they become an "i" after the name; tap it = a small label, "Tasso: 2,80"
+ * (see infoText and listenToInfo). A button can't contain another button,
+ * so then the line is a <div> with two buttons: the name and the "i".
  * The whole line is a <button> (tap = item form, see listenToTaps), so it
  * works with the keyboard and screen readers too. Inside a button only
  * <span>s are allowed; networth.css makes them behave like blocks.
  * data-id = the line's id, to find it when tapped.
  */
-function itemLine(item) {
+function itemLine(item, infos = []) {
   const isInfo = item.share === 0;
-  const isDebt = !isInfo && item.amount < 0;
 
   // The small tag after the name: "50%" for half lines, "info" for info lines.
   let tag = null;
@@ -154,18 +157,72 @@ function itemLine(item) {
 
   const value = isInfo ? INFO.format(item.amount) : money(item.amount);
 
-  return el('button', {
-    type: 'button',
-    className: 'nw-line' + (isInfo ? ' is-info' : '') + (isDebt ? ' is-debt' : ''),
+  const name = el('span', { className: 'nw-line-name' }, tag ? [item.name, tag] : [item.name]);
+  const hasInfo = infos.length > 0;
+
+  return el(hasInfo ? 'div' : 'button', {
+    ...(hasInfo ? {} : { type: 'button' }),
+    className: 'nw-line' + (isInfo ? ' is-info' : ''),
     'data-id': String(item.id),
   }, [
     el('span', { className: 'nw-line-main' }, [
-      el('span', { className: 'nw-line-name' }, tag ? [item.name, tag] : [item.name]),
+      hasInfo ? el('button', { type: 'button', className: 'nw-line-open' }, [name]) : name,
+      ...infos.map((info) => el('button', {
+        type: 'button',
+        className: 'nw-info-btn',
+        'data-info': String(info.id),
+        'aria-label': infoText(info, item),
+      }, [el('i', { className: 'bi bi-info-circle', 'aria-hidden': 'true' })])),
       // The ' ' keeps name and note apart, and lets a long note go on a new line.
       ...(item.note ? [' ', el('span', { className: 'nw-line-sub', textContent: item.note })] : []),
     ]),
     el('span', { className: 'nw-line-value', textContent: value }),
   ]);
+}
+
+/*
+ * wordsOf(name) — the words of a name that say something: at least 4 letters,
+ * in small letters. "Tasso del mutuo" → ["tasso", "mutuo"].
+ */
+function wordsOf(name) {
+  return name.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w.length >= 4);
+}
+
+/*
+ * infoText(info, owner) — the label of an "i": what the info line says about
+ * its owner (the line it belongs to, see splitInfo), short, e.g. "Tasso: 2,80".
+ * The words already in the owner's name and the short ones are left out:
+ * "Tasso del mutuo" next to "Mutuo" → "Tasso". If nothing is left: the whole name.
+ */
+function infoText(info, owner) {
+  const known = wordsOf(owner.name);
+  const words = wordsOf(info.name).filter((w) => !known.includes(w)).join(' ');
+  const name = words ? words[0].toUpperCase() + words.slice(1) : info.name;
+  return `${name}: ${INFO.format(info.amount)}`;
+}
+
+/*
+ * splitInfo(lines) — finds which info lines (share 0) of a category belong to
+ * another line, by NAME: "Tasso del mutuo" goes with "Mutuo", because they
+ * share the word "mutuo" (words under 4 letters and capitals don't count).
+ * The line sharing the most words wins; with none, or two equally good, the
+ * info line stays a line of its own.
+ * Returns { shown: the lines to draw, infosOf: Map(line → its info lines) }.
+ */
+function splitInfo(lines) {
+  const normal = lines.filter((item) => item.share !== 0);
+  const infosOf = new Map();
+  const shown = lines.filter((info) => {
+    if (info.share !== 0) return true;
+    const words = new Set(wordsOf(info.name));
+    const scores = normal.map((item) => wordsOf(item.name).filter((w) => words.has(w)).length);
+    const best = Math.max(0, ...scores);
+    if (best === 0 || scores.filter((s) => s === best).length > 1) return true;
+    const owner = normal[scores.indexOf(best)];
+    infosOf.set(owner, [...(infosOf.get(owner) ?? []), info]);
+    return false;
+  });
+  return { shown, infosOf };
 }
 
 /*
@@ -192,17 +249,19 @@ function drawItems() {
 
     // Subtotal of this category (info lines add 0, half lines half).
     const subtotal = totalOf(lines);
+    // Info lines about another line become its "i".
+    const { shown, infosOf } = splitInfo(lines);
 
     box.append(el('div', { className: 'nw-card nw-cat-group' }, [
       el('h3', {
-        className: 'nw-cat-head' + (subtotal < 0 ? ' is-negative' : ''),
+        className: `nw-cat-head cat-text-${category}` + (subtotal < 0 ? ' is-negative' : ''),
         textContent: t(`nw.cat.${category}`),
       }),
       el('div', {
-        className: 'nw-subtotal' + (subtotal < 0 ? ' is-negative' : ''),
+        className: `nw-subtotal cat-text-${category}` + (subtotal < 0 ? ' is-negative' : ''),
         textContent: money(subtotal),
       }),
-      ...lines.map(itemLine),
+      ...shown.map((item) => itemLine(item, infosOf.get(item))),
     ]));
   }
 }
@@ -431,6 +490,38 @@ function formCallbacks() {
 }
 
 /*
+ * listenToInfo() — tap an "i" in the lines: its info line appears above it in
+ * a small label (a Bootstrap "tooltip", as for the calendar's garbage icons).
+ * Tap the label = the item form, to change or delete the info line; tap the
+ * "i" again or anywhere else = the label goes away.
+ */
+function listenToInfo() {
+  let shown = null; // { icon, tooltip } on screen now, if any
+  document.addEventListener('click', (e) => {
+    const icon = e.target.closest('.nw-info-btn');
+    const label = e.target.closest('.nw-info-label');
+    const before = shown;
+    if (before) {
+      before.tooltip.dispose();
+      shown = null;
+    }
+    if (before && label) {
+      const item = items.find((i) => i.id === Number(before.icon.dataset.info));
+      if (item) openItemForm({ item, ...formCallbacks() });
+    } else if (icon && icon !== before?.icon) {
+      const tooltip = new window.bootstrap.Tooltip(icon, {
+        title: icon.getAttribute('aria-label'), // its text, see itemLine
+        trigger: 'manual',
+        customClass: 'nw-info-label',
+        animation: false,          // so it can be removed at once
+      });
+      tooltip.show();
+      shown = { icon, tooltip };
+    }
+  });
+}
+
+/*
  * listenToTaps() — connects the taps on the page to what they do:
  *   - a line → the item form, to change or delete it;
  *   - + in the top bar → the item form, empty, to add a line;
@@ -443,7 +534,9 @@ function formCallbacks() {
  * Called once, when the page is ready.
  */
 function listenToTaps() {
+  listenToInfo();
   document.getElementById('nw-items').addEventListener('click', (e) => {
+    if (e.target.closest('.nw-info-btn')) return; // the "i": see listenToInfo
     const line = e.target.closest('.nw-line');
     if (!line) return;
     const item = items.find((i) => i.id === Number(line.dataset.id));
