@@ -87,6 +87,7 @@ Only two sheets are used (the CHF-EUR sheet is out of v1, §4):
 - No title. Three columns: **category** (grey, bold, written once beside its first line),
   **line name**, **value**. Each column takes only the width it needs, the same in
   every card; the space left is shared evenly between them.
+- The lines are as close to each other as the category's name and its subtotal, in every card.
 - One line per item:
   | # | Field | Required | Shown as |
   |---|---|---|---|

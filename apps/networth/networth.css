@@ -270,20 +270,21 @@ main,
 }
 /* One category: a card of its own (.nw-card, above), with its name and
    subtotal in column 1, its lines (name, value) beside it ("subgrid" = it
-   uses the shared columns). Less space above and below than the other
-   cards, because the lines have their own. */
+   uses the shared columns). The space above and below is all here: the
+   name, the subtotal and the lines have none of their own. */
 .nw-cat-group {
   display: grid;
   grid-template-columns: subgrid;
-  padding-top: 0.35rem;
-  padding-bottom: 0.5rem;
+  padding-top: 0.9rem;
+  padding-bottom: 0.9rem;
+  line-height: 1.28;             /* the distance between the texts, the same in all the columns */
 }
 /* The category's name: grey, as big as its lines, level with the first one. */
 .nw-cat-head {
   margin: 0;
-  padding-top: 0.55rem;
   font-size: 0.875rem;
   font-weight: 600;
+  line-height: inherit;          /* the card's, not Bootstrap's for titles */
   color: var(--bs-secondary-color);
 }
 /* The lines: columns 2 and 3 of the shared grid, each line's name in the
@@ -299,6 +300,7 @@ main,
   grid-column: 1 / -1;
   display: grid;
   grid-template-columns: subgrid;
+  padding: 0;                    /* lines as close as the category's name and its subtotal */
 }
 /* The note follows the name on the same line. Column 2 is narrow on a phone:
    what doesn't fit goes on a new line, not "…". */
