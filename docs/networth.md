@@ -76,7 +76,7 @@ Only two sheets are used (the CHF-EUR sheet is out of v1, §4):
   for Cri. Names are grey, like the euros.
 - A category's value is its subtotal in §3.4, **debts included** (Immobili = home + mortgage),
   so the euros add up to the net worth and the percentages to 100%.
-- A category below zero shows only its value, in red: no bar, no percentage (the others'
+- A category below zero shows only its name and value, in red (`#FF0000`): no bar, no percentage (the others'
   percentages don't count it).
 - Categories (fixed list in v1, Italian names): **Immobili**, **Banche**, **Portafoglio**,
   **Previdenza**. Each has a fixed colour in `core/css/base.css`.
@@ -84,23 +84,26 @@ Only two sheets are used (the CHF-EUR sheet is out of v1, §4):
 ### 3.4 Assets cards (the snapshot)
 - One card per category, like the other cards of the page, with half the usual gap between them.
   All the text has the same size as in the categories card; only the notes and tags are smaller.
-- No title. Three columns: **category** (grey, bold, written once beside its first line),
-  **line name**, **value**. Each column takes only the width it needs, the same in
-  every card; the space left is shared evenly between them.
-- The lines are as close to each other as the category's name and its subtotal, in every card.
+- Three columns, the same in every card: **category**, **line name**, **value**.
+  Each is as wide as its longest text (very long names wrap); the space left is shared equally
+  between columns 1 and 2.
+- First row, in bold: the **category**, nothing in the middle, its **subtotal** (both red below zero).
+  The category is the only text in column 1.
+- Then one row per line, in columns 2 and 3.
 - One line per item:
   | # | Field | Required | Shown as |
   |---|---|---|---|
   | 1 | Name | **yes** | column 2, normal text |
-  | 2 | Category | **yes** | column 1 |
-  | 3 | Amount in € (negative for debts) | **yes** | right, `€ 12.345` (red for negative) |
+  | 2 | Category | **yes** | column 1, once per card |
+  | 3 | Amount in € (negative for debts) | **yes** | right, `€ 12.345` |
   | 4 | Counts as: 100% / 50% / 0% | yes, default 100% | small grey "50%" or "info" next to the name when not 100% |
   | 5 | Updated on (date) | set automatically when the amount changes | not shown (kept in the database) |
   | 6 | Note | no | small and grey, after the name on the same line |
+- **Debts** (negative amounts): the whole line is red (`#FF0000`), name and amount.
 - **Info lines** (Counts as 0%, e.g. an interest rate): the whole line is grey, the value is
   shown as a plain number without € (e.g. `2,80`), and it is never added to any total or
   to the categories card.
-- Under each category's name, its subtotal (red below zero). The total of everything is only in the total card (§3.2).
+- The total of everything is only in the total card (§3.2).
 - **Tap a line** → item form (same look as Spesa's item form): name, category, amount,
   counts as, note. Save, cancel, delete (with an in-app confirmation).
 - **+** in the top bar opens the same form, empty.

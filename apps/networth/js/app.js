@@ -130,12 +130,14 @@ function percentages(values) {
 }
 
 /*
- * itemLine(item) — builds one line of the card:
- *   left:  the name (+ a small grey "50%" or "info" tag when the line
- *          doesn't count 100%), then on the same line the note, if any, in grey;
- *   right: the value — "€ 12.345" (red when negative), or for info lines
- *          a plain number without € ("2,80").
- * Info lines (share 0) are all grey (class "is-info", networth.css).
+ * itemLine(item) — builds one line of a category's card, in the card's columns
+ * 2 and 3 (column 1 has only the category's name, see drawItems):
+ *   2. the name (+ a small grey "50%" or "info" tag when the line doesn't
+ *      count 100%), then on the same line the note, if any, in grey;
+ *   3. the value — "€ 12.345" (red when negative), or for info lines
+ *      a plain number without € ("2,80").
+ * Info lines (share 0) are all grey (class "is-info", networth.css); debts
+ * (negative amounts) are all red (class "is-debt").
  * The whole line is a <button> (tap = item form, see listenToTaps), so it
  * works with the keyboard and screen readers too. Inside a button only
  * <span>s are allowed; networth.css makes them behave like blocks.
@@ -143,6 +145,7 @@ function percentages(values) {
  */
 function itemLine(item) {
   const isInfo = item.share === 0;
+  const isDebt = !isInfo && item.amount < 0;
 
   // The small tag after the name: "50%" for half lines, "info" for info lines.
   let tag = null;
@@ -153,7 +156,7 @@ function itemLine(item) {
 
   return el('button', {
     type: 'button',
-    className: 'nw-line' + (isInfo ? ' is-info' : ''),
+    className: 'nw-line' + (isInfo ? ' is-info' : '') + (isDebt ? ' is-debt' : ''),
     'data-id': String(item.id),
   }, [
     el('span', { className: 'nw-line-main' }, [
@@ -161,17 +164,14 @@ function itemLine(item) {
       // The ' ' keeps name and note apart, and lets a long note go on a new line.
       ...(item.note ? [' ', el('span', { className: 'nw-line-sub', textContent: item.note })] : []),
     ]),
-    el('span', {
-      className: 'nw-line-value' + (!isInfo && item.amount < 0 ? ' is-negative' : ''),
-      textContent: value,
-    }),
+    el('span', { className: 'nw-line-value', textContent: value }),
   ]);
 }
 
 /*
  * drawItems() — (re)draws the lines: one card per category, in 3 columns:
- *   category | line name | value. The category is written once, beside its
- *   first line, with its subtotal under it.
+ *   first row: the category's name | nothing | its subtotal;
+ *   then one row per line: nothing | name | value (see itemLine).
  * Empty categories are skipped. With no lines at all: "Nessuna voce."
  */
 function drawItems() {
@@ -193,16 +193,15 @@ function drawItems() {
     const subtotal = totalOf(lines);
 
     box.append(el('div', { className: 'nw-card nw-cat-group' }, [
-      // Column 1: the category's name, its subtotal under it.
-      el('div', {}, [
-        el('h3', { className: 'nw-cat-head', textContent: t(`nw.cat.${category}`) }),
-        el('div', {
-          className: 'nw-subtotal' + (subtotal < 0 ? ' is-negative' : ''),
-          textContent: money(subtotal),
-        }),
-      ]),
-      // Columns 2 and 3: the lines (name, value).
-      el('div', { className: 'nw-cat-lines' }, lines.map(itemLine)),
+      el('h3', {
+        className: 'nw-cat-head' + (subtotal < 0 ? ' is-negative' : ''),
+        textContent: t(`nw.cat.${category}`),
+      }),
+      el('div', {
+        className: 'nw-subtotal' + (subtotal < 0 ? ' is-negative' : ''),
+        textContent: money(subtotal),
+      }),
+      ...lines.map(itemLine),
     ]));
   }
 }
@@ -215,7 +214,8 @@ function drawItems() {
  *   - one row per category, the biggest first: name, bar, percentage, euros.
  *     The biggest category's bar is full width, the others in proportion
  *     (colour: --color-nw-<category> in core/css/base.css).
- * A category below zero (more debts than assets) has its red value only: no
+ * A category below zero (more debts than assets) has only its name and
+ * value, in red: no
  * bar and no percentage, and the others' percentages don't count it.
  * Categories worth 0 are left out. With nothing to show: a message.
  */
@@ -242,7 +242,10 @@ function drawCategories() {
   parts.forEach((part, i) => {
     const isNegative = part.value < 0;
     list.append(el('li', { className: 'nw-cat-row' }, [
-      el('span', { className: 'nw-cat-name', textContent: t(`nw.cat.${part.category}`) }),
+      el('span', {
+        className: 'nw-cat-name' + (isNegative ? ' is-negative' : ''),
+        textContent: t(`nw.cat.${part.category}`),
+      }),
       // The bar only repeats the percentage: hidden from screen readers.
       el('span', { 'aria-hidden': 'true' }, isNegative ? [] : [
         el('span', {
