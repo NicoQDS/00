@@ -184,7 +184,7 @@ The exact versions are chosen when the code is written and listed in `GUIDE.md`.
 index.html               front door: login, password reset, then opens the landing app
 manifest.webmanifest     the one installable app "00"
 sw.js                    service worker: caches all apps, APP_VERSION, updates
-icons/                   app icons (192, 512, maskable)
+icons/                   app icons (192, 512, maskable; the iPhone one is a full square, no transparency)
 
 core/                    shared by all apps
   css/base.css           ALL colour variables (top) + shared styles on top of Bootstrap
