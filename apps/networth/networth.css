@@ -254,8 +254,8 @@ main,
 /* The box of the category cards: a grid of 3 columns (category, line name,
    value) shared by all the cards, so they line up from card to card. Each
    column is as wide as its longest text; "space-between" shares the space
-   left evenly between the columns. With no space left, long names wrap and
-   long notes end with "…". The gap between these cards is half the usual one. */
+   left evenly between the columns. With no space left, long names and notes
+   wrap. The gap between these cards is half the usual one. */
 #nw-items {
   display: grid;
   grid-template-columns: auto auto auto;
@@ -300,8 +300,11 @@ main,
   display: grid;
   grid-template-columns: subgrid;
 }
-/* Column 2 is narrow on a phone: a long name goes on a new line, not "…". */
-.nw-cat-lines .nw-line-name {
+/* The note follows the name on the same line. Column 2 is narrow on a phone:
+   what doesn't fit goes on a new line, not "…". */
+.nw-cat-lines .nw-line-name,
+.nw-cat-lines .nw-line-sub {
+  display: inline;
   white-space: normal;
   overflow-wrap: anywhere;
 }
@@ -342,7 +345,7 @@ main,
 .nw-line-name {
   font-size: 1rem;
 }
-/* The grey sub-line: the note. */
+/* The note: smaller and grey. */
 .nw-line-sub {
   font-weight: 300;
   font-size: 0.8rem;

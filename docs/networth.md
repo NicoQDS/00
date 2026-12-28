@@ -95,7 +95,7 @@ Only two sheets are used (the CHF-EUR sheet is out of v1, §4):
   | 3 | Amount in € (negative for debts) | **yes** | right, `€ 12.345` (red for negative) |
   | 4 | Counts as: 100% / 50% / 0% | yes, default 100% | small grey "50%" or "info" next to the name when not 100% |
   | 5 | Updated on (date) | set automatically when the amount changes | not shown (kept in the database) |
-  | 6 | Note | no | grey sub-line under the name |
+  | 6 | Note | no | small and grey, after the name on the same line |
 - **Info lines** (Counts as 0%, e.g. an interest rate): the whole line is grey, the value is
   shown as a plain number without € (e.g. `2,80`), and it is never added to any total or
   to the categories card.

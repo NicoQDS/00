@@ -132,7 +132,7 @@ function percentages(values) {
 /*
  * itemLine(item) — builds one line of the card:
  *   left:  the name (+ a small grey "50%" or "info" tag when the line
- *          doesn't count 100%), and under it the note, if any, in grey;
+ *          doesn't count 100%), then on the same line the note, if any, in grey;
  *   right: the value — "€ 12.345" (red when negative), or for info lines
  *          a plain number without € ("2,80").
  * Info lines (share 0) are all grey (class "is-info", networth.css).
@@ -158,7 +158,8 @@ function itemLine(item) {
   }, [
     el('span', { className: 'nw-line-main' }, [
       el('span', { className: 'nw-line-name' }, tag ? [item.name, tag] : [item.name]),
-      ...(item.note ? [el('span', { className: 'nw-line-sub', textContent: item.note })] : []),
+      // The ' ' keeps name and note apart, and lets a long note go on a new line.
+      ...(item.note ? [' ', el('span', { className: 'nw-line-sub', textContent: item.note })] : []),
     ]),
     el('span', {
       className: 'nw-line-value' + (!isInfo && item.amount < 0 ? ' is-negative' : ''),
