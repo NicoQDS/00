@@ -251,19 +251,32 @@ main,
  * THE LINES ("VOCI"): one card per category (docs/networth.md §3.4)
  * -------------------------------------------------------------------------- */
 
+/* The box of the category cards: a grid of 3 columns (category, line name,
+   value) shared by all the cards, so they line up from card to card. Each
+   column is as wide as its longest text; "space-between" shares the space
+   left evenly between the columns. With no space left, long names wrap and
+   long notes end with "…". The gap between these cards is half the usual one. */
+#nw-items {
+  display: grid;
+  grid-template-columns: auto auto auto;
+  justify-content: space-between;
+  gap: 0.375rem 0.75rem;
+  margin: 0.75rem 0;
+}
+#nw-items > .nw-card {
+  grid-column: 1 / -1;           /* each card is as wide as the page */
+  margin-top: 0;
+  margin-bottom: 0;
+}
 /* One category: a card of its own (.nw-card, above), with its name and
-   subtotal in column 1, its lines (name, value) beside it. Less space above and below
-   than the other cards, because the lines have their own. */
+   subtotal in column 1, its lines (name, value) beside it ("subgrid" = it
+   uses the shared columns). Less space above and below than the other
+   cards, because the lines have their own. */
 .nw-cat-group {
-  /* Half the usual gap between these cards. The bigger of two touching
-     margins wins, so the gap to the other cards stays 0.75rem. */
-  margin-top: 0.375rem;
-  margin-bottom: 0.375rem;
+  display: grid;
+  grid-template-columns: subgrid;
   padding-top: 0.35rem;
   padding-bottom: 0.5rem;
-  display: grid;
-  grid-template-columns: 5.5rem minmax(0, 1fr);
-  column-gap: 0.75rem;
 }
 /* The category's name: grey, as big as its lines, level with the first one. */
 .nw-cat-head {
@@ -272,6 +285,20 @@ main,
   font-size: 0.875rem;
   font-weight: 600;
   color: var(--bs-secondary-color);
+}
+/* The lines: columns 2 and 3 of the shared grid, each line's name in the
+   first and its value in the second. */
+.nw-cat-lines {
+  grid-column: 2 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  align-content: start;          /* the lines stay at the top of a taller card */
+  min-width: 0;
+}
+.nw-cat-lines .nw-line {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
 }
 /* Column 2 is narrow on a phone: a long name goes on a new line, not "…". */
 .nw-cat-lines .nw-line-name {

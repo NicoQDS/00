@@ -85,7 +85,8 @@ Only two sheets are used (the CHF-EUR sheet is out of v1, §4):
 - One card per category, like the other cards of the page, with half the usual gap between them.
   All the text has the same size as in the categories card; only the notes and tags are smaller.
 - No title. Three columns: **category** (grey, bold, written once beside its first line),
-  **line name**, **value**.
+  **line name**, **value**. Each column takes only the width it needs, the same in
+  every card; the space left is shared evenly between them.
 - One line per item:
   | # | Field | Required | Shown as |
   |---|---|---|---|
