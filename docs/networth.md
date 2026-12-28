@@ -84,17 +84,16 @@ Only two sheets are used (the CHF-EUR sheet is out of v1, §4):
 ### 3.4 Assets cards (the snapshot)
 - One card per category, like the other cards of the page, with half the usual gap between them.
   All the text has the same size as in the categories card; only the notes and tags are smaller.
-- Three columns, the same in every card: **category**, **line name**, **value**.
-  Each is as wide as its longest text (very long names wrap); the space left is shared equally
-  between columns 1 and 2.
-- First row, in bold: the **category**, nothing in the middle, its **subtotal** (both red below zero).
-  The category is the only text in column 1.
-- Then one row per line, in columns 2 and 3.
+- The cards are in a **2 × 2 grid**: two per row, the same width; the cards of a row are as tall
+  as the taller one.
+- Two columns in every card: **line name** (long names wrap) and **value**.
+- First row, in bold: the **category** and its **subtotal** (both red below zero).
+- Then one row per line.
 - One line per item:
   | # | Field | Required | Shown as |
   |---|---|---|---|
-  | 1 | Name | **yes** | column 2, normal text |
-  | 2 | Category | **yes** | column 1, once per card |
+  | 1 | Name | **yes** | left, normal text |
+  | 2 | Category | **yes** | first row, once per card |
   | 3 | Amount in € (negative for debts) | **yes** | right, `€ 12.345` |
   | 4 | Counts as: 100% / 50% / 0% | yes, default 100% | small grey "50%" or "info" next to the name when not 100% |
   | 5 | Updated on (date) | set automatically when the amount changes | not shown (kept in the database) |

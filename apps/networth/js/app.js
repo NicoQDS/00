@@ -11,8 +11,8 @@
  *        the saved months, split by category (js/chart.js), with the range pills (6M … Max);
  *     4. draws the Categories card: one bar per category, biggest first,
  *        with its share of the total (%) and its euros;
- *     5. draws the lines, one card per category (category | name |
- *        value), each with its subtotal;
+ *     5. draws the lines, one card per category, two cards per row, each
+ *        with its subtotal;
  *     6. opens the item form (js/item-form.js): tap a line to change or
  *        delete it, + in the top bar to add one;
  *     7. draws the Storico card (saved months, newest first); tap a month
@@ -130,11 +130,11 @@ function percentages(values) {
 }
 
 /*
- * itemLine(item) — builds one line of a category's card, in the card's columns
- * 2 and 3 (column 1 has only the category's name, see drawItems):
- *   2. the name (+ a small grey "50%" or "info" tag when the line doesn't
+ * itemLine(item) — builds one line of a category's card, in the card's 2
+ * columns:
+ *   1. the name (+ a small grey "50%" or "info" tag when the line doesn't
  *      count 100%), then on the same line the note, if any, in grey;
- *   3. the value — "€ 12.345" (red when negative), or for info lines
+ *   2. the value — "€ 12.345" (red when negative), or for info lines
  *      a plain number without € ("2,80").
  * Info lines (share 0) are all grey (class "is-info", networth.css); debts
  * (negative amounts) are all red (class "is-debt").
@@ -169,9 +169,10 @@ function itemLine(item) {
 }
 
 /*
- * drawItems() — (re)draws the lines: one card per category, in 3 columns:
- *   first row: the category's name | nothing | its subtotal;
- *   then one row per line: nothing | name | value (see itemLine).
+ * drawItems() — (re)draws the lines: one card per category, in a
+ * 2 x 2 grid of cards (networth.css, #nw-items). In each card, 2 columns:
+ *   first row: the category's name | its subtotal;
+ *   then one row per line: name | value (see itemLine).
  * Empty categories are skipped. With no lines at all: "Nessuna voce."
  */
 function drawItems() {
