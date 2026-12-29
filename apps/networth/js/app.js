@@ -236,22 +236,14 @@ function splitInfo(lines) {
  * 2 x 2 grid of cards (networth.css, #nw-items). In each card, 2 columns:
  *   first row: the category's name (its total is in the Categories card);
  *   then one row per line: name | value (see itemLine).
- * Empty categories are skipped. With no lines at all: "Nessuna voce."
+ * All 4 cards are always there: an empty category shows only its name.
  */
 function drawItems() {
   const box = document.getElementById('nw-items');
   box.replaceChildren(); // empty it first
 
-  if (items.length === 0) {
-    box.append(el('div', { className: 'nw-card' }, [
-      el('p', { className: 'nw-empty', textContent: t('nw.empty') }),
-    ]));
-    return;
-  }
-
   for (const category of CATEGORIES) {
     const lines = items.filter((item) => item.category === category);
-    if (lines.length === 0) continue;
 
     // Info lines about another line become its "i".
     const { shown, infosOf } = splitInfo(lines);

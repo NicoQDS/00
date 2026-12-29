@@ -259,10 +259,6 @@ main,
   margin: 0;                     /* the grid's gap and margin are enough */
   padding: 0.5rem 0.6rem;        /* less than the other cards: half the width */
 }
-/* "Nessuna voce." (no lines at all): its card is as wide as the page. */
-#nw-items > .nw-card:not(.nw-cat-group) {
-  grid-column: 1 / -1;
-}
 /* One category: a card of its own (.nw-card, above), in 2 columns: names
    (they take the space left, long ones wrap) and values. First row:
    its name; then its lines, in the same columns ("subgrid"). */

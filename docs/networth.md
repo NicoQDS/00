@@ -89,7 +89,7 @@ Only two sheets are used (the CHF-EUR sheet is out of v1, §4):
 - Two columns in every card: **line name** (long names wrap) and **value**.
 - First row, in bold: the **category**, in the colour of the category's bar (§3.3). Its total
   isn't repeated here: it's in the categories card (2026-12-29).
-- Then one row per line.
+- Then one row per line. All four cards are always shown: an empty category has only its name.
 - One line per item:
   | # | Field | Required | Shown as |
   |---|---|---|---|
