@@ -1,6 +1,6 @@
 /*
  * =============================================================================
- * apps/networth/js/chart.js — the stacked area chart of the Total card
+ * apps/networth/js/chart.js — the charts: areas (Total card) and donut (Categories card)
  * =============================================================================
  *
  * WHAT THIS FILE IS
@@ -18,8 +18,10 @@
  *   than the rest) is drawn BELOW the 0 line. The coloured top is then higher
  *   than the net worth, so a dark line shows the net worth itself.
  *
+ *   It also draws the donut of the Categories card (§3.3): drawDonut(), at the end.
+ *
  * WHO USES IT
- *   apps/networth/js/app.js calls drawAreaChart().
+ *   apps/networth/js/app.js calls drawAreaChart() and drawDonut().
  *
  * WORDS USED BELOW
  *   - "SVG": a picture described with shapes (<path> = any outline,
@@ -275,4 +277,228 @@ export function drawAreaChart(box, rows, series) {
   ]);
 
   box.append(chart, tooltip, legend);
+}
+
+// The donut's sizes, in pixels.
+const DONUT_CORNER_MAX = 90; // labels in the 4 corners: the biggest radius
+const DONUT_FLAT = 8;      // labels in the 4 corners: from the ring's top to the lines' flat part
+const DONUT_MAX = 140;     // labels at the sides: the widest diameter
+const DONUT_SMALL = 100;   // narrower than this: labels on 3 lines, to give it room
+const DONUT_LINE = 22;     // from the ring to a label, sideways
+const DONUT_ELBOW = 7;     // how far a line first goes straight out of its slice
+const LABEL_LINE = 17;     // height of one line of text
+const LABEL_GAP = 8;       // at least this much room between two labels
+
+/*
+ * cornerLayout(sizes, half, labelW) — the usual layout: 4 slices, with one label in
+ * each corner of the card. The 4 lines have the same shape, mirrored: out of the ring
+ * at 45 degrees up to the "knee", then flat along the label to the card's edge. The
+ * donut is turned so that every slice faces its corner as well as possible.
+ * Inputs: sizes  — each slice's share, 0–100, clockwise;
+ *         half   — half of the drawing's width;
+ *         labelW — the widest label.
+ * Returns { radius, places }, places as in donutLayout() below (side 0), or null when
+ * it can't be done well: not 4 slices, no room, or slices so small and close
+ * to each other that a line would cross the ring. Then donutLayout() is used.
+ */
+export function cornerLayout(sizes, half, labelW) {
+  const inner = half - labelW; // where the widest label ends, from the centre
+  if (sizes.length !== 4 || inner < LABEL_GAP) return null;
+  const radius = Math.min(DONUT_CORNER_MAX, half * 0.46);
+  const flat = radius + DONUT_FLAT; // the height of the flat parts, above and below the centre
+  const corners = [[1, -1], [1, 1], [-1, 1], [-1, -1]]; // clockwise from the top right
+
+  // A line may leave its slice anywhere in the slice's middle 70%: it takes
+  // the point closest to its corner's diagonal. Angles are in degrees, clockwise from the right.
+  const norm = (angle) => angle - 360 * Math.round(angle / 360); // → -180 … 180
+  let from = 0;
+  const slices = sizes.map((size, i) => {
+    const middle = (from + size / 2) * 3.6;
+    from += size;
+    return { middle, free: size * 3.6 * 0.35, target: -45 + 90 * i };
+  });
+  // Try every turn of the donut, one degree at a time: the best one has the
+  // smallest "worst line"; between equals, lines closer to the slices' middles.
+  let best = null;
+  for (let turn = 0; turn < 360; turn += 1) {
+    const offs = slices.map(({ middle, target }) => norm(target - middle - turn));
+    const bends = offs.map((off, i) => Math.max(0, Math.abs(off) - slices[i].free));
+    const cost = Math.max(...bends) + 0.05 * offs.reduce((sum, off) => sum + Math.abs(off), 0);
+    if (!best || cost < best.cost) best = { cost, turn, offs };
+  }
+
+  let start = best.turn / 3.6;
+  const places = slices.map(({ middle, free }, i) => {
+    const off = Math.max(-free, Math.min(free, best.offs[i]));
+    const angle = ((middle + best.turn + off) * Math.PI) / 180;
+    const [right, down] = corners[i];
+    const [x, y] = [Math.cos(angle) * radius, Math.sin(angle) * radius];
+    // 45 degrees = as far sideways as up or down.
+    const knee = [x + right * (flat - down * y), down * flat];
+    const place = { start, side: 0, edge: [x, y], elbow: knee, end: [right * half, down * flat] };
+    start += sizes[i];
+    return place;
+  });
+  // Good only if every line goes away from the ring, and its knee is on the
+  // label's side of the card.
+  const good = places.every(({ edge, elbow, end }) => {
+    const [right, down] = [Math.sign(end[0]), Math.sign(end[1])];
+    return edge[0] * right + edge[1] * down > 0.2 * radius && elbow[0] * right > 0 && elbow[0] * right < half;
+  });
+  return good ? { radius, places } : null;
+}
+
+/*
+ * donutLayout(sizes, radius, gap) — the other layout, when cornerLayout() can't be
+ * used: labels at the two sides.
+ * The first slice (the biggest) is centred on the right, the others follow
+ * clockwise: so the small ones are on the left, where their labels have room.
+ * Inputs: sizes  — each slice's share, 0–100, biggest first;
+ *         radius — the donut's outer radius;
+ *         gap    — the smallest distance between two labels, centre to centre.
+ * Returns one entry per slice, in pixels from the donut's centre:
+ *   { start, side, edge, elbow, end }: where it starts (0–100, clockwise from the
+ *   right), its label's side (1 = right, -1 = left, 0 = in a corner),
+ *   and the line's three points [x, y]; the label is next to the last one.
+ */
+export function donutLayout(sizes, radius, gap) {
+  let start = -sizes[0] / 2;
+  const places = sizes.map((size) => {
+    const angle = ((start + size / 2) / 100) * 2 * Math.PI; // the slice's middle
+    const point = (r) => [Math.cos(angle) * r, Math.sin(angle) * r];
+    const place = {
+      start, side: Math.cos(angle) >= 0 ? 1 : -1, edge: point(radius), elbow: point(radius + DONUT_ELBOW),
+    };
+    place.y = place.elbow[1];
+    start += size;
+    return place;
+  });
+  // On each side, from the top: labels too close are moved apart, then the
+  // group is moved back so that it stays, on average, next to its slices.
+  for (const side of [1, -1]) {
+    const group = places.filter((place) => place.side === side).sort((a, b) => a.y - b.y);
+    group.forEach((place, i) => {
+      if (i > 0) place.y = Math.max(place.y, group[i - 1].y + gap);
+    });
+    const moved = group.reduce((sum, place) => sum + place.y - place.elbow[1], 0) / group.length;
+    for (const place of group) place.end = [side * (radius + DONUT_LINE - 5), place.y - moved];
+  }
+  return places;
+}
+
+/*
+ * drawDonut(box, parts) — draws the donut of the Categories card inside
+ * "box", replacing what was there. Each slice has a line, in its colour, to its
+ * label: the name, and under it the percentage and the euros.
+ * Input: parts — the categories above 0, biggest first:
+ *        [{ category: 'immobili', value: 1234, percent: '54%', euros: '€ 1.234' }, …].
+ *        With none, the ring is all grey, without labels.
+ * How a slice is drawn: a piece of a circle's outline (an "arc"), drawn very
+ * thick. A single slice is a whole circle.
+ */
+export function drawDonut(box, parts) {
+  const width = box.clientWidth;
+  const chart = svg('svg', { width, class: 'nw-donut-svg', role: 'img' });
+  chart.setAttribute('aria-label', parts
+    .map((part) => `${t(`nw.cat.${part.category}`)} ${part.percent} ${part.euros}`).join(', '));
+  box.replaceChildren(chart); // already on the page, so the texts can be measured
+
+  // 1. The labels, on 2 lines ("Immobili" / "54% € 120.000"), or on 3 when
+  //    that leaves too little room. Placed in step 3.
+  const makeLabels = (lines) => parts.map((part) => {
+    const label = svg('text', { class: 'nw-donut-label' });
+    const add = (text, className, newLine) => {
+      const span = svg('tspan', newLine ? { class: className, dy: LABEL_LINE } : { class: className, dx: 5 });
+      span.textContent = text;
+      label.append(span);
+      return span;
+    };
+    add(t(`nw.cat.${part.category}`), 'nw-donut-name', true);
+    add(part.percent, 'nw-cat-percent', true).style.color = `var(--color-nw-${part.category})`;
+    add(part.euros, 'nw-cat-euro', lines === 3);
+    chart.append(label);
+    return label;
+  });
+  const widest = (texts) => Math.max(0, ...texts.map(textWidth));
+  const sum = parts.reduce((total, part) => total + part.value, 0);
+  const sizes = parts.map((part) => (part.value / sum) * 100);
+  let lines = 2;
+  let labels = makeLabels(lines);
+
+  // 2. Where everything goes, and how tall the drawing must be. First choice:
+  //    the labels in the 4 corners.
+  let { radius, places } = cornerLayout(sizes, width / 2, widest(labels)) ?? {};
+  if (!places) {
+    const roomFor = (texts) => width - 2 * (DONUT_LINE + widest(texts));
+    if (roomFor(labels) < DONUT_SMALL) {
+      for (const label of labels) label.remove();
+      lines = 3;
+      labels = makeLabels(lines);
+    }
+    radius = Math.max(30, Math.min(DONUT_MAX, roomFor(labels)) / 2);
+    places = parts.length > 0 ? donutLayout(sizes, radius, lines * LABEL_LINE + LABEL_GAP) : [];
+  }
+  const labelH = lines * LABEL_LINE;
+  // labelTop(place) — the top edge of a label: beside its line's end (sides), or
+  // on / under its flat line (corners).
+  const labelTop = ({ side, end }) => {
+    if (side !== 0) return end[1] - labelH / 2;
+    return end[1] < 0 ? end[1] - labelH - 3 : end[1] + 1;
+  };
+  const top = Math.min(-radius, ...places.map(labelTop));
+  const bottom = Math.max(radius, ...places.map((place) => labelTop(place) + labelH));
+  const cx = width / 2;
+  const cy = -top;
+  chart.setAttribute('height', String(bottom - top));
+
+  // 3. The ring: its outline is 40% of the radius thick.
+  const thick = radius * 0.4;
+  const r = radius - thick / 2; // the middle of the outline
+  const look = { class: 'nw-donut-ring', 'stroke-width': thick };
+  if (parts.length === 0) chart.append(svg('circle', { cx, cy, r, ...look }));
+  // at(share) — the point of the ring at a share of the turn, 0–100, "x,y".
+  const at = (share) => {
+    const angle = (share / 100) * 2 * Math.PI;
+    return `${cx + Math.cos(angle) * r},${cy + Math.sin(angle) * r}`;
+  };
+  const gap = 0.8; // the thin space between two slices
+  parts.forEach(({ category }, i) => {
+    const { start, side, edge, elbow, end } = places[i];
+    const colour = `stroke: var(--color-nw-${category})`;
+    const length = Math.max(sizes[i] - gap, 0.4); // a tiny slice can still be seen
+    chart.append(parts.length === 1
+      ? svg('circle', { cx, cy, r, ...look, style: colour })
+      // "A" = an arc: radius, radius, 0, more than half a turn? (1/0), clockwise (1), end.
+      : svg('path', {
+        d: `M${at(start)}A${r},${r},0,${length > 50 ? 1 : 0},1,${at(start + length)}`, ...look, style: colour,
+      }));
+
+    // The line: out of the slice, then to its label.
+    const labelX = cx + end[0] + side * 5;
+    const goesRight = side === 0 ? end[0] < 0 : side === 1; // the text, from labelX
+    chart.append(svg('path', {
+      d: `M${cx + edge[0]},${cy + edge[1]}L${cx + elbow[0]},${cy + elbow[1]}L${cx + end[0]},${cy + end[1]}`,
+      class: 'nw-donut-line', style: colour,
+    }));
+
+    // The label: every line of text starts or ends at labelX.
+    const label = labels[i];
+    label.setAttribute('y', String(cy + labelTop(places[i]) - 4)); // the first line goes down by LABEL_LINE
+    label.setAttribute('text-anchor', goesRight ? 'start' : 'end');
+    for (const span of label.children) if (span.hasAttribute('dy')) span.setAttribute('x', String(labelX));
+  });
+}
+
+/*
+ * textWidth(label) — how wide a label's widest line is, in pixels.
+ * Used by drawDonut(). A part without "dy" continues the line before it.
+ */
+function textWidth(label) {
+  const widths = [];
+  for (const span of label.children) {
+    const own = span.getComputedTextLength();
+    if (span.hasAttribute('dy')) widths.push(own);
+    else widths[widths.length - 1] += own + Number(span.getAttribute('dx'));
+  }
+  return Math.max(...widths);
 }

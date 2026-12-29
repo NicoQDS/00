@@ -10,7 +10,7 @@
  *        (the items themselves are fixed, in js/items.js);
  *     3. draws the Total card: the total in big numbers and the chart of
  *        the saved months, split by category (js/chart.js), with the range pills (6M … Max);
- *     4. draws the Categories card: one bar per category, biggest first,
+ *     4. draws the Categories card: a donut chart, one slice per category,
  *        with its share of the total (%) and its euros.
  *   The single items are not shown: they're only used to work out the totals.
  *   For now nothing can be typed in: the app only shows the data.
@@ -40,7 +40,7 @@ import { APPS } from '../../../core/js/apps.js';
 import { loadItemData, loadMonths, loadMyPerson } from './db.js';
 import { ITEMS } from './items.js';
 import { SAMPLE_AMOUNTS, sampleMonths } from './sample.js';
-import { drawAreaChart } from './chart.js';
+import { drawAreaChart, drawDonut } from './chart.js';
 import './strings.js'; // adds this app's texts (runs that file once)
 
 // This app's id, exactly as in core/js/apps.js and in the database.
@@ -118,14 +118,14 @@ function percentages(values) {
  *   - each category's value = the total of its lines, debts
  *     included (Immobili = home + mortgage), so the values add up to the
  *     net worth and the percentages to 100%;
- *   - one row per category, the biggest first: name, bar, percentage, euros.
- *     The biggest category's bar is full width, the others in proportion
- *     (colour: --color-nw-<category> in core/css/base.css).
+ *   - a donut chart, one slice per category, as big as its share of the total
+ *     (js/chart.js, drawDonut; colour: --color-nw-<category> in core/css/base.css);
+ *   - a line joins every slice to its label: name, percentage and euros;
+ *   - under the donut, the categories without a slice, if any.
  * A category below zero (more debts than assets) has only its name and
  * value, in red: no
- * bar and no percentage, and the others' percentages don't count it.
- * All 4 categories are always there: one worth 0 has the shortest bar (a
- * circle, networth.css), 0% and € 0.
+ * slice and no percentage, and the others' percentages don't count it.
+ * All 4 categories are always there: one worth 0 has no slice, 0% and € 0.
  */
 function drawCategories() {
   const list = document.getElementById('nw-cat-list');
@@ -140,29 +140,25 @@ function drawCategories() {
     .sort((a, b) => b.value - a.value);
 
   // The categories above zero come first, so percents[i] belongs to parts[i];
-  // the ones worth 0 have no percents[i]: 0%.
+  // the ones worth 0 have no slice: 0%.
   const percents = percentages(parts.filter((part) => part.value > 0).map((part) => part.value));
-  parts.forEach((part, i) => {
-    const isNegative = part.value < 0;
-    list.append(el('li', { className: 'nw-cat-row' }, [
-      el('span', {
-        className: 'nw-cat-name' + (isNegative ? ' is-negative' : ''),
-        textContent: t(`nw.cat.${part.category}`),
-      }),
-      // The bar only repeats the percentage: hidden from screen readers.
-      el('span', { 'aria-hidden': 'true' }, isNegative ? [] : [
-        el('span', {
-          className: `nw-cat-fill cat-${part.category}`,
-          style: `width: ${part.value ? (part.value / parts[0].value) * 100 : 0}%`,
-        }),
-      ]),
-      el('span', { className: 'nw-cat-percent', textContent: isNegative ? '' : `${percents[i] ?? 0}%` }),
-      el('span', {
-        className: 'nw-cat-euro' + (isNegative ? ' is-negative' : ''),
-        textContent: money(part.value),
-      }),
+  const shown = parts.filter((part) => part.value > 0)
+    .map((part, i) => ({ ...part, percent: `${percents[i]}%`, euros: money(part.value) }));
+  drawDonut(document.getElementById('nw-donut'), shown);
+
+  // The categories without a slice, under the donut.
+  const others = parts.filter((part) => part.value <= 0);
+  list.hidden = others.length === 0;
+  for (const part of others) {
+    const red = part.value < 0 ? ' is-negative' : '';
+    list.append(el('li', {}, [
+      el('span', { className: `nw-cat-name${red}`, textContent: t(`nw.cat.${part.category}`) }),
+      ...(red ? [] : [el('span', {
+        className: 'nw-cat-percent', style: `color: var(--color-nw-${part.category})`, textContent: '0%',
+      })]),
+      el('span', { className: `nw-cat-euro${red}`, textContent: money(part.value) }),
     ]));
-  });
+  }
 }
 
 /*
@@ -232,7 +228,7 @@ function drawTotal() {
 /*
  * listenToTaps() — connects the taps on the page to what they do:
  *   - the range pills (6M … Max) → change the chart's range;
- *   - the window changes size (e.g. the phone is turned) → redraw the chart
+ *   - the window changes size (e.g. the phone is turned) → redraw the charts
  *     at the new width.
  * Called once, when the page is ready.
  */
@@ -246,7 +242,10 @@ function listenToTaps() {
       drawTotal();
     });
   }
-  window.addEventListener('resize', drawTotal);
+  window.addEventListener('resize', () => {
+    drawTotal();
+    drawCategories();
+  });
 }
 
 /*
@@ -294,6 +293,8 @@ async function start() {
   showView('view-ready');
   drawTotal();
   drawCategories();
+  // The donut's labels are measured: again once the page's font has arrived.
+  document.fonts.ready.then(drawCategories);
   listenToTaps();
 }
 

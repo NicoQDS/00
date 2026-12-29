@@ -190,24 +190,41 @@ main,
  * CATEGORIES CARD (docs/networth.md §3.3)
  * -------------------------------------------------------------------------- */
 
-/* One row per category: name, bar, percentage, euros. The columns belong to
-   the whole list (the rows are "display: contents"), so they line up; the
-   bar takes the space the texts leave. */
-.nw-cat-list {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto auto;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 0.875rem;
-}
-.nw-cat-row {
-  display: contents;
-}
-.nw-cat-fill {
+/* The donut with its labels (js/chart.js, drawDonut; its sizes are there). */
+.nw-donut-svg {
   display: block;
-  height: 0.9rem;
-  min-width: 0.9rem;             /* a very small category, or one worth 0: a full circle */
-  border-radius: 50rem;          /* both ends are half circles */
+  overflow: visible;
+}
+/* A slice, and the line to its label: their colour is set by js/chart.js; the
+   grey is for the empty ring. */
+.nw-donut-ring {
+  fill: none;
+  stroke: var(--bs-border-color);
+}
+.nw-donut-line {
+  fill: none;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+.nw-donut-label {
+  fill: currentColor;            /* SVG texts use "fill", not "color" */
+  font-size: 0.8rem;
+}
+.nw-donut-label tspan {
+  fill: currentColor;
+}
+.nw-donut-name {
+  font-weight: 600;
+}
+/* The categories without a slice (0 or less), under the donut. */
+.nw-cat-list {
+  margin-top: 0.75rem;
+  font-size: 0.8rem;
+}
+.nw-cat-list li {
+  display: flex;
+  justify-content: center;
+  gap: 0.4rem;
 }
 .nw-cat-percent,
 .nw-cat-euro {
@@ -215,12 +232,8 @@ main,
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
-/* The percentage: the main colour of who is logged in, like the total:
-   green for Nico, light blue for Cri (core/css/base.css). */
-.nw-cat-percent {
-  color: var(--color-dark);
-  font-weight: 600;
-}
+/* The percentage: normal weight, in its category's colour (set by js/chart.js
+   and js/app.js). */
 /* The name and the euros: the same grey. */
 .nw-cat-name,
 .nw-cat-euro {
@@ -231,7 +244,7 @@ main,
 .nw-cat-euro.is-negative {
   color: var(--color-nw-debt);
 }
-/* The colour of each category: its bar here, its dot in the chart. */
+/* The colour of each category: its dot in the area chart. */
 .cat-immobili { background-color: var(--color-nw-immobili); }
 .cat-banche { background-color: var(--color-nw-banche); }
 .cat-portafoglio { background-color: var(--color-nw-portafoglio); }

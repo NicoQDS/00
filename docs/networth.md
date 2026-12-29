@@ -73,15 +73,19 @@ Only two sheets are used (the CHF-EUR sheet is out of v1, §4):
 
 ### 3.3 Categories card
 - No title.
-- One row per category, biggest first: name, horizontal bar, percentage (`38%`), euros.
-  The biggest category's bar is full width, the others in proportion; both ends are half
-  circles, so the smallest bar is a full circle.
-- All four categories are always shown: one worth 0 has the smallest bar, `0%` and `€ 0`.
-- Percentages are in the profile's main colour, like the total: green for Nico, light blue
-  for Cri. Names are grey, like the euros.
+- A **donut chart** (2026-12-29, before: horizontal bars), one slice per category,
+  biggest first, clockwise.
+- A thin line, in the slice's colour, joins each slice to its **label**: the name, and under it the percentage
+  (`38%`) and the euros. The labels are
+  in the card's four corners, with four lines of the same, mirrored shape (diagonal, then flat along the
+  label to the edge); the donut is turned to face them. When that can't work
+  (fewer than four slices, or some very small ones) they are at the two sides.
+- All four categories are always shown: one without a slice is written under the donut (one worth 0 with
+  `0%` and `€ 0`). With everything at 0 the ring is grey.
+- Percentages are in the category's colour, not bold. The euros are grey.
 - A category's value is the total of its lines (§3.4), **debts included** (Immobili = home + mortgage),
   so the euros add up to the net worth and the percentages to 100%.
-- A category below zero shows only its name and value, in red (`#FF0000`): no bar, no percentage (the others'
+- A category below zero shows only its name and value, in red (`#FF0000`): no slice, no percentage (the others'
   percentages don't count it).
 - Categories (fixed list in v1, Italian names): **Immobili**, **Liquidità** (`banche` in the database), **Portafoglio**,
   **Previdenza**. Each has a fixed colour in `core/css/base.css`.
@@ -160,7 +164,7 @@ Adding or renaming an item in the code needs no database change.
 | `apps/networth/js/db.js` | Supabase reads and writes |
 | `apps/networth/js/items.js` | the fixed list of items (§3.4) |
 | `apps/networth/js/sample.js` | made-up numbers shown while the database is empty (§3.2) |
-| `apps/networth/js/chart.js` | the SVG stacked area chart (§3.2) |
+| `apps/networth/js/chart.js` | the SVG charts: stacked areas (§3.2) and donut (§3.3) |
 | `apps/networth/js/strings.js` | Italian / English texts |
 | `core/js/apps.js` | new `networth` entry in `APPS` |
 | `core/css/base.css` | category and up/down colours |

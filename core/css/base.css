@@ -78,7 +78,7 @@
 
   /* --- Patrimonio (docs/networth.md §3.2) --- */
   /* The 4 categories (docs/networth.md §3.3): their area in the chart, their
-     part of the Categories bar and their dot. */
+     slice of the donut and their dot. */
   --color-nw-debt: #FF0000;         /* totals below zero (a category, a saved month): pure red */
   --color-nw-immobili: #A07BE0;     /* Immobili: lilac */
   --color-nw-banche: var(--color-2-cri); /* Liquidità: Cri's medium blue */
