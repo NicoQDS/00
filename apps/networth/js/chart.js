@@ -281,7 +281,8 @@ export function drawAreaChart(box, rows, series) {
 
 // The donut's sizes, in pixels.
 const DONUT_CORNER_MAX = 90; // labels in the 4 corners: the biggest radius
-const DONUT_RISE = 10;     // labels in the 4 corners: from the ring's top to the lines' ends
+const DONUT_NEAR = 8;      // labels in the 4 corners: room between the ring and a label (smaller = closer)
+const DONUT_RISE = 10;     // labels in the 4 corners: the farthest, from the ring's top to the lines' ends
 const DONUT_INSET = 14;    // labels in the 4 corners: room between the widest label and the edge
 const DONUT_MAX = 140;     // labels at the sides: the widest diameter
 const DONUT_SMALL = 100;   // narrower than this: labels on 3 lines, to give it room
@@ -294,7 +295,7 @@ const LABEL_GAP = 8;       // at least this much room between two labels
  * cornerLayout(sizes, half, labelW) — the usual layout: 4 slices, with one label in
  * each corner of the card. A straight line joins each slice to the middle of its
  * label; the 4 lines end at mirrored points, so the drawing looks symmetric. The
- * donut is turned so that every slice faces its corner as well as possible.
+ * labels are as close to the ring as they can be without a line crossing a label.
  * Inputs: sizes  — each slice's share, 0–100, clockwise;
  *         half   — half of the drawing's width;
  *         labelW — the widest label.
@@ -305,10 +306,30 @@ const LABEL_GAP = 8;       // at least this much room between two labels
 export function cornerLayout(sizes, half, labelW) {
   if (sizes.length !== 4 || 2 * labelW + LABEL_GAP > 2 * half) return null;
   const radius = Math.min(DONUT_CORNER_MAX, half * 0.46);
+  // The closest place for a label: its inner corner is on the ring's diagonal,
+  // DONUT_NEAR away from the ring (Math.SQRT1_2 = the cosine of 45 degrees).
+  const corner = (radius + DONUT_NEAR) * Math.SQRT1_2;
   // Where the lines end: the middle of a label, sideways, and just under (above)
-  // it. Never so far in that two labels would touch.
-  const x = Math.max(half - DONUT_INSET - labelW / 2, (labelW + LABEL_GAP) / 2);
-  const y = radius + DONUT_RISE;
+  // it. Never so far out that a label leaves the card, nor so far in that two touch.
+  const x = Math.max(Math.min(corner, half - DONUT_INSET - labelW) + labelW / 2, (labelW + LABEL_GAP) / 2);
+  // How high: if the lines don't work in the closest place, a bit farther, and so on.
+  const farthest = radius + DONUT_RISE;
+  const closest = Math.sqrt((radius + DONUT_NEAR) ** 2 - (x - labelW / 2) ** 2);
+  for (let y = Math.min(closest, farthest); y < farthest; y += 2) {
+    const places = cornerPlaces(sizes, radius, x, y);
+    if (places) return { radius, places };
+  }
+  const places = cornerPlaces(sizes, radius, x, farthest);
+  return places && { radius, places };
+}
+
+/*
+ * cornerPlaces(sizes, radius, x, y) — used by cornerLayout(): the 4 slices and their
+ * lines, when the lines end x pixels to the side of the centre and y above / below it.
+ * The donut is turned so that every slice faces its label as well as possible.
+ * Returns the places, or null when a line would run along the ring or into a label.
+ */
+function cornerPlaces(sizes, radius, x, y) {
   const ends = [[x, -y], [x, y], [-x, y], [-x, -y]]; // clockwise from the top right
 
   // A line may leave its slice anywhere in the slice's middle 70%: it takes
@@ -339,12 +360,14 @@ export function cornerLayout(sizes, half, labelW) {
     start += sizes[i];
     return place;
   });
-  // Good only if every line goes clearly away from the ring, not along it.
+  // Good only if every line goes clearly away from the ring, not along it, and
+  // reaches its label from the side of the donut's middle (or it would cross the text).
   const good = places.every(({ edge, end }) => {
+    if (y < radius + DONUT_RISE && edge[1] * Math.sign(end[1]) > y - 9) return false;
     const [dx, dy] = [end[0] - edge[0], end[1] - edge[1]];
     return (edge[0] * dx + edge[1] * dy) / (radius * Math.hypot(dx, dy)) > 0.3;
   });
-  return good ? { radius, places } : null;
+  return good ? places : null;
 }
 
 /*
