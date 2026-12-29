@@ -326,7 +326,11 @@ main,
 .nw-line-name {
   font-size: 1rem;
 }
-/* The small "100%" / "50%" / "info" tag after the name. */
+/* The tag and the "i" after the name: never split over two lines. */
+.nw-line-extras {
+  white-space: nowrap;
+}
+/* The small "100%" / "50%" tag after the name. */
 .nw-tag {
   display: inline-block;         /* never split over two lines */
   padding: 0 0.35em;
@@ -361,7 +365,7 @@ main,
   font: inherit;
   text-align: left;
 }
-/* The "i" after the name: opens the small label with the note or info line. The
+/* The "i" after the name: opens the small label with the note. The
    padding makes it easier to tap; the negative margin keeps the line as tall
    as the others. */
 .nw-info-btn {
@@ -373,12 +377,6 @@ main,
   font-size: 0.875rem;
   line-height: 1;
 }
-/* INFO LINE (counts 0%, e.g. an interest rate): everything grey. */
-.nw-line.is-info .nw-line-name,
-.nw-line.is-info .nw-line-value {
-  color: var(--bs-secondary-color);
-}
-
 /* Category name: the colour of the category's bar
    (core/css/base.css, --color-nw-…). */
 .cat-text-immobili { color: var(--color-nw-immobili); }
@@ -386,24 +384,11 @@ main,
 .cat-text-portafoglio { color: var(--color-nw-portafoglio); }
 .cat-text-previdenza { color: var(--color-nw-previdenza); }
 
-/* "Nessun mese salvato." in place of the chart when there are no months yet. */
-.nw-empty {
-  margin: 0.5rem 0;
-  color: var(--bs-secondary-color);
-}
-
 /* -----------------------------------------------------------------------------
  * THE ITEM FORM (js/item-form.js) — copied from Spesa's (#item-modal in
  * apps/lists/lists.css), so both look the same. If you change one, change
  * the other too.
  * -------------------------------------------------------------------------- */
-
-/* The "Conta" (counts as) choice next to the amount: just wide enough for
-   "info (0%)", so the amount field gets the rest. */
-.share-field {
-  flex: none;
-  width: 7.5rem;
-}
 
 /* ON A PHONE (screens under 576px): a sheet that slides up from the bottom
    instead of a window at the top. The box is as tall as its content, at

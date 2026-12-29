@@ -20,9 +20,6 @@
 
 import { client } from '../../../core/js/supabase.js';
 
-// The snapshot-line columns the app reads.
-const ITEM_COLUMNS = 'id, category, name, amount, share, note, as_of, sort';
-
 // The saved-month columns the app reads.
 const MONTH_COLUMNS = 'month, net_worth, items';
 
@@ -36,40 +33,29 @@ function check({ data, error }) {
 }
 
 /*
- * toItem(row) — a line as the database sent it, with amount and share made
- * sure to be real numbers ("numeric" columns may arrive as text, e.g. "0.50").
- * Used by every function below that gives lines back.
- */
-function toItem(row) {
-  return { ...row, amount: Number(row.amount), share: Number(row.share) };
-}
-
-/*
  * toMonth(row) — a saved month as the database sent it, with net_worth made
- * sure to be a real number (see toItem).
+ * sure to be a real number ("numeric" columns may arrive as text, e.g. "0.50").
  */
 function toMonth(row) {
   return { ...row, net_worth: Number(row.net_worth) };
 }
 
 /*
- * loadItems() — all the snapshot lines, by "sort" then by id (the order
- * inside each category; app.js groups them by category).
- * Returns a list like:
- *   [{ id: 1, category: 'banche', name: 'Conto', amount: 1234.56, share: 1,
- *      note: null, as_of: '2026-12-01', sort: 0 }, …]
+ * loadItemData() — what the database knows about the items of js/items.js:
+ * today's amount and the note behind the "i" (null = none), as
+ * { home: { amount: 1234.56, note: null }, … }. In the table nw_items, "name"
+ * holds the item's key. The notes are changed only in Supabase, never here.
  * Called when the page opens.
  */
-export async function loadItems() {
-  const rows = check(await client.from('nw_items').select(ITEM_COLUMNS)
-    .order('sort').order('id'));
-  return rows.map(toItem);
+export async function loadItemData() {
+  const rows = check(await client.from('nw_items').select('name, amount, note').order('id'));
+  return Object.fromEntries(rows.map((row) => [row.name, { amount: Number(row.amount), note: row.note }]));
 }
 
 /*
  * loadMonths() — all the saved months, oldest first, for the chart.
  * Returns a list like:
- *   [{ month: '2026-11-01', net_worth: 123456.78, items: { 'Conto': 1234.56, … } }, …]
+ *   [{ month: '2026-11-01', net_worth: 123456.78, items: { home: 1234.56, … } }, …]
  * "items" = what each line counted that month; {} if only the total is known.
  * Called when the page opens.
  */
@@ -79,51 +65,18 @@ export async function loadMonths() {
 }
 
 /*
- * saveMonth(row) — saves one month: adds it, or REPLACES it if that month is
- * already saved ("upsert" = update or insert, matched on the month).
- * row: { month: '2026-12-01', net_worth: 123456.78, items: { name: value, … } }.
- * Gives back { month, net_worth, items } as saved.
- * Called by "⋮ → Salva mese" (js/app.js); app.js asks before replacing.
- */
-export async function saveMonth(row) {
-  const saved = check(await client.from('nw_months').upsert(row, { onConflict: 'month' })
-    .select(MONTH_COLUMNS).single());
-  return toMonth(saved);
-}
-
-/*
- * saveItem(id, fields) — changes some fields of one line and gives back the
- * line as the database now has it (with the new "as_of" date if the amount
- * changed: the database sets it, supabase/networth.sql part 3).
- * Inputs: id     — the line's id;
- *         fields — e.g. { name, category, amount, share, note }.
- * If the other person deleted the line meanwhile, nothing is changed: then
- * it throws an error with code 'gone' ("This line no longer exists").
+ * saveAmount(item, amount) — saves today's amount of one item. The first
+ * time its row is not in the table yet, so it's added.
+ * Inputs: item   — an item of js/items.js;
+ *         amount — the new amount, e.g. 1234.56.
  * Called by the item form (js/item-form.js).
  */
-export async function saveItem(id, fields) {
-  const rows = check(await client.from('nw_items').update(fields).eq('id', id).select(ITEM_COLUMNS));
-  if (rows.length === 0) throw Object.assign(new Error('item gone'), { code: 'gone' });
-  return toItem(rows[0]);
-}
-
-/*
- * createItem(fields) — adds a new line and gives it back as saved (with its
- * new id; "as_of" is today, the database's default).
- * fields: { name, category, amount, share, note, sort }.
- * Called by the item form when you tap + then Save.
- */
-export async function createItem(fields) {
-  return toItem(check(await client.from('nw_items').insert(fields).select(ITEM_COLUMNS).single()));
-}
-
-/*
- * deleteItem(id) — deletes one line. Deleting a line that is already gone
- * is not an error (there is simply nothing left to delete).
- * Called by the item form after "Yes, delete".
- */
-export async function deleteItem(id) {
-  check(await client.from('nw_items').delete().eq('id', id));
+export async function saveAmount(item, amount) {
+  const rows = check(await client.from('nw_items').update({ amount }).eq('name', item.key).select('id'));
+  if (rows.length > 0) return;
+  // The table also wants a category and a share; the app reads them from items.js.
+  check(await client.from('nw_items')
+    .insert({ name: item.key, category: item.category, share: item.share, amount }));
 }
 
 /*

@@ -133,7 +133,7 @@ export function stack(rows, series) {
  *         series — the areas, from the bottom one to the top one:
  *                  ['immobili', 'banche', …]. Names: t('nw.cat.<id>');
  *                  colours: --color-nw-<id> in core/css/base.css.
- * With no rows, the box is left empty (app.js shows a message instead).
+ * With every value at 0: the empty axes, and all the categories in the legend.
  * Called by app.js when the page opens, when the data or the range
  * (6M … Max) changes, and when the window changes size.
  */
@@ -154,9 +154,9 @@ export function drawAreaChart(box, rows, series) {
   const ends = [0, ...rows.map((r) => r.net_worth), ...bands.flat(2)];
   const min = Math.min(...ends);
   const max = Math.max(...ends);
-  const step = niceStep(max - min || 1000);
+  const step = niceStep(max - min || 2000);
   const lo = Math.floor(min / step) * step;
-  const hi = Math.max(Math.ceil(max / step) * step, lo + step);
+  const hi = max > min ? Math.max(Math.ceil(max / step) * step, lo + step) : lo + 4 * step;
   const y = (value) => TOP + (bottom - TOP) * (1 - (value - lo) / (hi - lo));
 
   // x(n) — the horizontal pixel of a month number. A single month goes in
@@ -244,9 +244,10 @@ export function drawAreaChart(box, rows, series) {
   };
 
   // 6. One see-through strip per month, from halfway to the previous month to
-  //    halfway to the next: easy to hit with a finger. It can get keyboard
+  //    halfway to the next: easy to hit with a finger (none on an
+  //    empty chart: there is nothing to read). It can get keyboard
   //    focus (tabindex 0) and has a name for screen readers (aria-label).
-  rows.forEach((row, i) => {
+  if (shown.length > 0) rows.forEach((row, i) => {
     const from = i === 0 ? AXIS_W : (xs[i - 1] + xs[i]) / 2;
     const to = i === rows.length - 1 ? right : (xs[i] + xs[i + 1]) / 2;
     const parts = shown.filter((id) => row.parts[id])
@@ -259,9 +260,11 @@ export function drawAreaChart(box, rows, series) {
     chart.append(strip);
   });
 
-  // 7. The legend, in the order of the areas from the bottom up.
+  // 7. The legend, in the order of the areas from the bottom up (on an empty
+  //    chart: all the categories, without "other").
+  const named = shown.length > 0 ? shown : series.filter((id) => id !== 'other');
   const legend = el('ul', { className: 'nw-chart-legend list-unstyled mb-0' }, [
-    ...shown.map((id) => el('li', {}, [
+    ...named.map((id) => el('li', {}, [
       el('span', { className: `nw-cat-dot cat-${id}`, 'aria-hidden': 'true' }),
       el('span', { textContent: t(`nw.cat.${id}`) }),
     ])),

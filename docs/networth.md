@@ -4,8 +4,10 @@
 > code comments) are in [`../SPEC.md`](../SPEC.md) and are not repeated here.
 > Status: **spec agreed, not built yet** · Last updated: 2026-12-16 · App id: `networth` · Folder: `apps/networth/`
 >
-> **Privacy:** this repo is public. No real amounts, account numbers or personal notes go in
-> this file, in the code or in any commit. Real data lives only in Supabase (behind the login).
+> **Privacy:** this repo is public. No real amounts or account numbers go in
+> this file, in the code or in any commit: they live only in Supabase (behind the login).
+> The code has only generic item names (`apps/networth/js/items.js`); which banks and funds they
+> are is in the items' notes, in Supabase.
 > All numbers below are made-up examples.
 
 ## 1. Purpose
@@ -28,21 +30,20 @@ Only two sheets are used (the CHF-EUR sheet is out of v1, §4):
   - one shared account counts for **half** its amount;
   - some lines are information only and count **zero** (e.g. an interest rate).
 - **NetWTrck** — the *history*: one row per month (Month, Net worth, and the values of six
-  main lines: current account, securities, to be invested, FondApi, Fonte, mortgage),
+  main lines: current account, securities, to be invested, pension funds, mortgage),
   plus a line chart of net worth over time.
 
 ## 2. Who can use it
 
 - Both **Nico** and **Cri** (`app_access` rows with app `networth`, see `../SPEC.md` §2).
-- Both can see and edit everything. One shared page, not one per person.
+- Both can see everything and change the amounts. One shared page, not one per person.
 
 ## 3. Features (v1)
 
 ### 3.1 Page layout
 - UI inspired by `asset/net worth inspiration.webp`, but in the app's **light** theme,
   same font and sizes as Calendario / Spesa, **one column** on the phone.
-- Top bar and bottom bar are the shared ones (`../SPEC.md` §3.8). Top bar: title **Patrimonio** (big, bold), and at the right, icons
-  only without a frame, a **+** button (new line, §3.4) and a **⋮** menu with **Salva mese** (§3.5).
+- Top bar and bottom bar are the shared ones (`../SPEC.md` §3.8). Top bar: title **Patrimonio** (big, bold).
 - Bottom bar: **☰**, in the same place as in every app.
 - Between them, the **cards** (white, rounded corners, thin light-grey border), top to bottom:
   Total (§3.2), Categories (§3.3), Assets (one card per category, §3.4).
@@ -61,10 +62,10 @@ Only two sheets are used (the CHF-EUR sheet is out of v1, §4):
   starting from 0, month labels at the bottom (`gen 26`), a legend under it.
 - A category below zero in a month (debts) is drawn under the 0 line; then a dark line shows
   the net worth itself.
-- A month stores its values by line **name**, not category: each name is looked up among today's
-  lines. What can't be placed (months with only the total, lines renamed or deleted since,
-  a corrected net worth) is a grey area, **Non suddiviso**.
+- A month stores its values by the item's **key** (§3.4). An item since removed from the code is a
+  grey area, **Non suddiviso**; changing a name changes nothing.
 - Tapping a month shows a thin line and a small box: month, total and each category's value.
+- With no saved months the chart is still there, empty: the chosen range up to this month, at 0.
 - Drawn with plain SVG: no new library.
 
 ### 3.3 Categories card
@@ -91,38 +92,29 @@ Only two sheets are used (the CHF-EUR sheet is out of v1, §4):
 - First row, in bold: the **category**, in the colour of the category's bar (§3.3). Its total
   isn't repeated here: it's in the categories card (2026-12-29).
 - Then one row per line. All four cards are always shown: an empty category has only its name.
-- One line per item:
-  | # | Field | Required | Shown as |
+- **The items are fixed in the code** (`apps/networth/js/items.js`, 2026-12-29): the app can't add,
+  rename, move or delete them. One line per item:
+  | # | Field | Where | Shown as |
   |---|---|---|---|
-  | 1 | Name | **yes** | left, normal text |
-  | 2 | Category | **yes** | first row, once per card |
-  | 3 | Amount in € (negative for debts) | **yes** | right, `€ 12.345` |
-  | 4 | Counts as: 100% / 50% / 0% | yes, default 100% | small grey "50%" or "info" next to the name when not 100%; "100%" too when another line of the card has the same name |
-  | 5 | Updated on (date) | set automatically when the amount changes | not shown (kept in the database) |
-  | 6 | Note | no | a small **ⓘ** after the name; tap ⓘ → a small label with the note; tap the label → the item form |
+  | 1 | Key | code | not shown; the database finds the amount by it, so it never changes |
+  | 2 | Name (Italian and English), generic: no names of banks or funds | code | left, normal text |
+  | 3 | Category | code | the card it's in |
+  | 4 | Counts as: 100% / 50% | code | small grey "50%" next to the name; "100%" too when another line of the card has the same name |
+  | 5 | Note, optional (e.g. which banks), one text for both languages | **database**, changed only in Supabase | a small **ⓘ** after the name; tap ⓘ → a small label with the note |
+  | 6 | Amount in € (negative for debts) | **database**, 0 until saved | right, `€ 12.345` |
+  | 7 | Updated on (date) | database, set automatically when the amount changes | not shown |
 - **Debts** (negative amounts): same colour as the other lines, with the minus sign.
-- **Info lines** (Counts as 0%, e.g. an interest rate): the whole line is grey, the value is
-  shown as a plain number without € (e.g. `2,80`), and it is never added to any total or
-  to the categories card.
-- **An info line about another line** of the same category (they share a word of 4+ letters:
-  "Tasso del mutuo" → "Mutuo") has no line of its own: it's a small **ⓘ** after that line's name.
-  Tap ⓘ → a small label with only what's new in its name, and its value (`Tasso: 2,80`); tap the label → its item form.
 - The total of everything is only in the total card (§3.2).
-- **Tap a line** → item form (same look as Spesa's item form): name, category, amount,
-  counts as, note. Save, cancel, delete (with an in-app confirmation).
-- **+** in the top bar opens the same form, empty.
+- **Tap a line** → a small form (same look as Spesa's item form) with only the amount. Save, cancel.
 
 ### 3.5 Saved months
 - No History card (removed 2026-12-29): the saved months are only in the chart (§3.2).
-- **⋮ → Salva mese** saves the current snapshot as **this month's** row: today's total,
-  plus each line's counted value. If this month is already saved, an in-app confirmation
-  asks to overwrite it.
-- Only this month can be corrected, by saving it again; older ones only in Supabase.
-- The chart (§3.2) uses these rows.
+- **Salva mese is removed for now** (2026-12-29): the app has no way to save a month; how months
+  are added is still to be decided. The table `nw_months` stays, and the chart (§3.2) shows its rows.
 
 ### 3.6 Starting data
-- Clean restart (2026-12-29): the data imported from the Excel file is deleted. Lines are
-  added with **+** (§3.4) and months with **Salva mese** (§3.5).
+- Clean restart (2026-12-29): the data imported from the Excel file is deleted. The items are
+  in the code (§3.4), their amounts start from 0; no months yet (§3.5).
 
 ## 4. Non-goals (v1)
 
@@ -139,7 +131,8 @@ New file `supabase/networth.sql`, same style as `supabase/lists.sql`. Every tabl
 read and write only when `has_app('networth')` is true. The live database is old, so the
 tables are created by Nico in the Supabase SQL editor **before** the push.
 
-**`nw_items`** — the snapshot lines (§3.4)
+**`nw_items`** — today's amount of each item (§3.4). The app uses only `name` (= the item's key),
+`amount`, `as_of` and `note`; `category` and `share` are copied from the code, `sort` is not used.
 | Column | Type | Rules |
 |---|---|---|
 | `id` | bigint identity | primary key |
@@ -156,10 +149,9 @@ tables are created by Nico in the Supabase SQL editor **before** the push.
 |---|---|---|
 | `month` | date | primary key, always the 1st of the month |
 | `net_worth` | numeric(14,2) | not null |
-| `items` | jsonb | the counted value of each line that month: `{"<item name>": 1234.56, …}`; may be empty for imported months |
+| `items` | jsonb | the counted value of each line that month: `{"<item key>": 1234.56, …}` |
 
-The six fixed columns of the Excel history become entries of `items`, so adding or renaming a
-line later needs no database change.
+Adding or renaming an item in the code needs no database change.
 
 ## 6. Files
 
@@ -169,6 +161,7 @@ line later needs no database change.
 | `apps/networth/networth.css` | card and chart styles |
 | `apps/networth/js/app.js` | loads data, draws the cards |
 | `apps/networth/js/db.js` | Supabase reads and writes |
+| `apps/networth/js/items.js` | the fixed list of items (§3.4) |
 | `apps/networth/js/item-form.js` | the item form (§3.4) |
 | `apps/networth/js/chart.js` | the SVG stacked area chart (§3.2) |
 | `apps/networth/js/strings.js` | Italian / English texts |
@@ -182,15 +175,14 @@ line later needs no database change.
 - [ ] Patrimonio appears in the ☰ menu after Spesa for both Nico and Cri.
 - [ ] The total card shows the total and the chart by category; the range pills (**6M** … **Max**) change the months; tapping a month shows its total and each category.
 - [ ] The categories' percentages add up to 100%.
-- [ ] Lines can be created, edited and deleted; a 50% line adds half its amount, a 0% (info) line is grey and adds nothing, a negative line is subtracted.
+- [ ] Only the amounts can be changed in the app; a 50% line adds half its amount, a negative line is subtracted.
 - [ ] Changing an amount updates its date (`as_of`, not shown) to today.
-- [ ] **Salva mese** saves this month; saving again asks to overwrite; the new month appears in the chart.
 - [ ] A user without `networth` access is blocked by RLS and is not shown the page.
 - [ ] No real amount is in the repo (`git grep` of a few real numbers finds nothing).
 
 ## 8. Decisions on former open questions
 
-No open questions remain.
+Open: how a month is saved (§3.5).
 
 - ~~Q1~~ Category names Immobili, Banche, Portafoglio, Previdenza: **yes** (2026-12-16);
   Banche is shown as **Liquidità** (2026-12-29).
@@ -198,6 +190,5 @@ No open questions remain.
   (100% / 50% / 0%), no free percentage (2026-12-16).
 - ~~Q5~~ **Everything** in `asset/` stays out of git: `asset/.gitignore` ignores every file
   except itself (2026-12-16).
-- ~~Q3~~ Info lines (e.g. the interest rate) **stay** as info: grey, never added (§3.4) (2026-12-16);
-  as a ⓘ next to the line they are about (2026-12-28).
+- ~~Q3~~ Info lines (e.g. the interest rate): **no longer used**, they are in the notes (2026-12-29).
 - ~~Q4~~ **No change badges** anywhere: the Excel has none (2026-12-16).

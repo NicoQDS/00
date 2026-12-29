@@ -49,30 +49,9 @@
 <body class="app-page">
   <!-- HEADER: the bar at the top, the same as the calendar's
        (core/css/base.css, .app-header). The title "Patrimonio" is filled in by js/app.js.
-       ☰ is in the bottom bar (below), as in the calendar.
-       At the right end, icons only as in the calendar (same spacing: ps-… /
-       pe-…): + opens the item form, empty, to add a line; ⋮ opens a small
-       menu with "Salva mese" (docs/networth.md §3.5). Screen readers still
-       get each button's name (data-i18n-aria). -->
+       ☰ is in the bottom bar (below), as in the calendar. -->
   <header id="nw-header" class="app-header navbar sticky-top justify-content-start gap-2" hidden>
     <h1 id="page-title" class="navbar-brand h5 mb-0 me-auto"></h1>
-    <button id="btn-add-item" type="button" class="btn border-0 ps-2 pe-1" data-needs-online
-            data-i18n-aria="nw.newItem">
-      <i class="bi bi-plus-lg" aria-hidden="true"></i>
-    </button>
-    <!-- ⋮ MENU: a Bootstrap drop-down; "dropdown-menu-end" = it opens
-         towards the left, so it stays on screen. -->
-    <div class="dropdown">
-      <button type="button" class="btn border-0 ps-1 pe-2" data-bs-toggle="dropdown"
-              aria-expanded="false" data-i18n-aria="nw.more">
-        <i class="bi bi-three-dots-vertical" aria-hidden="true"></i>
-      </button>
-      <ul class="dropdown-menu dropdown-menu-end">
-        <li><button id="btn-save-month" type="button" class="dropdown-item" data-needs-online>
-          <i class="bi bi-calendar-check me-2" aria-hidden="true"></i><span data-i18n="nw.saveMonth"></span>
-        </button></li>
-      </ul>
-    </div>
   </header>
 
   <!-- BOTTOM BAR: the same as the calendar's (core/css/base.css, .app-bottom-bar),
@@ -128,7 +107,6 @@
         <!-- The chart is drawn in here; "position: relative" (networth.css)
              lets the tooltip sit over it. -->
         <div id="nw-chart" class="nw-chart"></div>
-        <p id="nw-chart-empty" class="nw-empty" data-i18n="nw.noMonths" hidden></p>
       </section>
 
       <!-- CATEGORIES CARD (docs/networth.md §3.3): one row per category,
@@ -146,12 +124,11 @@
         <h2 class="visually-hidden" data-i18n="nw.items"></h2>
         <div id="nw-items"></div>
       </section>
-
     </div>
   </main>
 
-  <!-- THE ITEM FORM: a pop-up window (Bootstrap "modal") to add or change a
-       line (docs/networth.md §3.4), the same look as Spesa's item form.
+  <!-- THE ITEM FORM: a pop-up window (Bootstrap "modal") to change an
+       item's amount (docs/networth.md §3.4), the same look as Spesa's item form.
        On a phone it slides up from the bottom (see #item-modal in networth.css).
        js/item-form.js fills it in, checks it and saves it. "novalidate" = we
        show our own messages instead of the browser's built-in ones. -->
@@ -163,69 +140,21 @@
           <button type="button" class="btn-close" data-bs-dismiss="modal" data-i18n-aria="close"></button>
         </div>
         <div class="modal-body d-flex flex-column gap-3">
-          <!-- Name (REQUIRED, at most 50 characters like the database). -->
+          <!-- Amount (REQUIRED): a text field with the phone's number keyboard
+               ("decimal"), so a comma and a minus can be typed: "-70000", "1234,56". -->
           <div>
-            <label for="it-name" class="form-label" data-i18n="nw.name"></label>
-            <input id="it-name" class="form-control" type="text" maxlength="50" autocomplete="off" required>
-            <div id="it-name-error" class="invalid-feedback" data-i18n="nw.nameRequired"></div>
-          </div>
-          <!-- Category: the 4 fixed ones (docs/networth.md §3.3). The values
-               are the database's (supabase/networth.sql). -->
-          <div>
-            <label for="it-category" class="form-label" data-i18n="nw.category"></label>
-            <select id="it-category" class="form-select">
-              <option value="immobili" data-i18n="nw.cat.immobili"></option>
-              <option value="banche" data-i18n="nw.cat.banche"></option>
-              <option value="portafoglio" data-i18n="nw.cat.portafoglio"></option>
-              <option value="previdenza" data-i18n="nw.cat.previdenza"></option>
-            </select>
-          </div>
-          <!-- Amount (REQUIRED) and "counts as" side by side. The amount is a
-               text field with the phone's number keyboard ("decimal"), so a
-               comma and a minus can be typed: "-70000", "1234,56".
-               Counts as: 100% (normal), 50% (shared account), info (0%,
-               e.g. an interest rate, never added). -->
-          <div class="d-flex gap-2 align-items-start">
-            <div class="flex-grow-1">
-              <label for="it-amount" class="form-label" data-i18n="nw.amount"></label>
-              <input id="it-amount" class="form-control" type="text" inputmode="decimal" autocomplete="off" required>
-              <div id="it-amount-error" class="invalid-feedback" data-i18n="nw.amountInvalid"></div>
-            </div>
-            <div class="share-field">
-              <label for="it-share" class="form-label" data-i18n="nw.share"></label>
-              <select id="it-share" class="form-select">
-                <option value="1">100%</option>
-                <option value="0.5">50%</option>
-                <option value="0" data-i18n="nw.shareInfo"></option>
-              </select>
-            </div>
-          </div>
-          <!-- Note (optional), at most 100 characters like the database. -->
-          <div>
-            <label for="it-note" class="form-label" data-i18n="nw.note"></label>
-            <input id="it-note" class="form-control" type="text" maxlength="100" autocomplete="off">
-          </div>
-          <!-- Delete confirmation, shown only after tapping "Delete"
-               (never the browser's confirm() box, SPEC.md §3.7). -->
-          <div id="it-confirm-delete" class="alert alert-danger mb-0" hidden>
-            <p class="mb-2" data-i18n="nw.confirmDelete"></p>
-            <div class="d-flex gap-2">
-              <button id="it-delete-yes" type="button" class="btn btn-danger" data-needs-online data-i18n="nw.yesDelete"></button>
-              <button id="it-delete-no" type="button" class="btn btn-outline-secondary" data-i18n="nw.cancel"></button>
-            </div>
+            <label for="it-amount" class="form-label" data-i18n="nw.amount"></label>
+            <input id="it-amount" class="form-control" type="text" inputmode="decimal" autocomplete="off" required>
+            <div id="it-amount-error" class="invalid-feedback" data-i18n="nw.amountInvalid"></div>
           </div>
         </div>
         <div class="modal-footer">
-          <!-- "Delete" only appears when changing an existing line;
-               "me-auto" pushes Cancel and Save to the right. -->
-          <button id="it-delete" type="button" class="btn btn-outline-danger me-auto" data-needs-online data-i18n="nw.delete"></button>
           <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal" data-i18n="nw.cancel"></button>
           <button id="it-save" type="submit" class="btn btn-primary" data-needs-online data-i18n="nw.save"></button>
         </div>
       </form>
     </div>
   </div>
-
 
   <script type="module" src="js/app.js"></script>
 </body>
