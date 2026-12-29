@@ -281,7 +281,8 @@ export function drawAreaChart(box, rows, series) {
 
 // The donut's sizes, in pixels.
 const DONUT_CORNER_MAX = 90; // labels in the 4 corners: the biggest radius
-const DONUT_FLAT = 8;      // labels in the 4 corners: from the ring's top to the lines' flat part
+const DONUT_RISE = 10;     // labels in the 4 corners: from the ring's top to the lines' ends
+const DONUT_INSET = 14;    // labels in the 4 corners: room between the widest label and the edge
 const DONUT_MAX = 140;     // labels at the sides: the widest diameter
 const DONUT_SMALL = 100;   // narrower than this: labels on 3 lines, to give it room
 const DONUT_LINE = 22;     // from the ring to a label, sideways
@@ -291,8 +292,8 @@ const LABEL_GAP = 8;       // at least this much room between two labels
 
 /*
  * cornerLayout(sizes, half, labelW) — the usual layout: 4 slices, with one label in
- * each corner of the card. The 4 lines have the same shape, mirrored: out of the ring
- * at 45 degrees up to the "knee", then flat along the label to the card's edge. The
+ * each corner of the card. A straight line joins each slice to the middle of its
+ * label; the 4 lines end at mirrored points, so the drawing looks symmetric. The
  * donut is turned so that every slice faces its corner as well as possible.
  * Inputs: sizes  — each slice's share, 0–100, clockwise;
  *         half   — half of the drawing's width;
@@ -302,20 +303,22 @@ const LABEL_GAP = 8;       // at least this much room between two labels
  * to each other that a line would cross the ring. Then donutLayout() is used.
  */
 export function cornerLayout(sizes, half, labelW) {
-  const inner = half - labelW; // where the widest label ends, from the centre
-  if (sizes.length !== 4 || inner < LABEL_GAP) return null;
+  if (sizes.length !== 4 || 2 * labelW + LABEL_GAP > 2 * half) return null;
   const radius = Math.min(DONUT_CORNER_MAX, half * 0.46);
-  const flat = radius + DONUT_FLAT; // the height of the flat parts, above and below the centre
-  const corners = [[1, -1], [1, 1], [-1, 1], [-1, -1]]; // clockwise from the top right
+  // Where the lines end: the middle of a label, sideways, and just under (above)
+  // it. Never so far in that two labels would touch.
+  const x = Math.max(half - DONUT_INSET - labelW / 2, (labelW + LABEL_GAP) / 2);
+  const y = radius + DONUT_RISE;
+  const ends = [[x, -y], [x, y], [-x, y], [-x, -y]]; // clockwise from the top right
 
   // A line may leave its slice anywhere in the slice's middle 70%: it takes
-  // the point closest to its corner's diagonal. Angles are in degrees, clockwise from the right.
+  // the point closest to its label. Angles are in degrees, clockwise from the right.
   const norm = (angle) => angle - 360 * Math.round(angle / 360); // → -180 … 180
   let from = 0;
   const slices = sizes.map((size, i) => {
     const middle = (from + size / 2) * 3.6;
     from += size;
-    return { middle, free: size * 3.6 * 0.35, target: -45 + 90 * i };
+    return { middle, free: size * 3.6 * 0.35, target: (Math.atan2(ends[i][1], ends[i][0]) * 180) / Math.PI };
   });
   // Try every turn of the donut, one degree at a time: the best one has the
   // smallest "worst line"; between equals, lines closer to the slices' middles.
@@ -331,19 +334,15 @@ export function cornerLayout(sizes, half, labelW) {
   const places = slices.map(({ middle, free }, i) => {
     const off = Math.max(-free, Math.min(free, best.offs[i]));
     const angle = ((middle + best.turn + off) * Math.PI) / 180;
-    const [right, down] = corners[i];
-    const [x, y] = [Math.cos(angle) * radius, Math.sin(angle) * radius];
-    // 45 degrees = as far sideways as up or down.
-    const knee = [x + right * (flat - down * y), down * flat];
-    const place = { start, side: 0, edge: [x, y], elbow: knee, end: [right * half, down * flat] };
+    const edge = [Math.cos(angle) * radius, Math.sin(angle) * radius];
+    const place = { start, side: 0, edge, elbow: edge, end: ends[i] }; // no bend: elbow = edge
     start += sizes[i];
     return place;
   });
-  // Good only if every line goes away from the ring, and its knee is on the
-  // label's side of the card.
-  const good = places.every(({ edge, elbow, end }) => {
-    const [right, down] = [Math.sign(end[0]), Math.sign(end[1])];
-    return edge[0] * right + edge[1] * down > 0.2 * radius && elbow[0] * right > 0 && elbow[0] * right < half;
+  // Good only if every line goes clearly away from the ring, not along it.
+  const good = places.every(({ edge, end }) => {
+    const [dx, dy] = [end[0] - edge[0], end[1] - edge[1]];
+    return (edge[0] * dx + edge[1] * dy) / (radius * Math.hypot(dx, dy)) > 0.3;
   });
   return good ? { radius, places } : null;
 }
@@ -440,7 +439,7 @@ export function drawDonut(box, parts) {
   }
   const labelH = lines * LABEL_LINE;
   // labelTop(place) — the top edge of a label: beside its line's end (sides), or
-  // on / under its flat line (corners).
+  // above / below it (corners).
   const labelTop = ({ side, end }) => {
     if (side !== 0) return end[1] - labelH / 2;
     return end[1] < 0 ? end[1] - labelH - 3 : end[1] + 1;
@@ -475,16 +474,16 @@ export function drawDonut(box, parts) {
 
     // The line: out of the slice, then to its label.
     const labelX = cx + end[0] + side * 5;
-    const goesRight = side === 0 ? end[0] < 0 : side === 1; // the text, from labelX
     chart.append(svg('path', {
       d: `M${cx + edge[0]},${cy + edge[1]}L${cx + elbow[0]},${cy + elbow[1]}L${cx + end[0]},${cy + end[1]}`,
       class: 'nw-donut-line', style: colour,
     }));
 
-    // The label: every line of text starts or ends at labelX.
+    // The label: every line of text starts (right side), ends (left side) or is
+    // centred (corners) at labelX.
     const label = labels[i];
     label.setAttribute('y', String(cy + labelTop(places[i]) - 4)); // the first line goes down by LABEL_LINE
-    label.setAttribute('text-anchor', goesRight ? 'start' : 'end');
+    label.setAttribute('text-anchor', { 1: 'start', 0: 'middle', '-1': 'end' }[side]);
     for (const span of label.children) if (span.hasAttribute('dy')) span.setAttribute('x', String(labelX));
   });
 }
