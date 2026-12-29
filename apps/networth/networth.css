@@ -42,12 +42,6 @@ main,
   border-radius: 0.75rem;
   background-color: var(--bs-body-bg);
 }
-/* The card's title ("Voci"): a bit bigger than the lines, normal weight. */
-.nw-card-title {
-  font-size: 1.15rem;
-  font-weight: 500;
-  margin-bottom: 0.5rem;
-}
 
 /* -----------------------------------------------------------------------------
  * TOTAL CARD (docs/networth.md §3.2)
@@ -358,11 +352,7 @@ main,
   font-variant-numeric: tabular-nums;
   font-size: 1rem;
 }
-/* A month below zero (Storico): red. */
-.nw-line-value.is-negative {
-  color: var(--color-nw-debt);
-}
-/* In the category cards the names and values are smaller than in Storico:
+/* In the category cards the names and values have
    the same size as in the Categories card. */
 .nw-cat-group .nw-line-name,
 .nw-cat-group .nw-line-value {
@@ -427,21 +417,17 @@ main,
    instead of a window at the top. The box is as tall as its content, at
    most 85% of the screen (then its middle part scrolls). */
 @media (max-width: 575.98px) {
-  #item-modal .modal-dialog,
-  #month-modal .modal-dialog {
+  #item-modal .modal-dialog {
     margin: 0;
     height: 100%;
     display: flex;
     align-items: flex-end;
   }
-  #item-modal .modal-content,
-  #month-modal .modal-content {
+  #item-modal .modal-content {
     max-height: 85vh;
     border-bottom-left-radius: 0;   /* square bottom corners: it touches the screen edge */
     border-bottom-right-radius: 0;
   }
-  #item-modal.fade .modal-dialog,
-  #month-modal.fade .modal-dialog { transform: translateY(100%); }
-  #item-modal.show .modal-dialog,
-  #month-modal.show .modal-dialog { transform: none; }
+  #item-modal.fade .modal-dialog { transform: translateY(100%); }
+  #item-modal.show .modal-dialog { transform: none; }
 }

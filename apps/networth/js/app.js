@@ -15,8 +15,7 @@
  *        (the category's total is only in the Categories card);
  *     6. opens the item form (js/item-form.js): tap a line to change or
  *        delete it, + in the top bar to add one;
- *     7. draws the Storico card (saved months, newest first); tap a month
- *        → the month form (js/month-form.js); ⋮ → Salva mese saves the
+ *     7. ⋮ → Salva mese saves the
  *        current snapshot as this month (asks before replacing it).
  *   Spec: docs/networth.md.
  *
@@ -43,7 +42,6 @@ import { showView, renderMenu, el, withRetry, showToast, setPerson } from '../..
 import { APPS } from '../../../core/js/apps.js';
 import { loadItems, loadMonths, loadMyPerson, saveMonth } from './db.js';
 import { openItemForm } from './item-form.js';
-import { openMonthForm } from './month-form.js';
 import { drawAreaChart } from './chart.js';
 import './strings.js'; // adds this app's texts (runs that file once)
 
@@ -383,45 +381,21 @@ function drawTotal() {
 }
 
 /*
- * monthLabel(month) — '2026-11-01' → "novembre 2026" (Storico lines and messages).
+ * monthLabel(month) — '2026-11-01' → "novembre 2026" (the Salva mese messages).
  */
 function monthLabel(month) {
   return formatDate(month, { month: 'long', year: 'numeric' });
 }
 
 /*
- * drawHistory() — (re)draws the Storico card: one line per saved month,
- * newest first, "novembre 2026 … € 123.456". Each line is a <button>
- * (tap = month form, see listenToTaps) with the month in data-month.
- */
-function drawHistory() {
-  const box = document.getElementById('nw-history');
-  box.replaceChildren();
-  if (months.length === 0) {
-    box.append(el('p', { className: 'nw-empty', textContent: t('nw.noMonths') }));
-    return;
-  }
-  for (const row of [...months].reverse()) {
-    box.append(el('button', { type: 'button', className: 'nw-line', 'data-month': row.month }, [
-      el('span', { className: 'nw-line-main nw-line-name', textContent: monthLabel(row.month) }),
-      el('span', {
-        className: 'nw-line-value' + (row.net_worth < 0 ? ' is-negative' : ''),
-        textContent: money(row.net_worth),
-      }),
-    ]));
-  }
-}
-
-/*
  * putMonth(row) — puts a saved month into "months" (replacing the old copy
- * of the same month), keeps them oldest first, and redraws the chart and
- * Storico. Used after Salva mese and after the month form saves.
+ * of the same month), keeps them oldest first, and redraws the chart.
+ * Used after Salva mese.
  */
 function putMonth(row) {
   months = months.filter((m) => m.month !== row.month).concat(row)
     .sort((a, b) => a.month.localeCompare(b.month));
   drawTotal();
-  drawHistory();
 }
 
 /*
@@ -530,7 +504,7 @@ function listenToInfo() {
  *   - a line → the item form, to change or delete it;
  *   - + in the top bar → the item form, empty, to add a line;
  *   - the range pills (6M … Max) → change the chart's range;
- *   - a month in Storico → the month form; ⋮ → Salva mese;
+ *   - ⋮ → Salva mese;
  *   - the window changes size (e.g. the phone is turned) → redraw the chart
  *     at the new width.
  * One listener on the whole card catches taps on every line ("closest"
@@ -560,20 +534,6 @@ function listenToTaps() {
   }
   window.addEventListener('resize', drawTotal);
 
-  document.getElementById('nw-history').addEventListener('click', (e) => {
-    const line = e.target.closest('.nw-line');
-    if (!line) return;
-    const row = months.find((m) => m.month === line.dataset.month);
-    openMonthForm({
-      row,
-      onSaved: putMonth,
-      onDeleted: (gone) => {
-        months = months.filter((m) => m.month !== gone.month);
-        drawTotal();
-        drawHistory();
-      },
-    });
-  });
   document.getElementById('btn-save-month').addEventListener('click', saveThisMonth);
 }
 
@@ -617,7 +577,6 @@ async function start() {
   drawItems();
   drawTotal();
   drawCategories();
-  drawHistory();
   listenToTaps();
 }
 

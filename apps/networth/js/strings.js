@@ -31,15 +31,12 @@ addStrings({
     'nw.cat.previdenza': 'Previdenza',
     'nw.cat.other': 'Non suddiviso',      // chart: the part of a month whose category isn't known
     'nw.categories': 'Categorie',         // title of the Categories card
-    // The Storico card, ⋮ → Salva mese and the month form (js/month-form.js)
-    'nw.history': 'Storico',
+    // ⋮ → Salva mese
     'nw.more': 'Altro',                   // screen readers: the ⋮ button
     'nw.saveMonth': 'Salva mese',
     'nw.monthSaved': '{month} salvato.',
     'nw.monthExists': '{month} è già salvato. Sovrascriverlo con i valori di oggi?',
     'nw.overwrite': 'Sovrascrivi',
-    'nw.confirmDeleteMonth': 'Eliminare questo mese?',
-    'nw.monthGone': 'Questo mese non esiste più.',
     // The Total card (the chart, js/chart.js)
     'nw.range': 'Periodo del grafico',   // screen readers: the range pills
     'nw.range6': '6M',                   // months; the next ones: years
@@ -78,14 +75,11 @@ addStrings({
     'nw.cat.previdenza': 'Retirement',
     'nw.cat.other': 'Not split',
     'nw.categories': 'Categories',
-    'nw.history': 'History',
     'nw.more': 'More',
     'nw.saveMonth': 'Save month',
     'nw.monthSaved': '{month} saved.',
     'nw.monthExists': '{month} is already saved. Replace it with today’s values?',
     'nw.overwrite': 'Replace',
-    'nw.confirmDeleteMonth': 'Delete this month?',
-    'nw.monthGone': 'This month no longer exists.',
     'nw.range': 'Chart period',
     'nw.range6': '6M',                   // months; the next ones: years
     'nw.range12': '1Y',

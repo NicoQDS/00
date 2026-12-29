@@ -67,8 +67,7 @@ export async function loadItems() {
 }
 
 /*
- * loadMonths() — all the saved months, oldest first, for the chart
- * and the "Storico" card.
+ * loadMonths() — all the saved months, oldest first, for the chart.
  * Returns a list like:
  *   [{ month: '2026-11-01', net_worth: 123456.78, items: { 'Conto': 1234.56, … } }, …]
  * "items" = what each line counted that month; {} if only the total is known.
@@ -90,28 +89,6 @@ export async function saveMonth(row) {
   const saved = check(await client.from('nw_months').upsert(row, { onConflict: 'month' })
     .select(MONTH_COLUMNS).single());
   return toMonth(saved);
-}
-
-/*
- * updateMonthValue(month, netWorth) — corrects the net worth of one saved
- * month (its line values in "items" are kept) and gives back
- * { month, net_worth, items } as saved. If the other person deleted the month
- * meanwhile, it throws an error with code 'gone'.
- * Called by the month form (js/month-form.js).
- */
-export async function updateMonthValue(month, netWorth) {
-  const rows = check(await client.from('nw_months').update({ net_worth: netWorth })
-    .eq('month', month).select(MONTH_COLUMNS));
-  if (rows.length === 0) throw Object.assign(new Error('month gone'), { code: 'gone' });
-  return toMonth(rows[0]);
-}
-
-/*
- * deleteMonth(month) — deletes one saved month. Already gone = not an error.
- * Called by the month form after "Yes, delete".
- */
-export async function deleteMonth(month) {
-  check(await client.from('nw_months').delete().eq('month', month));
 }
 
 /*

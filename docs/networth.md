@@ -45,7 +45,7 @@ Only two sheets are used (the CHF-EUR sheet is out of v1, §4):
   only without a frame, a **+** button (new line, §3.4) and a **⋮** menu with **Salva mese** (§3.5).
 - Bottom bar: **☰**, in the same place as in every app.
 - Between them, the **cards** (white, rounded corners, thin light-grey border), top to bottom:
-  Total (§3.2), Categories (§3.3), Assets (one card per category, §3.4), History (§3.5).
+  Total (§3.2), Categories (§3.3), Assets (one card per category, §3.4).
 - **Text colour**: grey, never black, in the cards, the forms and the ⋮ menu; only the coloured
   texts (total, percentages, range pills, negative values) differ.
 
@@ -111,19 +111,17 @@ Only two sheets are used (the CHF-EUR sheet is out of v1, §4):
   counts as, note. Save, cancel, delete (with an in-app confirmation).
 - **+** in the top bar opens the same form, empty.
 
-### 3.5 History card (months)
-- Title "Storico". One line per saved month, newest first: month (`nov 2026`) and net worth.
+### 3.5 Saved months
+- No History card (removed 2026-12-29): the saved months are only in the chart (§3.2).
 - **⋮ → Salva mese** saves the current snapshot as **this month's** row: today's total,
   plus each line's counted value. If this month is already saved, an in-app confirmation
   asks to overwrite it.
-- **Tap a month** → small form: the net worth value can be corrected; delete (with an
-  in-app confirmation). The month itself can't be changed.
+- Only this month can be corrected, by saving it again; older ones only in Supabase.
 - The chart (§3.2) uses these rows.
 
 ### 3.6 Starting data
-- The existing months and today's snapshot lines are imported **once** with an SQL script
-  made from the Excel file, kept outside the repo, run by Nico in the Supabase SQL editor.
-- From then on, months are added only from the app (§3.5).
+- Clean restart (2026-12-29): the data imported from the Excel file is deleted. Lines are
+  added with **+** (§3.4) and months with **Salva mese** (§3.5).
 
 ## 4. Non-goals (v1)
 
@@ -168,10 +166,9 @@ line later needs no database change.
 |---|---|
 | `apps/networth/index.html` | the page (copied from `apps/lists/index.html`) |
 | `apps/networth/networth.css` | card and chart styles |
-| `apps/networth/js/app.js` | loads data, draws the four cards |
+| `apps/networth/js/app.js` | loads data, draws the cards |
 | `apps/networth/js/db.js` | Supabase reads and writes |
 | `apps/networth/js/item-form.js` | the item form (§3.4) |
-| `apps/networth/js/month-form.js` | the month form (§3.5) |
 | `apps/networth/js/chart.js` | the SVG stacked area chart (§3.2) |
 | `apps/networth/js/strings.js` | Italian / English texts |
 | `core/js/apps.js` | new `networth` entry in `APPS` |
@@ -186,9 +183,7 @@ line later needs no database change.
 - [ ] The categories' percentages add up to 100%.
 - [ ] Lines can be created, edited and deleted; a 50% line adds half its amount, a 0% (info) line is grey and adds nothing, a negative line is subtracted.
 - [ ] Changing an amount updates its date (`as_of`, not shown) to today.
-- [ ] **Salva mese** saves this month; saving again asks to overwrite; the new month appears in Storico and in the chart.
-- [ ] A month can be corrected and deleted.
-- [ ] The imported months match the Excel history.
+- [ ] **Salva mese** saves this month; saving again asks to overwrite; the new month appears in the chart.
 - [ ] A user without `networth` access is blocked by RLS and is not shown the page.
 - [ ] No real amount is in the repo (`git grep` of a few real numbers finds nothing).
 
