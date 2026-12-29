@@ -76,10 +76,11 @@ Only two sheets are used (the CHF-EUR sheet is out of v1, §4):
 - A **donut chart** (2026-12-29, before: horizontal bars), one slice per category,
   biggest first, clockwise.
 - A thin line, in the slice's colour, joins each slice to its **label**: the name, and under it the percentage
-  (`38%`) and the euros. The labels are
-  around the donut, one per corner, almost touching the ring; four straight, slanted lines end at mirrored
-  points under (or above) them; the donut is turned to face them. When that can't work
-  (fewer than four slices, or some very small ones) they are at the two sides.
+  (`38%`) and the euros. Each label is
+  straight in front of the middle of its slice, almost touching the ring; the line is short and points from the
+  donut's centre to the label. The donut is turned so that all the labels fit, with the biggest
+  slice towards the top (right). When that can't work (e.g. two tiny slices next to each other) the labels are
+  in the four corners, or at the two sides.
 - All four categories are always shown: one without a slice is written under the donut (one worth 0 with
   `0%` and `€ 0`). With everything at 0 the ring is grey.
 - Percentages are in the category's colour, not bold. The euros are grey.

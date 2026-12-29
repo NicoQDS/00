@@ -280,8 +280,11 @@ export function drawAreaChart(box, rows, series) {
 }
 
 // The donut's sizes, in pixels.
+const DONUT_FACING_MAX = 90; // labels facing their slices: the biggest radius
+const DONUT_FACING_MIN = 60; // … and the smallest (below it: labels at the sides)
+const DONUT_NEAR = 8;      // … room between the ring and a label (smaller = closer; also in the corners)
+const DONUT_FACING_LINE = 14; // … the shortest line
 const DONUT_CORNER_MAX = 90; // labels in the 4 corners: the biggest radius
-const DONUT_NEAR = 8;      // labels in the 4 corners: room between the ring and a label (smaller = closer)
 const DONUT_RISE = 10;     // labels in the 4 corners: the farthest, from the ring's top to the lines' ends
 const DONUT_INSET = 14;    // labels in the 4 corners: room between the widest label and the edge
 const DONUT_MAX = 140;     // labels at the sides: the widest diameter
@@ -292,14 +295,80 @@ const LABEL_LINE = 17;     // height of one line of text
 const LABEL_GAP = 8;       // at least this much room between two labels
 
 /*
- * cornerLayout(sizes, half, labelW) — the usual layout: 4 slices, with one label in
+ * facingLayout(sizes, half, widths, labelH) — the usual layout: every label is straight
+ * in front of the middle of its slice, joined to it by a short line that points
+ * from the donut's centre to the label's.
+ * It tries every turn of the donut, and some smaller donuts, and keeps those where the
+ * labels fit in the card without touching. The best one is big, has short
+ * lines, and has the first slice (the biggest) towards the top right, so the drawing
+ * doesn't spin around when the values change.
+ * Inputs: sizes  — each slice's share, 0–100, clockwise;
+ *         half   — half of the drawing's width;
+ *         widths — each label's width;
+ *         labelH — the labels' height.
+ * Returns { radius, places }, places as in donutLayout() below (side 0, and "label":
+ * the label's middle, [x, y]), or null when there's no room, e.g. with several
+ * tiny slices next to each other. Then cornerLayout() is used.
+ */
+export function facingLayout(sizes, half, widths, labelH) {
+  if (sizes.length < 2) return null;
+  const biggest = Math.min(DONUT_FACING_MAX, half * 0.46);
+  let best = null;
+  for (let radius = biggest; radius >= DONUT_FACING_MIN; radius -= 3) {
+    for (let turn = 0; turn < 360; turn += 1) {
+      const places = facingPlaces(sizes, radius, turn, half, widths, labelH);
+      if (!places) continue;
+      const longest = Math.max(...places.map(({ end }) => Math.hypot(...end) - radius));
+      // How far the first slice's middle is from the top right (315 degrees), 0–180.
+      const away = Math.abs(((turn + sizes[0] * 1.8 - 315 + 540) % 360) - 180);
+      const cost = (biggest - radius) + longest + 0.3 * away;
+      if (!best || cost < best.cost) best = { cost, radius, places };
+    }
+  }
+  return best && { radius: best.radius, places: best.places };
+}
+
+/*
+ * facingPlaces(…) — used by facingLayout(): the places for one turn of the donut (in
+ * degrees), or null when a label would leave the card or touch another one.
+ */
+function facingPlaces(sizes, radius, turn, half, widths, labelH) {
+  let start = turn / 3.6;
+  const places = [];
+  for (const [i, size] of sizes.entries()) {
+    const angle = ((start + size / 2) / 100) * 2 * Math.PI; // the slice's middle
+    const [cos, sin] = [Math.cos(angle), Math.sin(angle)];
+    const [w, h] = [widths[i] / 2 + 3, labelH / 2 + 2]; // half a label, with a little air
+    // From the label's middle to its border, along the line.
+    const inside = Math.min(w / Math.abs(cos), h / Math.abs(sin));
+    // The label moves out until its closest point is clear of the ring.
+    let far = radius + DONUT_FACING_LINE;
+    const clear = () => Math.hypot(
+      Math.max(0, Math.abs(cos * (far + inside)) - w), Math.max(0, Math.abs(sin * (far + inside)) - h),
+    ) >= radius + DONUT_NEAR;
+    while (!clear()) far += 1;
+    const label = [cos * (far + inside), sin * (far + inside)];
+    if (Math.abs(label[0]) + w > half + 3) return null;
+    const touches = places.some((other, k) => Math.abs(other.label[0] - label[0]) < (widths[k] + widths[i]) / 2 + LABEL_GAP
+      && Math.abs(other.label[1] - label[1]) < labelH + LABEL_GAP);
+    if (touches) return null;
+    const edge = [cos * radius, sin * radius];
+    places.push({ start, side: 0, edge, elbow: edge, end: [cos * far, sin * far], label }); // no bend: elbow = edge
+    start += size;
+  }
+  return places;
+}
+
+/*
+ * cornerLayout(sizes, half, labelW) — the second choice, e.g. for two
+ * tiny slices next to each other: 4 slices, with one label in
  * each corner of the card. A straight line joins each slice to the middle of its
  * label; the 4 lines end at mirrored points, so the drawing looks symmetric. The
  * labels are as close to the ring as they can be without a line crossing a label.
  * Inputs: sizes  — each slice's share, 0–100, clockwise;
  *         half   — half of the drawing's width;
  *         labelW — the widest label.
- * Returns { radius, places }, places as in donutLayout() below (side 0), or null when
+ * Returns { radius, places }, places as in donutLayout() below (as in facingLayout()), or null when
  * it can't be done well: not 4 slices, no room, or slices so small and close
  * to each other that a line would cross the ring. Then donutLayout() is used.
  */
@@ -356,7 +425,9 @@ function cornerPlaces(sizes, radius, x, y) {
     const off = Math.max(-free, Math.min(free, best.offs[i]));
     const angle = ((middle + best.turn + off) * Math.PI) / 180;
     const edge = [Math.cos(angle) * radius, Math.sin(angle) * radius];
-    const place = { start, side: 0, edge, elbow: edge, end: ends[i] }; // no bend: elbow = edge
+    const [endX, endY] = ends[i];
+    const label = [endX, endY < 0 ? endY - LABEL_LINE - 3 : endY + LABEL_LINE + 1]; // 2 lines of text
+    const place = { start, side: 0, edge, elbow: edge, end: ends[i], label }; // no bend: elbow = edge
     start += sizes[i];
     return place;
   });
@@ -371,7 +442,7 @@ function cornerPlaces(sizes, radius, x, y) {
 }
 
 /*
- * donutLayout(sizes, radius, gap) — the other layout, when cornerLayout() can't be
+ * donutLayout(sizes, radius, gap) — the last choice, when the other two can't be
  * used: labels at the two sides.
  * The first slice (the biggest) is centred on the right, the others follow
  * clockwise: so the small ones are on the left, where their labels have room.
@@ -380,7 +451,7 @@ function cornerPlaces(sizes, radius, x, y) {
  *         gap    — the smallest distance between two labels, centre to centre.
  * Returns one entry per slice, in pixels from the donut's centre:
  *   { start, side, edge, elbow, end }: where it starts (0–100, clockwise from the
- *   right), its label's side (1 = right, -1 = left, 0 = in a corner),
+ *   right), its label's side (1 = right, -1 = left, 0 = facing its slice),
  *   and the line's three points [x, y]; the label is next to the last one.
  */
 export function donutLayout(sizes, radius, gap) {
@@ -448,8 +519,9 @@ export function drawDonut(box, parts) {
   let labels = makeLabels(lines);
 
   // 2. Where everything goes, and how tall the drawing must be. First choice:
-  //    the labels in the 4 corners.
-  let { radius, places } = cornerLayout(sizes, width / 2, widest(labels)) ?? {};
+  //    every label facing its slice; second: the labels in the 4 corners.
+  let { radius, places } = facingLayout(sizes, width / 2, labels.map(textWidth), lines * LABEL_LINE)
+    ?? cornerLayout(sizes, width / 2, widest(labels)) ?? {};
   if (!places) {
     const roomFor = (texts) => width - 2 * (DONUT_LINE + widest(texts));
     if (roomFor(labels) < DONUT_SMALL) {
@@ -461,12 +533,9 @@ export function drawDonut(box, parts) {
     places = parts.length > 0 ? donutLayout(sizes, radius, lines * LABEL_LINE + LABEL_GAP) : [];
   }
   const labelH = lines * LABEL_LINE;
-  // labelTop(place) — the top edge of a label: beside its line's end (sides), or
-  // above / below it (corners).
-  const labelTop = ({ side, end }) => {
-    if (side !== 0) return end[1] - labelH / 2;
-    return end[1] < 0 ? end[1] - labelH - 3 : end[1] + 1;
-  };
+  // labelTop(place) — the top edge of a label: around its own middle (facing), or
+  // beside its line's end (sides).
+  const labelTop = ({ label, end }) => (label ?? end)[1] - labelH / 2;
   const top = Math.min(-radius, ...places.map(labelTop));
   const bottom = Math.max(radius, ...places.map((place) => labelTop(place) + labelH));
   const cx = width / 2;
@@ -485,7 +554,7 @@ export function drawDonut(box, parts) {
   };
   const gap = 0.8; // the thin space between two slices
   parts.forEach(({ category }, i) => {
-    const { start, side, edge, elbow, end } = places[i];
+    const { start, side, edge, elbow, end, label: middle } = places[i];
     const colour = `stroke: var(--color-nw-${category})`;
     const length = Math.max(sizes[i] - gap, 0.4); // a tiny slice can still be seen
     chart.append(parts.length === 1
@@ -496,14 +565,14 @@ export function drawDonut(box, parts) {
       }));
 
     // The line: out of the slice, then to its label.
-    const labelX = cx + end[0] + side * 5;
+    const labelX = cx + (middle ? middle[0] : end[0] + side * 5);
     chart.append(svg('path', {
       d: `M${cx + edge[0]},${cy + edge[1]}L${cx + elbow[0]},${cy + elbow[1]}L${cx + end[0]},${cy + end[1]}`,
       class: 'nw-donut-line', style: colour,
     }));
 
     // The label: every line of text starts (right side), ends (left side) or is
-    // centred (corners) at labelX.
+    // centred (facing) at labelX.
     const label = labels[i];
     label.setAttribute('y', String(cy + labelTop(places[i]) - 4)); // the first line goes down by LABEL_LINE
     label.setAttribute('text-anchor', { 1: 'start', 0: 'middle', '-1': 'end' }[side]);
