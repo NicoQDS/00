@@ -291,25 +291,13 @@ main,
   overflow-wrap: anywhere;
 }
 
-/* One line: name on the left, value on the right.
-   It's a <button> (tap = item form) without the button look: full width,
-   no border or background, text aligned left, the page's font and colour. */
+/* One line: name on the left, value on the right. */
 .nw-line {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  width: 100%;
   padding: 0.4rem 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
   font-size: 0.875rem;           /* the same text size as the other apps' lines */
-  text-align: left;
-}
-/* Under the finger: a faint grey background, like the top bar's buttons. */
-.nw-line:active {
-  background-color: rgba(0, 0, 0, 0.06);
 }
 /* The left part takes the free space; "min-width: 0" lets a long name end
    with "…" instead of pushing the value off screen. */
@@ -318,7 +306,7 @@ main,
   min-width: 0;
 }
 .nw-line-name {
-  display: block;                /* a span (allowed inside a button) as a line */
+  display: block;                /* a span as a line */
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -354,17 +342,6 @@ main,
 .nw-cat-group .nw-line-value {
   font-size: 0.875rem;
 }
-/* The name of a line that has an "i" is a <button> of its own, without the
-   button look; the line around it is a <div> (js/app.js, itemLine). */
-.nw-line-open {
-  display: inline;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-}
 /* The "i" after the name: opens the small label with the note. The
    padding makes it easier to tap; the negative margin keeps the line as tall
    as the others. */
@@ -383,28 +360,3 @@ main,
 .cat-text-banche { color: var(--color-nw-banche); }
 .cat-text-portafoglio { color: var(--color-nw-portafoglio); }
 .cat-text-previdenza { color: var(--color-nw-previdenza); }
-
-/* -----------------------------------------------------------------------------
- * THE ITEM FORM (js/item-form.js) — copied from Spesa's (#item-modal in
- * apps/lists/lists.css), so both look the same. If you change one, change
- * the other too.
- * -------------------------------------------------------------------------- */
-
-/* ON A PHONE (screens under 576px): a sheet that slides up from the bottom
-   instead of a window at the top. The box is as tall as its content, at
-   most 85% of the screen (then its middle part scrolls). */
-@media (max-width: 575.98px) {
-  #item-modal .modal-dialog {
-    margin: 0;
-    height: 100%;
-    display: flex;
-    align-items: flex-end;
-  }
-  #item-modal .modal-content {
-    max-height: 85vh;
-    border-bottom-left-radius: 0;   /* square bottom corners: it touches the screen edge */
-    border-bottom-right-radius: 0;
-  }
-  #item-modal.fade .modal-dialog { transform: translateY(100%); }
-  #item-modal.show .modal-dialog { transform: none; }
-}

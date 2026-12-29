@@ -13,16 +13,14 @@
  *     4. draws the Categories card: one bar per category, biggest first,
  *        with its share of the total (%) and its euros;
  *     5. draws the lines, one card per category, two cards per row
- *        (the category's total is only in the Categories card);
- *     6. opens the item form (js/item-form.js): tap a line to change
- *        its amount.
+ *        (the category's total is only in the Categories card).
+ *   For now nothing can be typed in: the app only shows the data.
  *   Spec: docs/networth.md.
  *
  * HOW IT FITS WITH THE OTHER FILES
  *   - core/js/supabase.js (requirePage), core/js/ui.js (menu, views, el,
  *     retry, toasts), core/js/i18n.js (texts), core/js/apps.js (app name).
  *   - js/db.js for the database, js/items.js for the list of items,
- *     js/item-form.js for the item form,
  *     js/chart.js for the chart,
  *     js/strings.js for this app's texts.
  *
@@ -41,7 +39,6 @@ import { showView, renderMenu, el, withRetry, showToast, setPerson } from '../..
 import { APPS } from '../../../core/js/apps.js';
 import { loadItemData, loadMonths, loadMyPerson } from './db.js';
 import { ITEMS } from './items.js';
-import { openItemForm } from './item-form.js';
 import { drawAreaChart } from './chart.js';
 import './strings.js'; // adds this app's texts (runs that file once)
 
@@ -126,12 +123,7 @@ function percentages(values) {
  *   2. the value, "€ 12.345". Debts (negative amounts) look like the others.
  * hasTwin = another item of the card has the same name: then "100%" is shown
  * too, to tell them apart ("Conto 100%" and "Conto 50%").
- * The whole line is a <button> (tap = item form, see listenToTaps), so it
- * works with the keyboard and screen readers too. Inside a button only
- * <span>s are allowed; networth.css makes them behave like blocks. A button
- * can't contain another button, so with an "i" the line is a <div> with two
- * buttons: the name and the "i".
- * data-key = the item's key, to find it when tapped.
+ * Tapping the line does nothing: the app only shows the amounts, for now.
  */
 function itemLine(item, hasTwin) {
   const tag = item.share !== 1 || hasTwin
@@ -141,13 +133,9 @@ function itemLine(item, hasTwin) {
   ]) : null;
   const name = el('span', { className: 'nw-line-name', textContent: item.name });
 
-  return el(info ? 'div' : 'button', {
-    ...(info ? {} : { type: 'button' }),
-    className: 'nw-line',
-    'data-key': item.key,
-  }, [
+  return el('div', { className: 'nw-line' }, [
     el('span', { className: 'nw-line-main' }, [
-      info ? el('button', { type: 'button', className: 'nw-line-open' }, [name]) : name,
+      name,
       // The ' ' lets the tag and the "i" go on a new line after a long name,
       // always together (networth.css, .nw-line-extras).
       ...(tag || info ? [' ', el('span', { className: 'nw-line-extras' }, [tag, info].filter(Boolean))] : []),
@@ -300,17 +288,6 @@ function drawTotal() {
 }
 
 /*
- * putAmount(key, amount) — a new amount was saved in the item form: puts it in
- * its item and redraws the cards.
- */
-function putAmount(key, amount) {
-  items = items.map((item) => (item.key === key ? { ...item, amount } : item));
-  drawItems();
-  drawTotal();
-  drawCategories();
-}
-
-/*
  * listenToInfo() — tap an "i" in the lines: its note appears above it in
  * a small label (a Bootstrap "tooltip", as for the calendar's garbage icons).
  * Tap the "i" again or anywhere else = the label goes away.
@@ -339,7 +316,6 @@ function listenToInfo() {
 
 /*
  * listenToTaps() — connects the taps on the page to what they do:
- *   - a line → the item form, to change its amount;
  *   - the range pills (6M … Max) → change the chart's range;
  *   - the window changes size (e.g. the phone is turned) → redraw the chart
  *     at the new width.
@@ -349,13 +325,6 @@ function listenToInfo() {
  */
 function listenToTaps() {
   listenToInfo();
-  document.getElementById('nw-items').addEventListener('click', (e) => {
-    if (e.target.closest('.nw-info-btn')) return; // the "i": see listenToInfo
-    const line = e.target.closest('.nw-line');
-    if (!line) return;
-    const item = items.find((i) => i.key === line.dataset.key);
-    openItemForm({ item, onSaved: putAmount });
-  });
   for (const pill of document.querySelectorAll('.nw-pill')) {
     pill.addEventListener('click', () => {
       range = pill.dataset.range;

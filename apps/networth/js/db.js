@@ -44,7 +44,7 @@ function toMonth(row) {
  * loadItemData() — what the database knows about the items of js/items.js:
  * today's amount and the note behind the "i" (null = none), as
  * { home: { amount: 1234.56, note: null }, … }. In the table nw_items, "name"
- * holds the item's key. The notes are changed only in Supabase, never here.
+ * holds the item's key. The app only reads them: they are changed in Supabase.
  * Called when the page opens.
  */
 export async function loadItemData() {
@@ -62,21 +62,6 @@ export async function loadItemData() {
 export async function loadMonths() {
   const rows = check(await client.from('nw_months').select(MONTH_COLUMNS).order('month'));
   return rows.map(toMonth);
-}
-
-/*
- * saveAmount(item, amount) — saves today's amount of one item. The first
- * time its row is not in the table yet, so it's added.
- * Inputs: item   — an item of js/items.js;
- *         amount — the new amount, e.g. 1234.56.
- * Called by the item form (js/item-form.js).
- */
-export async function saveAmount(item, amount) {
-  const rows = check(await client.from('nw_items').update({ amount }).eq('name', item.key).select('id'));
-  if (rows.length > 0) return;
-  // The table also wants a category and a share; the app reads them from items.js.
-  check(await client.from('nw_items')
-    .insert({ name: item.key, category: item.category, share: item.share, amount }));
 }
 
 /*

@@ -36,7 +36,7 @@ Only two sheets are used (the CHF-EUR sheet is out of v1, §4):
 ## 2. Who can use it
 
 - Both **Nico** and **Cri** (`app_access` rows with app `networth`, see `../SPEC.md` §2).
-- Both can see everything and change the amounts. One shared page, not one per person.
+- Both can see everything; for now nobody can change anything in the app (§3.4). One shared page, not one per person.
 
 ## 3. Features (v1)
 
@@ -105,7 +105,8 @@ Only two sheets are used (the CHF-EUR sheet is out of v1, §4):
   | 7 | Updated on (date) | database, set automatically when the amount changes | not shown |
 - **Debts** (negative amounts): same colour as the other lines, with the minus sign.
 - The total of everything is only in the total card (§3.2).
-- **Tap a line** → a small form (same look as Spesa's item form) with only the amount. Save, cancel.
+- **Nothing can be typed in for now** (2026-12-29): tapping a line does nothing, the amounts are only
+  shown. How they are entered is still to be decided.
 
 ### 3.5 Saved months
 - No History card (removed 2026-12-29): the saved months are only in the chart (§3.2).
@@ -162,7 +163,6 @@ Adding or renaming an item in the code needs no database change.
 | `apps/networth/js/app.js` | loads data, draws the cards |
 | `apps/networth/js/db.js` | Supabase reads and writes |
 | `apps/networth/js/items.js` | the fixed list of items (§3.4) |
-| `apps/networth/js/item-form.js` | the item form (§3.4) |
 | `apps/networth/js/chart.js` | the SVG stacked area chart (§3.2) |
 | `apps/networth/js/strings.js` | Italian / English texts |
 | `core/js/apps.js` | new `networth` entry in `APPS` |
@@ -175,14 +175,14 @@ Adding or renaming an item in the code needs no database change.
 - [ ] Patrimonio appears in the ☰ menu after Spesa for both Nico and Cri.
 - [ ] The total card shows the total and the chart by category; the range pills (**6M** … **Max**) change the months; tapping a month shows its total and each category.
 - [ ] The categories' percentages add up to 100%.
-- [ ] Only the amounts can be changed in the app; a 50% line adds half its amount, a negative line is subtracted.
+- [ ] Nothing can be changed in the app; a 50% line adds half its amount, a negative line is subtracted.
 - [ ] Changing an amount updates its date (`as_of`, not shown) to today.
 - [ ] A user without `networth` access is blocked by RLS and is not shown the page.
 - [ ] No real amount is in the repo (`git grep` of a few real numbers finds nothing).
 
 ## 8. Decisions on former open questions
 
-Open: how a month is saved (§3.5).
+Open: how amounts are entered (§3.4) and how a month is saved (§3.5).
 
 - ~~Q1~~ Category names Immobili, Banche, Portafoglio, Previdenza: **yes** (2026-12-16);
   Banche is shown as **Liquidità** (2026-12-29).

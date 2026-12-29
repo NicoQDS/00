@@ -6,9 +6,9 @@
  * WHAT THIS FILE IS
  *   Every item of the category cards (docs/networth.md §3.4): its name, its
  *   category and how much of it counts. The items can be changed
- *   ONLY here: the app has no way to add, rename or delete one. The app only
- *   changes the AMOUNTS. These and the notes behind the "i" (e.g. which banks)
- *   are in the database (js/db.js); the notes are changed only in Supabase.
+ *   ONLY here: the app has no way to add, rename or delete one. The amounts
+ *   and the notes behind the "i" (e.g. which banks) are in the database
+ *   (js/db.js); for now the app only shows them.
  *
  *   PRIVACY: this file is public, like the whole repo. Never write amounts,
  *   account numbers or the names of banks and funds here.

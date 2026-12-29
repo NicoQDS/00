@@ -37,11 +37,6 @@ addStrings({
     'nw.range36': '3A',
     'nw.range60': '5A',
     'nw.rangeAll': 'Max',
-    // The item form (js/item-form.js)
-    'nw.amount': 'Importo (€)',
-    'nw.amountInvalid': 'Inserisci un numero, es. 1234,56 o -70000.',
-    'nw.save': 'Salva',
-    'nw.cancel': 'Annulla',
   },
   en: {
     'nw.items': 'Items',
@@ -59,9 +54,5 @@ addStrings({
     'nw.range36': '3Y',
     'nw.range60': '5Y',
     'nw.rangeAll': 'Max',
-    'nw.amount': 'Amount (€)',
-    'nw.amountInvalid': 'Enter a number, e.g. 1234.56 or -70000.',
-    'nw.save': 'Save',
-    'nw.cancel': 'Cancel',
   },
 });

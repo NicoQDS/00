@@ -127,35 +127,6 @@
     </div>
   </main>
 
-  <!-- THE ITEM FORM: a pop-up window (Bootstrap "modal") to change an
-       item's amount (docs/networth.md §3.4), the same look as Spesa's item form.
-       On a phone it slides up from the bottom (see #item-modal in networth.css).
-       js/item-form.js fills it in, checks it and saves it. "novalidate" = we
-       show our own messages instead of the browser's built-in ones. -->
-  <div id="item-modal" class="modal fade" tabindex="-1" aria-labelledby="item-modal-title" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-scrollable">
-      <form id="item-form" class="modal-content" novalidate>
-        <div class="modal-header">
-          <h2 id="item-modal-title" class="modal-title h5"></h2>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" data-i18n-aria="close"></button>
-        </div>
-        <div class="modal-body d-flex flex-column gap-3">
-          <!-- Amount (REQUIRED): a text field with the phone's number keyboard
-               ("decimal"), so a comma and a minus can be typed: "-70000", "1234,56". -->
-          <div>
-            <label for="it-amount" class="form-label" data-i18n="nw.amount"></label>
-            <input id="it-amount" class="form-control" type="text" inputmode="decimal" autocomplete="off" required>
-            <div id="it-amount-error" class="invalid-feedback" data-i18n="nw.amountInvalid"></div>
-          </div>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal" data-i18n="nw.cancel"></button>
-          <button id="it-save" type="submit" class="btn btn-primary" data-needs-online data-i18n="nw.save"></button>
-        </div>
-      </form>
-    </div>
-  </div>
-
   <script type="module" src="js/app.js"></script>
 </body>
 </html>
