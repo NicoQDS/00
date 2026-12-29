@@ -62,6 +62,10 @@ let months = [];
 // The same values as the pills' data-range in index.html.
 let range = '12';
 
+// When the screen is taller than the two cards need, how much of the extra height
+// goes to the chart: 0.7 = 70%; the rest (30%) goes to the donut.
+const CHART_SHARE = 0.7;
+
 // Number format, the Italian way: whole euros, e.g. 123456.78 → "123.457".
 // useGrouping 'always' = put the dot also in 4-digit numbers ("1.234"):
 // by default Italian leaves them as "1234".
@@ -126,8 +130,9 @@ function percentages(values) {
  * value, in red: no
  * slice and no percentage, and the others' percentages don't count it.
  * All 4 categories are always there: one worth 0 has no slice, 0% and € 0.
+ * Input: extra — how many pixels taller to draw the donut (see drawCards).
  */
-function drawCategories() {
+function drawCategories(extra = 0) {
   const list = document.getElementById('nw-cat-list');
   list.replaceChildren();
 
@@ -144,7 +149,7 @@ function drawCategories() {
   const percents = percentages(parts.filter((part) => part.value > 0).map((part) => part.value));
   const shown = parts.filter((part) => part.value > 0)
     .map((part, i) => ({ ...part, percent: `${percents[i]}%`, euros: money(part.value) }));
-  drawDonut(document.getElementById('nw-donut'), shown);
+  drawDonut(document.getElementById('nw-donut'), shown, extra);
 
   // The categories without a slice, under the donut.
   const others = parts.filter((part) => part.value <= 0);
@@ -218,18 +223,38 @@ function partsOf(row) {
  * drawTotal() — (re)draws the Total card: the total in big numbers
  * and the chart for the chosen range.
  * With no saved months, the chart is empty, at 0 (see chartMonths).
+ * Input: extra — how many pixels taller to draw the chart (see drawCards).
  */
-function drawTotal() {
+function drawTotal(extra = 0) {
   document.getElementById('nw-total-big').textContent = money(totalOf(items));
   const rows = chartMonths().map((row) => ({ ...row, parts: partsOf(row) }));
-  drawAreaChart(document.getElementById('nw-chart'), rows, [...CATEGORIES, 'other']);
+  drawAreaChart(document.getElementById('nw-chart'), rows, [...CATEGORIES, 'other'], extra);
+}
+
+/*
+ * drawCards() — (re)draws both cards so that they fill the screen, down to the
+ * bottom bar: first at their normal height, then, if there's room left under
+ * them, again with that room shared out: CHART_SHARE to the chart, the rest to
+ * the donut. On a small screen there's no room left: the page scrolls.
+ */
+function drawCards() {
+  drawTotal();
+  drawCategories();
+  const lastCard = document.querySelector('#view-ready > .nw-card:last-child');
+  const margin = parseFloat(getComputedStyle(lastCard).marginBottom);
+  const cardsEnd = lastCard.getBoundingClientRect().bottom + window.scrollY + margin;
+  const room = Math.floor(document.getElementById('nw-bottom-bar').getBoundingClientRect().top - cardsEnd);
+  if (room <= 0) return;
+  const forChart = Math.round(room * CHART_SHARE);
+  drawTotal(forChart);
+  drawCategories(room - forChart);
 }
 
 /*
  * listenToTaps() — connects the taps on the page to what they do:
  *   - the range pills (6M … Max) → change the chart's range;
  *   - the window changes size (e.g. the phone is turned) → redraw the charts
- *     at the new width.
+ *     at the new size.
  * Called once, when the page is ready.
  */
 function listenToTaps() {
@@ -239,13 +264,10 @@ function listenToTaps() {
       for (const p of document.querySelectorAll('.nw-pill')) {
         p.setAttribute('aria-pressed', String(p === pill));
       }
-      drawTotal();
+      drawCards();
     });
   }
-  window.addEventListener('resize', () => {
-    drawTotal();
-    drawCategories();
-  });
+  window.addEventListener('resize', drawCards);
 }
 
 /*
@@ -291,10 +313,9 @@ async function start() {
   document.getElementById('nw-header').hidden = false;
   document.getElementById('nw-bottom-bar').hidden = false;
   showView('view-ready');
-  drawTotal();
-  drawCategories();
+  drawCards();
   // The donut's labels are measured: again once the page's font has arrived.
-  document.fonts.ready.then(drawCategories);
+  document.fonts.ready.then(drawCards);
   listenToTaps();
 }
 

@@ -39,7 +39,7 @@ import { el } from '../../../core/js/ui.js';
 const SVG = 'http://www.w3.org/2000/svg';
 
 // Sizes in pixels (the chart is as wide as its card; these don't change).
-const HEIGHT = 240;        // the whole chart, without the legend
+const HEIGHT = 240;        // the whole chart, without the legend (at least: see "extra" below)
 const AXIS_W = 36;         // room on the left for "120k"
 const RIGHT = 14;          // room on the right for half of the last month's name
 const LABELS_H = 20;       // room at the bottom for the month names
@@ -127,19 +127,20 @@ export function stack(rows, series) {
 }
 
 /*
- * drawAreaChart(box, rows, series) — draws the chart and its legend inside
+ * drawAreaChart(box, rows, series, extra) — draws the chart and its legend inside
  * "box" (an empty <div>), replacing what was there.
  * Inputs: box    — the element to draw in (its width decides the chart's width);
  *         rows   — the months to show, oldest first:
  *                  [{ month: '2026-09-01', net_worth: 123, parts: { banche: 23, … } }, …];
  *         series — the areas, from the bottom one to the top one:
  *                  ['immobili', 'banche', …]. Names: t('nw.cat.<id>');
- *                  colours: --color-nw-<id> in core/css/base.css.
+ *                  colours: --color-nw-<id> in core/css/base.css;
+ *         extra  — how many pixels taller than HEIGHT (app.js, drawCards).
  * With every value at 0: the empty axes, and all the categories in the legend.
  * Called by app.js when the page opens, when the data or the range
  * (6M … Max) changes, and when the window changes size.
  */
-export function drawAreaChart(box, rows, series) {
+export function drawAreaChart(box, rows, series, extra = 0) {
   box.replaceChildren();
   if (rows.length === 0) return;
 
@@ -150,7 +151,8 @@ export function drawAreaChart(box, rows, series) {
   const width = box.clientWidth;
   const right = width - RIGHT;
   const plotW = right - AXIS_W;
-  const bottom = HEIGHT - LABELS_H;
+  const height = HEIGHT + extra;
+  const bottom = height - LABELS_H;
 
   // The axis: from 0 (or lower, with debts) to a round number above the top.
   const ends = [0, ...rows.map((r) => r.net_worth), ...bands.flat(2)];
@@ -169,7 +171,7 @@ export function drawAreaChart(box, rows, series) {
   const x = (n) => (last > first ? AXIS_W + (n - first) * perMonth : AXIS_W + plotW / 2);
   const xs = rows.map((row) => x(monthNumber(row.month)));
 
-  const chart = svg('svg', { width, height: HEIGHT, class: 'nw-chart-svg' });
+  const chart = svg('svg', { width, height, class: 'nw-chart-svg' });
 
   // outline(values) — the points of a line through one value per month. A
   // single month has no width, so its line spans the whole chart instead.
@@ -209,7 +211,7 @@ export function drawAreaChart(box, rows, series) {
   const every = Math.ceil(MIN_LABEL_GAP / perMonth);
   for (let n = last; n >= first; n -= every) {
     const month = `${Math.floor(n / 12)}-${String((n % 12) + 1).padStart(2, '0')}-01`;
-    const label = svg('text', { x: x(n), y: HEIGHT - 4, class: 'nw-axis', 'text-anchor': 'middle' });
+    const label = svg('text', { x: x(n), y: height - 4, class: 'nw-axis', 'text-anchor': 'middle' });
     label.textContent = monthLabel(month);
     chart.append(label);
   }
@@ -295,7 +297,7 @@ const LABEL_LINE = 17;     // height of one line of text
 const LABEL_GAP = 8;       // at least this much room between two labels
 
 /*
- * facingLayout(sizes, half, widths, labelH) — the usual layout: every label is straight
+ * facingLayout(sizes, half, widths, labelH, bigger) — the usual layout: every label is straight
  * in front of the middle of its slice, joined to it by a short line that points
  * from the donut's centre to the label's.
  * It tries every turn of the donut, and some smaller donuts, and keeps those where the
@@ -305,19 +307,21 @@ const LABEL_GAP = 8;       // at least this much room between two labels
  * Inputs: sizes  — each slice's share, 0–100, clockwise;
  *         half   — half of the drawing's width;
  *         widths — each label's width;
- *         labelH — the labels' height.
+ *         labelH — the labels' height;
+ *         bigger — when there's height to fill: { radius, height } = the biggest radius to
+ *                  try and the height the drawing must stay in.
  * Returns { radius, places }, places as in donutLayout() below (side 0, and "label":
  * the label's middle, [x, y]), or null when there's no room, e.g. with several
  * tiny slices next to each other. Then cornerLayout() is used.
  */
-export function facingLayout(sizes, half, widths, labelH) {
+export function facingLayout(sizes, half, widths, labelH, bigger = null) {
   if (sizes.length < 2) return null;
-  const biggest = Math.min(DONUT_FACING_MAX, half * 0.46);
+  const biggest = bigger?.radius ?? Math.min(DONUT_FACING_MAX, half * 0.46);
   let best = null;
   for (let radius = biggest; radius >= DONUT_FACING_MIN; radius -= 3) {
     for (let turn = 0; turn < 360; turn += 1) {
       const places = facingPlaces(sizes, radius, turn, half, widths, labelH);
-      if (!places) continue;
+      if (!places || (bigger && heightOf(radius, places, labelH) > bigger.height)) continue;
       const longest = Math.max(...places.map(({ end }) => Math.hypot(...end) - radius));
       // How far the first slice's middle is from the top right (315 degrees), 0–180.
       const away = Math.abs(((turn + sizes[0] * 1.8 - 315 + 540) % 360) - 180);
@@ -326,6 +330,14 @@ export function facingLayout(sizes, half, widths, labelH) {
     }
   }
   return best && { radius: best.radius, places: best.places };
+}
+
+/*
+ * heightOf(radius, places, labelH) — how tall the donut and its facing labels are.
+ */
+function heightOf(radius, places, labelH) {
+  const middles = places.map((place) => place.label[1]);
+  return Math.max(radius, Math.max(...middles) + labelH / 2) - Math.min(-radius, Math.min(...middles) - labelH / 2);
 }
 
 /*
@@ -480,16 +492,18 @@ export function donutLayout(sizes, radius, gap) {
 }
 
 /*
- * drawDonut(box, parts) — draws the donut of the Categories card inside
+ * drawDonut(box, parts, extra) — draws the donut of the Categories card inside
  * "box", replacing what was there. Each slice has a line, in its colour, to its
  * label: the name, and under it the percentage and the euros.
  * Input: parts — the categories above 0, biggest first:
  *        [{ category: 'immobili', value: 1234, percent: '54%', euros: '€ 1.234' }, …].
  *        With none, the ring is all grey, without labels.
+ *        extra — how many pixels taller than it needs (app.js, drawCards): the donut
+ *        grows as much as its labels allow, and what's left is shared above and below.
  * How a slice is drawn: a piece of a circle's outline (an "arc"), drawn very
  * thick. A single slice is a whole circle.
  */
-export function drawDonut(box, parts) {
+export function drawDonut(box, parts, extra = 0) {
   const width = box.clientWidth;
   const chart = svg('svg', { width, class: 'nw-donut-svg', role: 'img' });
   chart.setAttribute('aria-label', parts
@@ -520,8 +534,15 @@ export function drawDonut(box, parts) {
 
   // 2. Where everything goes, and how tall the drawing must be. First choice:
   //    every label facing its slice; second: the labels in the 4 corners.
-  let { radius, places } = facingLayout(sizes, width / 2, labels.map(textWidth), lines * LABEL_LINE)
-    ?? cornerLayout(sizes, width / 2, widest(labels)) ?? {};
+  const widths = labels.map(textWidth);
+  const facing = facingLayout(sizes, width / 2, widths, lines * LABEL_LINE);
+  let { radius, places } = facing ?? cornerLayout(sizes, width / 2, widest(labels)) ?? {};
+  let fullHeight = 0; // the height to fill, 0 = just what's needed
+  if (facing && extra > 0) {
+    fullHeight = heightOf(radius, places, lines * LABEL_LINE) + extra;
+    ({ radius, places } = facingLayout(sizes, width / 2, widths, lines * LABEL_LINE,
+      { radius: radius + extra / 2, height: fullHeight }) ?? facing);
+  }
   if (!places) {
     const roomFor = (texts) => width - 2 * (DONUT_LINE + widest(texts));
     if (roomFor(labels) < DONUT_SMALL) {
@@ -539,8 +560,10 @@ export function drawDonut(box, parts) {
   const top = Math.min(-radius, ...places.map(labelTop));
   const bottom = Math.max(radius, ...places.map((place) => labelTop(place) + labelH));
   const cx = width / 2;
-  const cy = -top;
-  chart.setAttribute('height', String(bottom - top));
+  const needed = bottom - top;
+  const full = Math.max(needed, fullHeight || needed + extra);
+  const cy = (full - needed) / 2 - top;
+  chart.setAttribute('height', String(full));
 
   // 3. The ring: its outline is 40% of the radius thick.
   const thick = radius * 0.4;

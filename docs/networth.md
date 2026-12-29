@@ -46,7 +46,8 @@ Only two sheets are used (the CHF-EUR sheet is out of v1, §4):
 - Top bar and bottom bar are the shared ones (`../SPEC.md` §3.8). Top bar: title **Patrimonio** (big, bold).
 - Bottom bar: **☰**, in the same place as in every app.
 - Between them, the **cards** (white, rounded corners, thin light-grey border), top to bottom:
-  Total (§3.2), Categories (§3.3).
+  Total (§3.2), Categories (§3.3). They fill the screen down to the bottom bar: the extra height
+  goes **70% to the area chart, 30% to the donut**. On a small screen the page scrolls.
 - **Text colour**: grey, never black, in the cards, the forms and the ⋮ menu; only the coloured
   texts (total, percentages, range pills, negative values) differ.
 
