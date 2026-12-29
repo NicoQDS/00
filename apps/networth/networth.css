@@ -206,7 +206,7 @@ main,
 .nw-cat-fill {
   display: block;
   height: 0.9rem;
-  min-width: 0.9rem;             /* a very small category: a full circle */
+  min-width: 0.9rem;             /* a very small category, or one worth 0: a full circle */
   border-radius: 50rem;          /* both ends are half circles */
 }
 .nw-cat-percent,
@@ -230,10 +230,6 @@ main,
 .nw-cat-name.is-negative,
 .nw-cat-euro.is-negative {
   color: var(--color-nw-debt);
-}
-/* "Nessuna voce." takes the whole width, not only the first column. */
-.nw-cat-list .nw-empty {
-  grid-column: 1 / -1;
 }
 /* The colour of each category: its bar here, its dot in the chart. */
 .cat-immobili { background-color: var(--color-nw-immobili); }
@@ -390,7 +386,7 @@ main,
 .cat-text-portafoglio { color: var(--color-nw-portafoglio); }
 .cat-text-previdenza { color: var(--color-nw-previdenza); }
 
-/* "Nessuna voce." when there are no lines yet. */
+/* "Nessun mese salvato." in place of the chart when there are no months yet. */
 .nw-empty {
   margin: 0.5rem 0;
   color: var(--bs-secondary-color);

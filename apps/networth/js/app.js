@@ -271,27 +271,23 @@ function drawItems() {
  * A category below zero (more debts than assets) has only its name and
  * value, in red: no
  * bar and no percentage, and the others' percentages don't count it.
- * Categories worth 0 are left out. With nothing to show: a message.
+ * All 4 categories are always there: one worth 0 has the shortest bar (a
+ * circle, networth.css), 0% and € 0.
  */
 function drawCategories() {
   const list = document.getElementById('nw-cat-list');
   list.replaceChildren();
 
-  // [{ category, value }] for the categories worth something, biggest first.
+  // [{ category, value }] for the 4 categories, biggest first.
   const parts = CATEGORIES
     .map((category) => ({
       category,
       value: totalOf(items.filter((item) => item.category === category)),
     }))
-    .filter((part) => part.value !== 0)
     .sort((a, b) => b.value - a.value);
 
-  if (parts.length === 0) {
-    list.append(el('li', { className: 'nw-empty', textContent: t('nw.empty') }));
-    return;
-  }
-
-  // The categories above zero come first, so percents[i] belongs to parts[i].
+  // The categories above zero come first, so percents[i] belongs to parts[i];
+  // the ones worth 0 have no percents[i]: 0%.
   const percents = percentages(parts.filter((part) => part.value > 0).map((part) => part.value));
   parts.forEach((part, i) => {
     const isNegative = part.value < 0;
@@ -304,10 +300,10 @@ function drawCategories() {
       el('span', { 'aria-hidden': 'true' }, isNegative ? [] : [
         el('span', {
           className: `nw-cat-fill cat-${part.category}`,
-          style: `width: ${(part.value / parts[0].value) * 100}%`,
+          style: `width: ${part.value ? (part.value / parts[0].value) * 100 : 0}%`,
         }),
       ]),
-      el('span', { className: 'nw-cat-percent', textContent: isNegative ? '' : `${percents[i]}%` }),
+      el('span', { className: 'nw-cat-percent', textContent: isNegative ? '' : `${percents[i] ?? 0}%` }),
       el('span', {
         className: 'nw-cat-euro' + (isNegative ? ' is-negative' : ''),
         textContent: money(part.value),

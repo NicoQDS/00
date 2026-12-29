@@ -72,6 +72,7 @@ Only two sheets are used (the CHF-EUR sheet is out of v1, §4):
 - One row per category, biggest first: name, horizontal bar, percentage (`38%`), euros.
   The biggest category's bar is full width, the others in proportion; both ends are half
   circles, so the smallest bar is a full circle.
+- All four categories are always shown: one worth 0 has the smallest bar, `0%` and `€ 0`.
 - Percentages are in the profile's main colour, like the total: green for Nico, light blue
   for Cri. Names are grey, like the euros.
 - A category's value is the total of its lines (§3.4), **debts included** (Immobili = home + mortgage),
