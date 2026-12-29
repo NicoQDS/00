@@ -42,14 +42,13 @@ function toMonth(row) {
 
 /*
  * loadItemData() — what the database knows about the items of js/items.js:
- * today's amount and the note behind the "i" (null = none), as
- * { home: { amount: 1234.56, note: null }, … }. In the table nw_items, "name"
- * holds the item's key. The app only reads them: they are changed in Supabase.
+ * today's amount, as { home: { amount: 1234.56 }, … }. In the table nw_items,
+ * "name" holds the item's key. The app only reads them: they are changed in Supabase.
  * Called when the page opens.
  */
 export async function loadItemData() {
-  const rows = check(await client.from('nw_items').select('name, amount, note').order('id'));
-  return Object.fromEntries(rows.map((row) => [row.name, { amount: Number(row.amount), note: row.note }]));
+  const rows = check(await client.from('nw_items').select('name, amount').order('id'));
+  return Object.fromEntries(rows.map((row) => [row.name, { amount: Number(row.amount) }]));
 }
 
 /*

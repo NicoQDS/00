@@ -6,14 +6,13 @@
  * WHAT THIS FILE IS
  *   Runs when apps/networth/index.html opens. It:
  *     1. checks you may use the app (login + access), builds the ☰ menu;
- *     2. loads the items' amounts and notes and the saved months from the database
+ *     2. loads the items' amounts and the saved months from the database
  *        (the items themselves are fixed, in js/items.js);
  *     3. draws the Total card: the total in big numbers and the chart of
  *        the saved months, split by category (js/chart.js), with the range pills (6M … Max);
  *     4. draws the Categories card: one bar per category, biggest first,
- *        with its share of the total (%) and its euros;
- *     5. draws the lines, one card per category, two cards per row
- *        (the category's total is only in the Categories card).
+ *        with its share of the total (%) and its euros.
+ *   The single items are not shown: they're only used to work out the totals.
  *   For now nothing can be typed in: the app only shows the data.
  *   Spec: docs/networth.md.
  *
@@ -22,6 +21,7 @@
  *     retry, toasts), core/js/i18n.js (texts), core/js/apps.js (app name).
  *   - js/db.js for the database, js/items.js for the list of items,
  *     js/chart.js for the chart,
+ *     js/sample.js for the made-up numbers shown while the database is empty,
  *     js/strings.js for this app's texts.
  *
  * HOW THE TOTALS ARE COUNTED (docs/networth.md §3.4)
@@ -39,6 +39,7 @@ import { showView, renderMenu, el, withRetry, showToast, setPerson } from '../..
 import { APPS } from '../../../core/js/apps.js';
 import { loadItemData, loadMonths, loadMyPerson } from './db.js';
 import { ITEMS } from './items.js';
+import { SAMPLE_AMOUNTS, sampleMonths } from './sample.js';
 import { drawAreaChart } from './chart.js';
 import './strings.js'; // adds this app's texts (runs that file once)
 
@@ -49,12 +50,9 @@ const APP_ID = 'networth';
 // Must match the "check" on nw_items.category in supabase/networth.sql.
 const CATEGORIES = ['immobili', 'banche', 'portafoglio', 'previdenza'];
 
-// The items of js/items.js, each with its name in the chosen
-// language, its amount (0 until one is saved) and its note, if any: [{ key, category, share, amount, name, note }, …].
-// Amounts and notes are filled in by start().
-let items = ITEMS.map((item) => ({
-  ...item, name: item.name[lang], amount: 0, note: null,
-}));
+// The items of js/items.js, each with its amount (0 until one is saved):
+// [{ key, category, share, amount, … }, …]. Amounts are filled in by start().
+let items = ITEMS.map((item) => ({ ...item, amount: 0 }));
 
 // The saved months, oldest first: [{ month: '2026-11-01', net_worth: …, items: {…} }, …].
 let months = [];
@@ -113,62 +111,6 @@ function percentages(values) {
     missing -= 1;
   }
   return result;
-}
-
-/*
- * itemLine(item, hasTwin) — builds one line of a category's card, in the
- * card's 2 columns:
- *   1. the name, a small grey "50%" tag when the item doesn't count 100%, and
- *      an "i" for the note, if any: tap it to read it (see listenToInfo);
- *   2. the value, "€ 12.345". Debts (negative amounts) look like the others.
- * hasTwin = another item of the card has the same name: then "100%" is shown
- * too, to tell them apart ("Conto 100%" and "Conto 50%").
- * Tapping the line does nothing: the app only shows the amounts, for now.
- */
-function itemLine(item, hasTwin) {
-  const tag = item.share !== 1 || hasTwin
-    ? el('span', { className: 'nw-tag', textContent: `${item.share * 100}%` }) : null;
-  const info = item.note ? el('button', { type: 'button', className: 'nw-info-btn', 'aria-label': item.note }, [
-    el('i', { className: 'bi bi-info-circle', 'aria-hidden': 'true' }),
-  ]) : null;
-  const name = el('span', { className: 'nw-line-name', textContent: item.name });
-
-  return el('div', { className: 'nw-line' }, [
-    el('span', { className: 'nw-line-main' }, [
-      name,
-      // The ' ' lets the tag and the "i" go on a new line after a long name,
-      // always together (networth.css, .nw-line-extras).
-      ...(tag || info ? [' ', el('span', { className: 'nw-line-extras' }, [tag, info].filter(Boolean))] : []),
-    ]),
-    el('span', { className: 'nw-line-value', textContent: money(item.amount) }),
-  ]);
-}
-
-/*
- * drawItems() — (re)draws the lines: one card per category, in a
- * 2 x 2 grid of cards (networth.css, #nw-items). In each card, 2 columns:
- *   first row: the category's name (its total is in the Categories card);
- *   then one row per line: name | value (see itemLine).
- * All 4 cards are always there: an empty category shows only its name.
- */
-function drawItems() {
-  const box = document.getElementById('nw-items');
-  box.replaceChildren(); // empty it first
-
-  for (const category of CATEGORIES) {
-    const lines = items.filter((item) => item.category === category);
-
-    // True when another item of this card has the same name.
-    const hasTwin = (item) => lines.some((other) => other !== item && other.name === item.name);
-
-    box.append(el('div', { className: 'nw-card nw-cat-group' }, [
-      el('h3', {
-        className: `nw-cat-head cat-text-${category}`,
-        textContent: t(`nw.cat.${category}`),
-      }),
-      ...lines.map((item) => itemLine(item, hasTwin(item))),
-    ]));
-  }
 }
 
 /*
@@ -288,43 +230,13 @@ function drawTotal() {
 }
 
 /*
- * listenToInfo() — tap an "i" in the lines: its note appears above it in
- * a small label (a Bootstrap "tooltip", as for the calendar's garbage icons).
- * Tap the "i" again or anywhere else = the label goes away.
- */
-function listenToInfo() {
-  let shown = null; // { icon, tooltip } on screen now, if any
-  document.addEventListener('click', (e) => {
-    const icon = e.target.closest('.nw-info-btn');
-    const before = shown;
-    if (before) {
-      before.tooltip.dispose();
-      shown = null;
-    }
-    if (icon && icon !== before?.icon) {
-      const tooltip = new window.bootstrap.Tooltip(icon, {
-        title: icon.getAttribute('aria-label'), // its text, see itemLine
-        trigger: 'manual',
-        customClass: 'nw-info-label',
-        animation: false,          // so it can be removed at once
-      });
-      tooltip.show();
-      shown = { icon, tooltip };
-    }
-  });
-}
-
-/*
  * listenToTaps() — connects the taps on the page to what they do:
  *   - the range pills (6M … Max) → change the chart's range;
  *   - the window changes size (e.g. the phone is turned) → redraw the chart
  *     at the new width.
- * One listener on the whole card catches taps on every line ("closest"
- * finds the line even if the tap landed on its name or value).
  * Called once, when the page is ready.
  */
 function listenToTaps() {
-  listenToInfo();
   for (const pill of document.querySelectorAll('.nw-pill')) {
     pill.addEventListener('click', () => {
       range = pill.dataset.range;
@@ -354,13 +266,19 @@ async function start() {
   // 3. The ☰ menu, with a ✓ on this app.
   renderMenu(APP_ID, apps);
 
-  // 4. Load the amounts and notes, the months and who is logged in, at the same time.
+  // 4. Load the amounts, the months and who is logged in, at the same time.
   //    With no connection, withRetry() shows the banner and keeps trying.
   try {
     const [itemData, monthRows, me] = await withRetry(() =>
       Promise.all([loadItemData(), loadMonths(), loadMyPerson()]));
     items = items.map((item) => ({ ...item, ...itemData[item.key] }));
     months = monthRows;
+    // Nothing in the database yet: made-up numbers, with a label saying so.
+    if (months.length === 0 && items.every((item) => !item.amount)) {
+      items = items.map((item) => ({ ...item, amount: SAMPLE_AMOUNTS[item.key] ?? 0 }));
+      months = sampleMonths(today());
+      document.getElementById('nw-sample').hidden = false;
+    }
     // Nico gets his own main colours, as in the other apps (core/js/ui.js).
     setPerson(me);
   } catch {
@@ -374,7 +292,6 @@ async function start() {
   document.getElementById('nw-header').hidden = false;
   document.getElementById('nw-bottom-bar').hidden = false;
   showView('view-ready');
-  drawItems();
   drawTotal();
   drawCategories();
   listenToTaps();

@@ -46,7 +46,7 @@ Only two sheets are used (the CHF-EUR sheet is out of v1, §4):
 - Top bar and bottom bar are the shared ones (`../SPEC.md` §3.8). Top bar: title **Patrimonio** (big, bold).
 - Bottom bar: **☰**, in the same place as in every app.
 - Between them, the **cards** (white, rounded corners, thin light-grey border), top to bottom:
-  Total (§3.2), Categories (§3.3), Assets (one card per category, §3.4).
+  Total (§3.2), Categories (§3.3).
 - **Text colour**: grey, never black, in the cards, the forms and the ⋮ menu; only the coloured
   texts (total, percentages, range pills, negative values) differ.
 
@@ -65,7 +65,10 @@ Only two sheets are used (the CHF-EUR sheet is out of v1, §4):
 - A month stores its values by the item's **key** (§3.4). An item since removed from the code is a
   grey area, **Non suddiviso**; changing a name changes nothing.
 - Tapping a month shows a thin line and a small box: month, total and each category's value.
-- With no saved months the chart is still there, empty: the chosen range up to this month, at 0.
+- **Sample data**: while the database has no amounts (all 0) and no saved months, the page shows made-up
+  numbers (`apps/networth/js/sample.js`), with a small **Dati di esempio** under the total. They are
+  never saved, and disappear with the first real amount or month (2026-12-29).
+- With amounts but no saved months the chart is empty: the chosen range up to this month, at 0.
 - Drawn with plain SVG: no new library.
 
 ### 3.3 Categories card
@@ -83,30 +86,23 @@ Only two sheets are used (the CHF-EUR sheet is out of v1, §4):
 - Categories (fixed list in v1, Italian names): **Immobili**, **Liquidità** (`banche` in the database), **Portafoglio**,
   **Previdenza**. Each has a fixed colour in `core/css/base.css`.
 
-### 3.4 Assets cards (the snapshot)
-- One card per category, like the other cards of the page, with half the usual gap between them.
-  All the text has the same size as in the categories card; only the tags are smaller.
-- The cards are in a **2 × 2 grid**: two per row, the same width; the cards of a row are as tall
-  as the taller one.
-- Two columns in every card: **line name** (long names wrap) and **value**.
-- First row, in bold: the **category**, in the colour of the category's bar (§3.3). Its total
-  isn't repeated here: it's in the categories card (2026-12-29).
-- Then one row per line. All four cards are always shown: an empty category has only its name.
+### 3.4 Items (the snapshot)
+- **Not shown one by one**: the cards with each category's items were removed (2026-12-29). The items
+  are only used for the total (§3.2), the chart and the categories card (§3.3).
 - **The items are fixed in the code** (`apps/networth/js/items.js`, 2026-12-29): the app can't add,
   rename, move or delete them. One line per item:
-  | # | Field | Where | Shown as |
+  | # | Field | Where | Notes |
   |---|---|---|---|
-  | 1 | Key | code | not shown; the database finds the amount by it, so it never changes |
-  | 2 | Name (Italian and English), generic: no names of banks or funds | code | left, normal text |
-  | 3 | Category | code | the card it's in |
-  | 4 | Counts as: 100% / 50% | code | small grey "50%" next to the name; "100%" too when another line of the card has the same name |
-  | 5 | Note, optional (e.g. which banks), one text for both languages | **database**, changed only in Supabase | a small **ⓘ** after the name; tap ⓘ → a small label with the note |
-  | 6 | Amount in € (negative for debts) | **database**, 0 until saved | right, `€ 12.345` |
-  | 7 | Updated on (date) | database, set automatically when the amount changes | not shown |
-- **Debts** (negative amounts): same colour as the other lines, with the minus sign.
+  | 1 | Key | code | the database finds the amount by it, so it never changes |
+  | 2 | Name (Italian and English), generic: no names of banks or funds | code | only a label in the code |
+  | 3 | Category | code | the category it counts in |
+  | 4 | Counts as: 100% / 50% | code | half of a 50% item counts |
+  | 5 | Note, optional (e.g. which banks), one text for both languages | **database**, changed only in Supabase | not read by the app |
+  | 6 | Amount in € (negative for debts) | **database**, 0 until saved | |
+  | 7 | Updated on (date) | database, set automatically when the amount changes | |
+- **Debts** are negative amounts, so they lower the total.
 - The total of everything is only in the total card (§3.2).
-- **Nothing can be typed in for now** (2026-12-29): tapping a line does nothing, the amounts are only
-  shown. How they are entered is still to be decided.
+- **Nothing can be typed in for now** (2026-12-29): how the amounts are entered is still to be decided.
 
 ### 3.5 Saved months
 - No History card (removed 2026-12-29): the saved months are only in the chart (§3.2).
@@ -133,7 +129,7 @@ read and write only when `has_app('networth')` is true. The live database is old
 tables are created by Nico in the Supabase SQL editor **before** the push.
 
 **`nw_items`** — today's amount of each item (§3.4). The app uses only `name` (= the item's key),
-`amount`, `as_of` and `note`; `category` and `share` are copied from the code, `sort` is not used.
+`amount` and `as_of`; `note` is only for reading in Supabase; `category` and `share` are copied from the code, `sort` is not used.
 | Column | Type | Rules |
 |---|---|---|
 | `id` | bigint identity | primary key |
@@ -163,6 +159,7 @@ Adding or renaming an item in the code needs no database change.
 | `apps/networth/js/app.js` | loads data, draws the cards |
 | `apps/networth/js/db.js` | Supabase reads and writes |
 | `apps/networth/js/items.js` | the fixed list of items (§3.4) |
+| `apps/networth/js/sample.js` | made-up numbers shown while the database is empty (§3.2) |
 | `apps/networth/js/chart.js` | the SVG stacked area chart (§3.2) |
 | `apps/networth/js/strings.js` | Italian / English texts |
 | `core/js/apps.js` | new `networth` entry in `APPS` |

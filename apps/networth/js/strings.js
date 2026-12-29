@@ -20,7 +20,7 @@ import { addStrings } from '../../../core/js/i18n.js';
 
 addStrings({
   it: {
-    'nw.items': 'Voci',                  // name of the lines card (screen readers)
+    'nw.sample': 'Dati di esempio',      // under the total, while the database is empty
     'nw.total': 'Patrimonio netto',      // the total at the bottom
     // The 4 categories (docs/networth.md §3.3); keys = the database values.
     'nw.cat.immobili': 'Immobili',
@@ -39,7 +39,7 @@ addStrings({
     'nw.rangeAll': 'Max',
   },
   en: {
-    'nw.items': 'Items',
+    'nw.sample': 'Sample data',
     'nw.total': 'Net worth',
     'nw.cat.immobili': 'Real estate',
     'nw.cat.banche': 'Liquidity',

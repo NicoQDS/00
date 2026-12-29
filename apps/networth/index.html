@@ -5,11 +5,9 @@
   =============================================================================
 
   WHAT THIS PAGE IS
-    The net worth tracker (PATRIMONIO in the ☰ menu). For now (first step)
-    it shows only the "Voci" card: every line of the snapshot, grouped by
-    category. Read-only: editing, the total
-    card with the chart, the categories bar come in the
-    next steps (docs/networth.md §3).
+    The net worth tracker (PATRIMONIO in the ☰ menu). It shows
+    the total with its chart and the categories. Read-only: nothing can be
+    typed in for now (docs/networth.md §3).
 
   HOW IT FITS WITH THE OTHER FILES
     - Same libraries and core/css/base.css as the other pages. Paths start
@@ -40,7 +38,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css" integrity="sha384-nWN3KqaaVcbEsCjLSV+2jMjh62Iny/+mN3srM8TZeM8N6aj7eDl5wwYggjAJ4/sJ" crossorigin="anonymous">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/montserrat@5.2.8/index.css" integrity="sha384-8jDOv+ApqxPcTcTiickyn3l0lr/mHWtyOHCPEt1u4BpmwMPabmeiJ4CzYRHuAb4w" crossorigin="anonymous">
   <link rel="stylesheet" href="../../core/css/base.css">
-  <!-- This page's own styles (cards, lines). -->
+  <!-- This page's own styles (cards, chart). -->
   <link rel="stylesheet" href="networth.css">
 
   <script defer src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
@@ -93,6 +91,8 @@
       <section class="nw-card">
         <div class="visually-hidden" data-i18n="nw.total"></div>
         <div id="nw-total-big" class="nw-total-big"></div>
+        <!-- Shown by js/app.js only with the made-up numbers (js/sample.js). -->
+        <div id="nw-sample" class="small" data-i18n="nw.sample" hidden></div>
         <!-- RANGE PILLS: the last 6 months, 1 year (chosen at first), 2, 3,
              5 years or Max (every saved month); data-range = how many months. aria-pressed tells screen readers
              which one is on; networth.css shows it filled with the light colour. -->
@@ -116,13 +116,6 @@
       <section class="nw-card">
         <h2 class="visually-hidden" data-i18n="nw.categories"></h2>
         <ul id="nw-cat-list" class="nw-cat-list list-unstyled mb-0"></ul>
-      </section>
-
-      <!-- LINES (docs/networth.md §3.4): one card per category, in a 2 x 2
-           grid, filled by js/app.js (drawItems). The title is read only by screen readers. -->
-      <section>
-        <h2 class="visually-hidden" data-i18n="nw.items"></h2>
-        <div id="nw-items"></div>
       </section>
     </div>
   </main>
