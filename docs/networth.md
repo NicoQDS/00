@@ -123,7 +123,7 @@ Only two sheets are used (the CHF-EUR sheet is out of v1, §4):
   by choosing its date in the form.
 - The total in big numbers and the donut show the newest saved day.
 - **Storico** (2026-12-30): the clock in the bottom bar opens the list of the saved days, newest first, each with its
-  date and net worth. Tapping a day opens it in the form, to look at its values or correct them.
+  date and net worth (not bold), on lines 36px tall. Tapping a day opens it in the form, to look at its values or correct them.
 - **Elimina** (2026-12-30): when the chosen date has saved values, the form has a red button that deletes the whole
   day for good, after asking inside the form (with the date).
 
