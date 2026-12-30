@@ -6,29 +6,24 @@
  * WHAT THIS FILE IS
  *   Runs when apps/networth/index.html opens. It:
  *     1. checks you may use the app (login + access), builds the ☰ menu;
- *     2. loads the items' amounts and the saved months from the database
- *        (the items themselves are fixed, in js/items.js);
+ *     2. loads your accounts and every value you saved from the database;
  *     3. draws the Total card: the total in big numbers and the chart of
- *        the saved months, split by category (js/chart.js), with the range pills (6M … Max);
+ *        the saved days, split by category (js/chart.js), with the range pills (6M … Max);
  *     4. draws the Categories card: a donut chart, one slice per category,
- *        with its share of the total (%) and its euros.
- *   The single items are not shown: they're only used to work out the totals.
- *   For now nothing can be typed in: the app only shows the data.
+ *        with its share of the total (%) and its euros;
+ *     5. opens the form to type in a day's values (js/entry-form.js) from the
+ *        + in the top bar.
+ *   Each person sees only their own net worth.
  *   Spec: docs/networth.md.
  *
  * HOW IT FITS WITH THE OTHER FILES
  *   - core/js/supabase.js (requirePage), core/js/ui.js (menu, views, el,
  *     retry, toasts), core/js/i18n.js (texts), core/js/apps.js (app name).
- *   - js/db.js for the database, js/items.js for the list of items,
- *     js/chart.js for the chart,
- *     js/sample.js for the made-up numbers shown while the database is empty,
+ *   - js/db.js for the database, js/values.js for the sums (how the totals are
+ *     counted is explained there), js/chart.js for the charts,
+ *     js/entry-form.js for the form,
+ *     js/sample.js for the made-up numbers shown before the first save,
  *     js/strings.js for this app's texts.
- *
- * HOW THE TOTALS ARE COUNTED (docs/networth.md §3.4)
- *   Each line counts as amount × share:
- *     share 1   → all of it;
- *     share 0.5 → half (the shared account).
- *   Debts (the mortgage) are negative amounts, so they lower the total.
  * =============================================================================
  */
 
@@ -37,9 +32,10 @@ import { lang, t, applyTranslations } from '../../../core/js/i18n.js';
 import { today } from '../../../core/js/dates.js';
 import { showView, renderMenu, el, withRetry, showToast, setPerson } from '../../../core/js/ui.js';
 import { APPS } from '../../../core/js/apps.js';
-import { loadItemData, loadMonths, loadMyPerson } from './db.js';
-import { ITEMS } from './items.js';
-import { SAMPLE_AMOUNTS, sampleMonths } from './sample.js';
+import { loadAccounts, loadEntries, loadMyPerson } from './db.js';
+import { toDays, monthsBefore } from './values.js';
+import { openEntryForm } from './entry-form.js';
+import { sampleDays } from './sample.js';
 import { drawAreaChart, drawDonut } from './chart.js';
 import './strings.js'; // adds this app's texts (runs that file once)
 
@@ -47,15 +43,17 @@ import './strings.js'; // adds this app's texts (runs that file once)
 const APP_ID = 'networth';
 
 // The 4 categories, in the order they're shown (docs/networth.md §3.3).
-// Must match the "check" on nw_items.category in supabase/networth.sql.
+// Must match the "check" on nw_accounts.category in supabase/networth.sql.
 const CATEGORIES = ['immobili', 'banche', 'portafoglio', 'previdenza'];
 
-// The items of js/items.js, each with its amount (0 until one is saved):
-// [{ key, category, share, amount, … }, …]. Amounts are filled in by start().
-let items = ITEMS.map((item) => ({ ...item, amount: 0 }));
+// Your accounts and every value you saved, as js/db.js gives them. Filled in by start().
+let accounts = [];
+let entries = [];
 
-// The saved months, oldest first: [{ month: '2026-11-01', net_worth: …, items: {…} }, …].
-let months = [];
+// The saved days, oldest first, already added up (js/values.js, toDays):
+// [{ day: '2026-12-29', net_worth: …, parts: { banche: …, … } }, …].
+// Before the first save: the made-up ones.
+let days = [];
 
 // The chart's range: how many months, '6', '12' (the default), '24', '36' or
 // '60', or 'all'.
@@ -77,22 +75,6 @@ const EURO = new Intl.NumberFormat('it-IT', { maximumFractionDigits: 0, useGroup
  */
 function money(amount) {
   return `€ ${EURO.format(amount)}`;
-}
-
-/*
- * counted(item) — how much one line adds to the totals: amount × share
- * (see "HOW THE TOTALS ARE COUNTED" at the top).
- */
-function counted(item) {
-  return item.amount * item.share;
-}
-
-/*
- * totalOf(lines) — the sum of what the lines count (see counted): the net
- * worth of all the lines, or the subtotal of one category.
- */
-function totalOf(lines) {
-  return lines.reduce((sum, item) => sum + counted(item), 0);
 }
 
 /*
@@ -119,7 +101,7 @@ function percentages(values) {
 
 /*
  * drawCategories() — (re)draws the Categories card (docs/networth.md §3.3):
- *   - each category's value = the total of its lines, debts
+ *   - each category's value = its part of the newest saved day, debts
  *     included (Immobili = home + mortgage), so the values add up to the
  *     net worth and the percentages to 100%;
  *   - a donut chart, one slice per category, as big as its share of the total
@@ -140,7 +122,7 @@ function drawCategories(extra = 0) {
   const parts = CATEGORIES
     .map((category) => ({
       category,
-      value: totalOf(items.filter((item) => item.category === category)),
+      value: days.at(-1)?.parts[category] ?? 0,
     }))
     .sort((a, b) => b.value - a.value);
 
@@ -167,68 +149,30 @@ function drawCategories(extra = 0) {
 }
 
 /*
- * chartMonths() — the months the chart shows for the chosen range:
- *   'all'       → every saved month;
- *   '6', '12' … → that many months, up to the newest saved one (e.g. '12':
- *                 dec 25 … nov 26). With fewer saved months, the ones there are.
- * With no saved months at all: that many months up to this one ('all' = 12),
- * each worth 0, so the chart is there from the start.
- * Months are 'YYYY-MM-01' strings, so comparing them as text works.
+ * chartDays() — the saved days the chart shows for the chosen range:
+ *   'all'       → every one;
+ *   '6', '12' … → those of the last 6, 12 … months, counted back from the newest one.
+ * With nothing saved: the range's first day and today, both 0, so the empty
+ * chart is there from the start ('all' = 12 months).
  */
-function chartMonths() {
-  if (months.length === 0) {
-    const [year, month] = today().split('-').map(Number);
-    const count = range === 'all' ? 12 : Number(range);
-    // n = a month counted from year 0, from the oldest one to this one.
-    return Array.from({ length: count }, (_, i) => {
-      const n = year * 12 + (month - 1) - count + 1 + i;
-      return { month: `${Math.floor(n / 12)}-${String((n % 12) + 1).padStart(2, '0')}-01`, net_worth: 0, items: {} };
-    });
+function chartDays() {
+  if (days.length === 0) {
+    const first = monthsBefore(today(), range === 'all' ? 12 : Number(range));
+    return [first, today()].map((day) => ({ day, net_worth: 0, parts: {} }));
   }
-  if (range === 'all') return months;
-  const [year, month] = months.at(-1).month.split('-').map(Number);
-  // The first month, counting the months from year 0: the newest one, minus
-  // "range" months, plus one (both ends are shown).
-  const n = year * 12 + (month - 1) - Number(range) + 1;
-  const first = `${Math.floor(n / 12)}-${String((n % 12) + 1).padStart(2, '0')}-01`;
-  return months.filter((row) => row.month >= first);
+  if (range === 'all') return days;
+  const first = monthsBefore(days.at(-1).day, Number(range));
+  return days.filter((row) => row.day >= first);
 }
 
 /*
- * partsOf(row) — one saved month split by category, for the chart:
- * { banche: 1234, immobili: …, other: … }.
- * A month stores the value of each item by its key (js/items.js), not its
- * category, so each key is looked up in the list. What can't be placed goes in
- * "other" (grey on the chart): items since removed from the list. So the parts
- * always add up to net_worth.
- */
-function partsOf(row) {
-  const categoryOf = new Map(items.map((item) => [item.key, item.category]));
-  const parts = {};
-  let placed = 0;
-  for (const [key, value] of Object.entries(row.items ?? {})) {
-    const category = categoryOf.get(key);
-    const amount = Number(value);
-    if (!category || !Number.isFinite(amount)) continue;
-    parts[category] = (parts[category] ?? 0) + amount;
-    placed += amount;
-  }
-  // Less than 1 euro is only rounding, not a missing part.
-  const rest = row.net_worth - placed;
-  if (Math.abs(rest) >= 1) parts.other = rest;
-  return parts;
-}
-
-/*
- * drawTotal() — (re)draws the Total card: the total in big numbers
- * and the chart for the chosen range.
- * With no saved months, the chart is empty, at 0 (see chartMonths).
+ * drawTotal() — (re)draws the Total card: the total of the newest saved day in
+ * big numbers and the chart for the chosen range.
  * Input: extra — how many pixels taller to draw the chart (see drawCards).
  */
 function drawTotal(extra = 0) {
-  document.getElementById('nw-total-big').textContent = money(totalOf(items));
-  const rows = chartMonths().map((row) => ({ ...row, parts: partsOf(row) }));
-  drawAreaChart(document.getElementById('nw-chart'), rows, [...CATEGORIES, 'other'], extra);
+  document.getElementById('nw-total-big').textContent = money(days.at(-1)?.net_worth ?? 0);
+  drawAreaChart(document.getElementById('nw-chart'), chartDays(), CATEGORIES, extra);
 }
 
 /*
@@ -253,6 +197,7 @@ function drawCards() {
 /*
  * listenToTaps() — connects the taps on the page to what they do:
  *   - the range pills (6M … Max) → change the chart's range;
+ *   - the + → the form with a day's values;
  *   - the window changes size (e.g. the phone is turned) → redraw the charts
  *     at the new size.
  * Called once, when the page is ready.
@@ -267,7 +212,32 @@ function listenToTaps() {
       drawCards();
     });
   }
+  document.getElementById('btn-entry').addEventListener('click', () => {
+    openEntryForm({ accounts, categories: CATEGORIES, entries, onSaved: afterSave });
+  });
   window.addEventListener('resize', drawCards);
+}
+
+/*
+ * useEntries() — adds up the saved values again and shows or hides the
+ * "sample data" label: with nothing saved yet, the numbers are made up.
+ */
+function useEntries() {
+  days = toDays(accounts, entries);
+  const isSample = days.length === 0;
+  if (isSample) days = sampleDays(today());
+  document.getElementById('nw-sample').hidden = !isSample;
+}
+
+/*
+ * afterSave(rows) — called by the form after saving: the new values take
+ * the place of the ones already saved for that day, if any, and the cards are redrawn.
+ */
+function afterSave(rows) {
+  entries = [...entries.filter((entry) => entry.day !== rows[0].day), ...rows]
+    .sort((a, b) => a.day.localeCompare(b.day));
+  useEntries();
+  drawCards();
 }
 
 /*
@@ -287,19 +257,16 @@ async function start() {
   // 3. The ☰ menu, with a ✓ on this app.
   renderMenu(APP_ID, apps);
 
-  // 4. Load the amounts, the months and who is logged in, at the same time.
+  // 4. Load the accounts, the values and who is logged in, at the same time.
   //    With no connection, withRetry() shows the banner and keeps trying.
   try {
-    const [itemData, monthRows, me] = await withRetry(() =>
-      Promise.all([loadItemData(), loadMonths(), loadMyPerson()]));
-    items = items.map((item) => ({ ...item, ...itemData[item.key] }));
-    months = monthRows;
-    // Nothing in the database yet: made-up numbers, with a label saying so.
-    if (months.length === 0 && items.every((item) => !item.amount)) {
-      items = items.map((item) => ({ ...item, amount: SAMPLE_AMOUNTS[item.key] ?? 0 }));
-      months = sampleMonths(today());
-      document.getElementById('nw-sample').hidden = false;
-    }
+    const [accountRows, entryRows, me] = await withRetry(() =>
+      Promise.all([loadAccounts(), loadEntries(), loadMyPerson()]));
+    accounts = accountRows;
+    entries = entryRows;
+    useEntries();
+    // The + only for someone with a list of accounts to fill in.
+    document.getElementById('btn-entry').hidden = accounts.length === 0;
     // Nico gets his own main colours, as in the other apps (core/js/ui.js).
     setPerson(me);
   } catch {

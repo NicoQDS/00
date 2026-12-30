@@ -6,10 +6,10 @@
  * WHAT THIS FILE IS
  *   Small functions, one per database job. The rest of the app never talks to
  *   the database directly, only through these functions. The tables are in
- *   supabase/networth.sql.
+ *   supabase/networth.sql. The database gives each person only their own rows.
  *
  * WHO USES IT
- *   apps/networth/js/app.js.
+ *   apps/networth/js/app.js and entry-form.js.
  *
  * HOW A CALL WORKS
  *   client.from('table').select(...) builds a request; "await" waits for the
@@ -19,9 +19,13 @@
  */
 
 import { client } from '../../../core/js/supabase.js';
+import { lang } from '../../../core/js/i18n.js';
 
-// The saved-month columns the app reads.
-const MONTH_COLUMNS = 'month, net_worth, items';
+// The columns of a saved value that the app reads.
+const ENTRY_COLUMNS = 'day, account_id, amount, percent, rate';
+
+// Supabase sends at most 1000 rows per request, so the entries are read in pages.
+const PAGE = 1000;
 
 /*
  * check(result) — gives back the rows of a Supabase answer, or throws its
@@ -33,34 +37,60 @@ function check({ data, error }) {
 }
 
 /*
- * toMonth(row) — a saved month as the database sent it, with net_worth made
- * sure to be a real number ("numeric" columns may arrive as text, e.g. "0.50").
+ * toEntry(row) — a saved value as the database sent it, with its numbers made
+ * sure to be real numbers ("numeric" columns may arrive as text, e.g. "0.50").
  */
-function toMonth(row) {
-  return { ...row, net_worth: Number(row.net_worth) };
+function toEntry(row) {
+  return {
+    ...row,
+    amount: Number(row.amount),
+    percent: Number(row.percent),
+    rate: row.rate === null ? null : Number(row.rate),
+  };
 }
 
 /*
- * loadItemData() — what the database knows about the items of js/items.js:
- * today's amount, as { home: { amount: 1234.56 }, … }. In the table nw_items,
- * "name" holds the item's key. The app only reads them: they are changed in Supabase.
- * Called when the page opens.
+ * loadAccounts() — the logged-in person's list of accounts, in the form's order:
+ *   [{ id, name, description, category, is_debt, rate_spread }, …].
+ * name = in the app's language, when it has an Italian one (name_it).
+ * rate_spread = what is added to the TUR (0.15), or null for no rate.
+ * The list is changed only in Supabase. Called when the page opens.
  */
-export async function loadItemData() {
-  const rows = check(await client.from('nw_items').select('name, amount').order('id'));
-  return Object.fromEntries(rows.map((row) => [row.name, { amount: Number(row.amount) }]));
+export async function loadAccounts() {
+  const rows = check(await client.from('nw_accounts')
+    .select('id, name, name_it, description, category, is_debt, rate_spread').order('sort').order('id'));
+  return rows.map(({ name_it: italian, ...row }) => ({
+    ...row,
+    name: (lang === 'it' && italian) || row.name,
+    rate_spread: row.rate_spread === null ? null : Number(row.rate_spread),
+  }));
 }
 
 /*
- * loadMonths() — all the saved months, oldest first, for the chart.
- * Returns a list like:
- *   [{ month: '2026-11-01', net_worth: 123456.78, items: { home: 1234.56, … } }, …]
- * "items" = what each line counted that month; {} if only the total is known.
+ * loadEntries() — every value the logged-in person ever saved, oldest first:
+ *   [{ day: '2026-12-29', account_id: 1, amount: 1234.56, percent: 50, rate: null }, …].
+ * Asks for one page after the other until one isn't full.
  * Called when the page opens.
  */
-export async function loadMonths() {
-  const rows = check(await client.from('nw_months').select(MONTH_COLUMNS).order('month'));
-  return rows.map(toMonth);
+export async function loadEntries() {
+  const entries = [];
+  for (;;) {
+    const rows = check(await client.from('nw_entries').select(ENTRY_COLUMNS)
+      .order('day').order('account_id').range(entries.length, entries.length + PAGE - 1));
+    entries.push(...rows.map(toEntry));
+    if (rows.length < PAGE) return entries;
+  }
+}
+
+/*
+ * saveEntries(rows) — saves one day's values, all in one request, so either all
+ * of them are saved or none. A value already saved for the same account and
+ * day is replaced ("upsert" = update or insert).
+ * Input: [{ day, account_id, amount, percent, rate }, …].
+ * Called when you tap Save in the form.
+ */
+export async function saveEntries(rows) {
+  check(await client.from('nw_entries').upsert(rows, { onConflict: 'account_id,day' }));
 }
 
 /*

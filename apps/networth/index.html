@@ -6,15 +6,15 @@
 
   WHAT THIS PAGE IS
     The net worth tracker (PATRIMONIO in the ☰ menu). It shows
-    the total with its chart and the categories. Read-only: nothing can be
-    typed in for now (docs/networth.md §3).
+    the total with its chart and the categories; the + in the top
+    bar opens the form to type in a day's values (docs/networth.md §3).
 
   HOW IT FITS WITH THE OTHER FILES
     - Same libraries and core/css/base.css as the other pages. Paths start
       with "../../" because this page is two folders deeper than the root.
     - networth.css has this page's own styles.
-    - js/app.js is this page's logic (it uses core/js/*.js, js/db.js and
-      js/strings.js).
+    - js/app.js is this page's logic (it uses core/js/*.js, and the other
+      files in js/).
   =============================================================================
 -->
 <html lang="it">
@@ -47,13 +47,20 @@
 <body class="app-page">
   <!-- HEADER: the bar at the top, the same as the calendar's
        (core/css/base.css, .app-header). The title "Patrimonio" is filled in by js/app.js.
-       ☰ is in the bottom bar (below), as in the calendar. -->
+       ☰ is in the bottom bar (below), as in the calendar.
+       At the right end, + opens the form to add a day's values
+       (js/entry-form.js); disabled while offline and hidden for someone
+       without accounts. -->
   <header id="nw-header" class="app-header navbar sticky-top justify-content-start gap-2" hidden>
     <h1 id="page-title" class="navbar-brand h5 mb-0 me-auto"></h1>
+    <button id="btn-entry" type="button" class="btn border-0 ps-1 pe-2" data-needs-online
+            data-i18n-aria="nw.entry" hidden>
+      <i class="bi bi-plus-lg" aria-hidden="true"></i>
+    </button>
   </header>
 
   <!-- BOTTOM BAR: the same as the calendar's (core/css/base.css, .app-bottom-bar),
-       stuck to the bottom of the screen. For now it has one button, ☰, in the
+       stuck to the bottom of the screen. One button, ☰, in the
        same place as in the calendar: it opens the shared menu (renderMenu()
        in core/js/ui.js). The icon sits in a rounded "pill"; its name is
        read only by screen readers. -->
@@ -84,7 +91,7 @@
     <!-- 2. THE CARDS. -->
     <div id="view-ready" class="view" hidden>
       <!-- TOTAL CARD (docs/networth.md §3.2): the total in big
-           numbers (its name is read only by screen readers), the range pills and the chart of the saved months, one
+           numbers (its name is read only by screen readers), the range pills and the chart of the saved days, one
            coloured area per category.
            The total and the chart are filled by js/app.js (drawTotal),
            the chart itself by js/chart.js. -->
@@ -94,7 +101,7 @@
         <!-- Shown by js/app.js only with the made-up numbers (js/sample.js). -->
         <div id="nw-sample" class="small" data-i18n="nw.sample" hidden></div>
         <!-- RANGE PILLS: the last 6 months, 1 year (chosen at first), 2, 3,
-             5 years or Max (every saved month); data-range = how many months. aria-pressed tells screen readers
+             5 years or Max (every saved day); data-range = how many months. aria-pressed tells screen readers
              which one is on; networth.css shows it filled with the light colour. -->
         <div class="nw-pills" role="group" data-i18n-aria="nw.range">
           <button type="button" class="nw-pill" data-range="6" aria-pressed="false" data-i18n="nw.range6"></button>
@@ -121,6 +128,33 @@
       </section>
     </div>
   </main>
+
+  <!-- THE FORM: a pop-up window (Bootstrap "modal") with a day's values
+       (docs/networth.md §3.4), the same look as Spesa's item form: on a phone it
+       slides up from the bottom (networth.css). Only the middle part scrolls
+       ("modal-dialog-scrollable"). js/entry-form.js makes its lines, checks
+       them and saves them. The date starts on today; a past day can be chosen. -->
+  <div id="entry-modal" class="modal fade" tabindex="-1" aria-labelledby="entry-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable">
+      <form id="entry-form" class="modal-content" novalidate>
+        <div class="modal-header">
+          <h2 id="entry-title" class="modal-title h5" data-i18n="nw.entry"></h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" data-i18n-aria="close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="nw-entry-date">
+            <label for="entry-date" data-i18n="nw.date"></label>
+            <input id="entry-date" type="date" class="form-control form-control-sm" required>
+          </div>
+          <div id="entry-lines" class="d-flex flex-column gap-3"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal" data-i18n="nw.cancel"></button>
+          <button id="entry-save" type="submit" class="btn btn-primary" data-needs-online data-i18n="nw.save"></button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <script type="module" src="js/app.js"></script>
 </body>

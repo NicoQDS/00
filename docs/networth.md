@@ -2,12 +2,11 @@
 
 > Part of **00**. Shared rules (login, access, phone app, offline screen, language, colours,
 > code comments) are in [`../SPEC.md`](../SPEC.md) and are not repeated here.
-> Status: **spec agreed, not built yet** · Last updated: 2026-12-16 · App id: `networth` · Folder: `apps/networth/`
+> Status: **built** · Last updated: 2026-12-29 · App id: `networth` · Folder: `apps/networth/`
 >
 > **Privacy:** this repo is public. No real amounts or account numbers go in
 > this file, in the code or in any commit: they live only in Supabase (behind the login).
-> The code has only generic item names (`apps/networth/js/items.js`); which banks and funds they
-> are is in the items' notes, in Supabase.
+> The accounts' names (banks, funds) are only in Supabase too (§3.4).
 > All numbers below are made-up examples.
 
 ## 1. Purpose
@@ -36,7 +35,8 @@ Only two sheets are used (the CHF-EUR sheet is out of v1, §4):
 ## 2. Who can use it
 
 - Both **Nico** and **Cri** (`app_access` rows with app `networth`, see `../SPEC.md` §2).
-- Both can see everything; for now nobody can change anything in the app (§3.4). One shared page, not one per person.
+- **One net worth per person** (2026-12-29): each has their own accounts and values, and the database
+  shows them only their own. Cri's list of accounts is still to be decided (§8).
 
 ## 3. Features (v1)
 
@@ -44,7 +44,8 @@ Only two sheets are used (the CHF-EUR sheet is out of v1, §4):
 - UI inspired by `asset/net worth inspiration.webp`, but in the app's **light** theme,
   same font and sizes as Calendario / Spesa, **one column** on the phone.
 - Top bar and bottom bar are the shared ones (`../SPEC.md` §3.8). Top bar: title **Patrimonio** (big, bold).
-- Bottom bar: **☰**, in the same place as in every app.
+- Bottom bar: **☰**, in the same place as in every app, nothing else. The form (§3.4) opens from the
+  **+** at the right end of the top bar (2026-12-30); no + for someone without accounts.
 - Between them, the **cards** (white, rounded corners, thin light-grey border), top to bottom:
   Total (§3.2), Categories (§3.3). They fill the screen down to the bottom bar: the extra height
   goes **70% to the area chart, 30% to the donut**. On a small screen the page scrolls.
@@ -59,17 +60,14 @@ Only two sheets are used (the CHF-EUR sheet is out of v1, §4):
   profile's main colour, the chosen one a pill filled with its light colour, the others with a
   border in that light colour.
 - **Stacked area chart**: one coloured area per category (§3.3, same colours) over the saved
-  months (§3.5), so the top edge is the net worth. Values on the left axis (`50k`, `100k`…)
-  starting from 0, month labels at the bottom (`gen 26`), a legend under it.
-- A category below zero in a month (debts) is drawn under the 0 line; then a dark line shows
+  days (§3.5), so the top edge is the net worth. Values on the left axis (`50k`, `100k`…)
+  starting from 0, dates at the bottom (`gen 26`; `29 dic` when 120 days or fewer are shown), a legend under it.
+- A category below zero on a day (debts) is drawn under the 0 line; then a dark line shows
   the net worth itself.
-- A month stores its values by the item's **key** (§3.4). An item since removed from the code is a
-  grey area, **Non suddiviso**; changing a name changes nothing.
-- Tapping a month shows a thin line and a small box: month, total and each category's value.
-- **Sample data**: while the database has no amounts (all 0) and no saved months, the page shows made-up
-  numbers (`apps/networth/js/sample.js`), with a small **Dati di esempio** under the total. They are
-  never saved, and disappear with the first real amount or month (2026-12-29).
-- With amounts but no saved months the chart is empty: the chosen range up to this month, at 0.
+- **Every saved day is a point**, at its true distance from the others.
+- Tapping a day shows a thin line and a small box: date, total and each category's value.
+- **Sample data**: before the first save the page shows made-up numbers (`apps/networth/js/sample.js`),
+  with a small **Dati di esempio** under the total. They are never saved, and disappear with the first save.
 - Drawn with plain SVG: no new library.
 
 ### 3.3 Categories card
@@ -85,39 +83,41 @@ Only two sheets are used (the CHF-EUR sheet is out of v1, §4):
 - All four categories are always shown: one without a slice is written under the donut (one worth 0 with
   `0%` and `€ 0`). With everything at 0 the ring is grey.
 - Percentages are in the category's colour, not bold. The euros are grey.
-- A category's value is the total of its lines (§3.4), **debts included** (Immobili = home + mortgage),
+- A category's value is the total of its accounts (§3.4) on the newest saved day, **debts included** (Immobili = home + mortgage),
   so the euros add up to the net worth and the percentages to 100%.
 - A category below zero shows only its name and value, in red (`#FF0000`): no slice, no percentage (the others'
   percentages don't count it).
 - Categories (fixed list in v1, Italian names): **Immobili**, **Liquidità** (`banche` in the database), **Portafoglio**,
   **Previdenza**. Each has a fixed colour in `core/css/base.css`.
 
-### 3.4 Items (the snapshot)
-- **Not shown one by one**: the cards with each category's items were removed (2026-12-29). The items
-  are only used for the total (§3.2), the chart and the categories card (§3.3).
-- **The items are fixed in the code** (`apps/networth/js/items.js`, 2026-12-29): the app can't add,
-  rename, move or delete them. One line per item:
-  | # | Field | Where | Notes |
-  |---|---|---|---|
-  | 1 | Key | code | the database finds the amount by it, so it never changes |
-  | 2 | Name (Italian and English), generic: no names of banks or funds | code | only a label in the code |
-  | 3 | Category | code | the category it counts in |
-  | 4 | Counts as: 100% / 50% | code | half of a 50% item counts |
-  | 5 | Note, optional (e.g. which banks), one text for both languages | **database**, changed only in Supabase | not read by the app |
-  | 6 | Amount in € (negative for debts) | **database**, 0 until saved | |
-  | 7 | Updated on (date) | database, set automatically when the amount changes | |
-- **Debts** are negative amounts, so they lower the total.
-- The total of everything is only in the total card (§3.2).
-- **Nothing can be typed in for now** (2026-12-29): how the amounts are entered is still to be decided.
+### 3.4 The form: the only input
+- The **+** in the top bar opens **Inserisci valori**. The **date**, on the first line, starts on today; a past day can be chosen, never a future one
+  (2026-12-30; before: always today).
+  One line per account, under its category: the name (and a short description in smaller letters, like the calendar's), the
+  **amount** and the **% to be considered** (0–100).
+- It starts from the values saved on that date, or the last ones before it (the first time: empty and 100%). An empty amount is 0.
+- Inside a category the accounts are in order of amount, the biggest first (debts last); equal amounts keep the order of
+  `nw_accounts.sort`. The order doesn't change while typing.
+- Numbers are typed the Italian way (`1.234,56`). A wrong field turns red and nothing is saved.
+- An account counts as amount × %. The total and the categories are worked out, never saved.
+- **Debts** (the mortgage) are typed as a normal number, with `€ −` before it, and saved as negative.
+- **Rate**: an account can pay "TUR + something" (e.g. TUR + 0,15%). It's shown after the account's
+  name, small like a description (`2,30%` with an **ⓘ**: tapping it shows `TUR 2,15% + 0,15%`), and saved for a
+  future use; it never counts in the total. Nobody types it: the form reads that day's TUR (the ECB's main
+  refinancing rate) from the ECB's public data service (`js/rate.js`). If the ECB doesn't answer, the values are
+  saved anyway, with that day's rate left empty (or as already saved for that day);
+  the ⓘ then says **TUR non raggiungibile**.
+- **Salva** saves every line under the chosen date; a day that already has values is replaced.
+- The **list of accounts** is only in Supabase (`nw_accounts`, §5): the app can't add, rename or delete one.
 
-### 3.5 Saved months
-- No History card (removed 2026-12-29): the saved months are only in the chart (§3.2).
-- **Salva mese is removed for now** (2026-12-29): the app has no way to save a month; how months
-  are added is still to be decided. The table `nw_months` stays, and the chart (§3.2) shows its rows.
+### 3.5 Saved days
+- Each save is one day, and one point on the chart (§3.2). A past day is added or corrected
+  by choosing its date in the form; a day can't be deleted in the app.
+- The total in big numbers and the donut show the newest saved day.
 
 ### 3.6 Starting data
-- Clean restart (2026-12-29): the data imported from the Excel file is deleted. The items are
-  in the code (§3.4), their amounts start from 0; no months yet (§3.5).
+- Clean restart (2026-12-29): new empty tables; the old ones (`nw_items`, `nw_months`) are no longer used.
+- Each person's accounts are added with a private script, never committed.
 
 ## 4. Non-goals (v1)
 
@@ -130,31 +130,31 @@ Only two sheets are used (the CHF-EUR sheet is out of v1, §4):
 
 ## 5. Data model (Supabase / Postgres)
 
-New file `supabase/networth.sql`, same style as `supabase/lists.sql`. Every table: RLS on,
-read and write only when `has_app('networth')` is true. The live database is old, so the
-tables are created by Nico in the Supabase SQL editor **before** the push.
+File `supabase/networth.sql`. Every table: RLS on; each person reads and writes only their own rows, and only when
+`has_app('networth')` is true. The tables are created by Nico in the Supabase SQL editor **before** the push.
 
-**`nw_items`** — today's amount of each item (§3.4). The app uses only `name` (= the item's key),
-`amount` and `as_of`; `note` is only for reading in Supabase; `category` and `share` are copied from the code, `sort` is not used.
+**`nw_accounts`** — each person's list of accounts (read-only for the app)
 | Column | Type | Rules |
 |---|---|---|
 | `id` | bigint identity | primary key |
+| `user_id` | uuid | whose it is |
+| `name` | text | 1–50 characters, unique per person and category |
+| `name_it` | text | optional: the name when the app is in Italian (`Mutuo`) |
+| `description` | text | optional, 1–50 characters |
 | `category` | text | one of `immobili`, `banche`, `portafoglio`, `previdenza` |
-| `name` | text | 1–50 characters |
-| `amount` | numeric(14,2) | not null; negative = debt |
-| `share` | numeric(3,2) | `1`, `0.5` or `0`; default `1` |
-| `note` | text | null or 1–100 characters |
-| `as_of` | date | set to today whenever `amount` changes |
-| `sort` | int | order inside the category, default 0 |
+| `is_debt` | boolean | `true` = saved as a negative amount |
+| `rate_spread` | numeric(5,3) | added to the TUR, e.g. `0.15`; null = no rate |
+| `sort` | int | order inside the category when amounts are equal (e.g. the first time) |
 
-**`nw_months`** — the history (§3.5)
+**`nw_entries`** — the values, one row per account per saved day
 | Column | Type | Rules |
 |---|---|---|
-| `month` | date | primary key, always the 1st of the month |
-| `net_worth` | numeric(14,2) | not null |
-| `items` | jsonb | the counted value of each line that month: `{"<item key>": 1234.56, …}` |
-
-Adding or renaming an item in the code needs no database change.
+| `user_id` | uuid | filled in by itself; must be the account's owner |
+| `account_id` | bigint | the account; primary key together with `day` |
+| `day` | date | the day the value belongs to |
+| `amount` | numeric(14,2) | negative = debt |
+| `percent` | numeric(5,2) | 0–100, default 100 |
+| `rate` | numeric(6,3) | the account's rate that day, or null |
 
 ## 6. Files
 
@@ -164,8 +164,10 @@ Adding or renaming an item in the code needs no database change.
 | `apps/networth/networth.css` | card and chart styles |
 | `apps/networth/js/app.js` | loads data, draws the cards |
 | `apps/networth/js/db.js` | Supabase reads and writes |
-| `apps/networth/js/items.js` | the fixed list of items (§3.4) |
-| `apps/networth/js/sample.js` | made-up numbers shown while the database is empty (§3.2) |
+| `apps/networth/js/entry-form.js` | the form (§3.4) |
+| `apps/networth/js/rate.js` | reads the TUR from the ECB (§3.4) |
+| `apps/networth/js/values.js` | typed numbers and totals; checked by `tests/networth.test.js` |
+| `apps/networth/js/sample.js` | made-up numbers shown before the first save (§3.2) |
 | `apps/networth/js/chart.js` | the SVG charts: stacked areas (§3.2) and donut (§3.3) |
 | `apps/networth/js/strings.js` | Italian / English texts |
 | `core/js/apps.js` | new `networth` entry in `APPS` |
@@ -176,21 +178,23 @@ Adding or renaming an item in the code needs no database change.
 ## 7. Acceptance checklist (net worth v1 is done when…)
 
 - [ ] Patrimonio appears in the ☰ menu after Spesa for both Nico and Cri.
-- [ ] The total card shows the total and the chart by category; the range pills (**6M** … **Max**) change the months; tapping a month shows its total and each category.
+- [ ] The total card shows the total and the chart by category; the range pills (**6M** … **Max**) change the period; tapping a day shows its total and each category.
 - [ ] The categories' percentages add up to 100%.
-- [ ] Nothing can be changed in the app; a 50% line adds half its amount, a negative line is subtracted.
-- [ ] Changing an amount updates its date (`as_of`, not shown) to today.
+- [ ] The form starts from the last values; saving adds the chosen day's point, saving again the same day replaces it.
+- [ ] A 50% account adds half its amount; the mortgage is subtracted.
+- [ ] Saving also stores the rate (TUR + 0,15%), read online, in `nw_entries.rate`.
+- [ ] Nico and Cri each see only their own values.
 - [ ] A user without `networth` access is blocked by RLS and is not shown the page.
 - [ ] No real amount is in the repo (`git grep` of a few real numbers finds nothing).
 
 ## 8. Decisions on former open questions
 
-Open: how amounts are entered (§3.4) and how a month is saved (§3.5).
+Open: Cri's list of accounts.
 
 - ~~Q1~~ Category names Immobili, Banche, Portafoglio, Previdenza: **yes** (2026-12-16);
   Banche is shown as **Liquidità** (2026-12-29).
-- ~~Q2~~ The 50% of the shared account is **permanent**: "counts as" stays a fixed choice
-  (100% / 50% / 0%), no free percentage (2026-12-16).
+- ~~Q2~~ The 50% of the shared account is now a free percentage, typed in the form
+  and saved with each day (2026-12-29; before: a fixed choice).
 - ~~Q5~~ **Everything** in `asset/` stays out of git: `asset/.gitignore` ignores every file
   except itself (2026-12-16).
 - ~~Q3~~ Info lines (e.g. the interest rate): **no longer used**, they are in the notes (2026-12-29).

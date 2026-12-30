@@ -10,11 +10,12 @@
  *       top edge is the net worth and each colour shows its category's part;
  *     - values on the left ("50k", "100k"…) with faint lines across,
  *       starting from 0 (needed, or the areas' heights would be misleading);
- *     - some months along the bottom ("gen 26"), as many as fit;
+ *     - some dates along the bottom ("gen 26", or "29 dic" when the days
+ *       shown are few), as many as fit;
  *     - a legend under it (coloured dot + category name);
- *     - tap a month (or move the mouse, or the keyboard's Tab) → a thin line
- *       and a small box with the month, its total and each category's value.
- *   DEBTS: a category that is below zero in a month (e.g. a mortgage bigger
+ *     - tap a saved day (or move the mouse, or the keyboard's Tab) → a thin line
+ *       and a small box with the date, its total and each category's value.
+ *   DEBTS: a category that is below zero on a day (e.g. a mortgage bigger
  *   than the rest) is drawn BELOW the 0 line. The coloured top is then higher
  *   than the net worth, so a dark line shows the net worth itself.
  *
@@ -33,6 +34,7 @@
  * =============================================================================
  */
 
+import { addDays, daysBetween, makeDate, parts } from '../../../core/js/dates.js';
 import { formatDate, t } from '../../../core/js/i18n.js';
 import { el } from '../../../core/js/ui.js';
 
@@ -41,10 +43,11 @@ const SVG = 'http://www.w3.org/2000/svg';
 // Sizes in pixels (the chart is as wide as its card; these don't change).
 const HEIGHT = 240;        // the whole chart, without the legend (at least: see "extra" below)
 const AXIS_W = 36;         // room on the left for "120k"
-const RIGHT = 14;          // room on the right for half of the last month's name
-const LABELS_H = 20;       // room at the bottom for the month names
+const RIGHT = 14;          // room on the right for half of the last date
+const LABELS_H = 20;       // room at the bottom for the dates
 const TOP = 8;             // a little air above the highest value
-const MIN_LABEL_GAP = 48;  // at least this much room per month name
+const MIN_LABEL_GAP = 48;  // at least this much room per date
+const FEW_DAYS = 120;      // up to this many days: dates with the day ("29 dic"), not just the month
 
 // Number formats, the Italian way: "123.457" and "12,5".
 const EURO = new Intl.NumberFormat('it-IT', { maximumFractionDigits: 0, useGrouping: 'always' });
@@ -86,33 +89,45 @@ function shortValue(value) {
 }
 
 /*
- * monthName(month) — "2026-09-01" → "set" (the short month name in the
- * page's language, without a final dot).
+ * dateLabel(day, options) — "2026-09-01" → "set 26", "1 set" or "1 set 26",
+ * depending on the parts asked for (as in formatDate, core/js/i18n.js).
  */
-function monthName(month) {
-  return formatDate(month, { month: 'short' }).replace('.', '');
+function dateLabel(day, options) {
+  return formatDate(day, options).replace('.', '');
 }
+const MONTH_YEAR = { month: 'short', year: '2-digit' };
+const DAY_MONTH = { day: 'numeric', month: 'short' };
+const FULL_DATE = { day: 'numeric', month: 'short', year: '2-digit' };
 
 /*
- * monthLabel(month) — "2026-09-01" → "set 26".
+ * axisDates(first, last, perDay) — the dates to write under the chart, newest first:
+ *   - few days shown: every so many days, counting back from the newest;
+ *   - more: the 1st of a month, every so many months, counting back.
+ * "So many" = as few as possible with MIN_LABEL_GAP pixels between two dates.
+ * perDay = pixels per day. Returns [{ day, text }, …].
  */
-function monthLabel(month) {
-  return `${monthName(month)} ${month.slice(2, 4)}`;
-}
-
-/*
- * monthNumber(month) — "2026-09-01" → a counter that grows by 1 each month,
- * so a month that was never saved leaves its true distance on the chart.
- */
-function monthNumber(month) {
-  const [year, m] = month.split('-').map(Number);
-  return year * 12 + m - 1;
+export function axisDates(first, last, perDay) {
+  const dates = [];
+  if (daysBetween(first, last) <= FEW_DAYS) {
+    const every = Math.ceil(MIN_LABEL_GAP / perDay);
+    for (let day = last; day >= first; day = addDays(day, -every)) {
+      dates.push({ day, text: dateLabel(day, DAY_MONTH) });
+    }
+    return dates;
+  }
+  const every = Math.ceil(MIN_LABEL_GAP / (perDay * 28)); // 28 = the shortest month
+  const { year, month } = parts(last);
+  for (let n = year * 12 + month - 1; ; n -= every) { // months counted from year 0
+    const day = makeDate(Math.floor(n / 12), (n % 12) + 1, 1);
+    if (day < first) return dates;
+    dates.push({ day, text: dateLabel(day, MONTH_YEAR) });
+  }
 }
 
 /*
  * stack(rows, series) — where each area starts and ends, in euro.
  * Values above 0 pile up from 0 upwards, values below 0 from 0 downwards.
- * Returns, for each series, one [from, to] pair per month.
+ * Returns, for each series, one [from, to] pair per day.
  */
 export function stack(rows, series) {
   const up = rows.map(() => 0);
@@ -130,8 +145,8 @@ export function stack(rows, series) {
  * drawAreaChart(box, rows, series, extra) — draws the chart and its legend inside
  * "box" (an empty <div>), replacing what was there.
  * Inputs: box    — the element to draw in (its width decides the chart's width);
- *         rows   — the months to show, oldest first:
- *                  [{ month: '2026-09-01', net_worth: 123, parts: { banche: 23, … } }, …];
+ *         rows   — the saved days to show, oldest first:
+ *                  [{ day: '2026-09-01', net_worth: 123, parts: { banche: 23, … } }, …];
  *         series — the areas, from the bottom one to the top one:
  *                  ['immobili', 'banche', …]. Names: t('nw.cat.<id>');
  *                  colours: --color-nw-<id> in core/css/base.css;
@@ -144,7 +159,7 @@ export function drawAreaChart(box, rows, series, extra = 0) {
   box.replaceChildren();
   if (rows.length === 0) return;
 
-  // Only the series that have a value in at least one of these months.
+  // Only the series that have a value on at least one of these days.
   const shown = series.filter((id) => rows.some((row) => row.parts[id]));
   const bands = stack(rows, shown);
 
@@ -163,18 +178,18 @@ export function drawAreaChart(box, rows, series, extra = 0) {
   const hi = max > min ? Math.max(Math.ceil(max / step) * step, lo + step) : lo + 4 * step;
   const y = (value) => TOP + (bottom - TOP) * (1 - (value - lo) / (hi - lo));
 
-  // x(n) — the horizontal pixel of a month number. A single month goes in
-  // the middle.
-  const first = monthNumber(rows[0].month);
-  const last = monthNumber(rows.at(-1).month);
-  const perMonth = last > first ? plotW / (last - first) : plotW;
-  const x = (n) => (last > first ? AXIS_W + (n - first) * perMonth : AXIS_W + plotW / 2);
-  const xs = rows.map((row) => x(monthNumber(row.month)));
+  // x(day) — the horizontal pixel of a day: days far apart are far apart on
+  // the chart too. A single day goes in the middle.
+  const first = rows[0].day;
+  const last = rows.at(-1).day;
+  const perDay = plotW / Math.max(1, daysBetween(first, last));
+  const x = (day) => (last > first ? AXIS_W + daysBetween(first, day) * perDay : AXIS_W + plotW / 2);
+  const xs = rows.map((row) => x(row.day));
 
   const chart = svg('svg', { width, height, class: 'nw-chart-svg' });
 
-  // outline(values) — the points of a line through one value per month. A
-  // single month has no width, so its line spans the whole chart instead.
+  // outline(values) — the points of a line through one value per day. A
+  // single day has no width, so its line spans the whole chart instead.
   const outline = (values) => (rows.length === 1
     ? [`${AXIS_W},${y(values[0])}`, `${right},${y(values[0])}`]
     : values.map((value, i) => `${xs[i]},${y(value)}`));
@@ -206,24 +221,21 @@ export function drawAreaChart(box, rows, series, extra = 0) {
     chart.append(svg('path', { d: `M${outline(rows.map((r) => r.net_worth)).join('L')}`, class: 'nw-net-line' }));
   }
 
-  // 4. The month names, as many as fit, counting back from the newest month,
-  //    so it always has its name.
-  const every = Math.ceil(MIN_LABEL_GAP / perMonth);
-  for (let n = last; n >= first; n -= every) {
-    const month = `${Math.floor(n / 12)}-${String((n % 12) + 1).padStart(2, '0')}-01`;
-    const label = svg('text', { x: x(n), y: height - 4, class: 'nw-axis', 'text-anchor': 'middle' });
-    label.textContent = monthLabel(month);
+  // 4. The dates, as many as fit.
+  for (const { day, text } of axisDates(first, last, perDay)) {
+    const label = svg('text', { x: x(day), y: height - 4, class: 'nw-axis', 'text-anchor': 'middle' });
+    label.textContent = text;
     chart.append(label);
   }
 
-  // 5. The tapped month: a thin vertical line, and the box with its values
+  // 5. The tapped day: a thin vertical line, and the box with its values
   //    (networth.css, .nw-tooltip). Both hidden at first.
   const cursor = svg('line', { y1: TOP, y2: bottom, class: 'nw-cursor', visibility: 'hidden' });
   chart.append(cursor);
   const tooltip = el('div', { className: 'nw-tooltip' });
   tooltip.hidden = true;
 
-  // select(i) — shows the line and the box of month i. The box sits on the
+  // select(i) — shows the line and the box of day i. The box sits on the
   // side of the line with more room, inside the chart.
   const select = (i) => {
     cursor.setAttribute('x1', String(xs[i]));
@@ -231,7 +243,7 @@ export function drawAreaChart(box, rows, series, extra = 0) {
     cursor.setAttribute('visibility', 'visible');
     tooltip.replaceChildren(
       el('div', { className: 'nw-tooltip-head' }, [
-        el('span', { textContent: monthLabel(rows[i].month) }),
+        el('span', { textContent: dateLabel(rows[i].day, FULL_DATE) }),
         el('span', { textContent: `€ ${EURO.format(rows[i].net_worth)}` }),
       ]),
       // The same order as on the chart: the top area first.
@@ -247,7 +259,7 @@ export function drawAreaChart(box, rows, series, extra = 0) {
     tooltip.style.top = `${TOP}px`;
   };
 
-  // 6. One see-through strip per month, from halfway to the previous month to
+  // 6. One see-through strip per day, from halfway to the previous day to
   //    halfway to the next: easy to hit with a finger (none on an
   //    empty chart: there is nothing to read). It can get keyboard
   //    focus (tabindex 0) and has a name for screen readers (aria-label).
@@ -258,15 +270,15 @@ export function drawAreaChart(box, rows, series, extra = 0) {
       .map((id) => `${t(`nw.cat.${id}`)} € ${EURO.format(row.parts[id])}`);
     const strip = svg('rect', {
       x: from, width: to - from, y: TOP, height: bottom - TOP, class: 'nw-hit', tabindex: 0, role: 'img',
-      'aria-label': [`${monthLabel(row.month)}: € ${EURO.format(row.net_worth)}`, ...parts].join(', '),
+      'aria-label': [`${dateLabel(row.day, FULL_DATE)}: € ${EURO.format(row.net_worth)}`, ...parts].join(', '),
     });
     for (const event of ['click', 'focus', 'pointerenter']) strip.addEventListener(event, () => select(i));
     chart.append(strip);
   });
 
   // 7. The legend, in the order of the areas from the bottom up (on an empty
-  //    chart: all the categories, without "other").
-  const named = shown.length > 0 ? shown : series.filter((id) => id !== 'other');
+  //    chart: all the categories).
+  const named = shown.length > 0 ? shown : series;
   const legend = el('ul', { className: 'nw-chart-legend list-unstyled mb-0' }, [
     ...named.map((id) => el('li', {}, [
       el('span', { className: `nw-cat-dot cat-${id}`, 'aria-hidden': 'true' }),

@@ -20,14 +20,13 @@ import { addStrings } from '../../../core/js/i18n.js';
 
 addStrings({
   it: {
-    'nw.sample': 'Dati di esempio',      // under the total, while the database is empty
+    'nw.sample': 'Dati di esempio',      // under the total, before the first save
     'nw.total': 'Patrimonio netto',      // the total at the bottom
     // The 4 categories (docs/networth.md §3.3); keys = the database values.
     'nw.cat.immobili': 'Immobili',
     'nw.cat.banche': 'Liquidità',        // shown as Liquidità; the database value stays "banche"
     'nw.cat.portafoglio': 'Portafoglio',
     'nw.cat.previdenza': 'Previdenza',
-    'nw.cat.other': 'Non suddiviso',      // chart: the part of a month whose category isn't known
     'nw.categories': 'Categorie',         // title of the Categories card
     // The Total card (the chart, js/chart.js)
     'nw.range': 'Periodo del grafico',   // screen readers: the range pills
@@ -37,6 +36,15 @@ addStrings({
     'nw.range36': '3A',
     'nw.range60': '5A',
     'nw.rangeAll': 'Max',
+    // The form (js/entry-form.js)
+    'nw.entry': 'Inserisci valori',      // its title, and the +'s name
+    'nw.date': 'Data',
+    'nw.amount': 'importo',              // screen readers: the two fields of a line
+    'nw.percent': '% da considerare',
+    'nw.turMissing': 'TUR non raggiungibile',
+    'nw.wrongNumber': 'Controlla i campi in rosso.',
+    'nw.cancel': 'Annulla',
+    'nw.save': 'Salva',
   },
   en: {
     'nw.sample': 'Sample data',
@@ -45,7 +53,6 @@ addStrings({
     'nw.cat.banche': 'Liquidity',
     'nw.cat.portafoglio': 'Portfolio',
     'nw.cat.previdenza': 'Retirement',
-    'nw.cat.other': 'Not split',
     'nw.categories': 'Categories',
     'nw.range': 'Chart period',
     'nw.range6': '6M',                   // months; the next ones: years
@@ -54,5 +61,13 @@ addStrings({
     'nw.range36': '3Y',
     'nw.range60': '5Y',
     'nw.rangeAll': 'Max',
+    'nw.entry': 'Enter values',
+    'nw.date': 'Date',
+    'nw.amount': 'amount',
+    'nw.percent': '% to be considered',
+    'nw.turMissing': 'TUR not reachable',
+    'nw.wrongNumber': 'Check the fields in red.',
+    'nw.cancel': 'Cancel',
+    'nw.save': 'Save',
   },
 });
