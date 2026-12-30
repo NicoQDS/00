@@ -177,7 +177,11 @@ function chartDays() {
  * Input: extra — how many pixels taller to draw the chart (see drawCards).
  */
 function drawTotal(extra = 0) {
-  document.getElementById('nw-total-big').textContent = `€ ${EURO_CENTS.format(days.at(-1)?.net_worth ?? 0)}`;
+  // "250.374,69" → "250.374" and "69": the cents are half as big (networth.css).
+  const [euros, cents] = EURO_CENTS.format(days.at(-1)?.net_worth ?? 0).split(',');
+  document.getElementById('nw-total-big').replaceChildren(
+    `€ ${euros}`, el('span', { className: 'nw-total-cents', textContent: `,${cents}` }),
+  );
   drawAreaChart(document.getElementById('nw-chart'), chartDays(), CATEGORIES, extra);
 }
 

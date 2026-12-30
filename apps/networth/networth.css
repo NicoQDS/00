@@ -57,6 +57,11 @@ main,
   font-variant-numeric: tabular-nums;
 }
 
+/* Its comma and cents: half as big. To change it, change 0.5em (1em = the same). */
+.nw-total-cents {
+  font-size: 0.5em;
+}
+
 /* RANGE PILLS (6M / 1A / 2A / 3A / 5A / Max): like the bottom bar's
    buttons (core/css/base.css, .bar-pill): text in the main colour of who is
    logged in (green for Nico, light blue for Cri), a border in the person's
