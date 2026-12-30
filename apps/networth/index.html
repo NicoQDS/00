@@ -102,7 +102,16 @@
            the chart itself by js/chart.js. -->
       <section class="nw-card">
         <div class="visually-hidden" data-i18n="nw.total"></div>
-        <div id="nw-total-big" class="nw-total-big"></div>
+        <!-- The total and, in the card's top right corner, a small badge with the date of the
+             newest saved day (its meaning is read only by screen readers).
+             No badge with the made-up numbers. -->
+        <div class="nw-total-row">
+          <div id="nw-total-big" class="nw-total-big"></div>
+          <div id="nw-last-badge" class="nw-last-badge" hidden>
+            <span class="visually-hidden" data-i18n="nw.lastEntry"></span>
+            <span id="nw-last-day"></span>
+          </div>
+        </div>
         <!-- Shown by js/app.js only with the made-up numbers (js/sample.js). -->
         <div id="nw-sample" class="small" data-i18n="nw.sample" hidden></div>
         <!-- RANGE PILLS: the last 6 months, 1 year, 2, 3,

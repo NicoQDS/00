@@ -42,6 +42,7 @@ addStrings({
     'nw.amount': 'importo',              // screen readers: the two fields of a line
     'nw.percent': '% da considerare',
     'nw.turMissing': 'TUR non raggiungibile',
+    'nw.lastEntry': 'Ultimo inserimento:', // screen readers: the date near the total
     'nw.delete': 'Elimina',
     'nw.confirmDelete': 'Eliminare tutti i valori del {day}? Non si può annullare.', // {day} = the date
     'nw.yesDelete': 'Sì, elimina',
@@ -71,6 +72,7 @@ addStrings({
     'nw.amount': 'amount',
     'nw.percent': '% to be considered',
     'nw.turMissing': 'TUR not reachable',
+    'nw.lastEntry': 'Last entry:',
     'nw.delete': 'Delete',
     'nw.confirmDelete': 'Delete all the values of {day}? This can\'t be undone.',
     'nw.yesDelete': 'Yes, delete',

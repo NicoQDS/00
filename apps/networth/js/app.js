@@ -28,7 +28,7 @@
  */
 
 import { requirePage } from '../../../core/js/supabase.js';
-import { lang, t, applyTranslations } from '../../../core/js/i18n.js';
+import { lang, t, applyTranslations, formatDate } from '../../../core/js/i18n.js';
 import { today } from '../../../core/js/dates.js';
 import { showView, renderMenu, el, withRetry, showToast, setPerson } from '../../../core/js/ui.js';
 import { APPS } from '../../../core/js/apps.js';
@@ -236,14 +236,18 @@ function listenToTaps() {
 }
 
 /*
- * useEntries() — adds up the saved values again and shows or hides the
- * "sample data" label: with nothing saved yet, the numbers are made up.
+ * useEntries() — adds up the saved values again, updates the date badge and shows
+ * or hides the "sample data" label: with nothing saved yet, the numbers are made up.
  */
 function useEntries() {
   days = toDays(accounts, entries);
   const isSample = days.length === 0;
   if (isSample) days = sampleDays(today());
   document.getElementById('nw-sample').hidden = !isSample;
+  // The badge near the total: the newest saved day, e.g. "30 dic 2026".
+  document.getElementById('nw-last-badge').hidden = isSample;
+  document.getElementById('nw-last-day').textContent = formatDate(days.at(-1).day,
+    { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
 /*

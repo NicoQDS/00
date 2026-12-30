@@ -55,6 +55,8 @@ Only two sheets are used (the CHF-EUR sheet is out of v1, §4):
 ### 3.2 Total card
 - The total in big numbers, without a label: `€ 123.456,78` (Italian format: dot for thousands,
   always 2 decimals, half as big as the rest and not bold; everywhere else on the page whole euros), **green for Nico, light blue for Cri** (who is logged in).
+- In the card's top right corner, a tiny grey **badge** with the date of the newest saved day (`30 dic 2026`; 2026-12-30),
+  the same look as the form's `%` cells. Not with the sample data.
 - Six **range pills** under the total: **6M**, **1A** (last 12 months), **2A**, **3A**,
   **5A** and **Max** (default, every saved day) (in English **1Y**, **2Y**…). Like the bottom bar's buttons: text in the
   profile's main colour, the chosen one a pill filled with its light colour, the others with a
