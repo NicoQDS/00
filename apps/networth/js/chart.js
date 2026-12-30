@@ -21,6 +21,9 @@
  *
  *   It also draws the donut of the Categories card (§3.3): drawDonut(), at the end.
  *
+ *   ANIMATIONS: the areas appear from left to right, the donut opens like a fan
+ *   (play(), below). To change how long they take, edit AREA_TIME and FAN_TIME.
+ *
  * WHO USES IT
  *   apps/networth/js/app.js calls drawAreaChart() and drawDonut().
  *
@@ -47,8 +50,12 @@ const RIGHT = 14;          // room on the right for half of the last date
 const LABELS_H = 20;       // room at the bottom for the dates
 const TOP = 8;             // a little air above the highest value
 const MIN_LABEL_GAP = 48;  // at least this much room per date
-const TOOLTIP_GAP = 8;     // room between the tapped day's box and the bottom of the chart
 const FEW_DAYS = 120;      // up to this many days: dates with the day ("29 dic"), not just the month
+
+// How long the animations take, in milliseconds (1000 = 1 second).
+const AREA_TIME = 1000;    // the areas, from left to right
+const FAN_TIME = 900;      // the donut, opening like a fan
+const LABELS_FROM = 0.7;   // the donut's labels appear in the last part of its time (0.7 = the last 30%)
 
 // Number formats, the Italian way: "123.457" and "12,5".
 const EURO = new Intl.NumberFormat('it-IT', { maximumFractionDigits: 0, useGrouping: 'always' });
@@ -62,6 +69,28 @@ function svg(tag, attributes = {}) {
   const node = document.createElementNS(SVG, tag);
   for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, String(value));
   return node;
+}
+
+/*
+ * play(chart, startedAt, time, frame) — runs an animation: calls frame(p) again and
+ * again, with p going from 0 (start) to 1 (finished), fast at first and slower at the end.
+ * Inputs: chart     — the drawing; if it's replaced by a new one, the animation stops;
+ *         startedAt — when it started (performance.now()). A drawing made again halfway
+ *                     (e.g. when the page's font arrives) so goes on from the same
+ *                     point. -Infinity = long ago: the finished drawing, no animation;
+ *         time      — how long it takes, in milliseconds;
+ *         frame     — draws the animation at point p.
+ * Someone who asked their phone for less movement ("reduced motion") sees the
+ * finished drawing at once.
+ */
+function play(chart, startedAt, time, frame) {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) startedAt = -Infinity;
+  const next = () => {
+    const passed = Math.min(1, Math.max(0, (performance.now() - startedAt) / time));
+    frame(1 - (1 - passed) ** 3);
+    if (passed < 1) requestAnimationFrame(() => { if (chart.isConnected) next(); });
+  };
+  next();
 }
 
 /*
@@ -143,7 +172,7 @@ export function stack(rows, series) {
 }
 
 /*
- * drawAreaChart(box, rows, series, extra) — draws the chart and its legend inside
+ * drawAreaChart(box, rows, series, extra, startedAt) — draws the chart and its legend inside
  * "box" (an empty <div>), replacing what was there.
  * Inputs: box    — the element to draw in (its width decides the chart's width);
  *         rows   — the saved days to show, oldest first:
@@ -151,12 +180,13 @@ export function stack(rows, series) {
  *         series — the areas, from the bottom one to the top one:
  *                  ['immobili', 'banche', …]. Names: t('nw.cat.<id>');
  *                  colours: --color-nw-<id> in core/css/base.css;
- *         extra  — how many pixels taller than HEIGHT (app.js, drawCards).
+ *         extra  — how many pixels taller than HEIGHT (app.js, drawCards);
+ *         startedAt — when the animation started (see play()); left out = no animation.
  * With every value at 0: the empty axes, and all the categories in the legend.
  * Called by app.js when the page opens, when the data or the range
  * (6M … Max) changes, and when the window changes size.
  */
-export function drawAreaChart(box, rows, series, extra = 0) {
+export function drawAreaChart(box, rows, series, extra = 0, startedAt = -Infinity) {
   box.replaceChildren();
   if (rows.length === 0) return;
 
@@ -197,10 +227,13 @@ export function drawAreaChart(box, rows, series, extra = 0) {
 
   // 1. The areas: along the top edge, then back along the bottom edge. The
   //    thin white outline (networth.css) keeps neighbours apart.
+  //    They're in a group ("g"), which step 8 uncovers from left to right.
+  const drawing = svg('g');
+  chart.append(drawing);
   shown.forEach((id, s) => {
     const upper = outline(bands[s].map((band) => band[1]));
     const lower = outline(bands[s].map((band) => band[0])).reverse();
-    chart.append(svg('path', {
+    drawing.append(svg('path', {
       d: `M${[...upper, ...lower].join('L')}Z`, class: 'nw-area', style: `fill: var(--color-nw-${id})`,
     }));
   });
@@ -218,8 +251,10 @@ export function drawAreaChart(box, rows, series, extra = 0) {
 
   // 3. With debts, the net worth line (see DEBTS at the top).
   const hasDebts = bands.some((band) => band.some(([, to]) => to < 0));
+  const netLine = svg('g'); // uncovered together with the areas
+  chart.append(netLine);
   if (hasDebts) {
-    chart.append(svg('path', { d: `M${outline(rows.map((r) => r.net_worth)).join('L')}`, class: 'nw-net-line' }));
+    netLine.append(svg('path', { d: `M${outline(rows.map((r) => r.net_worth)).join('L')}`, class: 'nw-net-line' }));
   }
 
   // 4. The dates, as many as fit.
@@ -237,8 +272,7 @@ export function drawAreaChart(box, rows, series, extra = 0) {
   tooltip.hidden = true;
 
   // select(i) — shows the line and the box of day i. The box sits on the
-  // side of the line with more room, at the bottom of the chart (just above the
-  // dates), so it doesn't cover the top of the areas.
+  // side of the line with more room, halfway up the chart.
   const select = (i) => {
     cursor.setAttribute('x1', String(xs[i]));
     cursor.setAttribute('x2', String(xs[i]));
@@ -258,7 +292,7 @@ export function drawAreaChart(box, rows, series, extra = 0) {
     tooltip.hidden = false;
     const wanted = xs[i] < width / 2 ? xs[i] + 8 : xs[i] - 8 - tooltip.offsetWidth;
     tooltip.style.left = `${Math.min(Math.max(0, wanted), width - tooltip.offsetWidth)}px`;
-    tooltip.style.top = `${Math.max(TOP, bottom - TOOLTIP_GAP - tooltip.offsetHeight)}px`;
+    tooltip.style.top = `${(TOP + bottom - tooltip.offsetHeight) / 2}px`;
   };
 
   // 6. One see-through strip per day, from halfway to the previous day to
@@ -293,6 +327,20 @@ export function drawAreaChart(box, rows, series, extra = 0) {
   ]);
 
   box.append(chart, tooltip, legend);
+
+  // 8. The animation: only what's inside a rectangle ("clipPath") is visible, and the
+  //    rectangle grows from the left. At the end it's taken away.
+  const cover = svg('rect', { x: 0, y: 0, width: 0, height });
+  const clip = svg('clipPath', { id: 'nw-reveal' });
+  clip.append(cover);
+  chart.append(clip);
+  for (const group of [drawing, netLine]) group.setAttribute('clip-path', 'url(#nw-reveal)');
+  play(chart, startedAt, AREA_TIME, (p) => {
+    cover.setAttribute('width', String(AXIS_W + plotW * p));
+    if (p < 1) return;
+    for (const group of [drawing, netLine]) group.removeAttribute('clip-path');
+    clip.remove();
+  });
 }
 
 // The donut's sizes, in pixels.
@@ -507,7 +555,7 @@ export function donutLayout(sizes, radius, gap) {
 }
 
 /*
- * drawDonut(box, parts, extra) — draws the donut of the Categories card inside
+ * drawDonut(box, parts, extra, startedAt) — draws the donut of the Categories card inside
  * "box", replacing what was there. Each slice has a line, in its colour, to its
  * label: the name, and under it the percentage and the euros.
  * Input: parts — the categories above 0, biggest first:
@@ -515,10 +563,11 @@ export function donutLayout(sizes, radius, gap) {
  *        With none, the ring is all grey, without labels.
  *        extra — how many pixels taller than it needs (app.js, drawCards): the donut
  *        grows as much as its labels allow, and what's left is shared above and below.
+ *        startedAt — when the animation started (see play()); left out = no animation.
  * How a slice is drawn: see slicePath() in step 3. A single slice is a whole
  * circle, its outline drawn very thick.
  */
-export function drawDonut(box, parts, extra = 0) {
+export function drawDonut(box, parts, extra = 0, startedAt = -Infinity) {
   const width = box.clientWidth;
   const chart = svg('svg', { width, class: 'nw-donut-svg', role: 'img' });
   chart.setAttribute('aria-label', parts
@@ -604,19 +653,24 @@ export function drawDonut(box, parts, extra = 0) {
     return `M${outer.first}A${radius},${radius},0,${outer.big},1,${outer.last}`
       + `L${inner.last}A${radius - thick},${radius - thick},0,${inner.big},0,${inner.first}Z`;
   };
+  const slices = []; // the slices, and what appears after them: used in step 4
+  const late = [...labels];
   parts.forEach(({ category }, i) => {
     const { start, side, edge, elbow, end, label: middle } = places[i];
     const colour = `stroke: var(--color-nw-${category})`;
-    chart.append(parts.length === 1
-      ? svg('circle', { cx, cy, r, ...look, style: colour })
+    slices.push(parts.length === 1
+      ? svg('circle', { cx, cy, r, ...look, style: colour, pathLength: 100 })
       : svg('path', { d: slicePath(start, sizes[i]), style: `fill: var(--color-nw-${category})` }));
+    chart.append(slices[i]);
 
     // The line: out of the slice, then to its label.
     const labelX = cx + (middle ? middle[0] : end[0] + side * 5);
-    chart.append(svg('path', {
+    const line = svg('path', {
       d: `M${cx + edge[0]},${cy + edge[1]}L${cx + elbow[0]},${cy + elbow[1]}L${cx + end[0]},${cy + end[1]}`,
       class: 'nw-donut-line', style: colour,
-    }));
+    });
+    chart.append(line);
+    late.push(line);
 
     // The label: every line of text starts (right side), ends (left side) or is
     // centred (facing) at labelX.
@@ -624,6 +678,21 @@ export function drawDonut(box, parts, extra = 0) {
     label.setAttribute('y', String(cy + labelTop(places[i]) - 4)); // the first line goes down by LABEL_LINE
     label.setAttribute('text-anchor', { 1: 'start', 0: 'middle', '-1': 'end' }[side]);
     for (const span of label.children) if (span.hasAttribute('dy')) span.setAttribute('x', String(labelX));
+  });
+
+  // 4. The animation: like a fan, all the slices start closed at the first one's
+  //    edge and open together, clockwise; then the lines and the labels appear.
+  //    A single slice (a circle) is drawn as a dash that gets longer.
+  if (parts.length === 0) return;
+  play(chart, startedAt, FAN_TIME, (p) => {
+    slices.forEach((slice, i) => {
+      if (parts.length > 1) {
+        slice.setAttribute('d', slicePath(places[0].start + (places[i].start - places[0].start) * p, sizes[i] * p));
+      } else if (p < 1) slice.setAttribute('stroke-dasharray', `${100 * p} 100`);
+      else slice.removeAttribute('stroke-dasharray');
+    });
+    const opacity = Math.max(0, (p - LABELS_FROM) / (1 - LABELS_FROM));
+    for (const node of late) node.setAttribute('opacity', String(opacity));
   });
 }
 

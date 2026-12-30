@@ -75,6 +75,14 @@ const EURO_CENTS = new Intl.NumberFormat('it-IT', {
   minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: 'always',
 });
 
+// When the animation of each card started (performance.now(); js/chart.js, play()).
+// -Infinity = long ago: no animation. Set by animateCards().
+let chartStart = -Infinity;
+let donutStart = -Infinity;
+
+// After saving or deleting a day, the animations wait for the form to close (milliseconds).
+const FORM_CLOSES = 300;
+
 /*
  * money(amount) — an amount as shown on the page: "€ 12.345", or
  * "€ -12.345" for a debt.
@@ -137,7 +145,7 @@ function drawCategories(extra = 0) {
   const percents = percentages(parts.filter((part) => part.value > 0).map((part) => part.value));
   const shown = parts.filter((part) => part.value > 0)
     .map((part, i) => ({ ...part, percent: `${percents[i]}%`, euros: money(part.value) }));
-  drawDonut(document.getElementById('nw-donut'), shown, extra);
+  drawDonut(document.getElementById('nw-donut'), shown, extra, donutStart);
 
   // The categories without a slice, under the donut.
   const others = parts.filter((part) => part.value <= 0);
@@ -182,7 +190,7 @@ function drawTotal(extra = 0) {
   document.getElementById('nw-total-big').replaceChildren(
     `€ ${euros}`, el('span', { className: 'nw-total-cents', textContent: `,${cents}` }),
   );
-  drawAreaChart(document.getElementById('nw-chart'), chartDays(), CATEGORIES, extra);
+  drawAreaChart(document.getElementById('nw-chart'), chartDays(), CATEGORIES, extra, chartStart);
 }
 
 /*
@@ -205,6 +213,16 @@ function drawCards() {
 }
 
 /*
+ * animateCards(wait) — draws both cards with their animations, after "wait"
+ * milliseconds: when the page opens and when the saved values change.
+ */
+function animateCards(wait = 0) {
+  chartStart = performance.now() + wait;
+  donutStart = chartStart;
+  drawCards();
+}
+
+/*
  * listenToTaps() — connects the taps on the page to what they do:
  *   - the range pills (6M … Max) → change the chart's range;
  *   - the + → the form with today's date;
@@ -220,6 +238,7 @@ function listenToTaps() {
       for (const p of document.querySelectorAll('.nw-pill')) {
         p.setAttribute('aria-pressed', String(p === pill));
       }
+      chartStart = performance.now(); // only the chart changes, so only it is animated
       drawCards();
     });
   }
@@ -258,7 +277,7 @@ function afterSave(rows) {
   entries = [...entries.filter((entry) => entry.day !== rows[0].day), ...rows]
     .sort((a, b) => a.day.localeCompare(b.day));
   useEntries();
-  drawCards();
+  animateCards(FORM_CLOSES);
 }
 
 /*
@@ -268,7 +287,7 @@ function afterSave(rows) {
 function afterDelete(day) {
   entries = entries.filter((entry) => entry.day !== day);
   useEntries();
-  drawCards();
+  animateCards(FORM_CLOSES);
 }
 
 /*
@@ -312,8 +331,9 @@ async function start() {
   document.getElementById('nw-header').hidden = false;
   document.getElementById('nw-bottom-bar').hidden = false;
   showView('view-ready');
-  drawCards();
-  // The donut's labels are measured: again once the page's font has arrived.
+  animateCards();
+  // The donut's labels are measured: again once the page's font has arrived
+  // (the animations go on from where they were).
   document.fonts.ready.then(drawCards);
   listenToTaps();
 }

@@ -68,8 +68,9 @@ Only two sheets are used (the CHF-EUR sheet is out of v1, §4):
   the net worth itself.
 - **Every saved day is a point**, at its true distance from the others.
 - Tapping a day shows a thin line and a small box: date, total and each category's value.
-  The box is at the bottom of the chart, on the side of the line with more room, so the top
-  of the areas stays visible.
+  The box is halfway up the chart, on the side of the line with more room.
+- **Animation**: the areas appear from left to right (1 second) when the page opens, when the range
+  changes and after saving or deleting a day. None on a phone set to reduce motion.
 - **Sample data**: before the first save the page shows made-up numbers (`apps/networth/js/sample.js`),
   with a small **Dati di esempio** under the total. They are never saved, and disappear with the first save.
 - Drawn with plain SVG: no new library.
@@ -84,6 +85,8 @@ Only two sheets are used (the CHF-EUR sheet is out of v1, §4):
   donut's centre to the label. The donut is turned so that all the labels fit, with the biggest
   slice towards the top (right). When that can't work (e.g. two tiny slices next to each other) the labels are
   in the four corners, or at the two sides.
+- **Animation**: the slices open together like a fan, clockwise (0.9 seconds), then the lines and labels appear:
+  when the page opens and after saving or deleting a day. None on a phone set to reduce motion.
 - All four categories are always shown: one without a slice is written under the donut (one worth 0 with
   `0%` and `€ 0`). With everything at 0 the ring is grey.
 - Percentages are in the category's colour, not bold. The euros are grey.
