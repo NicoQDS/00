@@ -13,7 +13,7 @@
  *     - some dates along the bottom ("gen 26", or "29 dic" when the days
  *       shown are few), as many as fit;
  *     - a legend under it (coloured dot + category name);
- *     - tap a saved day (or move the mouse, or the keyboard's Tab) → a thin line
+ *     - tap a saved day (or slide a finger along the chart, move the mouse, or the keyboard's Tab) → a thin line
  *       and a small box with the date, its total and each category's value.
  *   DEBTS: a category that is below zero on a day (e.g. a mortgage bigger
  *   than the rest) is drawn BELOW the 0 line. The coloured top is then higher
@@ -270,10 +270,12 @@ export function drawAreaChart(box, rows, series, extra = 0, startedAt = -Infinit
   chart.append(cursor);
   const tooltip = el('div', { className: 'nw-tooltip' });
   tooltip.hidden = true;
+  let current = -1; // the day shown now (-1 = none)
 
   // select(i) — shows the line and the box of day i. The box sits on the
   // side of the line with more room, halfway up the chart.
   const select = (i) => {
+    current = i;
     cursor.setAttribute('x1', String(xs[i]));
     cursor.setAttribute('x2', String(xs[i]));
     cursor.setAttribute('visibility', 'visible');
@@ -308,9 +310,26 @@ export function drawAreaChart(box, rows, series, extra = 0, startedAt = -Infinit
       x: from, width: to - from, y: TOP, height: bottom - TOP, class: 'nw-hit', tabindex: 0, role: 'img',
       'aria-label': [`${dateLabel(row.day, FULL_DATE)}: € ${EURO.format(row.net_worth)}`, ...parts].join(', '),
     });
-    for (const event of ['click', 'focus', 'pointerenter']) strip.addEventListener(event, () => select(i));
+    for (const event of ['click', 'focus']) strip.addEventListener(event, () => select(i));
     chart.append(strip);
   });
+
+  //    Sliding a finger (or moving the mouse): the line and the box follow it, on the
+  //    closest saved day. While a finger slides, the phone sends every movement to the
+  //    strip where it started: so it's the whole chart that listens, and the day
+  //    comes from the finger's position. Up and down still scrolls the page
+  //    (networth.css, .nw-chart-svg).
+  const follow = (event) => {
+    const at = event.clientX - chart.getBoundingClientRect().left;
+    const distance = (i) => Math.abs(xs[i] - at);
+    const closest = xs.reduce((best, _, i) => (distance(i) < distance(best) ? i : best), 0);
+    if (closest === current) return;
+    select(closest);
+  };
+  if (shown.length > 0) {
+    chart.addEventListener('pointerdown', follow);
+    chart.addEventListener('pointermove', follow);
+  }
 
   // 7. The legend, in the order of the areas from the bottom up (on an empty
   //    chart: all the categories).

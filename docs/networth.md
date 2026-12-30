@@ -69,6 +69,7 @@ Only two sheets are used (the CHF-EUR sheet is out of v1, §4):
 - **Every saved day is a point**, at its true distance from the others.
 - Tapping a day shows a thin line and a small box: date, total and each category's value.
   The box is halfway up the chart, on the side of the line with more room.
+  Sliding a finger along the chart moves both from day to day; sliding up or down scrolls the page.
 - **Animation**: the areas appear from left to right (1 second) when the page opens, when the range
   changes and after saving or deleting a day. None on a phone set to reduce motion.
 - **Sample data**: before the first save the page shows made-up numbers (`apps/networth/js/sample.js`),

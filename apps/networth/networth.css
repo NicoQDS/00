@@ -120,6 +120,8 @@ main,
 .nw-chart-svg {
   display: block;
   overflow: visible;             /* the month names may touch the edge */
+  touch-action: pan-y;           /* a finger sliding sideways moves the line (js/chart.js);
+                                    up and down scrolls the page as usual */
 }
 /* The areas (colour set by js/chart.js); the thin white outline keeps
    neighbouring colours apart. */
