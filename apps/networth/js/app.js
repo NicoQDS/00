@@ -70,6 +70,10 @@ const CHART_SHARE = 0.7;
 // useGrouping 'always' = put the dot also in 4-digit numbers ("1.234"):
 // by default Italian leaves them as "1234".
 const EURO = new Intl.NumberFormat('it-IT', { maximumFractionDigits: 0, useGrouping: 'always' });
+// The same with the cents, always 2 decimals: only for the total in big numbers.
+const EURO_CENTS = new Intl.NumberFormat('it-IT', {
+  minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: 'always',
+});
 
 /*
  * money(amount) — an amount as shown on the page: "€ 12.345", or
@@ -173,7 +177,7 @@ function chartDays() {
  * Input: extra — how many pixels taller to draw the chart (see drawCards).
  */
 function drawTotal(extra = 0) {
-  document.getElementById('nw-total-big').textContent = money(days.at(-1)?.net_worth ?? 0);
+  document.getElementById('nw-total-big').textContent = `€ ${EURO_CENTS.format(days.at(-1)?.net_worth ?? 0)}`;
   drawAreaChart(document.getElementById('nw-chart'), chartDays(), CATEGORIES, extra);
 }
 
