@@ -305,6 +305,7 @@ const DONUT_MAX = 140;     // labels at the sides: the widest diameter
 const DONUT_SMALL = 100;   // narrower than this: labels on 3 lines, to give it room
 const DONUT_LINE = 22;     // from the ring to a label, sideways
 const DONUT_ELBOW = 7;     // how far a line first goes straight out of its slice
+const DONUT_GAP = 3;       // the space between two slices
 const LABEL_LINE = 17;     // height of one line of text
 const LABEL_GAP = 8;       // at least this much room between two labels
 
@@ -512,8 +513,8 @@ export function donutLayout(sizes, radius, gap) {
  *        With none, the ring is all grey, without labels.
  *        extra — how many pixels taller than it needs (app.js, drawCards): the donut
  *        grows as much as its labels allow, and what's left is shared above and below.
- * How a slice is drawn: a piece of a circle's outline (an "arc"), drawn very
- * thick. A single slice is a whole circle.
+ * How a slice is drawn: see slicePath() in step 3. A single slice is a whole
+ * circle, its outline drawn very thick.
  */
 export function drawDonut(box, parts, extra = 0) {
   const width = box.clientWidth;
@@ -582,22 +583,31 @@ export function drawDonut(box, parts, extra = 0) {
   const r = radius - thick / 2; // the middle of the outline
   const look = { class: 'nw-donut-ring', 'stroke-width': thick };
   if (parts.length === 0) chart.append(svg('circle', { cx, cy, r, ...look }));
-  // at(share) — the point of the ring at a share of the turn, 0–100, "x,y".
-  const at = (share) => {
-    const angle = (share / 100) * 2 * Math.PI;
-    return `${cx + Math.cos(angle) * r},${cy + Math.sin(angle) * r}`;
+  // slicePath(start, size) — the outline of one slice (both 0–100): along the outer
+  // edge, then back along the inner one. The space between two slices has the
+  // same width all along: each slice gives up half of DONUT_GAP pixels on each
+  // side, which is a smaller angle on the outer edge than on the inner one.
+  const slicePath = (start, size) => {
+    const [from, to] = [start, start + size].map((share) => (share / 100) * 2 * Math.PI);
+    // A tiny slice gives up less, so it can still be seen (at least 0.4%).
+    const spare = Math.max(0, (to - from - 0.008 * Math.PI) / 2);
+    const point = (angle, R) => `${cx + Math.cos(angle) * R},${cy + Math.sin(angle) * R}`;
+    const edge = (R) => {
+      const less = Math.min(Math.asin(DONUT_GAP / 2 / R), spare);
+      const [a, b] = [from + less, to - less];
+      return { first: point(a, R), last: point(b, R), big: b - a > Math.PI ? 1 : 0 };
+    };
+    const [outer, inner] = [edge(radius), edge(radius - thick)];
+    // "A" = an arc: radius, radius, 0, more than half a turn? (1/0), clockwise? (1/0), end.
+    return `M${outer.first}A${radius},${radius},0,${outer.big},1,${outer.last}`
+      + `L${inner.last}A${radius - thick},${radius - thick},0,${inner.big},0,${inner.first}Z`;
   };
-  const gap = 0.8; // the thin space between two slices
   parts.forEach(({ category }, i) => {
     const { start, side, edge, elbow, end, label: middle } = places[i];
     const colour = `stroke: var(--color-nw-${category})`;
-    const length = Math.max(sizes[i] - gap, 0.4); // a tiny slice can still be seen
     chart.append(parts.length === 1
       ? svg('circle', { cx, cy, r, ...look, style: colour })
-      // "A" = an arc: radius, radius, 0, more than half a turn? (1/0), clockwise (1), end.
-      : svg('path', {
-        d: `M${at(start)}A${r},${r},0,${length > 50 ? 1 : 0},1,${at(start + length)}`, ...look, style: colour,
-      }));
+      : svg('path', { d: slicePath(start, sizes[i]), style: `fill: var(--color-nw-${category})` }));
 
     // The line: out of the slice, then to its label.
     const labelX = cx + (middle ? middle[0] : end[0] + side * 5);

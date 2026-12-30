@@ -73,7 +73,7 @@ Only two sheets are used (the CHF-EUR sheet is out of v1, §4):
 ### 3.3 Categories card
 - No title.
 - A **donut chart** (2026-12-29, before: horizontal bars), one slice per category,
-  biggest first, clockwise.
+  biggest first, clockwise. The space between two slices is 3 pixels wide all along.
 - A thin line, in the slice's colour, joins each slice to its **label**: the name, and under it the percentage
   (`38%`) and the euros. Each label is
   straight in front of the middle of its slice, almost touching the ring; the line is short and points from the
