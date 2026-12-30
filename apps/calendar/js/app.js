@@ -196,9 +196,10 @@ function loadRange() {
  * showing the "No connection" banner. Any other problem shows a red message.
  * Called for the new days added while scrolling (the rows are drawn at once,
  * the badges appear a moment later).
+ * Gives back a promise that is done once the days have been redrawn.
  */
 function fetchDays(from, to) {
-  withRetry(() => Promise.all([loadDays(from, to), loadEvents(from, to), loadWork(from, to)]))
+  return withRetry(() => Promise.all([loadDays(from, to), loadEvents(from, to), loadWork(from, to)]))
     .then(([dayRows, eventRows, workRows]) => {
       setDays(from, to, dayRows);
       setEvents(from, to, eventRows);
@@ -719,6 +720,7 @@ function loadLater() {
  * Adding rows ABOVE what you're looking at would push it down the screen.
  * To keep it still, we measure how much taller the page became and scroll
  * down by exactly that amount, at once, so you don't notice anything.
+ * Gives back fetchDays()'s promise (done once the saved data is drawn).
  */
 function loadEarlier() {
   const heightBefore = document.documentElement.scrollHeight;
@@ -736,7 +738,7 @@ function loadEarlier() {
     behavior: 'instant',
   });
 
-  fetchDays(from, to);
+  return fetchDays(from, to);
 }
 
 // true while the "past" switch is on (togglePast()).
@@ -763,11 +765,13 @@ function toggleFilter() {
 }
 
 /*
- * togglePast() — the "past" switch (clock item in the ⋮ menu of the top bar).
+ * togglePast() — the "past" switch (clock button in the bottom bar).
  *   OFF (when the page opens): the list starts on today, and
  *       pulling down at the top reloads the page (listenForPull()).
- *   ON: scrolling up (laptop) or dragging the list down (phone) shows
- *       earlier days, DAYS_PER_LOAD at a time.
+ *   ON: the list glides down until all the past days of this week and of
+ *       the previous one are on screen (showRecentPast()). Then scrolling up
+ *       (laptop) or dragging the list down (phone) shows earlier days,
+ *       DAYS_PER_LOAD at a time.
  * Turning it on adds the first earlier days at once (the top sentinel may
  * already be on screen, and the browser only reports it when it ARRIVES).
  * Turning it off starts the list over on today, as when the
@@ -778,8 +782,33 @@ function togglePast() {
   pastOn = !pastOn;
   pastButton.setAttribute('aria-pressed', String(pastOn));
   pastButton.classList.toggle('active', pastOn);
-  if (pastOn) loadEarlier();
+  if (pastOn) showRecentPast();
   else scrollToToday(false);
+}
+
+/*
+ * showRecentPast() — adds the earlier days, then glides to the Monday of the
+ * PREVIOUS week: it becomes the first row at the top, with the rest of that
+ * week and the past days of this week below it.
+ *
+ * The saved events of the added days arrive a moment later and can make the
+ * rows above that Monday taller, which would push it down. So once they are
+ * drawn we glide to it again, unless you have already touched the page (you
+ * may be scrolling somewhere else: it must not be pulled back).
+ */
+function showRecentPast() {
+  // weekday() is 1 for Monday … 7 for Sunday: going back "weekday - 1" days
+  // gives this week's Monday, and 7 more the previous week's.
+  const monday = addDays(TODAY, 1 - weekday(TODAY) - 7);
+
+  let touched = false;
+  for (const type of ['pointerdown', 'wheel', 'keydown']) {
+    window.addEventListener(type, () => { touched = true; }, { once: true, passive: true });
+  }
+
+  const loaded = loadEarlier();
+  showDay(monday, true);
+  loaded.then(() => { if (!touched) showDay(monday, true); });
 }
 
 /*
@@ -1495,7 +1524,7 @@ function restartList(from, to) {
  * only drawn when the day itself is in the past (you asked for it);
  * otherwise the list starts no earlier than today. Scrolling then adds
  * more days as usual.
- * Used by the "Today" button and by search.
+ * Used by the "Today" button, the "past" switch and search.
  */
 function showDay(date, smooth) {
   if (date < firstDrawn || date > lastDrawn) {

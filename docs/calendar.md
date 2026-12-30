@@ -38,9 +38,9 @@ The Excel file is only a reference for how the calendar works. **No data will be
 - Each row shows, on one line, **at the start** the date block (only day, always 2 digits, and weekday, e.g. `05 · lun` / `05 · Mon`: month and year are in the week label; on days before today all the row's text is **paler**, same colours), the day's events (grey text, personal ones with the owner name **nico / cri** right after the description, same look as it, e.g. `🍽️ · 20:30 · Cena Da Mario ·nico`: emoji, time and title separated by middle dots; one event per line), the holiday name (e.g. `Sant'Ambrogio`), and **at the right end** the non-emoji icons: the night place (small coloured badge / location pin), then the home / office icons (§3.9).
 - After every **Sunday** there is a small dark-grey **week label** (event-description size, `#87898B`), on the right: week number (ISO, 2 digits), month and 2-digit year of the following Monday, e.g. `52-dic·26` / `52-dec·26`. There are no month or year rows.
 - On opening, the **next 40 days** are drawn; scrolling **down** adds 60 more days at a time (future, across years).
-- **Past switch:** a **clock item** (🕘) in the top bar's ⋮ menu, an on/off switch.
+- **Past switch:** a **clock button** (🕘) in the bottom bar, an on/off switch.
   - **Off** (when the app opens): the list starts on today; nothing before it. Searching for a past day still shows it.
-  - **On** (button highlighted): scrolling up (laptop) or dragging the list down (phone) shows earlier days, 60 days at a time.
+  - **On** (button highlighted): the list glides down until all the past days of **this week and the previous one** are visible (the previous week's Monday is the first row). Then scrolling up (laptop) or dragging the list down (phone) shows earlier days, 60 days at a time.
   - Turning it off goes back to today and hides the past again.
 - **Pull to reload** (past switch off only): at the very top of the list, pulling down (at least 80 px) reloads the page. A round arrow follows the finger and turns blue when letting go will reload. The browser's own pull-to-refresh is switched off (it doesn't exist in the installed app anyway).
 - A "Today" button jumps back to today (with the past switch off, it also hides past days shown by a search).
@@ -311,7 +311,7 @@ supabase/calendar.sql  cal_ tables, RLS policies, cal_restore_backup(), seed pla
 ## 8. Acceptance checklist (calendar v1 is done when…)
 
 - [ ] Opening 00 after login shows the calendar starting on today.
-- [ ] Days before this week appear only while the clock (past) switch is on, loading 60 at a time when scrolling up; turning it off hides them again; with it off, pulling down at the top of the list reloads the page.
+- [ ] Days before today appear only while the clock (past) switch is on; turning it on moves the list to the previous week's Monday, and earlier days load 60 at a time when scrolling up; turning it off hides them again; with it off, pulling down at the top of the list reloads the page.
 - [ ] The day list shows today, weekends and holidays (incl. Sant'Ambrogio) highlighted, weeks starting Monday.
 - [ ] Either user can set or clear a day's night place; the other sees it after reopening the app.
 - [ ] Tapping the right end of a row sets your own home / office status; the row shows Nico's icon in green and Cri's in light blue; the other sees it after reopening the app.

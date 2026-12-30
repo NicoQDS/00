@@ -124,8 +124,9 @@
          as if this box weren't there. -->
     <div id="btn-more" hidden>
       <!-- PAST switch (docs/calendar.md §3.1), off when the page opens: the
-           list starts on this week's Monday. On: scrolling up shows earlier
-           days (js/app.js, togglePast()). aria-pressed = on / off; while
+           list starts on today. On: the list moves to the previous week's
+           Monday, and scrolling up shows earlier days (js/app.js,
+           togglePast()). aria-pressed = on / off; while
            on, js/app.js adds the "active" class, which fills the pill. -->
       <button id="btn-past" type="button" class="btn border-0" aria-pressed="false">
         <span class="bar-pill"><i class="bi bi-clock-history" aria-hidden="true"></i></span>
