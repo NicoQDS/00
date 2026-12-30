@@ -10,7 +10,8 @@
  *     - reads the TUR online for the accounts that pay "TUR + something" (rate.js):
  *       the rate is shown after the account's name and saved with the values;
  *     - has a date, today unless you choose a past day. Every line is saved
- *       under it; saving a day that already has values replaces them.
+ *       under it; saving a day that already has values replaces them;
+ *     - deletes a saved day, after asking.
  *   If saving fails, the form stays open with everything you typed (SPEC.md §3.7).
  *   It works like Spesa's item form (apps/lists/js/item-form.js).
  *
@@ -20,11 +21,11 @@
  * =============================================================================
  */
 
-import { t } from '../../../core/js/i18n.js';
+import { t, formatDate } from '../../../core/js/i18n.js';
 import { today } from '../../../core/js/dates.js';
 import { el, showToast, updateOnlineButtons } from '../../../core/js/ui.js';
 import { isNetworkError } from '../../../core/js/supabase.js';
-import { saveEntries } from './db.js';
+import { saveEntries, deleteDay } from './db.js';
 import { loadTur } from './rate.js';
 import { formatNumber, parseNumber } from './values.js';
 
@@ -34,6 +35,11 @@ const form = /** @type {HTMLFormElement} */ (document.getElementById('entry-form
 const dateField = /** @type {HTMLInputElement} */ (document.getElementById('entry-date'));
 const linesEl = document.getElementById('entry-lines');
 const saveButton = /** @type {HTMLButtonElement} */ (document.getElementById('entry-save'));
+const deleteButton = /** @type {HTMLButtonElement} */ (document.getElementById('entry-delete'));
+const confirmBox = document.getElementById('entry-confirm');
+const confirmText = document.getElementById('entry-confirm-text');
+const confirmYes = /** @type {HTMLButtonElement} */ (document.getElementById('entry-delete-yes'));
+const confirmNo = document.getElementById('entry-delete-no');
 
 // The Bootstrap modal object, to open / close the form.
 const modal = () => /** @type {any} */ (window).bootstrap.Modal.getOrCreateInstance(modalEl);
@@ -47,7 +53,7 @@ let lines = [];
 let tur = null;       // the chosen day's TUR, on its way (see askTur)
 let options = null;   // what openEntryForm() was given
 let typed = false;    // true once you've typed in a field
-let busy = false;     // true while saving (no double taps)
+let busy = false;     // true while saving or deleting (no double taps)
 
 // A rate always has at least 2 decimals: "2,30".
 const RATE = new Intl.NumberFormat('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 3 });
@@ -60,6 +66,7 @@ const RATE = new Intl.NumberFormat('it-IT', { minimumFractionDigits: 2, maximumF
  *   entries    — every saved value, oldest first (db.js, loadEntries);
  *   day        — the date to start from (today if left out);
  *   onSaved(rows) — called after saving, so app.js can redraw.
+ *   onDeleted(day) — called after deleting a day.
  * Called when you tap the + in the top bar, or a day in the history (js/history.js).
  */
 export function openEntryForm(given) {
@@ -68,6 +75,7 @@ export function openEntryForm(given) {
   dateField.value = options.day ?? today();
   dateField.classList.remove('is-invalid');
   drawLines();
+  showDelete();
   askTur();
   setBusy(false);
   modal().show();
@@ -76,11 +84,21 @@ export function openEntryForm(given) {
 // Another date: show that day's values, unless you've already typed something
 // (then what you typed stays, only the TUR is asked again).
 dateField.addEventListener('change', () => {
+  showDelete();
   dateField.classList.toggle('is-invalid', !dateOk());
   if (!dateOk()) return;
   if (!typed) drawLines();
   askTur();
 });
+
+/*
+ * showDelete() — "Delete" is there only when the chosen day has saved values.
+ * An open question is closed: it was about another day.
+ */
+function showDelete() {
+  deleteButton.hidden = !options.entries.some((entry) => entry.day === dateField.value);
+  confirmBox.hidden = true;
+}
 
 /*
  * dateOk() — true when the date is filled in and not in the future.
@@ -233,12 +251,12 @@ function rateOf({ account, saved }, turNow) {
 }
 
 /*
- * setBusy(value) — while saving, the Save button is disabled; afterwards it
- * works again (except while offline, see updateOnlineButtons() in core/js/ui.js).
+ * setBusy(value) — while saving or deleting, the buttons are disabled; afterwards
+ * they work again (except while offline, see updateOnlineButtons() in core/js/ui.js).
  */
 function setBusy(value) {
   busy = value;
-  saveButton.disabled = value;
+  for (const button of [saveButton, deleteButton, confirmYes]) button.disabled = value;
   if (!value) updateOnlineButtons();
 }
 
@@ -281,6 +299,35 @@ form.addEventListener('submit', async (event) => {
     const rows = values.map((row, i) => ({ ...row, rate: rateOf(lines[i], turNow) }));
     await saveEntries(rows);
     options.onSaved(rows);
+    modal().hide();
+  } catch (error) {
+    showToast(t(isNetworkError(error) ? 'errOffline' : 'errGeneric'), { danger: true });
+  } finally {
+    setBusy(false);
+  }
+});
+
+/*
+ * DELETE — "Delete" only shows the question, with the date and "Yes, delete" /
+ * "Cancel"; the day is deleted only after "Yes". If that fails, the form stays open.
+ */
+deleteButton.addEventListener('click', () => {
+  const day = formatDate(dateField.value, { day: 'numeric', month: 'long', year: 'numeric' });
+  confirmText.textContent = t('nw.confirmDelete').replace('{day}', day);
+  confirmBox.hidden = false;
+  confirmYes.focus();
+});
+confirmNo.addEventListener('click', () => {
+  confirmBox.hidden = true;
+  deleteButton.focus();
+});
+confirmYes.addEventListener('click', async () => {
+  if (busy) return;
+  const day = dateField.value;
+  setBusy(true);
+  try {
+    await deleteDay(day);
+    options.onDeleted(day);
     modal().hide();
   } catch (error) {
     showToast(t(isNetworkError(error) ? 'errOffline' : 'errGeneric'), { danger: true });

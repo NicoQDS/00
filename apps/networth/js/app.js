@@ -215,7 +215,9 @@ function listenToTaps() {
     });
   }
   // openForm(day) — opens the form on that day (undefined = today).
-  const openForm = (day) => openEntryForm({ accounts, categories: CATEGORIES, entries, day, onSaved: afterSave });
+  const openForm = (day) => openEntryForm({
+    accounts, categories: CATEGORIES, entries, day, onSaved: afterSave, onDeleted: afterDelete,
+  });
   document.getElementById('btn-entry').addEventListener('click', () => openForm());
   document.getElementById('btn-history').addEventListener('click', () => {
     // toDays again, not "days": before the first save that holds the made-up ones.
@@ -242,6 +244,16 @@ function useEntries() {
 function afterSave(rows) {
   entries = [...entries.filter((entry) => entry.day !== rows[0].day), ...rows]
     .sort((a, b) => a.day.localeCompare(b.day));
+  useEntries();
+  drawCards();
+}
+
+/*
+ * afterDelete(day) — called by the form after deleting a day: its values go
+ * and the cards are redrawn. With no day left, the sample numbers are back.
+ */
+function afterDelete(day) {
+  entries = entries.filter((entry) => entry.day !== day);
   useEntries();
   drawCards();
 }

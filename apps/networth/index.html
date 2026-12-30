@@ -153,7 +153,20 @@
           </div>
           <div id="entry-lines" class="d-flex flex-column gap-3"></div>
         </div>
+        <!-- Delete confirmation, shown only after tapping "Delete" (never the
+             browser's confirm() box, SPEC.md §3.7). Outside the part that
+             scrolls, so it's always in view. -->
+        <div id="entry-confirm" class="alert alert-danger mx-3 mb-3" hidden>
+          <p id="entry-confirm-text" class="mb-2"></p>
+          <div class="d-flex gap-2">
+            <button id="entry-delete-yes" type="button" class="btn btn-danger" data-needs-online data-i18n="nw.yesDelete"></button>
+            <button id="entry-delete-no" type="button" class="btn btn-outline-secondary" data-i18n="nw.cancel"></button>
+          </div>
+        </div>
         <div class="modal-footer">
+          <!-- "Delete" is there only when the chosen day has saved values;
+               "me-auto" pushes Cancel and Save to the right. -->
+          <button id="entry-delete" type="button" class="btn btn-outline-danger me-auto" data-needs-online data-i18n="nw.delete" hidden></button>
           <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal" data-i18n="nw.cancel"></button>
           <button id="entry-save" type="submit" class="btn btn-primary" data-needs-online data-i18n="nw.save"></button>
         </div>

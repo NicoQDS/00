@@ -42,6 +42,9 @@ addStrings({
     'nw.amount': 'importo',              // screen readers: the two fields of a line
     'nw.percent': '% da considerare',
     'nw.turMissing': 'TUR non raggiungibile',
+    'nw.delete': 'Elimina',
+    'nw.confirmDelete': 'Eliminare tutti i valori del {day}? Non si può annullare.', // {day} = the date
+    'nw.yesDelete': 'Sì, elimina',
     'nw.history': 'Storico',             // the list of saved days (js/history.js)
     'nw.historyEmpty': 'Nessun valore salvato.',
     'nw.wrongNumber': 'Controlla i campi in rosso.',
@@ -68,6 +71,9 @@ addStrings({
     'nw.amount': 'amount',
     'nw.percent': '% to be considered',
     'nw.turMissing': 'TUR not reachable',
+    'nw.delete': 'Delete',
+    'nw.confirmDelete': 'Delete all the values of {day}? This can\'t be undone.',
+    'nw.yesDelete': 'Yes, delete',
     'nw.history': 'History',
     'nw.historyEmpty': 'Nothing saved yet.',
     'nw.wrongNumber': 'Check the fields in red.',

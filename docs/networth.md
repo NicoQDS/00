@@ -112,10 +112,12 @@ Only two sheets are used (the CHF-EUR sheet is out of v1, §4):
 
 ### 3.5 Saved days
 - Each save is one day, and one point on the chart (§3.2). A past day is added or corrected
-  by choosing its date in the form; a day can't be deleted in the app.
+  by choosing its date in the form.
 - The total in big numbers and the donut show the newest saved day.
 - **Storico** (2026-12-30): the clock in the bottom bar opens the list of the saved days, newest first, each with its
   date and net worth. Tapping a day opens it in the form, to look at its values or correct them.
+- **Elimina** (2026-12-30): when the chosen date has saved values, the form has a red button that deletes the whole
+  day for good, after asking inside the form (with the date).
 
 ### 3.6 Starting data
 - Clean restart (2026-12-29): new empty tables; the old ones (`nw_items`, `nw_months`) are no longer used.

@@ -143,14 +143,14 @@ comment on table public.nw_entries is
 -- 3. TABLE RIGHTS + SECURITY RULES (RLS)
 -- -----------------------------------------------------------------------------
 -- Two layers, as in calendar.sql and lists.sql:
---   a) GRANT: logged-in people may read the accounts, and read, add and change
---      values; nobody can delete from the app. Not-logged-in visitors
+--   a) GRANT: logged-in people may read the accounts, and read, add, change
+--      and delete values. Not-logged-in visitors
 --      ("anon") may do nothing.
 --   b) RLS:   ...but only their OWN rows (user_id = the logged-in person), and
 --      only if has_app('networth') is true for them.
 revoke all on table public.nw_accounts, public.nw_entries from anon, authenticated;
 grant select on table public.nw_accounts to authenticated;
-grant select, insert, update on table public.nw_entries to authenticated;
+grant select, insert, update, delete on table public.nw_entries to authenticated;
 
 alter table public.nw_accounts enable row level security;
 alter table public.nw_entries  enable row level security;

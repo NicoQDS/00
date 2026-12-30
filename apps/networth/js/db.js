@@ -94,6 +94,15 @@ export async function saveEntries(rows) {
 }
 
 /*
+ * deleteDay(day) — deletes all of the logged-in person's values of one day
+ * ('2026-12-29'), for good. The database's rules make sure that only your own
+ * rows can go. Called when you confirm "Yes, delete" in the form.
+ */
+export async function deleteDay(day) {
+  check(await client.from('nw_entries').delete().eq('day', day));
+}
+
+/*
  * loadMyPerson() — who is logged in: 'nico' or 'cri' (from their name in
  * the members table), or null. Only used to give Nico his own main colours
  * (the same as in the other apps, core/css/base.css).
