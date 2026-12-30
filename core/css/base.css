@@ -262,6 +262,19 @@ body {
   -webkit-mask: url('../../icons/menu-dots-mask.png') center / contain no-repeat;
   mask: url('../../icons/menu-dots-mask.png') center / contain no-repeat;
 }
+/* The CHF-EUR icon (the franc sign, icons/franc.svg, from Font Awesome Free):
+   Bootstrap Icons doesn't have it. The picture is a stencil ("mask"), like the
+   menu title above: the text colour (currentColor) shows through it. 1em =
+   as big as the other icons; the last line puts it at their same height. */
+.icon-franc {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  background-color: currentColor;
+  -webkit-mask: url('../../icons/franc.svg') center / contain no-repeat;
+  mask: url('../../icons/franc.svg') center / contain no-repeat;
+  vertical-align: -0.125em;
+}
 /* The "Settings" title under the line in the ☰ menu: the same size as the
    app names, in the logged-in person's colour 2 (--color-dark), lined up
    with their text (their inner space on the left, 1rem). */

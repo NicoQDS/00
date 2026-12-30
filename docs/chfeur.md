@@ -6,7 +6,7 @@
 
 ## 1. Purpose
 To be decided. It is the fourth app in the ☰ menu, after Patrimonio, named **CHF-EUR** in both
-languages, icon `bi-currency-exchange`.
+languages, icon: the franc sign `icons/franc.svg` (Font Awesome Free).
 
 ## 2. Who can use it
 Both **Nico** and **Cri** (`app_access` rows with app `chfeur`, see `../SPEC.md` §2).

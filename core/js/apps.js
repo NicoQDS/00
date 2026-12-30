@@ -21,7 +21,8 @@
  *   id    — the app's id. Must be exactly the same text used in the database
  *           (the "app" column of app_access, and has_app('...') in its SQL).
  *   name  — the name shown in the menu, in Italian (it) and English (en).
- *   icon  — a Bootstrap Icons class name (see https://icons.getbootstrap.com).
+ *   icon  — a Bootstrap Icons class name (see https://icons.getbootstrap.com),
+ *           or a class of our own from core/css/base.css (e.g. icon-franc).
  *   path  — where the app's page is, relative to the root folder of 00.
  * =============================================================================
  */
@@ -53,7 +54,7 @@ export const APPS = [
     // ('chfeur') row in app_access.
     id: 'chfeur',
     name: { it: 'CHF-EUR', en: 'CHF-EUR' },
-    icon: 'bi-currency-exchange',   // two coins with arrows (Bootstrap Icons)
+    icon: 'icon-franc',   // the Swiss franc sign: our own picture, icons/franc.svg (.icon-franc in core/css/base.css)
     path: 'apps/chfeur/',
   },
 ];
