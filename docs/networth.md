@@ -68,6 +68,8 @@ Only two sheets are used (the CHF-EUR sheet is out of v1, §4):
   the net worth itself.
 - **Every saved day is a point**, at its true distance from the others.
 - Tapping a day shows a thin line and a small box: date, total and each category's value.
+  The box is at the bottom of the chart, on the side of the line with more room, so the top
+  of the areas stays visible.
 - **Sample data**: before the first save the page shows made-up numbers (`apps/networth/js/sample.js`),
   with a small **Dati di esempio** under the total. They are never saved, and disappear with the first save.
 - Drawn with plain SVG: no new library.

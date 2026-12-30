@@ -47,6 +47,7 @@ const RIGHT = 14;          // room on the right for half of the last date
 const LABELS_H = 20;       // room at the bottom for the dates
 const TOP = 8;             // a little air above the highest value
 const MIN_LABEL_GAP = 48;  // at least this much room per date
+const TOOLTIP_GAP = 8;     // room between the tapped day's box and the bottom of the chart
 const FEW_DAYS = 120;      // up to this many days: dates with the day ("29 dic"), not just the month
 
 // Number formats, the Italian way: "123.457" and "12,5".
@@ -236,7 +237,8 @@ export function drawAreaChart(box, rows, series, extra = 0) {
   tooltip.hidden = true;
 
   // select(i) — shows the line and the box of day i. The box sits on the
-  // side of the line with more room, inside the chart.
+  // side of the line with more room, at the bottom of the chart (just above the
+  // dates), so it doesn't cover the top of the areas.
   const select = (i) => {
     cursor.setAttribute('x1', String(xs[i]));
     cursor.setAttribute('x2', String(xs[i]));
@@ -256,7 +258,7 @@ export function drawAreaChart(box, rows, series, extra = 0) {
     tooltip.hidden = false;
     const wanted = xs[i] < width / 2 ? xs[i] + 8 : xs[i] - 8 - tooltip.offsetWidth;
     tooltip.style.left = `${Math.min(Math.max(0, wanted), width - tooltip.offsetWidth)}px`;
-    tooltip.style.top = `${TOP}px`;
+    tooltip.style.top = `${Math.max(TOP, bottom - TOOLTIP_GAP - tooltip.offsetHeight)}px`;
   };
 
   // 6. One see-through strip per day, from halfway to the previous day to
