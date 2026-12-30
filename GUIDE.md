@@ -212,7 +212,7 @@ Each line is one item: **VA** (Varese) · **BO** (Boffalora) checkboxes · emoji
 
 | To… | Do this |
 |---|---|
-| Mark that an item must be bought for a house | Leave its **VA** / **BO** box unticked. Tick it when bought (or when not needed). Ticking **both** makes the item light grey, in its place; unticking one brings it back to normal |
+| Mark that an item must be bought for a house | Leave its **VA** / **BO** box unticked. Tick it when bought (or when not needed). Ticking **both** makes the item light grey and moves it to the bottom of its group (in A-Z order it stays in its place); unticking one brings it back up |
 | Change the quantity | Tap the quantity field, type (e.g. `2 kg`), then tap elsewhere. Emptying it puts back `1` |
 | See only what is still to buy in one house | Tap the **cart** icon (bottom right) → **Cartabbia** (VA) or **Boffalora** (BO): only the items with that box **unticked**. Untick it in the menu to see everything again. With both ticked you see what is still to buy in at least one house |
 | See all items from A to Z, not divided by group | Tap the **A-Z arrow** icon in the bottom bar (next to ☰). Tap it again to go back to the groups |

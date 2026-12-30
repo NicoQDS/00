@@ -2,7 +2,7 @@
 
 > Part of **00**. Shared rules (login, access, phone app, offline screen, language, colours,
 > code comments) are in [`../SPEC.md`](../SPEC.md) and are not repeated here.
-> Status: in development on branch `lists` · Last updated: 2026-12-26 · App id: `lists` · Folder: `apps/lists/`
+> Status: in development on branch `lists` · Last updated: 2026-12-30 · App id: `lists` · Folder: `apps/lists/`
 
 ## 1. Purpose
 
@@ -53,10 +53,10 @@ The borders of the card and of the quantity field have the group's colour (grey 
 
 ### 3.3 Order and filters
 - Items with **both** VA and BO ticked are faded to light grey (no grey background, not struck through).
-- With every filter: by group name, then by item name inside the same group (items
-  without a group last). Items with both ticked stay in their place.
+- With every filter: by group name (items without a group last). Inside the same group, first the items with
+  **at least one** of VA / BO not ticked, by name, then the items with **both** ticked, by name.
 - **A-Z order** (A-Z arrow icon in the bottom bar, its pill is filled while on; off when the page opens): all the
-  items in alphabetical order by name, not divided by group (each card keeps its group's name and colour).
+  items in alphabetical order by name, not divided by group (each card keeps its group's name and colour); items with both ticked stay in their place.
   Works together with the filters and the search, and offline. Tapping it again goes back to the order by group.
 - **VA / BO filter** (cart icon in the bottom bar, its pill is filled while at least one is ticked): two checkboxes, each at the right of its name, in the VA / BO colours (pressing a line changes only its checkbox, the line is not highlighted), *Cartabbia* (only items with VA **not** ticked)
   and *Boffalora* (only items with BO **not** ticked). None ticked: all the items, ticked and not. Both ticked: the items
@@ -102,7 +102,7 @@ In `supabase/lists.sql`:
 ## 7. Acceptance checklist
 - [ ] Liste appears in the ☰ menu after Calendario, for Nico and Cri.
 - [ ] The starting items appear, with groups and emojis.
-- [ ] Ticking VA and BO on an item fades it to light grey (it stays in place, not struck through); unticking one brings it back to normal.
+- [ ] Ticking VA and BO on an item fades it to light grey (not struck through) and moves it to the bottom of its group; unticking one brings it back to normal, among the items still to buy. In A-Z order it stays in place.
 - [ ] Quantity typed on the list is still there after reloading.
 - [ ] Cart icon: Cartabbia / Boffalora show only the items not ticked for that house; with none ticked, all the items show; tapping a group's name shows only that group; ✕ clears it.
 - [ ] The A-Z icon sorts all the items by name, not divided by group; tapping it again brings the groups back.

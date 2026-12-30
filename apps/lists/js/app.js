@@ -7,8 +7,8 @@
  *   Runs when apps/lists/index.html opens. It:
  *     1. checks you may use the app (login + access), builds the ☰ menu;
  *     2. loads the groups and the shopping-list items from the database;
- *     3. draws the list: one line per item, sorted by group and then by
- *        name, with the group's name at the left end of its card; items with BOTH VA and BO
+ *     3. draws the list: one line per item, sorted by group, then items still
+ *        to buy before finished ones, then by name, with the group's name at the left end of its card; items with BOTH VA and BO
  *        ticked are faded to light grey;
  *     4. handles the filters (Cartabbia / Boffalora, the group filter you get by
  *        tapping a group's name, and the search);
@@ -61,7 +61,7 @@ let houseFilter = [];
 let groupFilter = null;
 let searchText = '';
 
-// The order: false = by group, then by name; true = only by name, groups
+// The order: false = by group, then still to buy first, then by name; true = only by name, groups
 // mixed (the A-Z switch in the bottom bar).
 let alphabetical = false;
 
@@ -95,9 +95,12 @@ function byName(a, b) {
 
 /*
  * byGroupThenName(a, b) — the order of the list (every filter), unless the A-Z
- * switch is on (then only byName is used): by the
- * group's name (alphabetical, the Italian way), and inside the same group
- * by the item's name. Items with no group go after all the groups.
+ * switch is on (then only byName is used):
+ *   1. by the group's name (alphabetical, the Italian way); items with no
+ *      group go after all the groups;
+ *   2. inside the same group, items still to buy (VA or BO, or both, not
+ *      ticked) before the finished ones (both ticked, see isDone);
+ *   3. then by the item's name.
  */
 function byGroupThenName(a, b) {
   const groupA = groups.get(a.group_id);
@@ -108,6 +111,7 @@ function byGroupThenName(a, b) {
     const order = byName(groupA, groupB); // groups have a "name" too, so byName works
     if (order !== 0) return order;
   }
+  if (isDone(a) !== isDone(b)) return isDone(a) ? 1 : -1; // the finished one goes after
   return byName(a, b);
 }
 
@@ -123,9 +127,9 @@ function plain(text) {
 /*
  * visibleItems() — the items to show, in the order to show them:
  *   1. keep only those matching the filters (house, group and search);
- *   2. sort them by group, then by name (byGroupThenName), or only by name
- *      while the A-Z switch is on, with every filter. Finished items (both ticked) stay in their place, only
- *      greyed out.
+ *   2. sort them by group, with the finished items (both ticked) at the
+ *      bottom of their group (byGroupThenName), or only by name while the
+ *      A-Z switch is on (finished items then stay in their place).
  */
 function visibleItems() {
   return [...items.values()].filter((item) =>
@@ -237,7 +241,7 @@ function drawList() {
 /*
  * listenToChanges() — saves what you change straight on the list:
  *   - VA / BO checkbox: saved at once; the list is redrawn, because ticking
- *     both moves the item to the bottom (and unticking one moves it back);
+ *     both moves the item to the bottom of its group (and unticking one moves it back);
  *   - quantity: saved when you leave the field or press Enter (that's when
  *     the browser sends the "change" event). The list isn't redrawn: the
  *     order doesn't depend on the quantity, and the field keeps your text.
