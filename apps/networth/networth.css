@@ -57,9 +57,10 @@ main,
   font-variant-numeric: tabular-nums;
 }
 
-/* Its comma and cents: half as big. To change it, change 0.5em (1em = the same). */
+/* Its comma and cents: half as big and not bold. To change the size, change 0.5em (1em = the same). */
 .nw-total-cents {
   font-size: 0.5em;
+  font-weight: 400;
 }
 
 /* RANGE PILLS (6M / 1A / 2A / 3A / 5A / Max): like the bottom bar's
