@@ -12,7 +12,6 @@
  *       starting from 0 (needed, or the areas' heights would be misleading);
  *     - some dates along the bottom ("gen 26", or "29 dic" when the days
  *       shown are few), as many as fit;
- *     - a legend under it (coloured dot + category name);
  *     - tap a saved day (or slide a finger along the chart, move the mouse, or the keyboard's Tab) → a thin line
  *       and a small box with the date, its total and each category's value.
  *   DEBTS: a category that is below zero on a day (e.g. a mortgage bigger
@@ -44,7 +43,7 @@ import { el } from '../../../core/js/ui.js';
 const SVG = 'http://www.w3.org/2000/svg';
 
 // Sizes in pixels (the chart is as wide as its card; these don't change).
-const HEIGHT = 240;        // the whole chart, without the legend (at least: see "extra" below)
+const HEIGHT = 240;        // the whole chart (at least: see "extra" below)
 const AXIS_W = 36;         // room on the left for "120k"
 const RIGHT = 14;          // room on the right for half of the last date
 const LABELS_H = 20;       // room at the bottom for the dates
@@ -172,7 +171,7 @@ export function stack(rows, series) {
 }
 
 /*
- * drawAreaChart(box, rows, series, extra, startedAt) — draws the chart and its legend inside
+ * drawAreaChart(box, rows, series, extra, startedAt) — draws the chart inside
  * "box" (an empty <div>), replacing what was there.
  * Inputs: box    — the element to draw in (its width decides the chart's width);
  *         rows   — the saved days to show, oldest first:
@@ -182,7 +181,7 @@ export function stack(rows, series) {
  *                  colours: --color-nw-<id> in core/css/base.css;
  *         extra  — how many pixels taller than HEIGHT (app.js, drawCards);
  *         startedAt — when the animation started (see play()); left out = no animation.
- * With every value at 0: the empty axes, and all the categories in the legend.
+ * With every value at 0: the empty axes.
  * Called by app.js when the page opens, when the data or the range
  * (6M … Max) changes, and when the window changes size.
  */
@@ -227,7 +226,7 @@ export function drawAreaChart(box, rows, series, extra = 0, startedAt = -Infinit
 
   // 1. The areas: along the top edge, then back along the bottom edge. The
   //    thin white outline (networth.css) keeps neighbours apart.
-  //    They're in a group ("g"), which step 8 uncovers from left to right.
+  //    They're in a group ("g"), which step 7 uncovers from left to right.
   const drawing = svg('g');
   chart.append(drawing);
   shown.forEach((id, s) => {
@@ -331,23 +330,9 @@ export function drawAreaChart(box, rows, series, extra = 0, startedAt = -Infinit
     chart.addEventListener('pointermove', follow);
   }
 
-  // 7. The legend, in the order of the areas from the bottom up (on an empty
-  //    chart: all the categories).
-  const named = shown.length > 0 ? shown : series;
-  const legend = el('ul', { className: 'nw-chart-legend list-unstyled mb-0' }, [
-    ...named.map((id) => el('li', {}, [
-      el('span', { className: `nw-cat-dot cat-${id}`, 'aria-hidden': 'true' }),
-      el('span', { textContent: t(`nw.cat.${id}`) }),
-    ])),
-    ...(hasDebts ? [el('li', {}, [
-      el('span', { className: 'nw-legend-line', 'aria-hidden': 'true' }),
-      el('span', { textContent: t('nw.total') }),
-    ])] : []),
-  ]);
+  box.append(chart, tooltip);
 
-  box.append(chart, tooltip, legend);
-
-  // 8. The animation: only what's inside a rectangle ("clipPath") is visible, and the
+  // 7. The animation: only what's inside a rectangle ("clipPath") is visible, and the
   //    rectangle grows from the left. At the end it's taken away.
   const cover = svg('rect', { x: 0, y: 0, width: 0, height });
   const clip = svg('clipPath', { id: 'nw-reveal' });

@@ -190,30 +190,12 @@ main,
   margin-left: auto;
   padding-left: 0.5rem;
 }
-/* The legend under the chart: dot + name, side by side, centred. */
-.nw-chart-legend {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.25rem 0.9rem;
-  margin-top: 0.5rem;
-  font-size: 0.8rem;
-}
-.nw-chart-legend li {
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
-}
-/* The coloured dot of a category: in the legend and in the tooltip. */
+/* The coloured dot of a category: in the tooltip and in the entry form. */
 .nw-cat-dot {
   flex: none;
   width: 0.55rem;
   height: 0.55rem;
   border-radius: 50%;
-}
-.nw-legend-line {
-  width: 0.9rem;
-  border-top: 2px solid var(--bs-emphasis-color);
 }
 
 /* -----------------------------------------------------------------------------

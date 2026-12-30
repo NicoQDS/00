@@ -63,7 +63,7 @@ Only two sheets are used (the CHF-EUR sheet is out of v1, §4):
   border in that light colour.
 - **Stacked area chart**: one coloured area per category (§3.3, same colours) over the saved
   days (§3.5), so the top edge is the net worth. Values on the left axis (`50k`, `100k`…)
-  starting from 0, dates at the bottom (`gen 26`; `29 dic` when 120 days or fewer are shown), a legend under it.
+  starting from 0, dates at the bottom (`gen 26`; `29 dic` when 120 days or fewer are shown).
 - A category below zero on a day (debts) is drawn under the 0 line; then a dark line shows
   the net worth itself.
 - **Every saved day is a point**, at its true distance from the others.
