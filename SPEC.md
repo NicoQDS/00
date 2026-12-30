@@ -14,6 +14,7 @@ collects several **functionalities** ("apps"). Each app is a page of 00.
 | **Calendario** — shared calendar for Cri & Nico (**landing page**) | `calendar` | `apps/calendar/` | [`docs/calendar.md`](docs/calendar.md) | Nico, Cri |
 | **Spesa** — shared shopping list | `lists` | `apps/lists/` | [`docs/lists.md`](docs/lists.md) | Nico, Cri |
 | **Patrimonio** — net worth tracker | `networth` | `apps/networth/` | [`docs/networth.md`](docs/networth.md) | Nico, Cri |
+| **CHF-EUR** — empty page for now | `chfeur` | `apps/chfeur/` | [`docs/chfeur.md`](docs/chfeur.md) | Nico, Cri |
 | *(future apps are added here)* | | | | |
 
 Everything the apps have in common (login, access rules, the menu, phone install and
@@ -199,6 +200,7 @@ apps/
   calendar/              Calendario (files listed in docs/calendar.md §6.4)
   lists/                 Liste (files listed in docs/lists.md §6)
   networth/              Patrimonio (files listed in docs/networth.md §6)
+  chfeur/                CHF-EUR (files listed in docs/chfeur.md §5)
 
 supabase/
   00-core.sql            members, app_access, is_member(), has_app(), their RLS
@@ -210,6 +212,7 @@ docs/
   calendar.md            spec of the calendar
   lists.md               spec of Liste
   networth.md            spec of Patrimonio
+  chfeur.md              spec of CHF-EUR
 SPEC.md                  this file
 GUIDE.md                 setup, deployment and usage guide (kept up to date with the code)
 ```

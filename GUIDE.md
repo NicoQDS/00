@@ -110,7 +110,7 @@ and each app only shows its data to people listed for it in `app_access`.
 2. Click **Run**.
 
 ### 2.6 Give or remove access to an app (later)
-Every app has a short id (the calendar is `calendar`, Liste is `lists`; each app's id is in `SPEC.md` §1).
+Every app has a short id (the calendar is `calendar`, Liste is `lists`, CHF-EUR is `chfeur`; each app's id is in `SPEC.md` §1).
 - **Give** someone an app: `insert into app_access (user_id, app) values ('THEIR-USER-UID', 'app-id');`
 - **Remove** it: `delete from app_access where user_id = 'THEIR-USER-UID' and app = 'app-id';`
 - To see who has what: `select m.name, a.app from app_access a join members m using (user_id);`

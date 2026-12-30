@@ -48,4 +48,12 @@ export const APPS = [
     icon: 'bi-graph-up',   // a rising line chart (Bootstrap Icons)
     path: 'apps/networth/',
   },
+  {
+    // CHF-EUR (docs/chfeur.md). Shown in the menu only to people with a
+    // ('chfeur') row in app_access.
+    id: 'chfeur',
+    name: { it: 'CHF-EUR', en: 'CHF-EUR' },
+    icon: 'bi-currency-exchange',   // two coins with arrows (Bootstrap Icons)
+    path: 'apps/chfeur/',
+  },
 ];

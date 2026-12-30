@@ -1,0 +1,89 @@
+<!doctype html>
+<!--
+  =============================================================================
+  apps/chfeur/index.html — the CHF-EUR page (docs/chfeur.md)
+  =============================================================================
+
+  WHAT THIS PAGE IS
+    The CHF-EUR page of the ☰ menu. For now it has only the two shared bars;
+    the middle is empty and the + doesn't do anything yet.
+
+  HOW IT FITS WITH THE OTHER FILES
+    - Same libraries and core/css/base.css as the other pages. Paths start
+      with "../../" because this page is two folders deeper than the root.
+      It has no CSS file of its own yet: nothing here needs one.
+    - js/app.js is this page's logic (it uses core/js/*.js, and the other
+      files in js/).
+  =============================================================================
+-->
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CHF-EUR · 00</title>
+
+  <!-- Installable app: the same lines as in the other pages (SPEC.md §3.3). -->
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <meta name="theme-color" content="#FFFFFF">
+  <link rel="icon" type="image/png" sizes="32x32" href="../../icons/favicon-round-32.png">
+  <link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="00">
+
+  <!-- The same libraries as the other pages, with the same fingerprints
+       (integrity), so the phone can reuse the saved copies. -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css" integrity="sha384-nWN3KqaaVcbEsCjLSV+2jMjh62Iny/+mN3srM8TZeM8N6aj7eDl5wwYggjAJ4/sJ" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/montserrat@5.2.8/index.css" integrity="sha384-8jDOv+ApqxPcTcTiickyn3l0lr/mHWtyOHCPEt1u4BpmwMPabmeiJ4CzYRHuAb4w" crossorigin="anonymous">
+  <link rel="stylesheet" href="../../core/css/base.css">
+
+  <script defer src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
+</head>
+<body class="app-page">
+  <!-- HEADER: the bar at the top, the same in every app (core/css/base.css,
+       .app-header). The title "CHF-EUR" is filled in by js/app.js.
+       At the right end, the +: it does NOTHING for now. Its name is read only
+       by screen readers (data-i18n-aria). -->
+  <header id="ce-header" class="app-header navbar sticky-top justify-content-start gap-2" hidden>
+    <h1 id="page-title" class="navbar-brand h5 mb-0 me-auto"></h1>
+    <button id="btn-add" type="button" class="btn border-0 ps-1 pe-2" data-i18n-aria="ce.add">
+      <i class="bi bi-plus-lg" aria-hidden="true"></i>
+    </button>
+  </header>
+
+  <!-- BOTTOM BAR: the same in every app (core/css/base.css, .app-bottom-bar),
+       stuck to the bottom of the screen. Only one button: ☰, in the same
+       place as in the other apps, opens the shared menu (renderMenu() in
+       core/js/ui.js). Its name is read only by screen readers. -->
+  <nav id="ce-bottom-bar" class="app-bottom-bar" hidden>
+    <button type="button" class="btn border-0" data-bs-toggle="offcanvas"
+            data-bs-target="#app-menu" aria-controls="app-menu">
+      <span class="bar-pill"><i class="bi bi-list" aria-hidden="true"></i></span>
+      <span class="visually-hidden" data-i18n="menu"></span>
+    </button>
+  </nav>
+
+  <!-- MAIN CONTENT. Two views, one shown at a time by js/app.js. -->
+  <main>
+    <!-- 1. LOADING: the same turning circle as in the other apps, shown only if
+            loading takes longer than half a second (.loading-late in
+            core/css/base.css). The bars stay hidden meanwhile, so the whole
+            page appears at once.
+            role="status" + the hidden text tell screen readers "loading". -->
+    <div id="view-loading" class="view" aria-busy="true">
+      <div class="loading-late">
+        <div class="spinner-border" role="status">
+          <span class="visually-hidden" data-i18n="loading"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. THE PAGE'S CONTENT: empty for now. -->
+    <div id="view-ready" class="view" hidden></div>
+  </main>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
