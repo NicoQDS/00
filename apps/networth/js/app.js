@@ -56,10 +56,11 @@ let entries = [];
 // Before the first save: the made-up ones.
 let days = [];
 
-// The chart's range: how many months, '6', '12' (the default), '24', '36' or
-// '60', or 'all'.
-// The same values as the pills' data-range in index.html.
-let range = '12';
+// The chart's range: how many months, '6', '12', '24', '36' or '60', or 'all'
+// (the default: every saved day).
+// The same values as the pills' data-range in index.html, where the default one
+// has aria-pressed="true": to change the default, change both.
+let range = 'all';
 
 // When the screen is taller than the two cards need, how much of the extra height
 // goes to the chart: 0.7 = 70%; the rest (30%) goes to the donut.
