@@ -35,6 +35,7 @@ import { APPS } from '../../../core/js/apps.js';
 import { loadAccounts, loadEntries, loadMyPerson } from './db.js';
 import { toDays, monthsBefore } from './values.js';
 import { openEntryForm } from './entry-form.js';
+import { openHistory } from './history.js';
 import { sampleDays } from './sample.js';
 import { drawAreaChart, drawDonut } from './chart.js';
 import './strings.js'; // adds this app's texts (runs that file once)
@@ -197,7 +198,8 @@ function drawCards() {
 /*
  * listenToTaps() — connects the taps on the page to what they do:
  *   - the range pills (6M … Max) → change the chart's range;
- *   - the + → the form with a day's values;
+ *   - the + → the form with today's date;
+ *   - the clock → the list of saved days; a day tapped there opens in the form;
  *   - the window changes size (e.g. the phone is turned) → redraw the charts
  *     at the new size.
  * Called once, when the page is ready.
@@ -212,8 +214,12 @@ function listenToTaps() {
       drawCards();
     });
   }
-  document.getElementById('btn-entry').addEventListener('click', () => {
-    openEntryForm({ accounts, categories: CATEGORIES, entries, onSaved: afterSave });
+  // openForm(day) — opens the form on that day (undefined = today).
+  const openForm = (day) => openEntryForm({ accounts, categories: CATEGORIES, entries, day, onSaved: afterSave });
+  document.getElementById('btn-entry').addEventListener('click', () => openForm());
+  document.getElementById('btn-history').addEventListener('click', () => {
+    // toDays again, not "days": before the first save that holds the made-up ones.
+    openHistory({ days: toDays(accounts, entries), money, onPick: openForm });
   });
   window.addEventListener('resize', drawCards);
 }
@@ -265,8 +271,9 @@ async function start() {
     accounts = accountRows;
     entries = entryRows;
     useEntries();
-    // The + only for someone with a list of accounts to fill in.
+    // The + and the clock only for someone with a list of accounts to fill in.
     document.getElementById('btn-entry').hidden = accounts.length === 0;
+    document.getElementById('btn-history').hidden = accounts.length === 0;
     // Nico gets his own main colours, as in the other apps (core/js/ui.js).
     setPerson(me);
   } catch {

@@ -58,13 +58,14 @@ const RATE = new Intl.NumberFormat('it-IT', { minimumFractionDigits: 2, maximumF
  *   accounts   — the person's accounts (db.js, loadAccounts);
  *   categories — the categories' ids, in the order to show them;
  *   entries    — every saved value, oldest first (db.js, loadEntries);
+ *   day        — the date to start from (today if left out);
  *   onSaved(rows) — called after saving, so app.js can redraw.
- * Called when you tap the + in the top bar.
+ * Called when you tap the + in the top bar, or a day in the history (js/history.js).
  */
 export function openEntryForm(given) {
   options = given;
   dateField.max = today(); // no future days
-  dateField.value = today();
+  dateField.value = options.day ?? today();
   dateField.classList.remove('is-invalid');
   drawLines();
   askTur();

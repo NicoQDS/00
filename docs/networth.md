@@ -44,8 +44,8 @@ Only two sheets are used (the CHF-EUR sheet is out of v1, §4):
 - UI inspired by `asset/net worth inspiration.webp`, but in the app's **light** theme,
   same font and sizes as Calendario / Spesa, **one column** on the phone.
 - Top bar and bottom bar are the shared ones (`../SPEC.md` §3.8). Top bar: title **Patrimonio** (big, bold).
-- Bottom bar: **☰**, in the same place as in every app, nothing else. The form (§3.4) opens from the
-  **+** at the right end of the top bar (2026-12-30); no + for someone without accounts.
+- Top bar, right end: **+** opens the form (§3.4). Bottom bar: **☰**, in the same place as in every app, then the
+  **clock**, which opens the history (§3.5). Someone without accounts has neither + nor clock.
 - Between them, the **cards** (white, rounded corners, thin light-grey border), top to bottom:
   Total (§3.2), Categories (§3.3). They fill the screen down to the bottom bar: the extra height
   goes **70% to the area chart, 30% to the donut**. On a small screen the page scrolls.
@@ -114,6 +114,8 @@ Only two sheets are used (the CHF-EUR sheet is out of v1, §4):
 - Each save is one day, and one point on the chart (§3.2). A past day is added or corrected
   by choosing its date in the form; a day can't be deleted in the app.
 - The total in big numbers and the donut show the newest saved day.
+- **Storico** (2026-12-30): the clock in the bottom bar opens the list of the saved days, newest first, each with its
+  date and net worth. Tapping a day opens it in the form, to look at its values or correct them.
 
 ### 3.6 Starting data
 - Clean restart (2026-12-29): new empty tables; the old ones (`nw_items`, `nw_months`) are no longer used.
@@ -165,6 +167,7 @@ File `supabase/networth.sql`. Every table: RLS on; each person reads and writes 
 | `apps/networth/js/app.js` | loads data, draws the cards |
 | `apps/networth/js/db.js` | Supabase reads and writes |
 | `apps/networth/js/entry-form.js` | the form (§3.4) |
+| `apps/networth/js/history.js` | the list of saved days (§3.5) |
 | `apps/networth/js/rate.js` | reads the TUR from the ECB (§3.4) |
 | `apps/networth/js/values.js` | typed numbers and totals; checked by `tests/networth.test.js` |
 | `apps/networth/js/sample.js` | made-up numbers shown before the first save (§3.2) |

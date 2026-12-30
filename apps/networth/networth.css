@@ -322,20 +322,46 @@ main,
 .nw-entry-minus + input {
   border-left: 0;
 }
-/* ON A PHONE: a sheet that slides up from the bottom, at most 85% of the
-   screen, as in apps/lists/lists.css. */
+/* -----------------------------------------------------------------------------
+ * THE HISTORY (docs/networth.md §3.5; js/history.js): one line per saved day,
+ * at least 44px tall (easy to tap): date left, total and arrow right.
+ * -------------------------------------------------------------------------- */
+.nw-history-line {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 44px;
+  padding-left: 0;
+  padding-right: 0;
+  color: var(--bs-body-color);
+}
+.nw-history-total {
+  margin-left: auto;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.nw-history-total.is-negative {
+  color: var(--color-nw-debt);
+}
+
+/* ON A PHONE, for the form and the history: a sheet that slides up from the
+   bottom, at most 85% of the screen, as in apps/lists/lists.css. */
 @media (max-width: 575.98px) {
-  #entry-modal .modal-dialog {
+  #entry-modal .modal-dialog,
+  #history-modal .modal-dialog {
     margin: 0;
     height: 100%;
     display: flex;
     align-items: flex-end;
   }
-  #entry-modal .modal-content {
+  #entry-modal .modal-content,
+  #history-modal .modal-content {
     max-height: 85vh;
     border-bottom-left-radius: 0;
     border-bottom-right-radius: 0;
   }
-  #entry-modal.fade .modal-dialog { transform: translateY(100%); }
-  #entry-modal.show .modal-dialog { transform: none; }
+  #entry-modal.fade .modal-dialog,
+  #history-modal.fade .modal-dialog { transform: translateY(100%); }
+  #entry-modal.show .modal-dialog,
+  #history-modal.show .modal-dialog { transform: none; }
 }

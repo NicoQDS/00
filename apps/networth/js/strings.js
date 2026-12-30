@@ -42,6 +42,8 @@ addStrings({
     'nw.amount': 'importo',              // screen readers: the two fields of a line
     'nw.percent': '% da considerare',
     'nw.turMissing': 'TUR non raggiungibile',
+    'nw.history': 'Storico',             // the list of saved days (js/history.js)
+    'nw.historyEmpty': 'Nessun valore salvato.',
     'nw.wrongNumber': 'Controlla i campi in rosso.',
     'nw.cancel': 'Annulla',
     'nw.save': 'Salva',
@@ -66,6 +68,8 @@ addStrings({
     'nw.amount': 'amount',
     'nw.percent': '% to be considered',
     'nw.turMissing': 'TUR not reachable',
+    'nw.history': 'History',
+    'nw.historyEmpty': 'Nothing saved yet.',
     'nw.wrongNumber': 'Check the fields in red.',
     'nw.cancel': 'Cancel',
     'nw.save': 'Save',
