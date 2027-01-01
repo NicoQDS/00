@@ -7,7 +7,7 @@
  *   The second card (docs/chfeur.md §3.3): you type an amount in francs and see,
  *   for each provider, the euros you get after its fee and how many fewer they are
  *   than at the plain rate (= Cash, which has no fee). It recalculates while you
- *   type. The pencil in the bottom bar opens the window to change the providers.
+ *   type. The labels icon in the bottom bar opens the window to change the providers.
  *
  * HOW IT FITS WITH THE OTHER FILES
  *   apps/chfeur/js/app.js calls showConvertCard(). The maths is afterFee() in
@@ -35,7 +35,7 @@ const editButton = document.getElementById('btn-providers');
  * showConvertCard({ rate, providers, canEdit, onProviders }) — fills the card and shows it.
  * Inputs: rate      — how many euros 1 CHF is worth (the newest rate);
  *         providers — [{ id, name, fee_bp }, …] (db.js, loadProviders);
- *         canEdit   — false hides the pencil (the table isn't in Supabase yet);
+ *         canEdit   — false hides that icon (the table isn't in Supabase yet);
  *         onProviders(providers) — called when they are changed in the window.
  * Called once by app.js, when the page opens.
  */

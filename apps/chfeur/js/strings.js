@@ -29,7 +29,7 @@ addStrings({
     'ce.swap': 'Scambia EUR e CHF', // screen readers: the ⇄ in the bottom bar
     'ce.convert': 'Conversione da CHF a EUR', // screen readers: the second card's title
     'ce.amount': 'Importo in CHF', // screen readers: the amount field
-    'ce.providers': 'Chi converte', // the providers window; screen readers: the pencil
+    'ce.providers': 'Chi converte', // the providers window; screen readers: the labels icon
     'ce.name': 'Nome',
     'ce.fee': 'Commissione in punti base',
     'ce.feeHelp': '1 bp (punto base) = 0,01%. Quindi 40 bp = 0,40%.',

@@ -17,7 +17,7 @@ Both **Nico** and **Cri** (`app_access` rows with app `chfeur`, see `../SPEC.md`
 ### 3.1 Page layout
 - Top bar and bottom bar are the shared ones (`../SPEC.md` §3.8).
 - Top bar: title **CHF-EUR**; right end: **+**, which adds a conversion done (§3.4).
-- Bottom bar: **☰**, **⇄**, which swaps the big currency and the small one (§3.2), and the **pencil**, which opens the
+- Bottom bar: **☰**, **⇄**, which swaps the big currency and the small one (§3.2), and the **labels icon**, which opens the
   providers and their fees (§3.3).
 - Between them, the cards, with the same look as Patrimonio's (`networth.md` §3.1). For now three.
 
@@ -41,10 +41,10 @@ Both **Nico** and **Cri** (`app_access` rows with app `chfeur`, see `../SPEC.md`
   `CHF × newest rate × (1 − fee)`. At their right, smaller and not bold, the **difference** in euros from the plain
   rate (= Cash), e.g. `−43,43`; nothing for a provider without a fee. Always from francs to euros: ⇄ doesn't change this card.
 - Fees are in **basis points** (1 bp = 0,01%). At first: **Cash** 0 (= the rate itself), **IBANI** 40, **Corner** 95.
-- The **pencil** in the bottom bar opens a window to rename, add and delete providers and change their fee. Every change is saved at once;
+- The **labels icon** in the bottom bar opens a window to rename, add and delete providers and change their fee. Every change is saved at once;
   deleting asks first. The list is **shared** by Nico and Cri. It works like the groups window of Liste.
 - Without a rate the card is hidden. Until `supabase/chfeur.sql` has been run, the three starting providers are shown
-  without the pencil.
+  without the labels icon.
 
 ### 3.4 Conversions card (2027-01-01)
 - The conversions really done, one line each, newest first: **date**, **EUR** with **CHF** under it in the same column,
@@ -78,7 +78,7 @@ Everyone with `chfeur` access can read and change it.
 
 ## 6. Acceptance checklist
 - [ ] CHF-EUR appears in the ☰ menu after Patrimonio, only for people with access.
-- [ ] The page shows the title, the + at the top right and ☰, ⇄ and the pencil in the bottom bar.
+- [ ] The page shows the title, the + at the top right and ☰, ⇄ and the labels icon in the bottom bar.
 - [ ] + adds a conversion; it appears in the third card, also for the other person.
 - [ ] Tapping a line of the third card changes or deletes it.
 - [ ] The card shows 1 CHF in euros, 1 EUR in francs and the date of the rate.
@@ -87,4 +87,4 @@ Everyone with `chfeur` access can read and change it.
 - [ ] The pills change the chart's period; touching the chart shows that day's rate.
 - [ ] When the ECB can't be reached, the card says so and the rest of the page works.
 - [ ] The Conversion card starts from 10.000 CHF and updates the euros of each provider while typing.
-- [ ] The pencil's window renames, adds and deletes providers and changes fees; the other person sees the changes.
+- [ ] The labels window renames, adds and deletes providers and changes fees; the other person sees the changes.
