@@ -5,7 +5,7 @@
  *
  * WHAT THIS FILE IS
  *   Only what this page has and Patrimonio doesn't. The card, the range pills,
- *   the date badge, the chart's axes and its small box have the same look as
+ *   the chart's axes and its small box have the same look as
  *   Patrimonio's and come from apps/networth/networth.css (classes "nw-…").
  *   Colours come from the variables at the top of core/css/base.css.
  *
@@ -15,25 +15,16 @@
  */
 
 /* THE TWO VALUES at the top of the card (docs/chfeur.md §3.2): what 1 CHF is
-   worth in euros and 1 EUR in francs, side by side, one big and one small; the date badge at the right. */
+   worth in euros and 1 EUR in francs, side by side, one big and one small. */
 .ce-values {
-  position: relative;            /* the badge is placed from this row's corner */
   display: flex;
   align-items: baseline;         /* big and small stand on the same line */
   gap: 1rem;
 }
-/* The badge floats in the corner, at the right of the two values. */
-.ce-values .nw-last-badge {
-  position: absolute;
-  top: -0.25rem;
-  right: -0.5rem;
-  margin: 0;
-}
-/* The big value: like Patrimonio's total but smaller, so that two fit in one row.
-   On very narrow phones (under about 350px) it shrinks, so it never touches the date badge. */
+/* The big value: like Patrimonio's total but smaller, so that two fit in one row. */
 .ce-value {
   color: var(--color-dark);
-  font-size: min(1.6rem, 6.4vw);
+  font-size: 1.6rem;
   font-weight: 600;
   line-height: 1.2;
   white-space: nowrap;

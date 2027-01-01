@@ -22,7 +22,6 @@ addStrings({
   it: {
     'ce.add': 'Aggiungi conversione', // screen readers: the + in the top bar
     'ce.rate': 'Cambio CHF-EUR', // screen readers: the card's title
-    'ce.rateDay': 'Cambio del', // screen readers: the date badge
     'ce.rateMissing': 'Cambio non raggiungibile. Riprova più tardi.',
     'ce.chart.eur': 'Valore di 1 CHF in euro', // screen readers: the chart
     'ce.chart.chf': 'Valore di 1 EUR in franchi',
@@ -66,7 +65,6 @@ addStrings({
   en: {
     'ce.add': 'Add conversion',
     'ce.rate': 'CHF-EUR exchange rate',
-    'ce.rateDay': 'Rate of',
     'ce.rateMissing': "Can't reach the exchange rate. Try again later.",
     'ce.chart.eur': 'Value of 1 CHF in euros',
     'ce.chart.chf': 'Value of 1 EUR in francs',

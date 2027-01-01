@@ -26,7 +26,6 @@ Both **Nico** and **Cri** (`app_access` rows with app `chfeur`, see `../SPEC.md`
   the main colour of who is logged in. One is **big** and comes first, the other is small. When the page opens, **Nico**
   has the euros big, **Cri** the francs (by who is logged in, not by the colours chosen in the menu). **⇄** in the
   bottom bar swaps them; the choice isn't saved. Without rates ⇄ is hidden. The names "1 CHF" and "1 EUR" are read only by screen readers.
-- In the top right corner, a tiny grey **badge** with the date of the rate.
 - Six **range pills**, as in Patrimonio: **6M**, **1A** (chosen at first), **2A**, **3A**, **5A**, **Max** (since 1999).
 - **Chart**: one line, the same value as the big one: **1 CHF in euros** or **1 EUR in francs**. The left axis doesn't start from 0, or the line would look flat.
   It is 180 pixels tall, 75% of Patrimonio's.
@@ -84,7 +83,7 @@ Everyone with `chfeur` access can read and change it.
 - [ ] The page shows the title, the + at the top right and ☰, ⇄ and the labels icon in the bottom bar.
 - [ ] + adds a conversion; it appears in the third card, also for the other person.
 - [ ] Tapping a line of the third card changes or deletes it.
-- [ ] The card shows 1 CHF in euros, 1 EUR in francs and the date of the rate.
+- [ ] The card shows 1 CHF in euros, 1 EUR in francs.
 - [ ] Nico opens it with the euros big and the chart of 1 CHF in euros; Cri with the francs big and the chart of 1 EUR in francs.
 - [ ] ⇄ swaps the two values, the chart and the rates of the third card.
 - [ ] Adding, moving or deleting a conversion also moves its vertical line in the chart.

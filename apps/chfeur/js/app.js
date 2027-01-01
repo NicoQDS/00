@@ -26,7 +26,7 @@
  */
 
 import { requirePage } from '../../../core/js/supabase.js';
-import { lang, t, applyTranslations, formatDate } from '../../../core/js/i18n.js';
+import { lang, t, applyTranslations } from '../../../core/js/i18n.js';
 import { showView, renderMenu, withRetry, showToast, setPerson } from '../../../core/js/ui.js';
 import { APPS } from '../../../core/js/apps.js';
 import { monthsBefore } from '../../networth/js/values.js';
@@ -99,9 +99,7 @@ function showCard() {
   document.getElementById('ce-content').hidden = missing;
   if (missing) return;
 
-  const { day } = rates.at(-1);
   showValues();
-  document.getElementById('ce-day').textContent = formatDate(day, { day: 'numeric', month: 'short', year: 'numeric' });
   drawChart(performance.now());
 
   // ⇄: the other currency becomes the main one.

@@ -109,9 +109,8 @@
         <!-- Shown instead of everything below when the rate can't be read. -->
         <p id="ce-error" class="mb-0" data-i18n="ce.rateMissing" hidden></p>
         <div id="ce-content">
-          <!-- The two values, the main one big (js/app.js, showValues()), and, in the top right corner, the date of the rate
-               (its meaning is read only by screen readers, like the names
-               "1 CHF" and "1 EUR"). -->
+          <!-- The two values, the main one big (js/app.js, showValues()). The names
+               "1 CHF" and "1 EUR" are read only by screen readers. -->
           <div class="ce-values">
             <div>
               <span id="ce-big-name" class="visually-hidden"></span>
@@ -120,10 +119,6 @@
             <div>
               <span id="ce-small-name" class="visually-hidden"></span>
               <span id="ce-small" class="ce-value ce-value-small"></span>
-            </div>
-            <div class="nw-last-badge">
-              <span class="visually-hidden" data-i18n="ce.rateDay"></span>
-              <span id="ce-day"></span>
             </div>
           </div>
           <!-- RANGE PILLS, as in Patrimonio: data-range = how many months, or
