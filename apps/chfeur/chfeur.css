@@ -14,9 +14,25 @@
  * =============================================================================
  */
 
-/* THE SIGNAL after the title (docs/chfeur.md §3.5): a circle; its colours are at the
-   top of core/css/base.css. data-level is set by js/signal.js. To change its size,
-   change the two numbers. */
+/* THE RATE at the top of the card (docs/chfeur.md §3.2), then the signal. */
+.ce-values {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+/* The rate: like Patrimonio's total but smaller. */
+.ce-value {
+  color: var(--color-dark);
+  font-size: 1.6rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* THE SIGNAL (docs/chfeur.md §3.5): a circle; its colours are at the top of
+   core/css/base.css. data-level is set by js/signal.js. To change its size, change
+   the two numbers. */
 .ce-signal {
   flex: none;
   width: 0.9rem;
@@ -26,28 +42,6 @@
 }
 .ce-signal[data-level="middle"] { background-color: var(--color-ce-middle); }
 .ce-signal[data-level="high"] { background-color: var(--color-ce-high); }
-
-/* THE TWO VALUES at the top of the card (docs/chfeur.md §3.2): what 1 CHF is
-   worth in euros and 1 EUR in francs, side by side, one big and one small. */
-.ce-values {
-  display: flex;
-  align-items: baseline;         /* big and small stand on the same line */
-  gap: 1rem;
-}
-/* The big value: like Patrimonio's total but smaller, so that two fit in one row. */
-.ce-value {
-  color: var(--color-dark);
-  font-size: 1.6rem;
-  font-weight: 600;
-  line-height: 1.2;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-/* The small value. To change its size, change the number. */
-.ce-value-small {
-  font-size: 0.8rem;
-  font-weight: 400;
-}
 
 /* THE CHART (js/chart.js): the rate's line and the dot of the chosen day, in the
    main colour of who is logged in. The dot's white edge keeps it apart from the line. */

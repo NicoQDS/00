@@ -230,9 +230,9 @@ fields are greyed out (nothing can be changed offline).
 
 | To… | Do this |
 |---|---|
-| Know if it's a good moment to change francs into euros | Look at the circle after the title: 0% = the lowest rate of the last year, 100% = the highest. **Green** = above 75%, **yellow** = from 50%, **grey** = below |
+| Know if it's a good moment to change francs into euros | Look at the circle after the rate: 0% = the lowest rate of the last year, 100% = the highest. **Green** = above 75%, **yellow** = from 50%, **grey** = below |
 | Change those two limits | Tap the **sliders** in the bottom bar → type them → **Save**. They change for both of you |
-| Swap the big currency and the small one, also in the chart and in the rates of your conversions | Tap **⇄** in the bottom bar |
+| Switch the rate between euros and francs, also in the chart and in the rates of your conversions | Tap **⇄** in the bottom bar |
 | See how many euros you get for an amount in francs | Type it in the **CHF** field of the second card: each line already has its fee taken off |
 | Change a fee or a name, add or delete a provider | Tap the **labels** icon in the bottom bar. Fees are in basis points (40 bp = 0,40%). Every change is saved at once, for both of you |
 | Write down a conversion you did | Tap **+** in the top bar → CHF, EUR, date, provider, fee → **Save**. It appears in the third card, and as a vertical line in the chart on its date, for both of you |

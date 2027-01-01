@@ -85,9 +85,9 @@
   --color-nw-portafoglio: #4CC9B0;  /* Portafoglio: teal */
   --color-nw-previdenza: #F2A541;   /* Previdenza: orange */
 
-  /* --- CHF-EUR (docs/chfeur.md §3.5): the circle after the title --- */
-  --color-ce-low: #ADB5BD;          /* rate below the yellow limit: grey */
-  --color-ce-middle: #FFD000;       /* between the two limits: yellow */
+  /* --- CHF-EUR (docs/chfeur.md §3.5): the circle after the rate --- */
+  --color-ce-low: #DEE2E6;          /* rate below the yellow limit: light grey */
+  --color-ce-middle: #FFE680;       /* between the two limits: light yellow */
   --color-ce-high: var(--color-2-nico); /* above the green limit: green, the same for Cri */
 }
 

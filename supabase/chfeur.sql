@@ -7,7 +7,7 @@
 --     1. ce_providers — who converts francs into euros (Cash, IBANI, Corner...)
 --                       and the fee each one takes
 --     2. ce_conversions — the conversions you really did
---     3. ce_signal      — the two limits of the signal (the circle after the title)
+--     3. ce_signal      — the two limits of the signal (the circle after the rate)
 --     4. table rights + security rules (RLS): only people with 'chfeur' access
 --     5. the three starting providers (only added into an empty list)
 --   All tables start with "ce_" so they never clash with other apps.

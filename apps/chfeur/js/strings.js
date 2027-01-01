@@ -21,7 +21,7 @@ import { addStrings } from '../../../core/js/i18n.js';
 addStrings({
   it: {
     'ce.add': 'Aggiungi conversione', // screen readers: the + in the top bar
-    // Screen readers: the circle after the title ({percent} = a number).
+    // Screen readers: the circle after the rate ({percent} = a number).
     'ce.signal': 'Da CHF a EUR: cambio al {percent}% tra il minimo e il massimo dell\'ultimo anno',
     'ce.signalLimits': 'Limiti del segnale', // the window; screen readers: its button
     'ce.signalNow': 'Il cambio di oggi è al {percent}%.',

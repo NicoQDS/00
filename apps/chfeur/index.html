@@ -54,11 +54,8 @@
        which also shows it). Its name is read only by screen readers
        (data-i18n-aria). -->
   <header id="ce-header" class="app-header navbar sticky-top justify-content-start gap-2" hidden>
-    <h1 id="page-title" class="navbar-brand h5 mb-0 me-0"></h1>
-    <!-- THE SIGNAL: a circle, grey, yellow or green, that says if it's a good
-         moment to change francs into euros (js/signal.js). -->
-    <span id="ce-signal" class="ce-signal" role="img" hidden></span>
-    <button id="btn-add" type="button" class="btn border-0 ps-1 pe-2 ms-auto" data-i18n-aria="ce.add" hidden>
+    <h1 id="page-title" class="navbar-brand h5 mb-0 me-auto"></h1>
+    <button id="btn-add" type="button" class="btn border-0 ps-1 pe-2" data-i18n-aria="ce.add" hidden>
       <i class="bi bi-plus-lg" aria-hidden="true"></i>
     </button>
   </header>
@@ -66,7 +63,7 @@
   <!-- BOTTOM BAR: the same in every app (core/css/base.css, .app-bottom-bar),
        stuck to the bottom of the screen. ☰, in the same place as in the
        other apps, opens the shared menu (renderMenu() in core/js/ui.js).
-       ⇄ swaps the big currency and the small one, also in the chart; it stays
+       ⇄ changes the currency of the rate, also in the chart; it stays
        hidden until the rates are there (js/app.js, showCard()).
        The labels icon opens the window with the providers and their fees; js/convert.js
        shows it, with its card. The sliders open the window with the signal's
@@ -117,17 +114,16 @@
         <!-- Shown instead of everything below when the rate can't be read. -->
         <p id="ce-error" class="mb-0" data-i18n="ce.rateMissing" hidden></p>
         <div id="ce-content">
-          <!-- The two values, the main one big (js/app.js, showValues()). The names
-               "1 CHF" and "1 EUR" are read only by screen readers. -->
+          <!-- The newest rate in the main currency (js/app.js, showValue(); its name,
+               "1 CHF" or "1 EUR", is read only by screen readers), then THE SIGNAL:
+               a circle, grey, yellow or green, that says if it's a good moment to
+               change francs into euros (js/signal.js). -->
           <div class="ce-values">
             <div>
               <span id="ce-big-name" class="visually-hidden"></span>
               <span id="ce-big" class="ce-value"></span>
             </div>
-            <div>
-              <span id="ce-small-name" class="visually-hidden"></span>
-              <span id="ce-small" class="ce-value ce-value-small"></span>
-            </div>
+            <span id="ce-signal" class="ce-signal" role="img" hidden></span>
           </div>
           <!-- RANGE PILLS, as in Patrimonio: data-range = how many months, or
                "all" (since 1999). aria-pressed="true" = the chosen one. -->
@@ -226,7 +222,7 @@
   </div>
 
   <!-- THE SIGNAL'S LIMITS: a pop-up window (Bootstrap "modal") with the two limits
-       of the circle after the title. js/signal.js fills it, checks it and saves it. -->
+       of the circle after the rate. js/signal.js fills it, checks it and saves it. -->
   <div id="signal-modal" class="modal fade" tabindex="-1" aria-labelledby="signal-title" aria-hidden="true">
     <div class="modal-dialog modal-dialog-scrollable">
       <form id="signal-form" class="modal-content" novalidate>

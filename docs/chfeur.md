@@ -16,22 +16,23 @@ Both **Nico** and **Cri** (`app_access` rows with app `chfeur`, see `../SPEC.md`
 
 ### 3.1 Page layout
 - Top bar and bottom bar are the shared ones (`../SPEC.md` §3.8).
-- Top bar: title **CHF-EUR**, then the **signal**, a coloured circle (§3.5). Right end: **+**, which adds a conversion done (§3.4).
-- Bottom bar: **☰**, **⇄**, which swaps the big currency and the small one (§3.2), and the **labels icon**, which opens the
+- Top bar: title **CHF-EUR**; right end: **+**, which adds a conversion done (§3.4).
+- Bottom bar: **☰**, **⇄**, which changes the currency of the rate (§3.2), and the **labels icon**, which opens the
   providers and their fees (§3.3), and the **sliders**, which open the signal's limits (§3.5).
 - Between them, the cards, with the same look as Patrimonio's (`networth.md` §3.1). For now three.
 
 ### 3.2 Exchange rate card (2027-01-01)
-- At the top, side by side: **1 CHF** in euros (`€ 1,0753`) and **1 EUR** in francs (`CHF 0,9300`), 4 decimals, in
-  the main colour of who is logged in. One is **big** and comes first, the other is small. When the page opens, **Nico**
-  has the euros big, **Cri** the francs (by who is logged in, not by the colours chosen in the menu). **⇄** in the
-  bottom bar swaps them; the choice isn't saved. Without rates ⇄ is hidden. The names "1 CHF" and "1 EUR" are read only by screen readers.
+- At the top, the newest rate, 4 decimals, in the main colour of who is logged in: **1 CHF** in euros (`€ 1,0753`) or
+  **1 EUR** in francs (`CHF 0,9300`). When the page opens, **Nico** sees the euros, **Cri** the francs (by who is logged
+  in, not by the colours chosen in the menu). **⇄** in the bottom bar changes it; the choice isn't saved. Without rates
+  ⇄ is hidden. The names "1 CHF" and "1 EUR" are read only by screen readers.
+- At its right, the **signal**, a coloured circle (§3.5).
 - Six **range pills**, as in Patrimonio: **6M**, **1A** (chosen at first), **2A**, **3A**, **5A**, **Max** (since 1999).
-- **Chart**: one line, the same value as the big one: **1 CHF in euros** or **1 EUR in francs**. The left axis doesn't start from 0, or the line would look flat.
+- **Chart**: one line, the same value as the rate at the top: **1 CHF in euros** or **1 EUR in francs**. The left axis doesn't start from 0, or the line would look flat.
   It is 180 pixels tall, 75% of Patrimonio's.
 - Each day with a conversion done (§3.4) has a thin **vertical line** (0,5 pixels), from the bottom up to the rate's
   line. One after the newest rate is drawn on the newest.
-- Touching the chart or sliding a finger on it shows a thin line, a dot and a small box: date, 1 CHF, 1 EUR (the big one first).
+- Touching the chart or sliding a finger on it shows a thin line, a dot and a small box: date, 1 CHF, 1 EUR (the one in the chart first).
 - The line appears from left to right (1 second). Not on a phone set to reduce motion.
 - **Source**: the European Central Bank's reference rate, one per working day (around 16:00), read online each time the
   page opens (series `EXR.D.CHF.EUR.SP00.A`). It isn't the rate a bank or card applies. If the ECB
@@ -51,7 +52,7 @@ Both **Nico** and **Cri** (`app_access` rows with app `chfeur`, see `../SPEC.md`
 ### 3.4 Conversions card (2027-01-01)
 - The conversions really done, one line each, newest first: **date**, **EUR** with **CHF** under it in the same column,
   **fee** in basis points with an **ⓘ** that shows the provider's name when tapped, **rate**, 4 decimals, worked out and not saved. The list is **shared** by Nico and Cri.
-- The rate follows the big currency (§3.2): `EUR / CHF` with the euros big, `CHF / EUR` with the francs big. **⇄** changes it.
+- The rate follows the one of the first card (§3.2): `EUR / CHF` in euros, `CHF / EUR` in francs. **⇄** changes it.
 - **+** in the top bar opens the form: amount in CHF, amount in EUR, date (today at first, no future days), provider
   (drop-down with the providers of §3.3) and fee. Choosing a provider writes its fee, which can be changed. A new
   conversion starts with the provider of the newest one.
@@ -60,7 +61,7 @@ Both **Nico** and **Cri** (`app_access` rows with app `chfeur`, see `../SPEC.md`
 - Until `supabase/chfeur.sql` has been run, the card and the + are hidden.
 
 ### 3.5 Signal (2027-01-01)
-- The circle after the title says if it's a good moment to change francs into euros: where the newest rate (euros for
+- The circle after the rate says if it's a good moment to change francs into euros: where the newest rate (euros for
   1 CHF) is between the lowest (0%) and the highest (100%) of the last 12 months. **Grey** below the yellow limit,
   **yellow** from it to the green limit, **green** above that. The same for both people; ⇄ doesn't change it.
 - The limits are **50%** and **75%** at first. The **sliders** in the bottom bar open a window to change them, with today's
@@ -96,11 +97,11 @@ Everyone with `chfeur` access can read and change it, not add or delete.
 - [ ] The page shows the title, the + at the top right and ☰, ⇄, the labels icon and the sliders in the bottom bar.
 - [ ] + adds a conversion; it appears in the third card, also for the other person.
 - [ ] Tapping a line of the third card changes or deletes it.
-- [ ] The card shows 1 CHF in euros, 1 EUR in francs.
-- [ ] Nico opens it with the euros big and the chart of 1 CHF in euros; Cri with the francs big and the chart of 1 EUR in francs.
-- [ ] The circle after the title is grey, yellow or green by the newest rate and the limits; ⇄ doesn't change it.
+- [ ] The first card shows one rate, 1 CHF in euros or 1 EUR in francs, with the circle at its right.
+- [ ] Nico opens it with the rate in euros and the chart of 1 CHF in euros; Cri with the rate in francs and the chart of 1 EUR in francs.
+- [ ] The circle after the rate is grey, yellow or green by the newest rate and the limits; ⇄ doesn't change it.
 - [ ] The sliders change the limits, also for the other person.
-- [ ] ⇄ swaps the two values, the chart and the rates of the third card.
+- [ ] ⇄ changes the rate, the chart and the rates of the third card.
 - [ ] Adding, moving or deleting a conversion also moves its vertical line in the chart.
 - [ ] The pills change the chart's period; touching the chart shows that day's rate.
 - [ ] When the ECB can't be reached, the card says so and the rest of the page works.

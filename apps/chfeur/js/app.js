@@ -11,10 +11,10 @@
  *     4. gives the page the colours of who is logged in;
  *     5. shows the two bars and the Exchange rate card: what 1 CHF and 1 EUR are
  *        worth, and the chart with its range pills (6M … Max). The ⇄ in the
- *        bottom bar swaps the big currency and the small one;
+ *        bottom bar changes the currency of the rate and the chart;
  *     6. shows the Conversion card (js/convert.js);
  *     7. shows the Conversions card and the + of the top bar (js/conversions.js);
- *     8. colours the circle after the title, the signal (js/signal.js).
+ *     8. colours the circle after the rate, the signal (js/signal.js).
  *   Spec: docs/chfeur.md.
  *
  * HOW IT FITS WITH THE OTHER FILES
@@ -51,7 +51,7 @@ let rates = [];
 // in index.html.
 let range = '12';
 
-// The main currency, big and in the chart: 'eur' (1 CHF in euros) or 'chf' (1 EUR
+// The currency of the rate and of the chart: 'eur' (1 CHF in euros) or 'chf' (1 EUR
 // in francs). start() sets the one each person starts with; the ⇄ button swaps it.
 let main = 'eur';
 
@@ -67,16 +67,13 @@ let redrawConversions = () => {};
 const RATE = new Intl.NumberFormat('it-IT', { minimumFractionDigits: 4, maximumFractionDigits: 4 });
 
 /*
- * showValues() — writes the newest rate at the top of the card: the value in the
- * main currency big, then the other one small, e.g. "€ 1,0753  CHF 0,9300".
+ * showValue() — writes the newest rate at the top of the card, in the main currency,
+ * e.g. "€ 1,0753".
  */
-function showValues() {
-  const order = { big: main, small: main === 'eur' ? 'chf' : 'eur' };
-  for (const [size, currency] of Object.entries(order)) {
-    const { name, sign, field } = VALUES[currency];
-    document.getElementById(`ce-${size}-name`).textContent = name;
-    document.getElementById(`ce-${size}`).textContent = `${sign} ${RATE.format(rates.at(-1)[field])}`;
-  }
+function showValue() {
+  const { name, sign, field } = VALUES[main];
+  document.getElementById('ce-big-name').textContent = name;
+  document.getElementById('ce-big').textContent = `${sign} ${RATE.format(rates.at(-1)[field])}`;
 }
 
 /*
@@ -101,7 +98,7 @@ function showCard() {
   document.getElementById('ce-content').hidden = missing;
   if (missing) return;
 
-  showValues();
+  showValue();
   drawChart(performance.now());
 
   // ⇄: the other currency becomes the main one.
@@ -109,7 +106,7 @@ function showCard() {
   swapButton.hidden = false;
   swapButton.addEventListener('click', () => {
     main = main === 'eur' ? 'chf' : 'eur';
-    showValues();
+    showValue();
     drawChart(performance.now());
     redrawConversions();
   });
@@ -157,7 +154,7 @@ async function start() {
     limits = savedLimits;
     // Nico gets his own main colours, as in the other apps (core/js/ui.js).
     setPerson(me);
-    // Cri starts with the francs big, Nico with the euros. It follows who is logged
+    // Cri starts with the rate in francs, Nico in euros. It follows who is logged
     // in, not the colours chosen in the menu. To change it, change this line.
     main = me === 'cri' ? 'chf' : 'eur';
   } catch {

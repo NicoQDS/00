@@ -7,7 +7,7 @@
  *   The third card (docs/chfeur.md §3.4): one line per conversion, newest first:
  *   date · amount (EUR, with CHF under it) · fee (its ⓘ shows the provider's
  *   name) · rate. The rate is worked out here: EUR / CHF, or CHF / EUR when the
- *   francs are the page's big currency (⇄); it isn't saved. The + in the top bar
+ *   first card shows francs (⇄); it isn't saved. The + in the top bar
  *   adds a conversion, tapping a line opens it again in the same form.
  *
  * HOW IT FITS WITH THE OTHER FILES

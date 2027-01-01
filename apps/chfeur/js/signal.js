@@ -1,6 +1,6 @@
 /*
  * =============================================================================
- * apps/chfeur/js/signal.js — the circle after the title, and its limits
+ * apps/chfeur/js/signal.js — the circle after the rate, and its limits
  * =============================================================================
  *
  * WHAT THIS FILE IS
