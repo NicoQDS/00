@@ -15,36 +15,33 @@
  */
 
 /* THE TWO VALUES at the top of the card (docs/chfeur.md §3.2): what 1 CHF is
-   worth in euros and 1 EUR in francs, side by side; the date badge at the right. */
+   worth in euros and 1 EUR in francs, side by side, one big and one small; the date badge at the right. */
 .ce-values {
   position: relative;            /* the badge is placed from this row's corner */
   display: flex;
-  gap: 1.5rem;
+  align-items: baseline;         /* big and small stand on the same line */
+  gap: 1rem;
 }
-/* The badge floats in the corner, over the line of the small names, so it takes
-   no room from the two values on narrow phones. */
+/* The badge floats in the corner, at the right of the two values. */
 .ce-values .nw-last-badge {
   position: absolute;
   top: -0.25rem;
   right: -0.5rem;
   margin: 0;
 }
-/* "1 CHF" / "1 EUR", small and grey, above its value. */
-.ce-value-name {
-  font-size: 0.8rem;
-}
-/* The value: like Patrimonio's total but smaller, so that two fit in one row. */
+/* The big value: like Patrimonio's total but smaller, so that two fit in one row.
+   On very narrow phones (under about 350px) it shrinks, so it never touches the date badge. */
 .ce-value {
   color: var(--color-dark);
-  font-size: 1.6rem;
+  font-size: min(1.6rem, 6.4vw);
   font-weight: 600;
   line-height: 1.2;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
-/* Its last two decimals: smaller and not bold, like the total's cents. */
+/* The small value. To change its size, change the number. */
 .ce-value-small {
-  font-size: 0.6em;
+  font-size: 0.8rem;
   font-weight: 400;
 }
 

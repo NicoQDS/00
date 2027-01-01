@@ -10,7 +10,8 @@
  *     3. builds the ☰ menu;
  *     4. gives the page the colours of who is logged in;
  *     5. shows the two bars and the Exchange rate card: what 1 CHF and 1 EUR are
- *        worth, and the chart with its range pills (6M … Max).
+ *        worth, and the chart with its range pills (6M … Max). The ⇄ in the
+ *        bottom bar swaps the big currency and the small one.
  *   The + in the top bar does nothing for now.
  *   Spec: docs/chfeur.md.
  *
@@ -25,11 +26,11 @@
 
 import { requirePage } from '../../../core/js/supabase.js';
 import { lang, t, applyTranslations, formatDate } from '../../../core/js/i18n.js';
-import { showView, renderMenu, el, withRetry, showToast, setPerson } from '../../../core/js/ui.js';
+import { showView, renderMenu, withRetry, showToast, setPerson } from '../../../core/js/ui.js';
 import { APPS } from '../../../core/js/apps.js';
 import { monthsBefore } from '../../networth/js/values.js';
 import { loadMyPerson } from './db.js';
-import { loadRates } from './rates.js';
+import { loadRates, VALUES } from './rates.js';
 import { drawRateChart } from './chart.js';
 import './strings.js'; // adds this app's texts (runs that file once)
 
@@ -45,19 +46,24 @@ let rates = [];
 // in index.html.
 let range = '12';
 
+// The main currency, big and in the chart: 'eur' (1 CHF in euros) or 'chf' (1 EUR
+// in francs). start() sets the one each person starts with; the ⇄ button swaps it.
+let main = 'eur';
+
 // A rate the Italian way, always 4 decimals: "1,0753".
 const RATE = new Intl.NumberFormat('it-IT', { minimumFractionDigits: 4, maximumFractionDigits: 4 });
 
 /*
- * showValue(id, currency, value) — writes one of the two values at the top of the
- * card, e.g. "€ 1,0753", with the last two decimals smaller (chfeur.css).
+ * showValues() — writes the newest rate at the top of the card: the value in the
+ * main currency big, then the other one small, e.g. "€ 1,0753  CHF 0,9300".
  */
-function showValue(id, currency, value) {
-  const text = RATE.format(value);
-  document.getElementById(id).replaceChildren(
-    `${currency} ${text.slice(0, -2)}`,
-    el('span', { className: 'ce-value-small', textContent: text.slice(-2) }),
-  );
+function showValues() {
+  const order = { big: main, small: main === 'eur' ? 'chf' : 'eur' };
+  for (const [size, currency] of Object.entries(order)) {
+    const { name, sign, field } = VALUES[currency];
+    document.getElementById(`ce-${size}-name`).textContent = name;
+    document.getElementById(`ce-${size}`).textContent = `${sign} ${RATE.format(rates.at(-1)[field])}`;
+  }
 }
 
 /*
@@ -66,13 +72,13 @@ function showValue(id, currency, value) {
  */
 function drawChart(startedAt) {
   const first = range === 'all' ? '' : monthsBefore(rates.at(-1).day, Number(range));
-  drawRateChart(document.getElementById('ce-chart'), rates.filter(({ day }) => day >= first), startedAt);
+  drawRateChart(document.getElementById('ce-chart'), rates.filter(({ day }) => day >= first), main, startedAt);
 }
 
 /*
  * showCard() — fills the Exchange rate card and connects its taps: a range pill
- * changes the chart's range; when the window changes size (e.g. the phone is
- * turned) the chart is redrawn. Without rates: only a message.
+ * changes the chart's range, ⇄ swaps the two currencies; when the window changes size (e.g. the phone is
+ * turned) the chart is redrawn. Without rates: only a message, no ⇄.
  * Called once, when the page is visible (the chart needs to know its width).
  */
 function showCard() {
@@ -81,11 +87,19 @@ function showCard() {
   document.getElementById('ce-content').hidden = missing;
   if (missing) return;
 
-  const { day, chfInEur, eurInChf } = rates.at(-1);
-  showValue('ce-chf', '€', chfInEur);
-  showValue('ce-eur', 'CHF', eurInChf);
+  const { day } = rates.at(-1);
+  showValues();
   document.getElementById('ce-day').textContent = formatDate(day, { day: 'numeric', month: 'short', year: 'numeric' });
   drawChart(performance.now());
+
+  // ⇄: the other currency becomes the main one.
+  const swapButton = document.getElementById('btn-swap');
+  swapButton.hidden = false;
+  swapButton.addEventListener('click', () => {
+    main = main === 'eur' ? 'chf' : 'eur';
+    showValues();
+    drawChart(performance.now());
+  });
 
   const pills = [...document.querySelectorAll('.nw-pill')];
   for (const pill of pills) {
@@ -123,6 +137,9 @@ async function start() {
     rates = allRates;
     // Nico gets his own main colours, as in the other apps (core/js/ui.js).
     setPerson(me);
+    // Cri starts with the francs big, Nico with the euros. It follows who is logged
+    // in, not the colours chosen in the menu. To change it, change this line.
+    main = me === 'cri' ? 'chf' : 'eur';
   } catch {
     // Not a connection problem (e.g. the database refused): say so.
     showToast(t('errGeneric'), { danger: true });

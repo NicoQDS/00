@@ -4,7 +4,8 @@
  * =============================================================================
  *
  * WHAT THIS FILE IS
- *   Draws how many euros one franc was worth, day by day (docs/chfeur.md §3.2):
+ *   Draws how many euros one franc was worth, or how many francs one euro was
+ *   worth, day by day (docs/chfeur.md §3.2):
  *   one line, values on the left, dates at the bottom. Touching the chart (or
  *   sliding a finger, moving the mouse, the ← → keys) shows a thin line and a
  *   small box with that day's rate.
@@ -23,6 +24,7 @@ import { daysBetween } from '../../../core/js/dates.js';
 import { t } from '../../../core/js/i18n.js';
 import { el } from '../../../core/js/ui.js';
 import { svg, play, niceStep, axisDates, dateLabel, FULL_DATE } from '../../networth/js/chart.js';
+import { VALUES } from './rates.js';
 
 // Sizes in pixels, the same as Patrimonio's chart.
 const HEIGHT = 240;        // the whole chart. To make it taller, change this
@@ -48,23 +50,26 @@ export function axisValues(min, max) {
 }
 
 /*
- * drawRateChart(box, rates, startedAt) — draws the chart inside "box", replacing
+ * drawRateChart(box, rates, main, startedAt) — draws the chart inside "box", replacing
  * what was there.
  * Inputs: box       — the element to draw in (its width decides the chart's width);
  *         rates     — the days to show, oldest first (js/rates.js);
+ *         main      — 'eur' (1 CHF in euros) or 'chf' (1 EUR in francs);
  *         startedAt — when the animation started (performance.now()); left out =
  *                     no animation.
- * Called by app.js when the page opens, when the range changes and when the
- * window changes size.
+ * Called by app.js when the page opens, when the range or the currency
+ * changes and when the window changes size.
  */
-export function drawRateChart(box, rates, startedAt = -Infinity) {
+export function drawRateChart(box, rates, main, startedAt = -Infinity) {
+  // The value to draw, then the other one (only in the small box).
+  const shown = [VALUES[main], VALUES[main === 'eur' ? 'chf' : 'eur']];
   const width = box.clientWidth;
   const right = width - RIGHT;
   const plotW = right - AXIS_W;
   const bottom = HEIGHT - LABELS_H;
 
   // 1. Where a value and a day go: y(value) and x(day), in pixels.
-  const values = rates.map((rate) => rate.chfInEur);
+  const values = rates.map((rate) => rate[shown[0].field]);
   const axis = axisValues(Math.min(...values), Math.max(...values));
   const [lo, hi] = [axis[0], axis.at(-1)];
   const y = (value) => TOP + (bottom - TOP) * (1 - (value - lo) / (hi - lo));
@@ -78,7 +83,7 @@ export function drawRateChart(box, rates, startedAt = -Infinity) {
   // screen readers says what it is and the newest rate.
   const chart = svg('svg', {
     width, height: HEIGHT, class: 'nw-chart-svg ce-chart-svg', tabindex: 0, role: 'img',
-    'aria-label': `${t('ce.chart')}. ${dateLabel(last, FULL_DATE)}: € ${RATE.format(values.at(-1))}`,
+    'aria-label': `${t(`ce.chart.${main}`)}. ${dateLabel(last, FULL_DATE)}: ${shown[0].sign} ${RATE.format(values.at(-1))}`,
   });
 
   // 2. The faint horizontal lines and their values on the left: 2 decimals,
@@ -125,12 +130,9 @@ export function drawRateChart(box, rates, startedAt = -Infinity) {
     for (const mark of [cursor, dot]) mark.setAttribute('visibility', 'visible');
     tooltip.replaceChildren(
       el('div', { className: 'nw-tooltip-head', textContent: dateLabel(rates[i].day, FULL_DATE) }),
-      el('div', { className: 'nw-tooltip-line' }, [
-        el('span', { textContent: '1 CHF' }), el('span', { textContent: `€ ${RATE.format(values[i])}` }),
-      ]),
-      el('div', { className: 'nw-tooltip-line' }, [
-        el('span', { textContent: '1 EUR' }), el('span', { textContent: `CHF ${RATE.format(rates[i].eurInChf)}` }),
-      ]),
+      ...shown.map(({ name, sign, field }) => el('div', { className: 'nw-tooltip-line' }, [
+        el('span', { textContent: name }), el('span', { textContent: `${sign} ${RATE.format(rates[i][field])}` }),
+      ])),
     );
     tooltip.hidden = false;
     const wanted = xs[i] < width / 2 ? xs[i] + 8 : xs[i] - 8 - tooltip.offsetWidth;

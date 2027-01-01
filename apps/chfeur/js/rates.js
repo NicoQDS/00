@@ -23,6 +23,13 @@
  * =============================================================================
  */
 
+// The two ways to read a rate, by the currency of the result: its name on the
+// page, the sign written before the value and where the value is in each day.
+export const VALUES = {
+  eur: { name: '1 CHF', sign: '€', field: 'chfInEur' },  // 1 CHF = € 1,0753
+  chf: { name: '1 EUR', sign: 'CHF', field: 'eurInChf' }, // 1 EUR = CHF 0,9300
+};
+
 // The daily series. detail=dataonly = only dates and values, without notes;
 // format=csvdata = plain text, one day per line, smaller than the other formats.
 const RATES_URL = 'https://data-api.ecb.europa.eu/service/data/EXR/D.CHF.EUR.SP00.A?detail=dataonly&format=csvdata';
