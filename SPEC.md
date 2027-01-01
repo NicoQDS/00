@@ -52,10 +52,10 @@ and described in this file. An app's spec only describes what is specific to it.
 
 ### 3.2 The ☰ menu (moving between apps)
 - Every app page has the same **☰ button**, first in its bottom bar (§3.8). It opens a panel from the left (Bootstrap `offcanvas-start`) with:
-  - the list of apps you can use (the current one marked ✓); tapping one opens it. CHF-EUR has a coloured circle when its signal is yellow or green (`docs/chfeur.md` §3.5),
+  - the apps you can use (the current one marked ✓), in two parts, each with a line and a title: **Utilities / Strumenti** (Calendar, Shopping) and **Finance / Finanze** (Net worth, CHF-EUR); a part with no apps you can use isn't shown. Tapping one opens it. CHF-EUR has a coloured circle when its signal is yellow or green (`docs/chfeur.md` §3.5),
   - **Language** (IT / EN),
   - **Logout**.
-- The menu is built once, in `core/js/ui.js`, from the app list in **`core/js/apps.js`**. Each entry has: id, name (IT and EN), Bootstrap icon, page path. Adding an app = adding one entry (plus the steps in §9).
+- The menu is built once, in `core/js/ui.js`, from the app list in **`core/js/apps.js`**. Each entry has: id, name (IT and EN), Bootstrap icon, page path, group (the part of the menu it is in). Adding an app = adding one entry (plus the steps in §9).
 - Menu names are shown in capitals.
 - App-specific settings stay inside each app (e.g. the calendar's ⚙️ Settings for places and backup).
 
@@ -191,7 +191,7 @@ core/                    shared by all apps
   css/base.css           ALL colour variables (top) + shared styles on top of Bootstrap
   js/config.js           Supabase URL + anon key
   js/supabase.js         the Supabase connection, login / logout / password reset, access check
-  js/apps.js             the list of apps (id, names, icon, path); the first one is the landing app
+  js/apps.js             the list of apps (id, names, icon, path, group); the first one is the landing app
   js/ui.js               ☰ menu, toasts/alerts, offline banner + retry
   js/i18n.js             current language, shared IT / EN texts, date formatting
   js/dates.js            all date maths on YYYY-MM-DD strings

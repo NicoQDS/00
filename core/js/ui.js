@@ -122,7 +122,7 @@ export function el(tag, props = {}, children = []) {
 export function renderMenu(currentAppId, myApps) {
   // 1. One link per app you may use, in the order of core/js/apps.js.
   //    The current one gets a ✓ and aria-current (tells screen readers "you are here").
-  const appLinks = myApps.map((app) => {
+  const appLink = (app) => {
     const isCurrent = app.id === currentAppId;
     return el(
       'a',
@@ -138,7 +138,25 @@ export function renderMenu(currentAppId, myApps) {
         ...(isCurrent ? [el('i', { className: 'bi bi-check-lg', 'aria-hidden': 'true' })] : []),
       ],
     );
-  });
+  };
+
+  // 1b. The parts of the menu with apps: "Utilities", then "Finance" (each app's
+  //     "group" in core/js/apps.js). Each part is a line, its title in the
+  //     person's colour 2, then its apps: laid out like "Settings" below (same
+  //     line, same title, same spaces; core/css/base.css). A part with no apps
+  //     you may use isn't shown.
+  const appSections = ['utilities', 'finance']
+    .map((group) => ({ group, apps: myApps.filter((app) => app.group === group) }))
+    .filter(({ apps }) => apps.length > 0)
+    .map(({ group, apps }) =>
+      el('div', { className: 'd-flex flex-column' }, [
+        el('hr', { className: 'menu-section-line mt-0 mb-2' }),
+        el('div', { className: 'menu-section-title mb-2', textContent: t(group) }),
+        el('nav', { 'aria-label': t(group) }, [
+          el('div', { className: 'list-group' }, apps.map(appLink)),
+        ]),
+      ]),
+    );
 
   // 2. The language choices "it" and "en": the two parts of a small
   //    two-part switch on the right of the Language row (styled in
@@ -183,7 +201,7 @@ export function renderMenu(currentAppId, myApps) {
     }),
   );
 
-  // 3. The whole panel: title (the 00 icon), then the apps, then at the
+  // 3. The whole panel: title (the 00 icon), then the apps in their parts, then at the
   //    bottom a line, "log out" and the language.
   //    No ✕ button: the panel closes by tapping outside it (Bootstrap default).
   const panel = el(
@@ -210,16 +228,8 @@ export function renderMenu(currentAppId, myApps) {
         ]),
       ]),
       el('div', { className: 'offcanvas-body d-flex flex-column gap-3' }, [
-        // A line under the icon, then the word "Menu" in the person's
-        // colour 2, then the apps: laid out like "Settings" below (same
-        // line, same title, same spaces; core/css/base.css).
-        el('div', { className: 'd-flex flex-column' }, [
-          el('hr', { className: 'menu-section-line mt-0 mb-2' }),
-          el('div', { className: 'menu-section-title mb-2', textContent: t('menu') }),
-          el('nav', { 'aria-label': t('apps') }, [
-            el('div', { className: 'list-group' }, appLinks),
-          ]),
-        ]),
+        // Under the icon: the apps, in their parts (1b above).
+        ...appSections,
         // Right after the apps, as Material Design does (one list, settings
         // last): a full-width line (core/css/base.css, .menu-section-line),
         // the word "Settings" in the person's colour 2, then the Language row, then "Log out".

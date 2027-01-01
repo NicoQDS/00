@@ -297,7 +297,7 @@ body {
 #app-menu .ce-signal {
   vertical-align: -0.1em;        /* in the middle of the name's letters */
 }
-/* The "Settings" title under the line in the ☰ menu: the same size as the
+/* The titles under the lines in the ☰ menu ("Utilities", "Finance", "Settings"): the same size as the
    app names, in the logged-in person's colour 2 (--color-dark), lined up
    with their text (their inner space on the left, 1rem). */
 #app-menu .menu-section-title {
@@ -305,8 +305,8 @@ body {
   color: var(--color-dark);
   padding-left: 1rem;
 }
-/* The line under the 00 icon and the line above "Settings": the logged-in person's colour 2, like
-   "Settings" (full strength: Bootstrap draws lines see-through at 25%).
+/* The lines above "Utilities", "Finance" and "Settings": the logged-in person's colour 2, like
+   their titles (full strength: Bootstrap draws lines see-through at 25%).
    As wide as the rows, 1px thick. */
 #app-menu .menu-section-line {
   color: var(--color-dark);

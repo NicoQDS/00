@@ -24,6 +24,9 @@
  *   icon  — a Bootstrap Icons class name (see https://icons.getbootstrap.com),
  *           or a class of our own from core/css/base.css (e.g. icon-franc).
  *   path  — where the app's page is, relative to the root folder of 00.
+ *   group — the part of the ☰ menu it is in: 'utilities' (Utilities / Strumenti)
+ *           or 'finance' (Finance / Finanze). To move an app to the other part,
+ *           change this word. The titles are in core/js/i18n.js.
  * =============================================================================
  */
 
@@ -33,6 +36,7 @@ export const APPS = [
     name: { it: 'Calendario', en: 'Calendar' },
     icon: 'bi-calendar3',
     path: 'apps/calendar/',
+    group: 'utilities',
   },
   {
     // The shopping list. Its id stays 'lists' (the database uses that id).
@@ -40,6 +44,7 @@ export const APPS = [
     name: { it: 'Spesa', en: 'Shopping' },
     icon: 'bi-cart2',   // an outlined shopping cart (Bootstrap Icons)
     path: 'apps/lists/',
+    group: 'utilities',
   },
   {
     // Net worth tracker (docs/networth.md). Shown in the menu only to people
@@ -48,6 +53,7 @@ export const APPS = [
     name: { it: 'Patrimonio', en: 'Net worth' },
     icon: 'bi-graph-up',   // a rising line chart (Bootstrap Icons)
     path: 'apps/networth/',
+    group: 'finance',
   },
   {
     // CHF-EUR (docs/chfeur.md). Shown in the menu only to people with a
@@ -56,5 +62,6 @@ export const APPS = [
     name: { it: 'CHF-EUR', en: 'CHF-EUR' },
     icon: 'icon-franc',   // the Swiss franc sign: our own picture, icons/franc.svg (.icon-franc in core/css/base.css)
     path: 'apps/chfeur/',
+    group: 'finance',
   },
 ];
