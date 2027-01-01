@@ -92,13 +92,9 @@ export function drawWeightChart(box, entries, goal, extra = 0, startedAt = -Infi
     chart.append(label);
   }
 
-  // 4. The points and, over them, the trend. They are in one group ("g"), so the
+  // 4. The trend and, over it, the points. They are in one group ("g"), so the
   //    animation (8.) uncovers them together.
   const drawing = svg('g');
-  const radius = plotW / entries.length >= DOT_ROOM ? DOT : DOT_SMALL;
-  for (const [i, entry] of entries.entries()) {
-    drawing.append(svg('circle', { cx: xs[i], cy: y(entry.kg), r: radius, class: 'wt-dot' }));
-  }
   //    The trend: its weight every few days (about every TREND_STEP pixels), joined
   //    by a line. Where days are missing the curve may go past the chart's edges:
   //    a "clipPath" hides what's outside.
@@ -114,6 +110,10 @@ export function drawWeightChart(box, entries, goal, extra = 0, startedAt = -Infi
       d: `M${days.map((day) => `${x(day).toFixed(1)},${y(at(day)).toFixed(1)}`).join('L')}`,
       class: 'wt-trend', 'clip-path': 'url(#wt-frame)',
     }));
+  }
+  const radius = plotW / entries.length >= DOT_ROOM ? DOT : DOT_SMALL;
+  for (const [i, entry] of entries.entries()) {
+    drawing.append(svg('circle', { cx: xs[i], cy: y(entry.kg), r: radius, class: 'wt-dot' }));
   }
   chart.append(drawing);
 

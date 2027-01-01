@@ -55,10 +55,10 @@ const people = {
 // Whose weight is shown: 'mine' (the default) or 'other'.
 let view = 'mine';
 
-// The period: how many months, '6', '12', '24', '36' or '60', or 'all' (the default:
-// every saved day). The same values as the pills' data-range in index.html, where the
+// The period: how many months, '6' (the default), '12', '24', '36' or '60', or 'all'
+// (every saved day). The same values as the pills' data-range in index.html, where the
 // default one has aria-pressed="true": to change the default, change both.
-let range = 'all';
+let range = '6';
 
 // When the chart's animation started (performance.now()). -Infinity = no animation.
 let chartStart = -Infinity;

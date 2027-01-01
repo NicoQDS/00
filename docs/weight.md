@@ -33,10 +33,11 @@ goal and height. Both can **see** each other's, but change only their own: the d
 - In the card's top right corner the date of that weight; under the number, whose it is. `– kg` with nothing saved.
 
 ### 3.3 Chart
-- Six **range pills**, as in Patrimonio: **6M**, **1A**, **2A**, **3A**, **5A**, **Max** (default), counted back from the newest weight.
+- Six **range pills**, as in Patrimonio: **6M** (default; Patrimonio starts on Max), **1A**, **2A**, **3A**, **5A**, **Max**, counted back from the newest weight.
 - One **point** per saved day, at their true distance (smaller points when they are close together). No line between them.
 - The **trend**: a smooth curve, the 3rd-degree polynomial closest to the points shown (least squares, like Excel's
   "polynomial trendline, order 3"). Each period has its own. Only from 5 saved days; it doesn't predict the future.
+  It's a thin soft curve behind the points, in a colour like the chosen range pill's.
 - Kilograms on the left. The axis doesn't start from 0 (the points would look all in a row) and covers at least 2 kg.
 - The **goal** is a dashed line with its name.
 - Tapping or sliding shows the closest saved day: date and weight. The ← → keys do the same.

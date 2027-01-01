@@ -16,13 +16,16 @@
  */
 
 /* THE CHART (js/chart.js): the points in the main colour of who is logged in, and the
-   trend, a curve in the person's darkest colour. */
+   trend, a thin soft curve behind them. Its colour is like the chosen range pill's
+   (the person's light colour), a bit stronger or a line would hardly be seen on white:
+   "color-mix" = 30% of the main colour mixed into the light one. For a paler curve,
+   lower 30%; for a stronger one, raise it. */
 .wt-dot {
   fill: var(--color-dark);
 }
 .wt-trend {
   fill: none;
-  stroke: var(--color-dark-plus);
+  stroke: color-mix(in srgb, var(--color-dark) 30%, var(--color-light-solid));
   stroke-width: 2.5;
   stroke-linejoin: round;
   stroke-linecap: round;

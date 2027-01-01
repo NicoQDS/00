@@ -118,15 +118,15 @@
         </div>
         <!-- role="status" = screen readers say the name when it changes. -->
         <div id="wt-whose" class="small" role="status"></div>
-        <!-- RANGE PILLS: data-range = how many months; Max (every saved day) is
+        <!-- RANGE PILLS: data-range = how many months (all = every saved day); 6M is
              chosen at first. aria-pressed tells which one is on. -->
         <div class="nw-pills" role="group" data-i18n-aria="wt.range">
-          <button type="button" class="nw-pill" data-range="6" aria-pressed="false" data-i18n="wt.range6"></button>
+          <button type="button" class="nw-pill" data-range="6" aria-pressed="true" data-i18n="wt.range6"></button>
           <button type="button" class="nw-pill" data-range="12" aria-pressed="false" data-i18n="wt.range12"></button>
           <button type="button" class="nw-pill" data-range="24" aria-pressed="false" data-i18n="wt.range24"></button>
           <button type="button" class="nw-pill" data-range="36" aria-pressed="false" data-i18n="wt.range36"></button>
           <button type="button" class="nw-pill" data-range="60" aria-pressed="false" data-i18n="wt.range60"></button>
-          <button type="button" class="nw-pill" data-range="all" aria-pressed="true" data-i18n="wt.rangeAll"></button>
+          <button type="button" class="nw-pill" data-range="all" aria-pressed="false" data-i18n="wt.rangeAll"></button>
         </div>
         <div id="wt-chart" class="nw-chart"></div>
       </section>
