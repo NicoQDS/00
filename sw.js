@@ -45,7 +45,7 @@
  */
 
 // The version of 00. Increase it on every release, e.g. '1.0.0' → '1.0.1'.
-const APP_VERSION = '1.2.647';
+const APP_VERSION = '1.2.648';
 
 // The name of this version's cache (its box of saved copies).
 const CACHE_NAME = `00-v${APP_VERSION}`;
@@ -112,6 +112,7 @@ const SHELL_FILES = [
   'apps/chfeur/js/db.js',
   'apps/chfeur/js/rates.js',
   'apps/chfeur/js/chart.js',
+  'apps/chfeur/js/columns.js',
   'apps/chfeur/js/convert.js',
   'apps/chfeur/js/providers-form.js',
   'apps/chfeur/js/conversions.js',

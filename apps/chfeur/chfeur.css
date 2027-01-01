@@ -55,9 +55,39 @@
   outline: none;
 }
 
+/* THE COLUMNS of the second and third card (docs/chfeur.md §3.3): four, at the same
+   place in both. js/columns.js measures the texts of both cards and sets the four
+   widths (--ce-col-1 ... 4); until then each is as wide as its own longest text.
+   The free space is split evenly between them by three empty columns ("1fr" = one
+   equal part, at least 0.5rem). Not with "justify-content: space-between": Safari on
+   iPhone ignores it inside the lines. Every line uses the list's own columns
+   ("subgrid"), so they stay lined up. */
+.ce-columns {
+  display: grid;
+  grid-template-columns:
+    var(--ce-col-1, auto) minmax(0.5rem, 1fr)
+    var(--ce-col-2, auto) minmax(0.5rem, 1fr)
+    var(--ce-col-3, auto) minmax(0.5rem, 1fr)
+    var(--ce-col-4, auto);
+}
+.ce-columns li,
+.ce-columns tr {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+}
+/* The 2nd, 3rd and 4th text skip the empty columns. */
+.ce-columns :is(li, tr) > :nth-child(2) { grid-column: 3; }
+.ce-columns :is(li, tr) > :nth-child(3) { grid-column: 5; }
+.ce-columns :is(li, tr) > :nth-child(4) { grid-column: 7; }
+/* With very big numbers the two cards slide sideways. */
+#ce-convert,
+#ce-conversions-card {
+  overflow-x: auto;
+}
+
 /* THE CONVERSION CARD (docs/chfeur.md §3.3; js/convert.js): the amount in
-   francs, then one line per provider: name, fee, euros, difference from
-   the plain rate. All its texts are as big as the lines of the third card
+   francs, then one line per provider: name, euros, fee. All its texts are as big as the lines of the third card
    (.cv-table, below): to change them, change both numbers. */
 #ce-convert,
 #ce-convert .form-control,
@@ -78,24 +108,15 @@
   background-image: none;
 }
 .ce-conversions {
-  display: grid;
-  grid-template-columns: auto repeat(3, minmax(0.6rem, 1fr) auto);
   margin-top: 0.5rem;
 }
-/* Each line uses the list's own columns ("subgrid"), so the numbers are lined up
-   under each other. The free space is split evenly by the three empty columns
-   ("1fr"), as in the third card (.cv-table, below). */
 .ce-conversions li {
-  display: grid;
-  grid-column: 1 / -1;
-  grid-template-columns: subgrid;
   align-items: baseline;
   padding: 0.4rem 0;
 }
-/* The 2nd, 3rd and 4th text skip the empty columns. */
-.ce-conversions li > :nth-child(2) { grid-column: 3; }
-.ce-conversions li > :nth-child(3) { grid-column: 5; }
-.ce-conversions li > :nth-child(4) { grid-column: 7; }
+/* The 3rd text, the fee, goes in the last column: under it in the third card are
+   the fees too. The column of the rates stays empty here. */
+.ce-columns.ce-conversions li > :nth-child(3) { grid-column: 7; }
 .ce-conversions li + li {
   border-top: 1px solid var(--bs-border-color);
 }
@@ -106,39 +127,22 @@
   color: var(--color-dark);
   font-weight: 600;
 }
-/* The difference (.ce-less) is grey and not bold. */
 .ce-fee,
-.ce-euros,
-.ce-less {
+.ce-euros {
   text-align: right;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
 
 /* THE CONVERSIONS CARD (docs/chfeur.md §3.4; js/conversions.js): four columns,
-   numbers at the right. Small, so that they fit on a phone; with very big
-   numbers the table slides sideways. */
-#ce-conversions-card {
-  overflow-x: auto;
-}
-/* Each column is as wide as its longest text; the free space is split evenly
-   between them by three empty columns ("1fr" = one equal part, at least 0.5rem).
-   Not with "justify-content: space-between": Safari on iPhone ignores it inside the
-   lines. Every line uses the table's own columns ("subgrid"), so they stay lined up. */
+   numbers at the right. Small, so that they fit on a phone. */
 .cv-table {
-  display: grid;
-  grid-template-columns: auto repeat(3, minmax(0.5rem, 1fr) auto);
   font-size: 0.85rem;
   font-variant-numeric: tabular-nums;
 }
 .cv-table thead,
 .cv-table tbody {
   display: contents;             /* the lines sit directly in the grid */
-}
-.cv-table tr {
-  display: grid;
-  grid-column: 1 / -1;
-  grid-template-columns: subgrid;
 }
 .cv-table th {
   font-size: 0.75rem;
@@ -154,10 +158,6 @@
 .cv-table td:first-child {
   text-align: left;
 }
-/* The 2nd, 3rd and 4th cell skip the empty columns. */
-.cv-table tr > :nth-child(2) { grid-column: 3; }
-.cv-table tr > :nth-child(3) { grid-column: 5; }
-.cv-table tr > :nth-child(4) { grid-column: 7; }
 .cv-table tbody tr {
   border-top: 1px solid var(--bs-border-color);
   cursor: pointer;

@@ -5,8 +5,8 @@
  *
  * WHAT THIS FILE IS
  *   The third card (docs/chfeur.md §3.4): one line per conversion, newest first:
- *   date · amount (EUR, with CHF under it) · fee (its ⓘ shows the provider's
- *   name) · rate. The rate is worked out here: EUR / CHF, or CHF / EUR when the
+ *   date · amount (EUR, with CHF under it) · rate · fee (its ⓘ shows
+ *   the provider's name). The rate is worked out here: EUR / CHF, or CHF / EUR when the
  *   first card shows francs (⇄); it isn't saved. The + in the top bar
  *   adds a conversion, tapping a line opens it again in the same form.
  *
@@ -19,6 +19,7 @@
 import { formatDate } from '../../../core/js/i18n.js';
 import { el } from '../../../core/js/ui.js';
 import { formatNumber } from '../../networth/js/values.js';
+import { alignColumns } from './columns.js';
 import { openConversionForm } from './conversion-form.js';
 
 // Amounts always with 2 decimals ("10.000,00"), rates with 4 ("1,0816").
@@ -73,12 +74,13 @@ export function showConversions({ conversions, getProviders, getMain, onChanged 
           el('div', { className: 'cv-eur', textContent: `€ ${MONEY.format(eur)}` }),
           el('div', { className: 'cv-under', textContent: `CHF ${MONEY.format(chf)}` }),
         ]),
-        el('td', {}, [`${formatNumber(fee)} bp `, providerInfo(provider)]),
         el('td', { textContent: RATE.format(getMain() === 'eur' ? eur / chf : chf / eur) }),
+        el('td', {}, [`${formatNumber(fee)} bp `, providerInfo(provider)]),
       ]);
       row.addEventListener('click', () => open(conversion));
       return row;
     }));
+    alignColumns();
   };
 
   // change(newList) — keeps the new list, redraws the card and tells app.js.
@@ -98,5 +100,6 @@ export function showConversions({ conversions, getProviders, getMain, onChanged 
   addButton.addEventListener('click', () => open(null));
   draw();
   document.getElementById('ce-conversions-card').hidden = false;
+  alignColumns(); // again: a hidden card can't be measured
   return draw;
 }
