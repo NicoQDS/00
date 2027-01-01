@@ -379,6 +379,87 @@ body {
   color: var(--color-dark);
 }
 
+/* NOTIFICATIONS (showNotice() in core/js/ui.js: "New version", CHF-EUR's green
+   signal): white cards just under the top bar, which stays free; ui.js sets "top".
+   As wide as the page, minus 0.75rem on each side. */
+#notice-area {
+  position: fixed;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);   /* centred: half its width back to the left */
+  width: 100%;
+  max-width: 480px;
+  padding: 0.5rem 0.75rem;
+  z-index: 1080;                 /* above panels and windows, below the short messages (1090) */
+}
+.notice {
+  --bs-toast-max-width: 100%;
+  --bs-toast-spacing: 0.5rem;    /* space between two cards */
+  --bs-toast-bg: #FFFFFF;
+  --bs-toast-border-color: var(--bs-border-color);
+  --bs-toast-border-radius: 1rem;
+  --bs-toast-box-shadow: 0 0.25rem 1rem rgba(0, 0, 0, 0.14);
+  --bs-toast-font-size: 0.875rem;  /* the title; the other texts have their own size below */
+  padding: 0.6rem 0.25rem 0.6rem 0.75rem;
+}
+.notice.show,
+.notice.showing {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+/* The round light background behind the icon, in the person's colour 1. */
+.notice-icon {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background-color: var(--color-light);
+  color: var(--color-dark-plus);
+  font-size: 1.3rem;
+}
+.notice-text {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.3;
+}
+.notice-title {
+  font-weight: 600;
+}
+.notice-detail {
+  font-size: 0.75rem;
+  color: var(--bs-secondary-color);
+}
+/* The button: a pill in the person's colour 3, the darkest, so the white text
+   is easy to read. */
+.notice-action {
+  flex: none;
+  --bs-btn-color: #FFFFFF;
+  --bs-btn-bg: var(--color-dark-plus);
+  --bs-btn-hover-color: #FFFFFF;
+  --bs-btn-hover-bg: var(--color-dark-plus);
+  --bs-btn-active-color: #FFFFFF;
+  --bs-btn-active-bg: var(--color-dark);
+  --bs-btn-border-radius: 50rem;
+  --bs-btn-font-size: 0.85rem;
+  --bs-btn-padding-x: 0;
+  width: 6.5rem;                 /* the same for every button, whatever its word */
+  height: 40px;
+}
+/* The ✕: a small sign in a 44px square, easy to tap. */
+.notice-close {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin-left: -0.5rem;
+  padding: 0;
+  border: 0;
+  --bs-btn-color: var(--bs-secondary-color);
+}
+
 /* The "No connection — retrying…" banner (core/js/ui.js): stuck to the bottom
    of the screen, as wide as the page, above everything else (z-index). */
 .offline-banner {

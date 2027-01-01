@@ -67,7 +67,7 @@ and described in this file. An app's spec only describes what is specific to it.
 - `sw.js` has one constant, `APP_VERSION` (e.g. `"1.0.0"`), for the whole of 00. **It must be increased on every release** of any app; a comment at the top of `sw.js` says so.
 - The cache name includes `APP_VERSION`. When the new service worker activates, it **deletes the caches of older versions**.
 - All files (own and libraries) are served **cache-first**: the app opens from the cached copy without waiting for the network. Updates arrive as a whole new version: the browser checks `sw.js` in the background on every open; when `APP_VERSION` changed, the new version downloads all its files and the page offers "Reload".
-- When a new version has been downloaded, a message appears: *"New version available — Reload"*. Tapping it reloads the page on the new version.
+- When a new version has been downloaded, a message appears: *"New version — Reload"*. Tapping it reloads the page on the new version. It's a white card just under the top bar (`showNotice()` in `core/js/ui.js`), like CHF-EUR's green signal.
 
 ### 3.4 Loading & offline state (loading circle)
 - While data loads, **every page** shows the same **turning circle** in the middle of the screen (Bootstrap `spinner-border` in `.loading-late`, `core/css/base.css`), only if loading takes longer than half a second. The top and bottom bars stay hidden until the data is ready, so the whole page appears at once.

@@ -170,7 +170,7 @@ The app must be opened through a small web server (opening `index.html` by doubl
    git commit -m "Describe what you changed"
    git push
    ```
-4. On the phones, the message *"New version available — Reload"* appears. Tap it.
+4. On the phones, the message *"New version — Reload"* appears. Tap it.
 
 ---
 

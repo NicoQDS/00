@@ -72,7 +72,7 @@ Both **Nico** and **Cri** (`app_access` rows with app `chfeur`, see `../SPEC.md`
   percentage. From 0 to 100, yellow not above green. One pair, **shared** by Nico and Cri.
 - The circle is also in the **☰ menu** of every page, after the name CHF-EUR, only when it's yellow or green.
 - **Cri** gets a message in the **calendar** each time she opens the app and the signal is green: it looks like "New
-  version available", stays until closed and its button opens CHF-EUR. Coming back to the open app after 5 minutes or
+  version" (a white card under the top bar), stays until closed and its button opens CHF-EUR. Coming back to the open app after 5 minutes or
   more counts as opening it; moving from another page of 00 doesn't. It follows who is logged in, not the menu's colours.
 - Outside this page only the last 13 months of rates are read. If they can't be read: no circle, no message, no error.
 - Without rates there's no circle and no sliders. Until `supabase/chfeur.sql` has been run, the starting limits are used

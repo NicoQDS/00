@@ -35,7 +35,7 @@
  *   saved copies. When it changed (APP_VERSION went up), the browser installs
  *   the new service worker next to the old one, which downloads ALL the files
  *   of the new version in the background (all or nothing: never a mix of old
- *   and new files). The page then shows "New version available — Reload"
+ *   and new files). The page then shows "New version — Reload"
  *   (core/js/ui.js). Tapping it switches to the new one and deletes the old
  *   saved copies.
  *
@@ -45,7 +45,7 @@
  */
 
 // The version of 00. Increase it on every release, e.g. '1.0.0' → '1.0.1'.
-const APP_VERSION = '1.2.655';
+const APP_VERSION = '1.2.656';
 
 // The name of this version's cache (its box of saved copies).
 const CACHE_NAME = `00-v${APP_VERSION}`;

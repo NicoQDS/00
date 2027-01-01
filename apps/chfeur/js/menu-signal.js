@@ -22,7 +22,7 @@
 
 import { t } from '../../../core/js/i18n.js';
 import { today } from '../../../core/js/dates.js';
-import { el, showToast } from '../../../core/js/ui.js';
+import { el, showNotice } from '../../../core/js/ui.js';
 import { appUrl } from '../../../core/js/supabase.js';
 import { APPS } from '../../../core/js/apps.js';
 import { monthsBefore } from '../../networth/js/values.js';
@@ -79,7 +79,7 @@ export function paintMenuSignal(signal) {
 }
 
 /*
- * notifyWhenGreen() — shows a message, like "New version available", each time the
+ * notifyWhenGreen() — shows a message, like "New version", each time the
  * app is opened and the signal is green. Moving from another page of 00 to this one
  * isn't "opening the app": no message then.
  * Called by the calendar (the first page of the app) when Cri is logged in.
@@ -100,9 +100,11 @@ export function notifyWhenGreen() {
 async function tell() {
   const signal = await latest;
   if (signal?.level !== 'high' || message?.isConnected) return;
-  message = showToast(t('ce.signalGreen'), {
+  message = showNotice({
+    icon: el('span', { className: 'ce-signal', 'data-level': 'high', 'aria-hidden': 'true' }),
+    title: t('ce.signalGreen'),
+    detail: t('ce.signalGreenDetail'),
     actionLabel: t('ce.open'),
-    keep: true,
     onAction: () => { location.href = appUrl(APPS.find((app) => app.id === 'chfeur')); },
   });
 }

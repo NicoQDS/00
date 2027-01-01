@@ -403,7 +403,8 @@ window.addEventListener('offline', updateOnlineButtons);
  *   options.keep        — true to keep it until closed (otherwise it hides
  *                         itself after a few seconds).
  * Returns the message's element (it leaves the page when closed).
- * Used for errors when saving, "Undo" after moving an event, "New version".
+ * The two notifications ("New version", CHF-EUR's green signal) use showNotice(), below.
+ * Used for errors when saving, "Undo" after moving an event.
  */
 /** @param {string} message
  *  @param {{ actionLabel?: string, onAction?: () => void, danger?: boolean, keep?: boolean }} [options] */
@@ -451,10 +452,67 @@ export function showToast(message, { actionLabel, onAction, danger = false, keep
 }
 
 /*
+ * showNotice({ icon, title, detail, actionLabel, onAction }) — shows a NOTIFICATION:
+ * a white card just under the top bar (look: core/css/base.css, .notice). It stays
+ * until closed.
+ * Inputs:
+ *   icon        — the element at the left (an icon or a circle);
+ *   title       — the first line, bold;
+ *   detail      — the small second line;
+ *   actionLabel — text of the button;
+ *   onAction    — what happens when the button is tapped.
+ * Returns the card's element (it leaves the page when closed).
+ * Used for "New version" (below) and CHF-EUR's green signal
+ * (apps/chfeur/js/menu-signal.js).
+ */
+/** @param {{ icon: HTMLElement, title: string, detail: string, actionLabel: string, onAction: () => void }} options */
+export function showNotice({ icon, title, detail, actionLabel, onAction }) {
+  // 1. The container (created once). It starts where the top bar ends: the bar is
+  //    measured again whenever it changes (it's hidden while the page loads).
+  let container = document.getElementById('notice-area');
+  if (!container) {
+    container = el('div', { id: 'notice-area', className: 'toast-container' });
+    document.body.append(container);
+    const header = document.querySelector('.app-header');
+    if (header) {
+      const area = container;
+      new ResizeObserver(() => {
+        area.style.top = `${header.getBoundingClientRect().height}px`;
+      }).observe(header);
+    }
+  }
+
+  // 2. The card: icon, two lines of text, button, ✕.
+  const notice = el('div', { className: 'toast notice', role: 'status', 'aria-live': 'polite' }, [
+    el('span', { className: 'notice-icon' }, [icon]),
+    el('div', { className: 'notice-text' }, [
+      el('div', { className: 'notice-title', textContent: title }),
+      el('div', { className: 'notice-detail', textContent: detail }),
+    ]),
+    el('button', {
+      type: 'button',
+      className: 'btn notice-action',
+      textContent: actionLabel,
+      'data-bs-dismiss': 'toast',
+      onclick: onAction,
+    }),
+    el('button', { type: 'button', className: 'btn notice-close', 'data-bs-dismiss': 'toast', 'aria-label': t('close') }, [
+      el('i', { className: 'bi bi-x-lg', 'aria-hidden': 'true' }),
+    ]),
+  ]);
+  container.append(notice);
+
+  // 3. Let Bootstrap show it; remove it from the page once it's hidden again.
+  notice.addEventListener('hidden.bs.toast', () => notice.remove());
+  /** @type {any} */ (window).bootstrap.Toast.getOrCreateInstance(notice, { autohide: false }).show();
+  return notice;
+}
+
+/*
  * registerServiceWorker() — installs sw.js (the file that makes 00 work as a
  * phone app and offline; see the comments in sw.js) and handles updates:
  *   1. when a new version has been downloaded, show
- *      "New version available — Reload";
+ *      "New version — Reload";
  *   2. on "Reload": tell the new version to take over, then reload the page.
  * Runs once on every page (just below).
  */
@@ -468,9 +526,11 @@ function registerServiceWorker() {
 
   // offerUpdate(worker): show the message; on tap, ask "worker" to take over.
   const offerUpdate = (worker) => {
-    showToast(t('updateAvailable'), {
+    showNotice({
+      icon: el('i', { className: 'bi bi-arrow-clockwise', 'aria-hidden': 'true' }),
+      title: t('updateAvailable'),
+      detail: t('updateDetail'),
       actionLabel: t('reload'),
-      keep: true,
       onAction: () => {
         userAskedReload = true;
         worker.postMessage('SKIP_WAITING');
