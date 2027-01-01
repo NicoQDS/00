@@ -9,7 +9,8 @@
  *   one line, values on the left, dates at the bottom. Touching the chart (or
  *   sliding a finger, moving the mouse, the ← → keys) shows a thin line and a
  *   small box with that day's rate.
- *   Each day with a conversion done has a thin vertical line.
+ *   Each day with a conversion done has a thin vertical line, from
+ *   the bottom up to the rate's line.
  *   The left axis does NOT start from 0: the rate moves by a few cents, and
  *   from 0 the line would look flat.
  *
@@ -48,6 +49,23 @@ export function axisValues(min, max) {
   const from = Math.floor(min / step + 1e-9);
   const to = Math.max(Math.ceil(max / step - 1e-9), from + 1);
   return Array.from({ length: to - from + 1 }, (_, i) => (from + i) * step);
+}
+
+/*
+ * placeOnLine(day, rates, field) — the point of the rate's line on a given day.
+ * Inputs: day   — '2026-12-26'; rates — the days drawn, oldest first;
+ *         field — which value is drawn ('chfInEur' or 'eurInChf').
+ * Returns { day, value }, or null when the day is before the ones drawn.
+ * A day without a rate (weekend, holiday) is placed in proportion between the days
+ * around it. A day after the newest rate (e.g. today, before 16:00) is placed on it.
+ */
+function placeOnLine(day, rates, field) {
+  if (day < rates[0].day) return null;
+  const after = rates.find((rate) => rate.day >= day) ?? rates.at(-1);
+  if (after.day <= day) return { day: after.day, value: after[field] };
+  const before = rates[rates.indexOf(after) - 1];
+  const part = daysBetween(before.day, day) / daysBetween(before.day, after.day);
+  return { day, value: before[field] + (after[field] - before[field]) * part };
 }
 
 /*
@@ -106,17 +124,18 @@ export function drawRateChart(box, rates, main, doneDays, startedAt = -Infinity)
     chart.append(label);
   }
 
-  // 4. A vertical line on each day with a conversion, and over them the line of the
-  //    rate. They are in one group, so the animation (7.) uncovers them together.
-  //    A day after the newest rate (e.g. today, before 16:00) is drawn on it.
+  // 4. A vertical line on each day with a conversion, from the bottom up to the
+  //    rate, and over them the line of the rate. They are in one group, so the
+  //    animation (7.) uncovers them together.
   const line = svg('path', {
     d: `M${values.map((value, i) => `${xs[i].toFixed(1)},${y(value).toFixed(1)}`).join('L')}`, class: 'ce-line',
   });
   const lines = svg('g', {});
   for (const day of doneDays) {
-    if (day < first) continue; // before the days drawn
-    const at = x(day > last ? last : day);
-    lines.append(svg('line', { x1: at, x2: at, y1: TOP, y2: bottom, class: 'ce-done' }));
+    const place = placeOnLine(day, rates, shown[0].field);
+    if (!place) continue;
+    const at = x(place.day);
+    lines.append(svg('line', { x1: at, x2: at, y1: bottom, y2: y(place.value), class: 'ce-done' }));
   }
   lines.append(line);
   chart.append(lines);

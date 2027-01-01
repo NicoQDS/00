@@ -30,8 +30,8 @@ Both **Nico** and **Cri** (`app_access` rows with app `chfeur`, see `../SPEC.md`
 - Six **range pills**, as in Patrimonio: **6M**, **1A** (chosen at first), **2A**, **3A**, **5A**, **Max** (since 1999).
 - **Chart**: one line, the same value as the big one: **1 CHF in euros** or **1 EUR in francs**. The left axis doesn't start from 0, or the line would look flat.
   It is 180 pixels tall, 75% of Patrimonio's.
-- Each day with a conversion done (§3.4) has a thin **vertical line**, as tall as the chart. One after the newest
-  rate is drawn on the newest.
+- Each day with a conversion done (§3.4) has a thin **vertical line** (0,5 pixels), from the bottom up to the rate's
+  line. One after the newest rate is drawn on the newest.
 - Touching the chart or sliding a finger on it shows a thin line, a dot and a small box: date, 1 CHF, 1 EUR (the big one first).
 - The line appears from left to right (1 second). Not on a phone set to reduce motion.
 - **Source**: the European Central Bank's reference rate, one per working day (around 16:00), read online each time the

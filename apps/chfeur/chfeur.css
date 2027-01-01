@@ -58,10 +58,11 @@
   stroke: var(--bs-body-bg);
   stroke-width: 2;
 }
-/* A day with a conversion done: a thin vertical line, as tall as the chart. */
+/* A day with a conversion done: a thin vertical line, from the bottom up to the
+   rate's line. To change its thickness, change the number (pixels). */
 .ce-done {
   stroke: var(--color-dark);
-  stroke-width: 1;
+  stroke-width: 0.5;
 }
 /* No focus ring after a tap, only when the chart is reached with the keyboard. */
 .ce-chart-svg:focus:not(:focus-visible) {
