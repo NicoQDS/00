@@ -5,7 +5,8 @@
  *
  * WHAT THIS FILE IS
  *   The second card (docs/chfeur.md §3.3): you type an amount in francs and see,
- *   for each provider, the euros you get after its fee. It recalculates while you
+ *   for each provider, the euros you get after its fee and how many fewer they are
+ *   than at the plain rate (= Cash, which has no fee). It recalculates while you
  *   type. The pencil opens the window to change the providers.
  *
  * HOW IT FITS WITH THE OTHER FILES
@@ -40,16 +41,25 @@ const editButton = document.getElementById('btn-providers');
 export function showConvertCard({ rate, providers, canEdit }) {
   let list = providers;
 
-  // One line per provider: name, fee, euros ("—" when the amount isn't a number).
+  // One line per provider: name, fee, euros ("—" when the amount isn't a number)
+  // and the difference from the plain rate, e.g. "−43,43" (nothing without a fee).
+  // It's worked out from the rounded euros, so it matches what you read.
   const draw = () => {
     const chf = parseNumber(amountField.value);
     const valid = chf !== null && chf >= 0;
     amountField.classList.toggle('is-invalid', !valid && amountField.value.trim() !== '');
-    rowsEl.replaceChildren(...list.map(({ name, fee_bp: fee }) => el('li', {}, [
-      el('span', { className: 'ce-provider', textContent: name }),
-      el('span', { className: 'ce-fee', textContent: `${formatNumber(fee)} bp` }),
-      el('span', { className: 'ce-euros', textContent: valid ? `€ ${EUROS.format(afterFee(chf, rate, fee))}` : '—' }),
-    ])));
+    const cents = (fee) => Math.round(afterFee(chf, rate, fee) * 100);
+    rowsEl.replaceChildren(...list.map(({ name, fee_bp: fee }) => {
+      const less = valid ? cents(0) - cents(fee) : 0;
+      return el('li', {}, [
+        el('span', {}, [
+          el('span', { className: 'ce-provider', textContent: name }), ' ',
+          el('span', { className: 'ce-fee', textContent: `${formatNumber(fee)} bp` }),
+        ]),
+        el('span', { className: 'ce-euros', textContent: valid ? `€ ${EUROS.format(cents(fee) / 100)}` : '—' }),
+        el('span', { className: 'ce-less', textContent: less > 0 ? `−${EUROS.format(less / 100)}` : '' }),
+      ]);
+    }));
   };
 
   amountField.value = formatNumber(START_CHF);

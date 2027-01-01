@@ -64,7 +64,8 @@
 }
 
 /* THE CONVERSION CARD (docs/chfeur.md §3.3; js/convert.js): the amount in francs
-   and the pencil, then one line per provider: name, fee, euros at the right. */
+   and the pencil, then one line per provider: name and fee, euros, difference from
+   the plain rate. */
 .ce-amount-group {
   width: 13rem;
 }
@@ -84,12 +85,18 @@
   color: var(--color-dark);
 }
 .ce-conversions {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
   margin-top: 0.5rem;
 }
+/* Each line uses the list's own three columns ("subgrid"), so the numbers are
+   lined up under each other. */
 .ce-conversions li {
-  display: flex;
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
   align-items: baseline;
-  gap: 0.5rem;
+  column-gap: 0.6rem;
   padding: 0.4rem 0;
 }
 .ce-conversions li + li {
@@ -103,9 +110,16 @@
   white-space: nowrap;
 }
 .ce-euros {
-  margin-left: auto;
   color: var(--color-dark);
   font-weight: 600;
+}
+/* The difference: grey, smaller and not bold. */
+.ce-less {
+  font-size: 0.85rem;
+}
+.ce-euros,
+.ce-less {
+  text-align: right;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
