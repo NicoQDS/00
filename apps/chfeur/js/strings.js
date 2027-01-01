@@ -23,6 +23,12 @@ addStrings({
     'ce.add': 'Aggiungi conversione', // screen readers: the + in the top bar
     // Screen readers: the circle after the title ({percent} = a number).
     'ce.signal': 'Da CHF a EUR: cambio al {percent}% tra il minimo e il massimo dell\'ultimo anno',
+    'ce.signalLimits': 'Limiti del segnale', // the window; screen readers: its button
+    'ce.signalNow': 'Il cambio di oggi è al {percent}%.',
+    'ce.signalHelp': '0% = il minimo degli ultimi 12 mesi, 100% = il massimo. Sotto il limite giallo il cerchio è grigio.',
+    'ce.yellowFrom': 'Giallo da',
+    'ce.greenAbove': 'Verde sopra',
+    'ce.wrongLimits': 'I limiti vanno da 0 a 100, e il giallo non può superare il verde.',
     'ce.rate': 'Cambio CHF-EUR', // screen readers: the card's title
     'ce.rateMissing': 'Cambio non raggiungibile. Riprova più tardi.',
     'ce.chart.eur': 'Valore di 1 CHF in euro', // screen readers: the chart
@@ -67,6 +73,12 @@ addStrings({
   en: {
     'ce.add': 'Add conversion',
     'ce.signal': 'From CHF to EUR: rate at {percent}% between the last year\'s lowest and highest',
+    'ce.signalLimits': 'Signal limits',
+    'ce.signalNow': "Today's rate is at {percent}%.",
+    'ce.signalHelp': '0% = the lowest of the last 12 months, 100% = the highest. Below the yellow limit the circle is grey.',
+    'ce.yellowFrom': 'Yellow from',
+    'ce.greenAbove': 'Green above',
+    'ce.wrongLimits': "The limits go from 0 to 100, and yellow can't be above green.",
     'ce.rate': 'CHF-EUR exchange rate',
     'ce.rateMissing': "Can't reach the exchange rate. Try again later.",
     'ce.chart.eur': 'Value of 1 CHF in euros',

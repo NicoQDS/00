@@ -15,7 +15,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseRates, afterFee, signalOf } from '../apps/chfeur/js/rates.js';
+import { parseRates, afterFee, signalOf, START_LIMITS } from '../apps/chfeur/js/rates.js';
 
 const HEAD = 'KEY,FREQ,CURRENCY,CURRENCY_DENOM,EXR_TYPE,EXR_SUFFIX,TIME_PERIOD,OBS_VALUE';
 const line = (day, value) => `EXR.D.CHF.EUR.SP00.A,D,CHF,EUR,SP00,A,${day},${value}`;
@@ -40,12 +40,14 @@ test('afterFee: the fee, in basis points, is taken off the amount', () => {
 });
 
 test('signalOf: the newest rate between the lowest and the highest of 12 months', () => {
-  const level = (newest) => signalOf([
+  const level = (newest, limits = START_LIMITS) => signalOf([
     { day: '2025-06-01', chfInEur: 9 },   // more than a year before: doesn't count
     { day: '2026-01-02', chfInEur: 1 },
     { day: '2026-06-01', chfInEur: 2 },
     { day: '2026-12-31', chfInEur: newest },
-  ]).level;
-  assert.deepEqual([1, 1.49, 1.5, 1.75, 1.76, 2, 3].map(level), ['low', 'low', 'middle', 'middle', 'high', 'high', 'high']);
-  assert.equal(signalOf([{ day: '2026-12-31', chfInEur: 1 }]).level, 'low'); // only one day
+  ], limits).level;
+  assert.deepEqual([1, 1.49, 1.5, 1.75, 1.76, 2, 3].map((newest) => level(newest)), ['low', 'low', 'middle', 'middle', 'high', 'high', 'high']);
+  assert.equal(signalOf([{ day: '2026-12-31', chfInEur: 1 }], START_LIMITS).level, 'low'); // only one day
+  const other = { yellow_from: 20, green_above: 40 };
+  assert.deepEqual([1.19, 1.3, 1.41].map((newest) => level(newest, other)), ['low', 'middle', 'high']);
 });

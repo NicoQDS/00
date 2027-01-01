@@ -7,8 +7,9 @@
 --     1. ce_providers — who converts francs into euros (Cash, IBANI, Corner...)
 --                       and the fee each one takes
 --     2. ce_conversions — the conversions you really did
---     3. table rights + security rules (RLS): only people with 'chfeur' access
---     4. the three starting providers (only added into an empty list)
+--     3. ce_signal      — the two limits of the signal (the circle after the title)
+--     4. table rights + security rules (RLS): only people with 'chfeur' access
+--     5. the three starting providers (only added into an empty list)
 --   All tables start with "ce_" so they never clash with other apps.
 --   The exchange rates are NOT here: the app reads them online.
 --   PRIVACY: this file is in a PUBLIC repo. Never write real conversions in it.
@@ -17,7 +18,7 @@
 --   - Run AFTER supabase/00-core.sql: the security rules here use has_app(),
 --     which that file creates.
 --   - The app talks to these tables from apps/chfeur/js/db.js.
---   - The design is described in docs/chfeur.md §3.3, §3.4 and §4.
+--   - The design is described in docs/chfeur.md §3.3-3.5 and §4.
 --
 -- WHERE TO RUN IT
 --   Supabase dashboard → "SQL Editor" → "New query" → paste ALL of this file →
@@ -82,17 +83,46 @@ comment on table public.ce_conversions is
 
 
 -- -----------------------------------------------------------------------------
--- 3. TABLE RIGHTS + SECURITY RULES (RLS)
+-- 3. TABLE: ce_signal — the limits of the signal
+-- -----------------------------------------------------------------------------
+-- Only ONE row (id 1), for everybody who uses the app. In percent: 0 = the last
+-- year's lowest rate, 100 = its highest. Changed in the app.
+create table if not exists public.ce_signal (
+  id          int primary key check (id = 1),
+
+  -- The circle is yellow from this value on...
+  yellow_from numeric(5,2) not null check (yellow_from between 0 and 100),
+
+  -- ...and green above this one.
+  green_above numeric(5,2) not null check (green_above between 0 and 100),
+
+  check (yellow_from <= green_above)
+);
+
+comment on table public.ce_signal is
+  'CHF-EUR: the limits of the signal, one row (docs/chfeur.md §3.5).';
+
+-- The starting limits, the same as in apps/chfeur/js/rates.js. Limits already
+-- saved are kept.
+insert into public.ce_signal (id, yellow_from, green_above) values (1, 50, 75)
+on conflict (id) do nothing;
+
+
+-- -----------------------------------------------------------------------------
+-- 4. TABLE RIGHTS + SECURITY RULES (RLS)
 -- -----------------------------------------------------------------------------
 -- Same two layers as in lists.sql: logged-in people may read, add, change and
 -- delete rows, but only with 'chfeur' access. Visitors ("anon") may do nothing.
-revoke all on table public.ce_providers, public.ce_conversions from anon, authenticated;
+revoke all on table public.ce_providers, public.ce_conversions, public.ce_signal from anon, authenticated;
 grant select, insert, update, delete
   on table public.ce_providers, public.ce_conversions
   to authenticated;
+-- The signal's only row can be read and changed, not added or deleted.
+grant select, update on table public.ce_signal to authenticated;
 
 alter table public.ce_providers   enable row level security;
 alter table public.ce_conversions enable row level security;
+alter table public.ce_signal      enable row level security;
 
 drop policy if exists "ce_providers: chfeur users" on public.ce_providers;
 create policy "ce_providers: chfeur users"
@@ -110,9 +140,17 @@ create policy "ce_conversions: chfeur users"
   using      ((select public.has_app('chfeur')))
   with check ((select public.has_app('chfeur')));
 
+drop policy if exists "ce_signal: chfeur users" on public.ce_signal;
+create policy "ce_signal: chfeur users"
+  on public.ce_signal
+  for all
+  to authenticated
+  using      ((select public.has_app('chfeur')))
+  with check ((select public.has_app('chfeur')));
+
 
 -- -----------------------------------------------------------------------------
--- 4. STARTING PROVIDERS
+-- 5. STARTING PROVIDERS
 -- -----------------------------------------------------------------------------
 -- Only into an empty list. The same three are in apps/chfeur/js/db.js.
 insert into public.ce_providers (name, fee_bp)

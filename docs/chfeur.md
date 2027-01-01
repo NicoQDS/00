@@ -16,11 +16,9 @@ Both **Nico** and **Cri** (`app_access` rows with app `chfeur`, see `../SPEC.md`
 
 ### 3.1 Page layout
 - Top bar and bottom bar are the shared ones (`../SPEC.md` §3.8).
-- Top bar: title **CHF-EUR**, then a **circle** that says if it's a good moment to change francs into euros: where the
-  newest rate (euros for 1 CHF) is between the lowest (0%) and the highest (100%) of the last 12 months. **Grey** below
-  50%, **yellow** from 50% to 75%, **green** above 75%. The same for both people; ⇄ doesn't change it. Right end: **+**, which adds a conversion done (§3.4).
+- Top bar: title **CHF-EUR**, then the **signal**, a coloured circle (§3.5). Right end: **+**, which adds a conversion done (§3.4).
 - Bottom bar: **☰**, **⇄**, which swaps the big currency and the small one (§3.2), and the **labels icon**, which opens the
-  providers and their fees (§3.3).
+  providers and their fees (§3.3), and the **sliders**, which open the signal's limits (§3.5).
 - Between them, the cards, with the same look as Patrimonio's (`networth.md` §3.1). For now three.
 
 ### 3.2 Exchange rate card (2027-01-01)
@@ -61,6 +59,15 @@ Both **Nico** and **Cri** (`app_access` rows with app `chfeur`, see `../SPEC.md`
 - The provider's name and fee are saved with the conversion: changing the provider later doesn't change old lines.
 - Until `supabase/chfeur.sql` has been run, the card and the + are hidden.
 
+### 3.5 Signal (2027-01-01)
+- The circle after the title says if it's a good moment to change francs into euros: where the newest rate (euros for
+  1 CHF) is between the lowest (0%) and the highest (100%) of the last 12 months. **Grey** below the yellow limit,
+  **yellow** from it to the green limit, **green** above that. The same for both people; ⇄ doesn't change it.
+- The limits are **50%** and **75%** at first. The **sliders** in the bottom bar open a window to change them, with today's
+  percentage. From 0 to 100, yellow not above green. One pair, **shared** by Nico and Cri.
+- Without rates there's no circle and no sliders. Until `supabase/chfeur.sql` has been run, the starting limits are used
+  and the sliders are hidden.
+
 ## 4. Data
 The rates are read online and not saved. Tables (`supabase/chfeur.sql`, prefix `ce_`):
 
@@ -70,24 +77,29 @@ Everyone with `chfeur` access can read and change it.
 **`ce_conversions`** — the conversions done, one shared list: `id`, `day`, `chf`, `eur` (both above 0), `fee_bp`, `provider`
 (the name, 1–50 characters). Same access.
 
+**`ce_signal`** — the signal's limits, only one row: `id` (always 1), `yellow_from`, `green_above` (percent, 0–100).
+Everyone with `chfeur` access can read and change it, not add or delete.
+
 ## 5. Files
 - `apps/chfeur/index.html`
 - `apps/chfeur/chfeur.css` (only what differs from Patrimonio: the page also loads `apps/networth/networth.css`)
 - `apps/chfeur/js/app.js` (page logic), `db.js` (database), `rates.js` (rates from the ECB), `chart.js` (the chart,
   with the small drawing functions of `apps/networth/js/chart.js`), `convert.js` (the Conversion card),
   `providers-form.js` (the providers window), `conversions.js` (the Conversions card), `conversion-form.js` (its form),
+  `signal.js` (the signal and its limits),
   `strings.js` (IT / EN texts)
 - `supabase/chfeur.sql` (the tables, their security rules, the starting providers)
 - `tests/chfeur.test.js` (checks of `rates.js`)
 
 ## 6. Acceptance checklist
 - [ ] CHF-EUR appears in the ☰ menu after Patrimonio, only for people with access.
-- [ ] The page shows the title, the + at the top right and ☰, ⇄ and the labels icon in the bottom bar.
+- [ ] The page shows the title, the + at the top right and ☰, ⇄, the labels icon and the sliders in the bottom bar.
 - [ ] + adds a conversion; it appears in the third card, also for the other person.
 - [ ] Tapping a line of the third card changes or deletes it.
 - [ ] The card shows 1 CHF in euros, 1 EUR in francs.
 - [ ] Nico opens it with the euros big and the chart of 1 CHF in euros; Cri with the francs big and the chart of 1 EUR in francs.
-- [ ] The circle after the title is grey, yellow or green by the newest rate; ⇄ doesn't change it.
+- [ ] The circle after the title is grey, yellow or green by the newest rate and the limits; ⇄ doesn't change it.
+- [ ] The sliders change the limits, also for the other person.
 - [ ] ⇄ swaps the two values, the chart and the rates of the third card.
 - [ ] Adding, moving or deleting a conversion also moves its vertical line in the chart.
 - [ ] The pills change the chart's period; touching the chart shows that day's rate.

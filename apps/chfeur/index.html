@@ -56,7 +56,7 @@
   <header id="ce-header" class="app-header navbar sticky-top justify-content-start gap-2" hidden>
     <h1 id="page-title" class="navbar-brand h5 mb-0 me-0"></h1>
     <!-- THE SIGNAL: a circle, grey, yellow or green, that says if it's a good
-         moment to change francs into euros (js/app.js, showSignal()). -->
+         moment to change francs into euros (js/signal.js). -->
     <span id="ce-signal" class="ce-signal" role="img" hidden></span>
     <button id="btn-add" type="button" class="btn border-0 ps-1 pe-2 ms-auto" data-i18n-aria="ce.add" hidden>
       <i class="bi bi-plus-lg" aria-hidden="true"></i>
@@ -69,7 +69,8 @@
        ⇄ swaps the big currency and the small one, also in the chart; it stays
        hidden until the rates are there (js/app.js, showCard()).
        The labels icon opens the window with the providers and their fees; js/convert.js
-       shows it, with its card.
+       shows it, with its card. The sliders open the window with the signal's
+       limits (js/signal.js).
        Their names are read only by screen readers. -->
   <nav id="ce-bottom-bar" class="app-bottom-bar" hidden>
     <button type="button" class="btn border-0" data-bs-toggle="offcanvas"
@@ -84,6 +85,10 @@
     <button id="btn-providers" type="button" class="btn border-0" hidden>
       <span class="bar-pill"><i class="bi bi-tags" aria-hidden="true"></i></span>
       <span class="visually-hidden" data-i18n="ce.providers"></span>
+    </button>
+    <button id="btn-signal" type="button" class="btn border-0" hidden>
+      <span class="bar-pill"><i class="bi bi-sliders" aria-hidden="true"></i></span>
+      <span class="visually-hidden" data-i18n="ce.signalLimits"></span>
     </button>
   </nav>
 
@@ -215,6 +220,39 @@
           <button id="cv-delete" type="button" class="btn btn-outline-danger me-auto" data-needs-online data-i18n="ce.delete" hidden></button>
           <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal" data-i18n="ce.cancel"></button>
           <button id="cv-save" type="submit" class="btn btn-primary" data-needs-online data-i18n="ce.save"></button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- THE SIGNAL'S LIMITS: a pop-up window (Bootstrap "modal") with the two limits
+       of the circle after the title. js/signal.js fills it, checks it and saves it. -->
+  <div id="signal-modal" class="modal fade" tabindex="-1" aria-labelledby="signal-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable">
+      <form id="signal-form" class="modal-content" novalidate>
+        <div class="modal-header">
+          <h2 id="signal-title" class="modal-title h5" data-i18n="ce.signalLimits"></h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" data-i18n-aria="close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="cv-fields sg-fields">
+            <label for="sg-yellow"><span class="ce-signal" data-level="middle" aria-hidden="true"></span><span data-i18n="ce.yellowFrom"></span></label>
+            <div class="input-group">
+              <input id="sg-yellow" type="text" inputmode="decimal" autocomplete="off" class="form-control text-end">
+              <span class="input-group-text">%</span>
+            </div>
+            <label for="sg-green"><span class="ce-signal" data-level="high" aria-hidden="true"></span><span data-i18n="ce.greenAbove"></span></label>
+            <div class="input-group">
+              <input id="sg-green" type="text" inputmode="decimal" autocomplete="off" class="form-control text-end">
+              <span class="input-group-text">%</span>
+            </div>
+          </div>
+          <p id="sg-now" class="mt-3 mb-1"></p>
+          <p class="small mb-0" data-i18n="ce.signalHelp"></p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal" data-i18n="ce.cancel"></button>
+          <button id="sg-save" type="submit" class="btn btn-primary" data-needs-online data-i18n="ce.save"></button>
         </div>
       </form>
     </div>

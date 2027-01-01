@@ -12,9 +12,9 @@
  *     5. shows the two bars and the Exchange rate card: what 1 CHF and 1 EUR are
  *        worth, and the chart with its range pills (6M … Max). The ⇄ in the
  *        bottom bar swaps the big currency and the small one;
- *        It also colours the circle after the title;
  *     6. shows the Conversion card (js/convert.js);
- *     7. shows the Conversions card and the + of the top bar (js/conversions.js).
+ *     7. shows the Conversions card and the + of the top bar (js/conversions.js);
+ *     8. colours the circle after the title, the signal (js/signal.js).
  *   Spec: docs/chfeur.md.
  *
  * HOW IT FITS WITH THE OTHER FILES
@@ -31,11 +31,12 @@ import { lang, t, applyTranslations } from '../../../core/js/i18n.js';
 import { showView, renderMenu, withRetry, showToast, setPerson } from '../../../core/js/ui.js';
 import { APPS } from '../../../core/js/apps.js';
 import { monthsBefore } from '../../networth/js/values.js';
-import { loadMyPerson, loadProviders, loadConversions, START_PROVIDERS } from './db.js';
-import { loadRates, signalOf, VALUES } from './rates.js';
+import { loadMyPerson, loadProviders, loadConversions, loadLimits, START_PROVIDERS } from './db.js';
+import { loadRates, START_LIMITS, VALUES } from './rates.js';
 import { drawRateChart } from './chart.js';
 import { showConvertCard } from './convert.js';
 import { showConversions } from './conversions.js';
+import { showSignal } from './signal.js';
 import './strings.js'; // adds this app's texts (runs that file once)
 
 // This app's id, exactly as in core/js/apps.js and in the database (app_access).
@@ -89,22 +90,9 @@ function drawChart(startedAt) {
 }
 
 /*
- * showSignal() — colours the circle after the title: grey, yellow or green (rates.js,
- * signalOf). It's always about francs into euros: ⇄ doesn't change it. Screen readers
- * read the percentage. Called once, by showCard().
- */
-function showSignal() {
-  const { percent, level } = signalOf(rates);
-  const circle = document.getElementById('ce-signal');
-  circle.dataset.level = level;
-  circle.setAttribute('aria-label', t('ce.signal').replace('{percent}', String(Math.round(percent))));
-  circle.hidden = false;
-}
-
-/*
  * showCard() — fills the Exchange rate card and connects its taps: a range pill
  * changes the chart's range, ⇄ swaps the two currencies; when the window changes size (e.g. the phone is
- * turned) the chart is redrawn. Without rates: only a message, no ⇄ and no circle.
+ * turned) the chart is redrawn. Without rates: only a message, no ⇄.
  * Called once, when the page is visible (the chart needs to know its width).
  */
 function showCard() {
@@ -112,7 +100,6 @@ function showCard() {
   document.getElementById('ce-error').hidden = !missing;
   document.getElementById('ce-content').hidden = missing;
   if (missing) return;
-  showSignal();
 
   showValues();
   drawChart(performance.now());
@@ -155,17 +142,19 @@ async function start() {
   // 3. The ☰ menu, with a ✓ on this app.
   renderMenu(APP_ID, apps);
 
-  // 4. Load who is logged in, the exchange rates, the providers and the conversions
-  //    done, at the same time. The last two stay null until supabase/chfeur.sql has been run.
+  // 4. Load who is logged in, the exchange rates, the providers, the conversions
+  //    done and the signal's limits, at the same time. The last three stay null until supabase/chfeur.sql has been run.
   //    With no connection, withRetry() shows the banner and keeps trying. If only
   //    the European Central Bank doesn't answer, the page opens without rates.
   let providers = null;
+  let limits = null;
   try {
-    const [me, allRates, savedProviders, savedConversions] = await withRetry(() =>
-      Promise.all([loadMyPerson(), loadRates().catch(() => []), loadProviders(), loadConversions()]));
+    const [me, allRates, savedProviders, savedConversions, savedLimits] = await withRetry(() =>
+      Promise.all([loadMyPerson(), loadRates().catch(() => []), loadProviders(), loadConversions(), loadLimits()]));
     rates = allRates;
     providers = savedProviders;
     conversions = savedConversions;
+    limits = savedLimits;
     // Nico gets his own main colours, as in the other apps (core/js/ui.js).
     setPerson(me);
     // Cri starts with the francs big, Nico with the euros. It follows who is logged
@@ -183,6 +172,7 @@ async function start() {
   showView('view-ready');
   showCard();
   if (rates.length > 0) {
+    showSignal({ rates, limits: limits ?? START_LIMITS, canEdit: limits !== null });
     showConvertCard({
       rate: rates.at(-1).chfInEur,
       providers: providers ?? START_PROVIDERS,

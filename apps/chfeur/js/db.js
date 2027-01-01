@@ -6,11 +6,11 @@
  * WHAT THIS FILE IS
  *   Small functions, one per database job. The rest of the app never talks to
  *   the database directly, only through these functions: who is
- *   logged in, the conversion providers and the conversions done (tables in
- *   supabase/chfeur.sql).
+ *   logged in, the conversion providers, the conversions done and the signal's
+ *   limits (tables in supabase/chfeur.sql).
  *
  * WHO USES IT
- *   apps/chfeur/js/app.js, providers-form.js and conversion-form.js.
+ *   apps/chfeur/js/app.js, providers-form.js, conversion-form.js and signal.js.
  * =============================================================================
  */
 
@@ -144,4 +144,34 @@ export async function saveConversion(id, fields) {
 export async function deleteConversion(id) {
   const { error } = await client.from('ce_conversions').delete().eq('id', id);
   if (error) throw error;
+}
+
+/*
+ * toLimits(row) — the signal's limits with their numbers made sure to be real numbers.
+ */
+function toLimits(row) {
+  return { yellow_from: Number(row.yellow_from), green_above: Number(row.green_above) };
+}
+
+/*
+ * loadLimits() — the signal's limits, in percent: { yellow_from: 50, green_above: 75 }.
+ * Returns null when the table isn't there yet, as loadProviders() does.
+ * Called when the page opens.
+ */
+export async function loadLimits() {
+  const { data, error } = await client.from('ce_signal').select('yellow_from, green_above').single();
+  if (error?.code === 'PGRST205') return null;
+  if (error) throw error;
+  return toLimits(data);
+}
+
+/*
+ * saveLimits(limits) — saves the two limits, for both people, and gives them back.
+ * The table has only one row, with id 1.
+ */
+export async function saveLimits(limits) {
+  const { data, error } = await client.from('ce_signal').update(limits).eq('id', 1)
+    .select('yellow_from, green_above').single();
+  if (error) throw error;
+  return toLimits(data);
 }

@@ -85,10 +85,10 @@
   --color-nw-portafoglio: #4CC9B0;  /* Portafoglio: teal */
   --color-nw-previdenza: #F2A541;   /* Previdenza: orange */
 
-  /* --- CHF-EUR (docs/chfeur.md §3.1): the circle after the title --- */
-  --color-ce-low: #ADB5BD;          /* rate below 50% of the last year's interval: grey */
-  --color-ce-middle: #FFD000;       /* from 50% to 75%: yellow */
-  --color-ce-high: var(--color-2-nico); /* above 75%: green, the same for Cri */
+  /* --- CHF-EUR (docs/chfeur.md §3.5): the circle after the title --- */
+  --color-ce-low: #ADB5BD;          /* rate below the yellow limit: grey */
+  --color-ce-middle: #FFD000;       /* between the two limits: yellow */
+  --color-ce-high: var(--color-2-nico); /* above the green limit: green, the same for Cri */
 }
 
 /* The blues above are Cri's main colours. When NICO is logged in, the page
