@@ -69,7 +69,13 @@
 
 /* THE CONVERSION CARD (docs/chfeur.md §3.3; js/convert.js): the amount in
    francs, then one line per provider: name and fee, euros, difference from
-   the plain rate. */
+   the plain rate. All its texts are as big as the lines of the third card
+   (.cv-table, below): to change them, change both numbers. */
+#ce-convert,
+#ce-convert .form-control,
+#ce-convert .input-group-text {
+  font-size: 0.85rem;
+}
 .ce-amount-group {
   width: 13rem;
 }
@@ -105,17 +111,13 @@
   overflow-wrap: anywhere;       /* a very long name goes on a new line */
 }
 .ce-fee {
-  font-size: 0.75rem;
   white-space: nowrap;
 }
 .ce-euros {
   color: var(--color-dark);
   font-weight: 600;
 }
-/* The difference: grey, smaller and not bold. */
-.ce-less {
-  font-size: 0.85rem;
-}
+/* The difference (.ce-less) is grey and not bold. */
 .ce-euros,
 .ce-less {
   text-align: right;
