@@ -20,7 +20,7 @@ import { addStrings } from '../../../core/js/i18n.js';
 
 addStrings({
   it: {
-    'ce.add': 'Aggiungi', // screen readers: the + in the top bar
+    'ce.add': 'Aggiungi conversione', // screen readers: the + in the top bar
     'ce.rate': 'Cambio CHF-EUR', // screen readers: the card's title
     'ce.rateDay': 'Cambio del', // screen readers: the date badge
     'ce.rateMissing': 'Cambio non raggiungibile. Riprova più tardi.',
@@ -41,6 +41,19 @@ addStrings({
     'ce.cancel': 'Annulla',
     'ce.providerExists': 'Questo nome esiste già.',
     'ce.providerGone': 'Questa voce non esiste più.',
+    'ce.conversions': 'Conversioni fatte', // screen readers: the third card's title
+    'ce.noConversions': 'Nessuna conversione. Tocca + per aggiungerne una.',
+    'ce.newConversion': 'Nuova conversione', // the form's title
+    'ce.editConversion': 'Modifica conversione',
+    'ce.amountEur': 'Importo in EUR',
+    'ce.date': 'Data',
+    'ce.provider': 'Chi converte',
+    'ce.feeShort': 'Comm.', // the list's headings
+    'ce.rateShort': 'Cambio',
+    'ce.save': 'Salva',
+    'ce.confirmDeleteConversion': 'Eliminare questa conversione? Non si può annullare.',
+    'ce.wrongFields': 'Controlla i campi in rosso.',
+    'ce.conversionGone': 'Questa conversione non esiste più.',
     'ce.range': 'Periodo del grafico', // screen readers: the range pills
     'ce.range6': '6M', // months; the next ones: years
     'ce.range12': '1A',
@@ -50,7 +63,7 @@ addStrings({
     'ce.rangeAll': 'Max',
   },
   en: {
-    'ce.add': 'Add',
+    'ce.add': 'Add conversion',
     'ce.rate': 'CHF-EUR exchange rate',
     'ce.rateDay': 'Rate of',
     'ce.rateMissing': "Can't reach the exchange rate. Try again later.",
@@ -71,6 +84,19 @@ addStrings({
     'ce.cancel': 'Cancel',
     'ce.providerExists': 'This name already exists.',
     'ce.providerGone': 'This provider no longer exists.',
+    'ce.conversions': 'Conversions done',
+    'ce.noConversions': 'No conversions yet. Tap + to add one.',
+    'ce.newConversion': 'New conversion',
+    'ce.editConversion': 'Edit conversion',
+    'ce.amountEur': 'Amount in EUR',
+    'ce.date': 'Date',
+    'ce.provider': 'Provider',
+    'ce.feeShort': 'Fee',
+    'ce.rateShort': 'Rate',
+    'ce.save': 'Save',
+    'ce.confirmDeleteConversion': "Delete this conversion? This can't be undone.",
+    'ce.wrongFields': 'Check the fields in red.',
+    'ce.conversionGone': 'This conversion no longer exists.',
     'ce.range': 'Chart period',
     'ce.range6': '6M',
     'ce.range12': '1Y',

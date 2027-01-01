@@ -73,8 +73,8 @@ Run the SQL files **in this order** (first the shared one, then one per app):
 2. Open `supabase/00-core.sql` from this project, copy **all** of it, paste it into the editor and click **Run**. You should see "Success. No rows returned". This creates the list of people (`members`), the list of who can use which app (`app_access`) and the security helpers.
 3. **New query** again, with `supabase/calendar.sql`: copy, paste, **Run**. This creates the calendar tables (`cal_...`), their security rules, the backup/restore function and the 4 starting places.
 4. **New query** again, with `supabase/lists.sql`: copy, paste, **Run**. This creates the Liste tables (`list_groups`, `list_items`), their security rules, and the 11 starting groups and ~130 starting items of the shopping list.
-5. **New query** again, with `supabase/chfeur.sql`: copy, paste, **Run**. This creates CHF-EUR's table (`ce_providers`) with the 3 starting conversion providers.
-6. Check: in the left menu open **Table Editor**. You should see `members`, `app_access`, `cal_places` (with 4 rows), `cal_days`, `cal_events`, `list_groups` (11 rows), `list_items` and `ce_providers` (3 rows).
+5. **New query** again, with `supabase/chfeur.sql`: copy, paste, **Run**. This creates CHF-EUR's tables (`ce_providers`, with the 3 starting conversion providers, and `ce_conversions`, empty).
+6. Check: in the left menu open **Table Editor**. You should see `members`, `app_access`, `cal_places` (with 4 rows), `cal_days`, `cal_events`, `list_groups` (11 rows), `list_items`, `ce_providers` (3 rows) and `ce_conversions`.
 
 Good to know:
 - If Supabase shows a warning about **"destructive operations"**, click **Run query**. It's caused by lines that replace an older copy of a security rule; they never delete data.
@@ -233,6 +233,8 @@ fields are greyed out (nothing can be changed offline).
 | Swap the big currency and the small one, also in the chart | Tap **⇄** in the bottom bar |
 | See how many euros you get for an amount in francs | Type it in the **CHF** field of the second card: each line already has its fee taken off |
 | Change a fee or a name, add or delete a provider | Tap the **pencil** in the second card. Fees are in basis points (40 bp = 0,40%). Every change is saved at once, for both of you |
+| Write down a conversion you did | Tap **+** in the top bar → CHF, EUR, date, provider, fee → **Save**. It appears in the third card, for both of you |
+| Change or delete a conversion | Tap its line in the third card |
 
 ### Forgotten password
 1. On the login screen tap **Forgot password?** and enter your email.

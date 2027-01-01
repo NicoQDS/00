@@ -6,10 +6,11 @@
  * WHAT THIS FILE IS
  *   Small functions, one per database job. The rest of the app never talks to
  *   the database directly, only through these functions: who is
- *   logged in, and the conversion providers (table in supabase/chfeur.sql).
+ *   logged in, the conversion providers and the conversions done (tables in
+ *   supabase/chfeur.sql).
  *
  * WHO USES IT
- *   apps/chfeur/js/app.js and providers-form.js.
+ *   apps/chfeur/js/app.js, providers-form.js and conversion-form.js.
  * =============================================================================
  */
 
@@ -89,5 +90,58 @@ export async function saveProvider(id, fields) {
  */
 export async function deleteProvider(id) {
   const { error } = await client.from('ce_providers').delete().eq('id', id);
+  if (error) throw error;
+}
+
+// The columns of a conversion that the app reads.
+const CONVERSION_COLUMNS = 'id, day, chf, eur, fee_bp, provider';
+
+// Supabase sends at most 1000 rows per request, so they are read in pages.
+const PAGE = 1000;
+
+/*
+ * toConversion(row) — a conversion with its numbers made sure to be real numbers.
+ */
+function toConversion(row) {
+  return { ...row, chf: Number(row.chf), eur: Number(row.eur), fee_bp: Number(row.fee_bp) };
+}
+
+/*
+ * loadConversions() — every conversion written down by either person:
+ *   [{ id, day: '2026-12-31', chf, eur, fee_bp, provider: 'IBANI' }, …].
+ * Returns null when the table isn't there yet, as loadProviders() does.
+ * Called when the page opens.
+ */
+export async function loadConversions() {
+  const list = [];
+  for (;;) {
+    const { data, error } = await client.from('ce_conversions').select(CONVERSION_COLUMNS)
+      .order('id').range(list.length, list.length + PAGE - 1);
+    if (error?.code === 'PGRST205') return null;
+    if (error) throw error;
+    list.push(...data.map(toConversion));
+    if (data.length < PAGE) return list;
+  }
+}
+
+/*
+ * saveConversion(id, fields) — adds a conversion (id = null) or changes a saved
+ * one, and gives it back. fields: { day, chf, eur, fee_bp, provider }.
+ * If the other person deleted it meanwhile: an error with code 'gone'.
+ */
+export async function saveConversion(id, fields) {
+  const table = client.from('ce_conversions');
+  const { data, error } = await (id === null ? table.insert(fields) : table.update(fields).eq('id', id))
+    .select(CONVERSION_COLUMNS);
+  if (error) throw error;
+  if (data.length === 0) throw Object.assign(new Error('conversion gone'), { code: 'gone' });
+  return toConversion(data[0]);
+}
+
+/*
+ * deleteConversion(id) — deletes a conversion, for good (after "Yes, delete").
+ */
+export async function deleteConversion(id) {
+  const { error } = await client.from('ce_conversions').delete().eq('id', id);
   if (error) throw error;
 }

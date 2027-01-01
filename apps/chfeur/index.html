@@ -7,7 +7,8 @@
   WHAT THIS PAGE IS
     The CHF-EUR page of the ☰ menu. Its first card shows the exchange rate
     between franc and euro, with its chart; the second converts an amount in
-    francs with each provider's fee. The + doesn't do anything yet.
+    francs with each provider's fee; the third lists the conversions done. The +
+    adds one.
 
   HOW IT FITS WITH THE OTHER FILES
     - Same libraries and core/css/base.css as the other pages. Paths start
@@ -49,11 +50,12 @@
 <body class="app-page">
   <!-- HEADER: the bar at the top, the same in every app (core/css/base.css,
        .app-header). The title "CHF-EUR" is filled in by js/app.js.
-       At the right end, the +: it does NOTHING for now. Its name is read only
-       by screen readers (data-i18n-aria). -->
+       At the right end, the +: it adds a conversion done (js/conversions.js,
+       which also shows it). Its name is read only by screen readers
+       (data-i18n-aria). -->
   <header id="ce-header" class="app-header navbar sticky-top justify-content-start gap-2" hidden>
     <h1 id="page-title" class="navbar-brand h5 mb-0 me-auto"></h1>
-    <button id="btn-add" type="button" class="btn border-0 ps-1 pe-2" data-i18n-aria="ce.add">
+    <button id="btn-add" type="button" class="btn border-0 ps-1 pe-2" data-i18n-aria="ce.add" hidden>
       <i class="bi bi-plus-lg" aria-hidden="true"></i>
     </button>
   </header>
@@ -149,8 +151,76 @@
         </div>
         <ul id="ce-conversions" class="list-unstyled mb-0 ce-conversions"></ul>
       </section>
+
+      <!-- CONVERSIONS CARD (docs/chfeur.md §3.4): the ones really done, one line
+           each, newest first. Filled by js/conversions.js; tapping a line opens
+           it in the form below. Hidden until its table exists in Supabase. -->
+      <section id="ce-conversions-card" class="nw-card" hidden>
+        <h2 class="visually-hidden" data-i18n="ce.conversions"></h2>
+        <p id="cv-empty" class="mb-0" data-i18n="ce.noConversions" hidden></p>
+        <table id="cv-table" class="cv-table" hidden>
+          <thead>
+            <tr>
+              <th scope="col" data-i18n="ce.date"></th>
+              <th scope="col">CHF</th>
+              <th scope="col">EUR</th>
+              <th scope="col" data-i18n="ce.feeShort"></th>
+              <th scope="col" data-i18n="ce.rateShort"></th>
+            </tr>
+          </thead>
+          <tbody id="cv-rows"></tbody>
+        </table>
+      </section>
     </div>
   </main>
+
+  <!-- THE CONVERSION FORM: a pop-up window (Bootstrap "modal") to write down a
+       conversion done, or change / delete a saved one, the same look as
+       Patrimonio's form. js/conversion-form.js fills it, checks it and saves it. -->
+  <div id="conversion-modal" class="modal fade" tabindex="-1" aria-labelledby="conversion-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable">
+      <form id="conversion-form" class="modal-content" novalidate>
+        <div class="modal-header">
+          <h2 id="conversion-title" class="modal-title h5"></h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" data-i18n-aria="close"></button>
+        </div>
+        <div class="modal-body cv-fields">
+          <label for="cv-chf" data-i18n="ce.amount"></label>
+          <div class="input-group">
+            <span class="input-group-text">CHF</span>
+            <input id="cv-chf" type="text" inputmode="decimal" autocomplete="off" class="form-control text-end" placeholder="0">
+          </div>
+          <label for="cv-eur" data-i18n="ce.amountEur"></label>
+          <div class="input-group">
+            <span class="input-group-text">€</span>
+            <input id="cv-eur" type="text" inputmode="decimal" autocomplete="off" class="form-control text-end" placeholder="0">
+          </div>
+          <label for="cv-date" data-i18n="ce.date"></label>
+          <input id="cv-date" type="date" class="form-control" required>
+          <label for="cv-provider" data-i18n="ce.provider"></label>
+          <select id="cv-provider" class="form-select"></select>
+          <label for="cv-fee" data-i18n="ce.fee"></label>
+          <div class="input-group">
+            <input id="cv-fee" type="text" inputmode="decimal" autocomplete="off" class="form-control text-end">
+            <span class="input-group-text">bp</span>
+          </div>
+        </div>
+        <!-- Delete question, shown only after tapping "Delete" (SPEC.md §3.7). -->
+        <div id="cv-confirm" class="alert alert-danger mx-3 mb-3" hidden>
+          <p class="mb-2" data-i18n="ce.confirmDeleteConversion"></p>
+          <div class="d-flex gap-2">
+            <button id="cv-delete-yes" type="button" class="btn btn-danger" data-needs-online data-i18n="ce.yesDelete"></button>
+            <button id="cv-delete-no" type="button" class="btn btn-outline-secondary" data-i18n="ce.cancel"></button>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button id="cv-delete" type="button" class="btn btn-outline-danger me-auto" data-needs-online data-i18n="ce.delete" hidden></button>
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal" data-i18n="ce.cancel"></button>
+          <button id="cv-save" type="submit" class="btn btn-primary" data-needs-online data-i18n="ce.save"></button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <!-- THE PROVIDERS: a pop-up window (Bootstrap "modal") to add, rename and
        delete them and change their fee, the same look as Liste's groups window.

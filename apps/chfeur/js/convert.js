@@ -32,13 +32,14 @@ const rowsEl = document.getElementById('ce-conversions');
 const editButton = document.getElementById('btn-providers');
 
 /*
- * showConvertCard({ rate, providers, canEdit }) — fills the card and shows it.
+ * showConvertCard({ rate, providers, canEdit, onProviders }) — fills the card and shows it.
  * Inputs: rate      — how many euros 1 CHF is worth (the newest rate);
  *         providers — [{ id, name, fee_bp }, …] (db.js, loadProviders);
- *         canEdit   — false hides the pencil (the table isn't in Supabase yet).
+ *         canEdit   — false hides the pencil (the table isn't in Supabase yet);
+ *         onProviders(providers) — called when they are changed in the window.
  * Called once by app.js, when the page opens.
  */
-export function showConvertCard({ rate, providers, canEdit }) {
+export function showConvertCard({ rate, providers, canEdit, onProviders }) {
   let list = providers;
 
   // One line per provider: name, fee, euros ("—" when the amount isn't a number)
@@ -75,7 +76,7 @@ export function showConvertCard({ rate, providers, canEdit }) {
   editButton.hidden = !canEdit;
   editButton.addEventListener('click', () => openProvidersForm({
     providers: list,
-    onChanged: (changed) => { list = changed; draw(); },
+    onChanged: (changed) => { list = changed; draw(); onProviders(list); },
   }));
 
   draw();

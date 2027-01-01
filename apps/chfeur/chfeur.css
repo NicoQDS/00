@@ -124,6 +124,71 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* THE CONVERSIONS CARD (docs/chfeur.md §3.4; js/conversions.js): five columns,
+   numbers at the right. Small, so that they fit on a phone; with very big
+   numbers the table slides sideways. */
+#ce-conversions-card {
+  overflow-x: auto;
+}
+.cv-table {
+  width: 100%;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+.cv-table th {
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+.cv-table th,
+.cv-table td {
+  padding: 0.4rem 0 0.4rem 0.5rem;
+  text-align: right;
+  vertical-align: top;
+  white-space: nowrap;
+}
+.cv-table th:first-child,
+.cv-table td:first-child {
+  padding-left: 0;
+  text-align: left;
+}
+.cv-table tbody tr {
+  border-top: 1px solid var(--bs-border-color);
+  cursor: pointer;
+}
+/* The date is a button that looks like plain text. */
+.cv-day {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+}
+.cv-eur {
+  color: var(--color-dark);
+  font-weight: 600;
+}
+/* The provider's name under its fee; a long one is cut with "…". */
+.cv-provider {
+  max-width: 4.5rem;
+  margin-left: auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 0.7rem;
+}
+
+/* THE CONVERSION FORM (js/conversion-form.js): names at the left, fields at the
+   right, all equally wide. */
+.cv-fields {
+  display: grid;
+  grid-template-columns: 1fr 13rem;
+  align-items: center;
+  gap: 0.6rem;
+}
+/* A red field keeps only its red border, as above. */
+.cv-fields input[type="text"].is-invalid {
+  padding-right: 0.75rem;
+  background-image: none;
+}
+
 /* THE PROVIDERS WINDOW (js/providers-form.js): the fee fields all equally wide. */
 .ce-fee-field {
   flex: none;
@@ -131,17 +196,21 @@
 }
 /* On a phone: a sheet that slides up from the bottom, as in networth.css. */
 @media (max-width: 575.98px) {
+  #conversion-modal .modal-dialog,
   #providers-modal .modal-dialog {
     margin: 0;
     height: 100%;
     display: flex;
     align-items: flex-end;
   }
+  #conversion-modal .modal-content,
   #providers-modal .modal-content {
     max-height: 85vh;
     border-bottom-left-radius: 0;
     border-bottom-right-radius: 0;
   }
+  #conversion-modal.fade .modal-dialog,
   #providers-modal.fade .modal-dialog { transform: translateY(100%); }
+  #conversion-modal.show .modal-dialog,
   #providers-modal.show .modal-dialog { transform: none; }
 }

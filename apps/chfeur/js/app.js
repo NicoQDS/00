@@ -12,8 +12,8 @@
  *     5. shows the two bars and the Exchange rate card: what 1 CHF and 1 EUR are
  *        worth, and the chart with its range pills (6M … Max). The ⇄ in the
  *        bottom bar swaps the big currency and the small one;
- *     6. shows the Conversion card (js/convert.js).
- *   The + in the top bar does nothing for now.
+ *     6. shows the Conversion card (js/convert.js);
+ *     7. shows the Conversions card and the + of the top bar (js/conversions.js).
  *   Spec: docs/chfeur.md.
  *
  * HOW IT FITS WITH THE OTHER FILES
@@ -30,10 +30,11 @@ import { lang, t, applyTranslations, formatDate } from '../../../core/js/i18n.js
 import { showView, renderMenu, withRetry, showToast, setPerson } from '../../../core/js/ui.js';
 import { APPS } from '../../../core/js/apps.js';
 import { monthsBefore } from '../../networth/js/values.js';
-import { loadMyPerson, loadProviders, START_PROVIDERS } from './db.js';
+import { loadMyPerson, loadProviders, loadConversions, START_PROVIDERS } from './db.js';
 import { loadRates, VALUES } from './rates.js';
 import { drawRateChart } from './chart.js';
 import { showConvertCard } from './convert.js';
+import { showConversions } from './conversions.js';
 import './strings.js'; // adds this app's texts (runs that file once)
 
 // This app's id, exactly as in core/js/apps.js and in the database (app_access).
@@ -131,16 +132,18 @@ async function start() {
   // 3. The ☰ menu, with a ✓ on this app.
   renderMenu(APP_ID, apps);
 
-  // 4. Load who is logged in, the exchange rates and the providers, at the same time.
-  //    providers stays null until supabase/chfeur.sql has been run.
+  // 4. Load who is logged in, the exchange rates, the providers and the conversions
+  //    done, at the same time. The last two stay null until supabase/chfeur.sql has been run.
   //    With no connection, withRetry() shows the banner and keeps trying. If only
   //    the European Central Bank doesn't answer, the page opens without rates.
   let providers = null;
+  let conversions = null;
   try {
-    const [me, allRates, saved] = await withRetry(() =>
-      Promise.all([loadMyPerson(), loadRates().catch(() => []), loadProviders()]));
+    const [me, allRates, savedProviders, savedConversions] = await withRetry(() =>
+      Promise.all([loadMyPerson(), loadRates().catch(() => []), loadProviders(), loadConversions()]));
     rates = allRates;
-    providers = saved;
+    providers = savedProviders;
+    conversions = savedConversions;
     // Nico gets his own main colours, as in the other apps (core/js/ui.js).
     setPerson(me);
     // Cri starts with the francs big, Nico with the euros. It follows who is logged
@@ -158,8 +161,14 @@ async function start() {
   showView('view-ready');
   showCard();
   if (rates.length > 0) {
-    showConvertCard({ rate: rates.at(-1).chfInEur, providers: providers ?? START_PROVIDERS, canEdit: providers !== null });
+    showConvertCard({
+      rate: rates.at(-1).chfInEur,
+      providers: providers ?? START_PROVIDERS,
+      canEdit: providers !== null,
+      onProviders: (changed) => { providers = changed; },
+    });
   }
+  if (conversions) showConversions({ conversions, getProviders: () => providers ?? START_PROVIDERS });
 }
 
 start();

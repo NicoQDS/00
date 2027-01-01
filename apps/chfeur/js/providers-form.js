@@ -46,8 +46,9 @@ let busy = false;         // true while a change is being saved (no double taps)
 /*
  * readFee(text) — the fee typed in a field, or null when it isn't a number from
  * 0 to 10000 (= 100%). Rounded to 2 decimals, as the database keeps it.
+ * Also used by conversion-form.js.
  */
-function readFee(text) {
+export function readFee(text) {
   const fee = parseNumber(text);
   return fee === null || fee < 0 || fee > 10000 ? null : Math.round(fee * 100) / 100;
 }

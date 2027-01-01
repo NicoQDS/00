@@ -2,7 +2,7 @@
 
 > Part of **00**. Shared rules (login, access, phone app, offline screen, language, colours,
 > code comments) are in [`../SPEC.md`](../SPEC.md) and are not repeated here.
-> Status: **two cards built, the rest to be decided** · Last updated: 2027-01-01 · App id: `chfeur` · Folder: `apps/chfeur/`
+> Status: **three cards built, the rest to be decided** · Last updated: 2027-01-01 · App id: `chfeur` · Folder: `apps/chfeur/`
 
 ## 1. Purpose
 Shows what the Swiss franc and the euro are worth against each other, today and over time.
@@ -16,9 +16,9 @@ Both **Nico** and **Cri** (`app_access` rows with app `chfeur`, see `../SPEC.md`
 
 ### 3.1 Page layout
 - Top bar and bottom bar are the shared ones (`../SPEC.md` §3.8).
-- Top bar: title **CHF-EUR**; right end: **+**, which does nothing for now.
+- Top bar: title **CHF-EUR**; right end: **+**, which adds a conversion done (§3.4).
 - Bottom bar: **☰** and **⇄**, which swaps the big currency and the small one (§3.2).
-- Between them, the cards, with the same look as Patrimonio's (`networth.md` §3.1). For now two.
+- Between them, the cards, with the same look as Patrimonio's (`networth.md` §3.1). For now three.
 
 ### 3.2 Exchange rate card (2027-01-01)
 - At the top, side by side: **1 CHF** in euros (`€ 1,0753`) and **1 EUR** in francs (`CHF 0,9300`), 4 decimals, in
@@ -45,25 +45,40 @@ Both **Nico** and **Cri** (`app_access` rows with app `chfeur`, see `../SPEC.md`
 - Without a rate the card is hidden. Until `supabase/chfeur.sql` has been run, the three starting providers are shown
   without the pencil.
 
+### 3.4 Conversions card (2027-01-01)
+- The conversions really done, one line each, newest first: **date**, **CHF**, **EUR**, **fee** in basis points with the
+  provider's name under it, **rate** = `EUR / CHF`, 4 decimals, worked out and not saved. The list is **shared** by Nico and Cri.
+- **+** in the top bar opens the form: amount in CHF, amount in EUR, date (today at first, no future days), provider
+  (drop-down with the providers of §3.3) and fee. Choosing a provider writes its fee, which can be changed. A new
+  conversion starts with the provider of the newest one.
+- Tapping a line opens it in the same form, to change or delete it (deleting asks first).
+- The provider's name and fee are saved with the conversion: changing the provider later doesn't change old lines.
+- Until `supabase/chfeur.sql` has been run, the card and the + are hidden.
+
 ## 4. Data
 The rates are read online and not saved. Tables (`supabase/chfeur.sql`, prefix `ce_`):
 
 **`ce_providers`** — who converts, one shared list: `id`, `name` (unique, 1–50 characters), `fee_bp` (basis points, 0–10000).
 Everyone with `chfeur` access can read and change it.
 
+**`ce_conversions`** — the conversions done, one shared list: `id`, `day`, `chf`, `eur` (both above 0), `fee_bp`, `provider`
+(the name, 1–50 characters). Same access.
+
 ## 5. Files
 - `apps/chfeur/index.html`
 - `apps/chfeur/chfeur.css` (only what differs from Patrimonio: the page also loads `apps/networth/networth.css`)
 - `apps/chfeur/js/app.js` (page logic), `db.js` (database), `rates.js` (rates from the ECB), `chart.js` (the chart,
   with the small drawing functions of `apps/networth/js/chart.js`), `convert.js` (the Conversion card),
-  `providers-form.js` (the providers window), `strings.js` (IT / EN texts)
-- `supabase/chfeur.sql` (the table, its security rules, the starting providers)
+  `providers-form.js` (the providers window), `conversions.js` (the Conversions card), `conversion-form.js` (its form),
+  `strings.js` (IT / EN texts)
+- `supabase/chfeur.sql` (the tables, their security rules, the starting providers)
 - `tests/chfeur.test.js` (checks of `rates.js`)
 
 ## 6. Acceptance checklist
 - [ ] CHF-EUR appears in the ☰ menu after Patrimonio, only for people with access.
 - [ ] The page shows the title, the + at the top right and ☰ and ⇄ in the bottom bar.
-- [ ] Tapping + does nothing.
+- [ ] + adds a conversion; it appears in the third card, also for the other person.
+- [ ] Tapping a line of the third card changes or deletes it.
 - [ ] The card shows 1 CHF in euros, 1 EUR in francs and the date of the rate.
 - [ ] Nico opens it with the euros big and the chart of 1 CHF in euros; Cri with the francs big and the chart of 1 EUR in francs.
 - [ ] ⇄ swaps the two values and the chart.
