@@ -7,13 +7,13 @@
 --     1. nw_accounts — each person's list of accounts (a bank account, the
 --                      house, the mortgage...)
 --     2. nw_entries  — the values: one row per account per saved day
---     3. table rights + security rules (RLS): each person sees and changes
---        only their OWN rows, and only with 'networth' access
+--     3. table rights + security rules (RLS): whoever has 'networth'
+--        access sees everyone's rows, but changes only their OWN
 --   All tables start with "nw_" so they never clash with other apps.
 --
 --   PRIVACY: this file is in a PUBLIC repo. It creates EMPTY tables only. The
 --   accounts' names (banks, funds) are added with a separate script that is
---   never committed (docs/networth.md §3.6).
+--   never committed (docs/networth.md §3.7).
 --
 -- HOW IT FITS WITH THE OTHER FILES
 --   - Run AFTER supabase/00-core.sql: the security rules here use has_app(),
@@ -146,8 +146,9 @@ comment on table public.nw_entries is
 --   a) GRANT: logged-in people may read the accounts, and read, add, change
 --      and delete values. Not-logged-in visitors
 --      ("anon") may do nothing.
---   b) RLS:   ...but only their OWN rows (user_id = the logged-in person), and
---      only if has_app('networth') is true for them.
+--   b) RLS:   ...but only if has_app('networth') is true for them. They READ both
+--      people's rows (for the other person's net worth and the aggregate one,
+--      docs/networth.md §3.6), and change only their OWN (user_id = the logged-in person).
 revoke all on table public.nw_accounts, public.nw_entries from anon, authenticated;
 grant select on table public.nw_accounts to authenticated;
 grant select, insert, update, delete on table public.nw_entries to authenticated;
@@ -156,13 +157,23 @@ alter table public.nw_accounts enable row level security;
 alter table public.nw_entries  enable row level security;
 
 -- "(select ...)" makes the database check it once per request, not once per row.
-drop policy if exists "nw_accounts: own rows" on public.nw_accounts;
-create policy "nw_accounts: own rows"
+drop policy if exists "nw_accounts: own rows" on public.nw_accounts; -- the old rule (until 2027-01-01)
+drop policy if exists "nw_accounts: read all" on public.nw_accounts;
+create policy "nw_accounts: read all"
   on public.nw_accounts
   for select
   to authenticated
-  using (user_id = (select auth.uid()) and (select public.has_app('networth')));
+  using ((select public.has_app('networth')));
 
+drop policy if exists "nw_entries: read all" on public.nw_entries;
+create policy "nw_entries: read all"
+  on public.nw_entries
+  for select
+  to authenticated
+  using ((select public.has_app('networth')));
+
+-- Changing: only your own rows. (With two rules, a row can be read if EITHER allows it;
+-- adding, changing and deleting are allowed only by this one.)
 -- "using" = which rows you can see and change; "with check" = what a row must be
 -- like after you save it.
 drop policy if exists "nw_entries: own rows" on public.nw_entries;

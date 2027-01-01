@@ -20,7 +20,6 @@ import { addStrings } from '../../../core/js/i18n.js';
 
 addStrings({
   it: {
-    'nw.sample': 'Dati di esempio',      // under the total, before the first save
     'nw.total': 'Patrimonio netto',      // the total at the bottom
     // The 4 categories (docs/networth.md §3.3); keys = the database values.
     'nw.cat.immobili': 'Immobili',
@@ -48,12 +47,13 @@ addStrings({
     'nw.yesDelete': 'Sì, elimina',
     'nw.history': 'Storico',             // the list of saved days (js/history.js)
     'nw.historyEmpty': 'Nessun valore salvato.',
+    'nw.netWorthOf': 'Patrimonio di {name}', // screen readers: the bottom bar's two buttons
+    'nw.both': 'Patrimonio totale di Nico e Cri',
     'nw.wrongNumber': 'Controlla i campi in rosso.',
     'nw.cancel': 'Annulla',
     'nw.save': 'Salva',
   },
   en: {
-    'nw.sample': 'Sample data',
     'nw.total': 'Net worth',
     'nw.cat.immobili': 'Real estate',
     'nw.cat.banche': 'Liquidity',
@@ -78,6 +78,8 @@ addStrings({
     'nw.yesDelete': 'Yes, delete',
     'nw.history': 'History',
     'nw.historyEmpty': 'Nothing saved yet.',
+    'nw.netWorthOf': '{name}\'s net worth',
+    'nw.both': 'Nico and Cri\'s total net worth',
     'nw.wrongNumber': 'Check the fields in red.',
     'nw.cancel': 'Cancel',
     'nw.save': 'Save',

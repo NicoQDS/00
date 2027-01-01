@@ -8,6 +8,7 @@
  *     - parseNumber() / formatNumber(): from what you type ("1.234,56") to a
  *       number, and back;
  *     - toDays(): from the saved rows to one total per saved day;
+ *     - addUp(): two people's saved days added up into one list;
  *     - monthsBefore(): the first day of the chart's range.
  *
  * WHO USES IT
@@ -67,6 +68,28 @@ export function toDays(accounts, entries) {
   }
   // Days are "YYYY-MM-DD", so comparing them as text puts them in order.
   return [...days.values()].sort((a, b) => (a.day < b.day ? -1 : 1));
+}
+
+/*
+ * addUp(a, b) — two people's saved days (from toDays) added up, for the aggregate
+ * net worth. The two may save on different days, so on every day saved by either,
+ * each person counts with their newest values up to that day (0 before their first).
+ * Example: a has 100 on the 1st, b has 50 on the 3rd → 100 on the 1st, 150 on the 3rd.
+ * Returns the same shape as toDays(), oldest first.
+ */
+export function addUp(a, b) {
+  const all = [...new Set([...a, ...b].map((line) => line.day))].sort();
+  return all.map((day) => {
+    const sum = { day, net_worth: 0, parts: {} };
+    for (const line of [a, b].map((list) => list.findLast((l) => l.day <= day))) {
+      if (!line) continue;
+      sum.net_worth += line.net_worth;
+      for (const [category, value] of Object.entries(line.parts)) {
+        sum.parts[category] = (sum.parts[category] ?? 0) + value;
+      }
+    }
+    return sum;
+  });
 }
 
 /*

@@ -6,7 +6,8 @@
  * WHAT THIS FILE IS
  *   Small functions, one per database job. The rest of the app never talks to
  *   the database directly, only through these functions. The tables are in
- *   supabase/networth.sql. The database gives each person only their own rows.
+ *   supabase/networth.sql. The database lets you read
+ *   both people's rows, but change only your own.
  *
  * WHO USES IT
  *   apps/networth/js/app.js and entry-form.js.
@@ -22,7 +23,7 @@ import { client } from '../../../core/js/supabase.js';
 import { lang } from '../../../core/js/i18n.js';
 
 // The columns of a saved value that the app reads.
-const ENTRY_COLUMNS = 'day, account_id, amount, percent, rate';
+const ENTRY_COLUMNS = 'user_id, day, account_id, amount, percent, rate';
 
 // Supabase sends at most 1000 rows per request, so the entries are read in pages.
 const PAGE = 1000;
@@ -50,15 +51,15 @@ function toEntry(row) {
 }
 
 /*
- * loadAccounts() — the logged-in person's list of accounts, in the form's order:
- *   [{ id, name, description, category, is_debt, rate_spread }, …].
+ * loadAccounts() — both people's lists of accounts, in the form's order:
+ *   [{ id, user_id (whose it is), name, description, category, is_debt, rate_spread }, …].
  * name = in the app's language, when it has an Italian one (name_it).
  * rate_spread = what is added to the TUR (0.15), or null for no rate.
  * The list is changed only in Supabase. Called when the page opens.
  */
 export async function loadAccounts() {
   const rows = check(await client.from('nw_accounts')
-    .select('id, name, name_it, description, category, is_debt, rate_spread').order('sort').order('id'));
+    .select('id, user_id, name, name_it, description, category, is_debt, rate_spread').order('sort').order('id'));
   return rows.map(({ name_it: italian, ...row }) => ({
     ...row,
     name: (lang === 'it' && italian) || row.name,
@@ -67,8 +68,8 @@ export async function loadAccounts() {
 }
 
 /*
- * loadEntries() — every value the logged-in person ever saved, oldest first:
- *   [{ day: '2026-12-29', account_id: 1, amount: 1234.56, percent: 50, rate: null }, …].
+ * loadEntries() — every value both people ever saved, oldest first:
+ *   [{ user_id: '3f2a…', day: '2026-12-29', account_id: 1, amount: 1234.56, percent: 50, rate: null }, …].
  * Asks for one page after the other until one isn't full.
  * Called when the page opens.
  */
@@ -104,8 +105,8 @@ export async function deleteDay(day) {
 
 /*
  * loadMyPerson() — who is logged in: 'nico' or 'cri' (from their name in
- * the members table), or null. Only used to give Nico his own main colours
- * (the same as in the other apps, core/css/base.css).
+ * the members table), or null. Used for the names shown and to give Nico his own
+ * main colours (the same as in the other apps, core/css/base.css).
  * (Same function as in apps/lists/js/db.js.)
  */
 export async function loadMyPerson() {

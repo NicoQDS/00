@@ -6,14 +6,16 @@
  * WHAT THIS FILE IS
  *   Runs when apps/networth/index.html opens. It:
  *     1. checks you may use the app (login + access), builds the ☰ menu;
- *     2. loads your accounts and every value you saved from the database;
+ *     2. loads both people's accounts and saved values from the database;
  *     3. draws the Total card: the total in big numbers and the chart of
  *        the saved days, split by category (js/chart.js), with the range pills (6M … Max);
  *     4. draws the Categories card: a donut chart, one slice per category,
  *        with its share of the total (%) and its euros;
  *     5. opens the form to type in a day's values (js/entry-form.js) from the
- *        + in the top bar.
- *   Each person sees only their own net worth.
+ *        + in the top bar;
+ *     6. switches between your net worth (shown first), the other person's and the
+ *        two added up, with two buttons in the bottom bar.
+ *   Each person can change only their own values.
  *   Spec: docs/networth.md.
  *
  * HOW IT FITS WITH THE OTHER FILES
@@ -22,7 +24,6 @@
  *   - js/db.js for the database, js/values.js for the sums (how the totals are
  *     counted is explained there), js/chart.js for the charts,
  *     js/entry-form.js for the form,
- *     js/sample.js for the made-up numbers shown before the first save,
  *     js/strings.js for this app's texts.
  * =============================================================================
  */
@@ -33,10 +34,9 @@ import { today } from '../../../core/js/dates.js';
 import { showView, renderMenu, el, withRetry, showToast, setPerson } from '../../../core/js/ui.js';
 import { APPS } from '../../../core/js/apps.js';
 import { loadAccounts, loadEntries, loadMyPerson } from './db.js';
-import { toDays, monthsBefore } from './values.js';
+import { toDays, addUp, monthsBefore } from './values.js';
 import { openEntryForm } from './entry-form.js';
 import { openHistory } from './history.js';
-import { sampleDays } from './sample.js';
 import { drawAreaChart, drawDonut } from './chart.js';
 import './strings.js'; // adds this app's texts (runs that file once)
 
@@ -47,13 +47,22 @@ const APP_ID = 'networth';
 // Must match the "check" on nw_accounts.category in supabase/networth.sql.
 const CATEGORIES = ['immobili', 'banche', 'portafoglio', 'previdenza'];
 
-// Your accounts and every value you saved, as js/db.js gives them. Filled in by start().
+// The accounts and every saved value, as js/db.js gives them: yours, and the other
+// person's (only to look at). Filled in by start().
 let accounts = [];
 let entries = [];
+let otherAccounts = [];
+let otherEntries = [];
 
-// The saved days, oldest first, already added up (js/values.js, toDays):
+// Whose net worth is shown: 'mine' (the default), 'other' or 'both' (added up).
+let view = 'mine';
+
+// The names written under the total. Filled in by start().
+let names = { mine: '', other: '', both: '' };
+
+// The saved days shown now, oldest first, already added up (js/values.js, toDays):
 // [{ day: '2026-12-29', net_worth: …, parts: { banche: …, … } }, …].
-// Before the first save: the made-up ones.
+// Empty = nothing saved: everything is 0.
 let days = [];
 
 // The chart's range: how many months, '6', '12', '24', '36' or '60', or 'all'
@@ -226,7 +235,9 @@ function animateCards(wait = 0) {
  * listenToTaps() — connects the taps on the page to what they do:
  *   - the range pills (6M … Max) → change the chart's range;
  *   - the + → the form with today's date;
- *   - the clock → the list of saved days; a day tapped there opens in the form;
+ *   - the clock → the list of saved days; a day of yours tapped there opens in the form;
+ *   - the person → the other person's net worth, or back to yours;
+ *   - the two people → both net worths added up, or back to yours;
  *   - the window changes size (e.g. the phone is turned) → redraw the charts
  *     at the new size.
  * Called once, when the page is ready.
@@ -248,25 +259,48 @@ function listenToTaps() {
   });
   document.getElementById('btn-entry').addEventListener('click', () => openForm());
   document.getElementById('btn-history').addEventListener('click', () => {
-    // toDays again, not "days": before the first save that holds the made-up ones.
-    openHistory({ days: toDays(accounts, entries), money, onPick: openForm });
+    // Only your own days can be opened in the form.
+    openHistory({ days, money, onPick: view === 'mine' ? openForm : null });
   });
+  document.getElementById('btn-person').addEventListener('click', () => show(view === 'mine' ? 'other' : 'mine'));
+  document.getElementById('btn-both').addEventListener('click', () => show(view === 'both' ? 'mine' : 'both'));
   window.addEventListener('resize', drawCards);
 }
 
 /*
- * useEntries() — adds up the saved values again, updates the date badge and shows
- * or hides the "sample data" label: with nothing saved yet, the numbers are made up.
+ * show(next) — shows another net worth: 'mine', 'other' or 'both'.
+ */
+function show(next) {
+  view = next;
+  useEntries();
+  animateCards();
+}
+
+/*
+ * useEntries() — adds up again the saved values of the net worth shown now, and
+ * updates what depends on them: the name under the total, the date badge, the +
+ * and the two buttons in the bottom bar.
  */
 function useEntries() {
-  days = toDays(accounts, entries);
-  const isSample = days.length === 0;
-  if (isSample) days = sampleDays(today());
-  document.getElementById('nw-sample').hidden = !isSample;
+  const mine = toDays(accounts, entries);
+  const other = toDays(otherAccounts, otherEntries);
+  days = { mine, other, both: addUp(mine, other) }[view];
+
+  document.getElementById('nw-whose').textContent = names[view];
   // The badge near the total: the newest saved day, e.g. "30 dic 2026".
-  document.getElementById('nw-last-badge').hidden = isSample;
-  document.getElementById('nw-last-day').textContent = formatDate(days.at(-1).day,
-    { day: 'numeric', month: 'short', year: 'numeric' });
+  const last = days.at(-1);
+  document.getElementById('nw-last-badge').hidden = !last;
+  document.getElementById('nw-last-day').textContent = last
+    ? formatDate(last.day, { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+
+  // The + only on your own net worth, and only with a list of accounts to fill in.
+  document.getElementById('btn-entry').hidden = view !== 'mine' || accounts.length === 0;
+  // Filled pill = on.
+  for (const [id, on] of [['btn-person', view === 'other'], ['btn-both', view === 'both']]) {
+    const button = document.getElementById(id);
+    button.classList.toggle('active', on);
+    button.setAttribute('aria-pressed', String(on));
+  }
 }
 
 /*
@@ -282,7 +316,7 @@ function afterSave(rows) {
 
 /*
  * afterDelete(day) — called by the form after deleting a day: its values go
- * and the cards are redrawn. With no day left, the sample numbers are back.
+ * and the cards are redrawn. With no day left, everything is 0.
  */
 function afterDelete(day) {
   entries = entries.filter((entry) => entry.day !== day);
@@ -302,7 +336,7 @@ async function start() {
   document.getElementById('page-title').textContent = app.name[lang];
 
   // 2. The access check (moves to another page if you may not be here).
-  const { apps } = await requirePage(APP_ID);
+  const { session, apps } = await requirePage(APP_ID);
 
   // 3. The ☰ menu, with a ✓ on this app.
   renderMenu(APP_ID, apps);
@@ -312,12 +346,18 @@ async function start() {
   try {
     const [accountRows, entryRows, me] = await withRetry(() =>
       Promise.all([loadAccounts(), loadEntries(), loadMyPerson()]));
-    accounts = accountRows;
-    entries = entryRows;
+    // The rows of both people arrive together: yours have your id.
+    const isMine = (row) => row.user_id === session.user.id;
+    const isOther = (row) => !isMine(row);
+    accounts = accountRows.filter(isMine);
+    entries = entryRows.filter(isMine);
+    otherAccounts = accountRows.filter(isOther);
+    otherEntries = entryRows.filter(isOther);
+    names = me === 'cri'
+      ? { mine: 'Cri', other: 'Nico', both: 'Nico + Cri' }
+      : { mine: 'Nico', other: 'Cri', both: 'Nico + Cri' };
+    document.getElementById('btn-person-name').textContent = t('nw.netWorthOf').replace('{name}', names.other);
     useEntries();
-    // The + and the clock only for someone with a list of accounts to fill in.
-    document.getElementById('btn-entry').hidden = accounts.length === 0;
-    document.getElementById('btn-history').hidden = accounts.length === 0;
     // Nico gets his own main colours, as in the other apps (core/js/ui.js).
     setPerson(me);
   } catch {

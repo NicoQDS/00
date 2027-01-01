@@ -45,7 +45,7 @@
  */
 
 // The version of 00. Increase it on every release, e.g. '1.0.0' → '1.0.1'.
-const APP_VERSION = '1.2.650';
+const APP_VERSION = '1.2.651';
 
 // The name of this version's cache (its box of saved copies).
 const CACHE_NAME = `00-v${APP_VERSION}`;
@@ -101,7 +101,6 @@ const SHELL_FILES = [
   'apps/networth/js/history.js',
   'apps/networth/js/rate.js',
   'apps/networth/js/values.js',
-  'apps/networth/js/sample.js',
   'apps/networth/js/chart.js',
   'apps/networth/js/strings.js',
   // CHF-EUR

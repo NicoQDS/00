@@ -2,7 +2,7 @@
 
 > Part of **00**. Shared rules (login, access, phone app, offline screen, language, colours,
 > code comments) are in [`../SPEC.md`](../SPEC.md) and are not repeated here.
-> Status: **built** · Last updated: 2026-12-29 · App id: `networth` · Folder: `apps/networth/`
+> Status: **built** · Last updated: 2027-01-01 · App id: `networth` · Folder: `apps/networth/`
 >
 > **Privacy:** this repo is public. No real amounts or account numbers go in
 > this file, in the code or in any commit: they live only in Supabase (behind the login).
@@ -35,8 +35,8 @@ Only two sheets are used (the CHF-EUR sheet is out of v1, §4):
 ## 2. Who can use it
 
 - Both **Nico** and **Cri** (`app_access` rows with app `networth`, see `../SPEC.md` §2).
-- **One net worth per person** (2026-12-29): each has their own accounts and values, and the database
-  shows them only their own. Cri's list of accounts is still to be decided (§8).
+- **One net worth per person** (2026-12-29): each has their own accounts and values. Both can
+  **see** each other's (2027-01-01, §3.6), but change only their own: the database enforces it. Cri's list of accounts is still to be decided (§8).
 
 ## 3. Features (v1)
 
@@ -45,7 +45,7 @@ Only two sheets are used (the CHF-EUR sheet is out of v1, §4):
   same font and sizes as Calendario / Spesa, **one column** on the phone.
 - Top bar and bottom bar are the shared ones (`../SPEC.md` §3.8). Top bar: title **Patrimonio** (big, bold).
 - Top bar, right end: **+** opens the form (§3.4). Bottom bar: **☰**, in the same place as in every app, then the
-  **clock**, which opens the history (§3.5). Someone without accounts has neither + nor clock.
+  **clock**, which opens the history (§3.5), the **person** and the **two people** (§3.6). Someone without accounts has no +.
 - Between them, the **cards** (white, rounded corners, thin light-grey border), top to bottom:
   Total (§3.2), Categories (§3.3). They fill the screen down to the bottom bar: the extra height
   goes **70% to the area chart, 30% to the donut**. On a small screen the page scrolls.
@@ -56,7 +56,8 @@ Only two sheets are used (the CHF-EUR sheet is out of v1, §4):
 - The total in big numbers, without a label: `€ 123.456,78` (Italian format: dot for thousands,
   always 2 decimals, half as big as the rest and not bold; everywhere else on the page whole euros), **green for Nico, light blue for Cri** (who is logged in).
 - In the card's top right corner, a tiny grey **badge** with the date of the newest saved day (`30 dic 2026`; 2026-12-30),
-  the same look as the form's `%` cells. Not with the sample data.
+  the same look as the form's `%` cells. Not with nothing saved.
+- Under the total, small: whose net worth it is (**Nico**, **Cri** or **Nico + Cri**).
 - Six **range pills** under the total: **6M**, **1A** (last 12 months), **2A**, **3A**,
   **5A** and **Max** (default, every saved day) (in English **1Y**, **2Y**…). Like the bottom bar's buttons: text in the
   profile's main colour, the chosen one a pill filled with its light colour, the others with a
@@ -72,8 +73,7 @@ Only two sheets are used (the CHF-EUR sheet is out of v1, §4):
   Sliding a finger along the chart moves both from day to day; sliding up or down scrolls the page.
 - **Animation**: the areas appear from left to right (1 second) when the page opens, when the range
   changes and after saving or deleting a day. None on a phone set to reduce motion.
-- **Sample data**: before the first save the page shows made-up numbers (`apps/networth/js/sample.js`),
-  with a small **Dati di esempio** under the total. They are never saved, and disappear with the first save.
+- **Nothing saved**: everything is 0, with the empty chart (2027-01-01; before: made-up numbers).
 - Drawn with plain SVG: no new library.
 
 ### 3.3 Categories card
@@ -127,7 +127,16 @@ Only two sheets are used (the CHF-EUR sheet is out of v1, §4):
 - **Elimina** (2026-12-30): when the chosen date has saved values, the form has a red button that deletes the whole
   day for good, after asking inside the form (with the date).
 
-### 3.6 Starting data
+### 3.6 Nico, Cri, and the two together (2027-01-01)
+- The page opens on the net worth of who is logged in.
+- The **person** in the bottom bar (`bi-person`) switches to the other person's net worth and back.
+- The **two people** (`bi-people`) show the **aggregate** net worth, the two added up; tapping again goes back to one's own.
+- The button that is on is a filled pill. The total, both charts, the date badge and the history follow the choice.
+- The two may save on different days: on each day saved by either, each person counts with their newest values up to
+  that day (0 before their first).
+- The other person's net worth and the aggregate are only to look at: no **+**, and the history's lines can't be tapped.
+
+### 3.7 Starting data
 - Clean restart (2026-12-29): new empty tables; the old ones (`nw_items`, `nw_months`) are no longer used.
 - Each person's accounts are added with a private script, never committed.
 
@@ -142,8 +151,8 @@ Only two sheets are used (the CHF-EUR sheet is out of v1, §4):
 
 ## 5. Data model (Supabase / Postgres)
 
-File `supabase/networth.sql`. Every table: RLS on; each person reads and writes only their own rows, and only when
-`has_app('networth')` is true. The tables are created by Nico in the Supabase SQL editor **before** the push.
+File `supabase/networth.sql`. Every table: RLS on; only when `has_app('networth')` is true, each person reads
+everyone's rows and writes only their own. The tables are created by Nico in the Supabase SQL editor **before** the push.
 
 **`nw_accounts`** — each person's list of accounts (read-only for the app)
 | Column | Type | Rules |
@@ -180,7 +189,6 @@ File `supabase/networth.sql`. Every table: RLS on; each person reads and writes 
 | `apps/networth/js/history.js` | the list of saved days (§3.5) |
 | `apps/networth/js/rate.js` | reads the TUR from the ECB (§3.4) |
 | `apps/networth/js/values.js` | typed numbers and totals; checked by `tests/networth.test.js` |
-| `apps/networth/js/sample.js` | made-up numbers shown before the first save (§3.2) |
 | `apps/networth/js/chart.js` | the SVG charts: stacked areas (§3.2) and donut (§3.3) |
 | `apps/networth/js/strings.js` | Italian / English texts |
 | `core/js/apps.js` | new `networth` entry in `APPS` |
@@ -196,7 +204,8 @@ File `supabase/networth.sql`. Every table: RLS on; each person reads and writes 
 - [ ] The form starts from the last values; saving adds the chosen day's point, saving again the same day replaces it.
 - [ ] A 50% account adds half its amount; the mortgage is subtracted.
 - [ ] Saving also stores the rate (TUR + 0,15%), read online, in `nw_entries.rate`.
-- [ ] Nico and Cri each see only their own values.
+- [ ] Nico and Cri each start on their own values, can see the other's and the aggregate (§3.6), and change only their own.
+- [ ] With nothing saved everything is 0.
 - [ ] A user without `networth` access is blocked by RLS and is not shown the page.
 - [ ] No real amount is in the repo (`git grep` of a few real numbers finds nothing).
 

@@ -14,7 +14,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseNumber, formatNumber, toDays, monthsBefore } from '../apps/networth/js/values.js';
+import { parseNumber, formatNumber, toDays, addUp, monthsBefore } from '../apps/networth/js/values.js';
 
 test('parseNumber reads Italian numbers', () => {
   const cases = {
@@ -43,6 +43,20 @@ test('toDays: percentages, debts and days in order', () => {
     { day: '2026-11-02', net_worth: 300, parts: { banche: 300 } },
     { day: '2026-12-29', net_worth: 5500, parts: { banche: 500, immobili: 5000 } },
   ]);
+});
+
+test('addUp: each person counts with their newest values up to that day', () => {
+  const a = [{ day: '2026-11-01', net_worth: 100, parts: { banche: 100 } },
+    { day: '2026-12-01', net_worth: 120, parts: { banche: 120 } }];
+  const b = [{ day: '2026-11-15', net_worth: 50, parts: { banche: 20, immobili: 30 } },
+    { day: '2026-12-01', net_worth: 60, parts: { immobili: 60 } }];
+  assert.deepEqual(addUp(a, b), [
+    { day: '2026-11-01', net_worth: 100, parts: { banche: 100 } },
+    { day: '2026-11-15', net_worth: 150, parts: { banche: 120, immobili: 30 } },
+    { day: '2026-12-01', net_worth: 180, parts: { banche: 120, immobili: 60 } },
+  ]);
+  assert.deepEqual(addUp(a, []), a);
+  assert.deepEqual(addUp([], []), []);
 });
 
 test('monthsBefore', () => {

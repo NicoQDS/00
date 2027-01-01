@@ -60,10 +60,12 @@
   </header>
 
   <!-- BOTTOM BAR: the same as the calendar's (core/css/base.css, .app-bottom-bar),
-       stuck to the bottom of the screen. Two buttons: ☰, in the
+       stuck to the bottom of the screen. Four buttons: ☰, in the
        same place as in the calendar, opens the shared menu (renderMenu()
        in core/js/ui.js); the CLOCK opens the list of the saved days
-       (js/history.js), hidden for someone without accounts. Each icon sits in a rounded "pill"; its name is
+       (js/history.js); the PERSON switches between your net worth and the
+       other person's; the TWO PEOPLE show both added up. The last two are
+       filled while on (js/app.js, useEntries). Each icon sits in a rounded "pill"; its name is
        read only by screen readers. -->
   <nav id="nw-bottom-bar" class="app-bottom-bar" hidden>
     <button type="button" class="btn border-0" data-bs-toggle="offcanvas"
@@ -71,9 +73,17 @@
       <span class="bar-pill"><i class="bi bi-list" aria-hidden="true"></i></span>
       <span class="visually-hidden" data-i18n="menu"></span>
     </button>
-    <button id="btn-history" type="button" class="btn border-0" hidden>
+    <button id="btn-history" type="button" class="btn border-0">
       <span class="bar-pill"><i class="bi bi-clock-history" aria-hidden="true"></i></span>
       <span class="visually-hidden" data-i18n="nw.history"></span>
+    </button>
+    <button id="btn-person" type="button" class="btn border-0" aria-pressed="false">
+      <span class="bar-pill"><i class="bi bi-person" aria-hidden="true"></i></span>
+      <span id="btn-person-name" class="visually-hidden"></span>
+    </button>
+    <button id="btn-both" type="button" class="btn border-0" aria-pressed="false">
+      <span class="bar-pill"><i class="bi bi-people" aria-hidden="true"></i></span>
+      <span class="visually-hidden" data-i18n="nw.both"></span>
     </button>
   </nav>
 
@@ -104,7 +114,7 @@
         <div class="visually-hidden" data-i18n="nw.total"></div>
         <!-- The total and, in the card's top right corner, a small badge with the date of the
              newest saved day (its meaning is read only by screen readers).
-             No badge with the made-up numbers. -->
+             No badge with nothing saved. -->
         <div class="nw-total-row">
           <div id="nw-total-big" class="nw-total-big"></div>
           <div id="nw-last-badge" class="nw-last-badge" hidden>
@@ -112,8 +122,9 @@
             <span id="nw-last-day"></span>
           </div>
         </div>
-        <!-- Shown by js/app.js only with the made-up numbers (js/sample.js). -->
-        <div id="nw-sample" class="small" data-i18n="nw.sample" hidden></div>
+        <!-- Whose net worth it is: "Nico", "Cri" or "Nico + Cri" (js/app.js).
+             role="status" = screen readers say it when it changes. -->
+        <div id="nw-whose" class="small" role="status"></div>
         <!-- RANGE PILLS: the last 6 months, 1 year, 2, 3,
              5 years or Max (every saved day; chosen at first); data-range = how many months. aria-pressed tells screen readers
              which one is on; networth.css shows it filled with the light colour. -->
