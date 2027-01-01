@@ -403,7 +403,8 @@ window.addEventListener('offline', updateOnlineButtons);
  *   options.keep        — true to keep it until closed (otherwise it hides
  *                         itself after a few seconds).
  * Returns the message's element (it leaves the page when closed).
- * The two notifications ("New version", CHF-EUR's green signal) use showNotice(), below.
+ * The notifications ("New version", CHF-EUR's green signal, backup done) use showNotice(),
+ * below.
  * Used for errors when saving, "Undo" after moving an event.
  */
 /** @param {string} message
@@ -452,20 +453,23 @@ export function showToast(message, { actionLabel, onAction, danger = false, keep
 }
 
 /*
- * showNotice({ icon, title, actionLabel, onAction }) — shows a NOTIFICATION:
+ * showNotice({ icon, title, actionIcon, actionLabel, onAction }) — shows a NOTIFICATION:
  * a low white pill at the top of the screen (look: core/css/base.css, .notice). It
- * stays until closed.
+ * stays until closed; without a button it's only an information, and hides itself after
+ * a few seconds.
  * Inputs:
  *   icon        — the element at the left (an icon or a circle);
  *   title       — the text, short: it stays on one line;
- *   actionLabel — text of the button;
+ *   actionIcon  — the button's icon: a Bootstrap Icons name, e.g. 'bi-arrow-clockwise'
+ *                 (left out = no button, and the next two aren't needed);
+ *   actionLabel — the button's name, read only by screen readers;
  *   onAction    — what happens when the button is tapped.
  * Returns the notification's element (it leaves the page when closed).
- * Used for "New version" (below) and CHF-EUR's green signal
- * (apps/chfeur/js/menu-signal.js).
+ * Used for "New version" (below), CHF-EUR's green signal
+ * (apps/chfeur/js/menu-signal.js) and the calendar's backup (apps/calendar/js/backup.js).
  */
-/** @param {{ icon: HTMLElement, title: string, actionLabel: string, onAction: () => void }} options */
-export function showNotice({ icon, title, actionLabel, onAction }) {
+/** @param {{ icon: HTMLElement, title: string, actionIcon?: string, actionLabel?: string, onAction?: () => void }} options */
+export function showNotice({ icon, title, actionIcon, actionLabel, onAction }) {
   // 1. The container (created once), at the top of the screen (core/css/base.css).
   let container = document.getElementById('notice-area');
   if (!container) {
@@ -477,13 +481,15 @@ export function showNotice({ icon, title, actionLabel, onAction }) {
   const notice = el('div', { className: 'toast notice', role: 'status', 'aria-live': 'polite' }, [
     el('span', { className: 'notice-icon' }, [icon]),
     el('span', { className: 'notice-title', textContent: title }),
-    el('button', {
-      type: 'button',
-      className: 'btn notice-action',
-      textContent: actionLabel,
-      'data-bs-dismiss': 'toast',
-      onclick: onAction,
-    }),
+    ...(actionIcon
+      ? [el('button', {
+          type: 'button',
+          className: 'btn notice-action',
+          'aria-label': actionLabel,
+          'data-bs-dismiss': 'toast',
+          onclick: onAction,
+        }, [el('i', { className: `bi ${actionIcon}`, 'aria-hidden': 'true' })])]
+      : []),
     el('button', { type: 'button', className: 'btn notice-close', 'data-bs-dismiss': 'toast', 'aria-label': t('close') }, [
       el('i', { className: 'bi bi-x-lg', 'aria-hidden': 'true' }),
     ]),
@@ -492,7 +498,7 @@ export function showNotice({ icon, title, actionLabel, onAction }) {
 
   // 3. Let Bootstrap show it; remove it from the page once it's hidden again.
   notice.addEventListener('hidden.bs.toast', () => notice.remove());
-  /** @type {any} */ (window).bootstrap.Toast.getOrCreateInstance(notice, { autohide: false }).show();
+  /** @type {any} */ (window).bootstrap.Toast.getOrCreateInstance(notice, { autohide: !actionIcon, delay: 6000 }).show();
   return notice;
 }
 
@@ -515,8 +521,9 @@ function registerServiceWorker() {
   // offerUpdate(worker): show the message; on tap, ask "worker" to take over.
   const offerUpdate = (worker) => {
     showNotice({
-      icon: el('i', { className: 'bi bi-arrow-clockwise', 'aria-hidden': 'true' }),
+      icon: el('i', { className: 'bi bi-stars', 'aria-hidden': 'true' }), // stars = something new
       title: t('updateAvailable'),
+      actionIcon: 'bi-arrow-clockwise',
       actionLabel: t('reload'),
       onAction: () => {
         userAskedReload = true;

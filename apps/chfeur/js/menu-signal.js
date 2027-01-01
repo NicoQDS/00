@@ -103,6 +103,7 @@ async function tell() {
   message = showNotice({
     icon: el('span', { className: 'ce-signal', 'data-level': 'high', 'aria-hidden': 'true' }),
     title: t('ce.signalGreen'),
+    actionIcon: 'bi-arrow-right',
     actionLabel: t('ce.open'),
     onAction: () => { location.href = appUrl(APPS.find((app) => app.id === 'chfeur')); },
   });

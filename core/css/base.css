@@ -380,8 +380,9 @@ body {
 }
 
 /* NOTIFICATIONS (showNotice() in core/js/ui.js: "New version", CHF-EUR's green
-   signal): low white pills at the very top of the screen, over the top bar, in the
-   same place as the short messages (showToast()). One line: icon, text, button, ✕. */
+   signal, the calendar's backup): low white pills at the very top of the screen,
+   over the top bar, in the same place as the short messages (showToast()). One
+   line: icon, text, button (not always), ✕. */
 #notice-area {
   position: fixed;
   top: 0;
@@ -389,11 +390,11 @@ body {
   transform: translateX(-50%);   /* centred: half its width back to the left */
   width: 100%;
   max-width: 480px;
-  padding: 1rem;
+  padding: 1rem 0.75rem;         /* the sides: in line with the cards of the pages */
   z-index: 1080;                 /* above panels and windows, below the short messages (1090) */
 }
 .notice {
-  --bs-toast-max-width: 22rem;   /* how wide at most */
+  --bs-toast-max-width: 100%;    /* as wide as the page: the same for all */
   --bs-toast-spacing: 0.5rem;    /* space between two notifications */
   --bs-toast-bg: #FFFFFF;
   --bs-toast-border-color: var(--bs-border-color);
@@ -425,8 +426,9 @@ body {
   white-space: nowrap;
   font-weight: 600;
 }
-/* The button: a pill in the person's colour 3, the darkest, so the white text
-   is easy to read. Its height decides the notification's: to change it, change 28px. */
+/* The button: a white icon on a pill in the person's colour 3, the darkest, so the
+   icon is easy to see. Its height decides the notification's: to change it, change
+   28px. */
 .notice-action {
   flex: none;
   --bs-btn-color: #FFFFFF;
@@ -436,9 +438,10 @@ body {
   --bs-btn-active-color: #FFFFFF;
   --bs-btn-active-bg: var(--color-dark);
   --bs-btn-border-radius: 50rem;
-  --bs-btn-font-size: 0.8rem;
-  --bs-btn-padding-x: 0.9rem;
+  --bs-btn-font-size: 1rem;      /* the icon's size */
+  --bs-btn-padding-x: 0;
   --bs-btn-padding-y: 0;
+  width: 44px;
   height: 28px;
 }
 /* The ✕: a small sign. */

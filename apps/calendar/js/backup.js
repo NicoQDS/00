@@ -28,7 +28,7 @@
 
 import { isNetworkError } from '../../../core/js/supabase.js';
 import { t, formatDate } from '../../../core/js/i18n.js';
-import { showToast, updateOnlineButtons } from '../../../core/js/ui.js';
+import { el, showNotice, showToast, updateOnlineButtons } from '../../../core/js/ui.js';
 import { today, daysBetween } from '../../../core/js/dates.js';
 import { loadBackupData, restoreBackup } from './db.js';
 
@@ -120,7 +120,7 @@ async function downloadBackup() {
   remember(today());
   showLastBackup();
   showReminder();
-  showToast(t('cal.backupDone'));
+  showNotice({ icon: el('i', { className: 'bi bi-download', 'aria-hidden': 'true' }), title: t('cal.backupDone') });
 }
 
 // ===========================================================================
@@ -178,7 +178,7 @@ async function restore() {
   await restoreBackup(pending);
   cancelRestore();
   await onChanged();
-  showToast(t('cal.restoreDone'));
+  showNotice({ icon: el('i', { className: 'bi bi-check-lg', 'aria-hidden': 'true' }), title: t('cal.restoreDone') });
 }
 
 /*
