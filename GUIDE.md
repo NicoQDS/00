@@ -74,7 +74,8 @@ Run the SQL files **in this order** (first the shared one, then one per app):
 3. **New query** again, with `supabase/calendar.sql`: copy, paste, **Run**. This creates the calendar tables (`cal_...`), their security rules, the backup/restore function and the 4 starting places.
 4. **New query** again, with `supabase/lists.sql`: copy, paste, **Run**. This creates the Liste tables (`list_groups`, `list_items`), their security rules, and the 11 starting groups and ~130 starting items of the shopping list.
 5. **New query** again, with `supabase/chfeur.sql`: copy, paste, **Run**. This creates CHF-EUR's tables (`ce_providers`, with the 3 starting conversion providers, `ce_conversions`, empty, and `ce_signal`, the signal's limits).
-6. Check: in the left menu open **Table Editor**. You should see `members`, `app_access`, `cal_places` (with 4 rows), `cal_days`, `cal_events`, `list_groups` (11 rows), `list_items`, `ce_providers` (3 rows), `ce_conversions` and `ce_signal` (1 row).
+6. **New query** again, with `supabase/weight.sql`: copy, paste, **Run**. This creates Peso's tables (`wt_entries` and `wt_profiles`, empty) and gives the app to everyone in `members` (if the accounts of step 2.4 don't exist yet, run it again after step 2.5).
+7. Check: in the left menu open **Table Editor**. You should see `members`, `app_access`, `cal_places` (with 4 rows), `cal_days`, `cal_events`, `list_groups` (11 rows), `list_items`, `ce_providers` (3 rows), `ce_conversions`, `ce_signal` (1 row), `wt_entries` and `wt_profiles`.
 
 Good to know:
 - If Supabase shows a warning about **"destructive operations"**, click **Run query**. It's caused by lines that replace an older copy of a security rule; they never delete data.
@@ -111,7 +112,7 @@ and each app only shows its data to people listed for it in `app_access`.
 2. Click **Run**.
 
 ### 2.6 Give or remove access to an app (later)
-Every app has a short id (the calendar is `calendar`, Liste is `lists`, CHF-EUR is `chfeur`; each app's id is in `SPEC.md` §1).
+Every app has a short id (the calendar is `calendar`, Liste is `lists`, CHF-EUR is `chfeur`, Peso is `weight`; each app's id is in `SPEC.md` §1).
 - **Give** someone an app: `insert into app_access (user_id, app) values ('THEIR-USER-UID', 'app-id');`
 - **Remove** it: `delete from app_access where user_id = 'THEIR-USER-UID' and app = 'app-id';`
 - To see who has what: `select m.name, a.app from app_access a join members m using (user_id);`
@@ -238,6 +239,18 @@ fields are greyed out (nothing can be changed offline).
 | Change a fee or a name, add or delete a provider | Tap the **labels** icon in the bottom bar. Fees are in basis points (40 bp = 0,40%). Every change is saved at once, for both of you |
 | Write down a conversion you did | Tap **+** in the top bar → CHF, EUR, date, provider, fee → **Save**. It appears in the third card, and as a vertical line in the chart on its date, for both of you |
 | Change or delete a conversion | Tap its line in the third card |
+
+### Using Peso (weight)
+
+| To… | Do this |
+|---|---|
+| Write down your weight | Tap **+** in the top bar → type it (e.g. `72,4`) → **Save**. For a past day, change the date first. One weight per day: saving again replaces it |
+| Set your goal or your height | Tap the **target** in the bottom bar. The goal becomes a dashed line in the chart; the height is only used for the BMI. An empty field is not used |
+| Change the period | Tap **6M** … **Max**: it changes the chart and the lowest / average / highest |
+| See where your weight is going | Look at the curve in the chart: it's the trend of the chosen period (from 5 saved days). Each point is a saved day |
+| Read a day's weight | Tap the chart, or slide a finger along it |
+| Correct or delete a weight | Tap the **clock** → the day → change it and **Save**, or **Delete** |
+| See the other person's weight | Tap the **person** in the bottom bar; tap again to go back. You can only look at it |
 
 ### Forgotten password
 1. On the login screen tap **Forgot password?** and enter your email.

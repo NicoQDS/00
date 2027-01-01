@@ -10,8 +10,9 @@
  *
  * WHO USES IT
  *   apps/networth/index.html loads it after core/css/base.css. Also
- *   apps/chfeur/index.html, whose card has the same look: a change to the card, the
- *   pills, the ⓘ or the chart's axes and box changes that page too.
+ *   apps/chfeur/index.html and apps/weight/index.html, whose cards have the same
+ *   look: a change to the card, the pills, the ⓘ or the chart's axes and box changes
+ *   those pages too (for Peso also the big number, the history and the form's sheet).
  * =============================================================================
  */
 

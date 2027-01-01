@@ -1,0 +1,264 @@
+<!doctype html>
+<!--
+  =============================================================================
+  apps/weight/index.html — the PESO page (docs/weight.md)
+  =============================================================================
+
+  WHAT THIS PAGE IS
+    The weight tracker (Peso in the ☰ menu). It shows the current weight with
+    its chart, and a card with the change over time, the lowest / average /
+    highest, the goal and the BMI; the + in the top bar opens the form to type
+    in a weight (docs/weight.md §3).
+
+  HOW IT FITS WITH THE OTHER FILES
+    - Same libraries and core/css/base.css as the other pages. Paths start
+      with "../../" because this page is two folders deeper than the root.
+    - The page looks like Patrimonio, so its styles are ../networth/networth.css;
+      weight.css has only what this page adds.
+    - js/app.js is this page's logic (it uses core/js/*.js, and the other
+      files in js/).
+  =============================================================================
+-->
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Peso · 00</title>
+
+  <!-- Installable app: the same lines as in the other pages (SPEC.md §3.3). -->
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <meta name="theme-color" content="#FFFFFF">
+  <link rel="icon" type="image/png" sizes="32x32" href="../../icons/favicon-round-32.png">
+  <link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="00">
+
+  <!-- The same libraries as the other pages, with the same fingerprints
+       (integrity), so the phone can reuse the saved copies. -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css" integrity="sha384-nWN3KqaaVcbEsCjLSV+2jMjh62Iny/+mN3srM8TZeM8N6aj7eDl5wwYggjAJ4/sJ" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/montserrat@5.2.8/index.css" integrity="sha384-8jDOv+ApqxPcTcTiickyn3l0lr/mHWtyOHCPEt1u4BpmwMPabmeiJ4CzYRHuAb4w" crossorigin="anonymous">
+  <link rel="stylesheet" href="../../core/css/base.css">
+  <!-- Patrimonio's styles (cards, pills, chart), then this page's own. -->
+  <link rel="stylesheet" href="../networth/networth.css">
+  <link rel="stylesheet" href="weight.css">
+
+  <script defer src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
+</head>
+<body class="app-page">
+  <!-- HEADER: the bar at the top, the same in every app (core/css/base.css,
+       .app-header). The title "Peso" is filled in by js/app.js. At the right end,
+       + opens the form to add a weight (js/entry-form.js); disabled while
+       offline and hidden on the other person's weight. -->
+  <header id="wt-header" class="app-header navbar sticky-top justify-content-start gap-2" hidden>
+    <h1 id="page-title" class="navbar-brand h5 mb-0 me-auto"></h1>
+    <button id="btn-entry" type="button" class="btn border-0 ps-1 pe-2" data-needs-online
+            data-i18n-aria="wt.entry" hidden>
+      <i class="bi bi-plus-lg" aria-hidden="true"></i>
+    </button>
+  </header>
+
+  <!-- BOTTOM BAR: the same in every app (core/css/base.css, .app-bottom-bar). Four
+       buttons: ☰ opens the shared menu (renderMenu() in core/js/ui.js); the CLOCK
+       opens the list of the saved days (js/history.js); the PERSON switches between
+       your weight and the other person's (filled while on); the TARGET opens the form
+       for the goal and the height (js/goal-form.js; only on your own weight). Each
+       icon's name is read only by screen readers. -->
+  <nav id="wt-bottom-bar" class="app-bottom-bar" hidden>
+    <button type="button" class="btn border-0" data-bs-toggle="offcanvas"
+            data-bs-target="#app-menu" aria-controls="app-menu">
+      <span class="bar-pill"><i class="bi bi-list" aria-hidden="true"></i></span>
+      <span class="visually-hidden" data-i18n="menu"></span>
+    </button>
+    <button id="btn-history" type="button" class="btn border-0">
+      <span class="bar-pill"><i class="bi bi-clock-history" aria-hidden="true"></i></span>
+      <span class="visually-hidden" data-i18n="wt.history"></span>
+    </button>
+    <button id="btn-person" type="button" class="btn border-0" aria-pressed="false">
+      <span class="bar-pill"><i class="bi bi-person" aria-hidden="true"></i></span>
+      <span id="btn-person-name" class="visually-hidden"></span>
+    </button>
+    <button id="btn-goal" type="button" class="btn border-0" data-needs-online>
+      <span class="bar-pill"><i class="bi bi-bullseye" aria-hidden="true"></i></span>
+      <span class="visually-hidden" data-i18n="wt.goalForm"></span>
+    </button>
+  </nav>
+
+  <!-- MAIN CONTENT. Two views, one shown at a time by js/app.js. -->
+  <main>
+    <!-- 1. LOADING: the same turning circle as the calendar's, in the middle
+            of the screen, shown while the access check and the data load, but
+            only if that takes longer than half a second (.loading-late in
+            core/css/base.css). The bars stay hidden meanwhile, so the whole
+            page appears at once.
+            role="status" + the hidden text tell screen readers "loading". -->
+    <div id="view-loading" class="view" aria-busy="true">
+      <div class="loading-late">
+        <div class="spinner-border" role="status">
+          <span class="visually-hidden" data-i18n="loading"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. THE CARDS. -->
+    <div id="view-ready" class="view" hidden>
+      <!-- CURRENT WEIGHT (docs/weight.md §3.2 and §3.3): the newest saved weight in
+           big numbers, its date in the top right corner, whose it is, the range pills
+           and the chart. Filled by js/app.js; the chart by js/chart.js. -->
+      <section class="nw-card">
+        <h2 class="visually-hidden" data-i18n="wt.current"></h2>
+        <div class="nw-total-row">
+          <div id="wt-current" class="nw-total-big"></div>
+          <div id="wt-last-badge" class="nw-last-badge" hidden>
+            <span class="visually-hidden" data-i18n="wt.lastEntry"></span>
+            <span id="wt-last-day"></span>
+          </div>
+        </div>
+        <!-- role="status" = screen readers say the name when it changes. -->
+        <div id="wt-whose" class="small" role="status"></div>
+        <!-- RANGE PILLS: data-range = how many months; Max (every saved day) is
+             chosen at first. aria-pressed tells which one is on. -->
+        <div class="nw-pills" role="group" data-i18n-aria="wt.range">
+          <button type="button" class="nw-pill" data-range="6" aria-pressed="false" data-i18n="wt.range6"></button>
+          <button type="button" class="nw-pill" data-range="12" aria-pressed="false" data-i18n="wt.range12"></button>
+          <button type="button" class="nw-pill" data-range="24" aria-pressed="false" data-i18n="wt.range24"></button>
+          <button type="button" class="nw-pill" data-range="36" aria-pressed="false" data-i18n="wt.range36"></button>
+          <button type="button" class="nw-pill" data-range="60" aria-pressed="false" data-i18n="wt.range60"></button>
+          <button type="button" class="nw-pill" data-range="all" aria-pressed="true" data-i18n="wt.rangeAll"></button>
+        </div>
+        <div id="wt-chart" class="nw-chart"></div>
+      </section>
+
+      <!-- THE NUMBERS (docs/weight.md §3.4): three groups of three, filled by
+           js/app.js (fillNumbers). "dl / dt / dd" = a list of names and values. -->
+      <section class="nw-card">
+        <!-- The change in the last week, month and year. -->
+        <div class="wt-group">
+          <h2 class="wt-group-title" data-i18n="wt.change"></h2>
+          <dl class="wt-numbers">
+          <div><dt data-i18n="wt.week"></dt><dd><span id="wt-week"></span> <span class="wt-unit">kg</span></dd></div>
+          <div><dt data-i18n="wt.month"></dt><dd><span id="wt-month"></span> <span class="wt-unit">kg</span></dd></div>
+          <div><dt data-i18n="wt.year"></dt><dd><span id="wt-year"></span> <span class="wt-unit">kg</span></dd></div>
+          </dl>
+        </div>
+        <!-- Of the period chosen with the range pills; its name is in the title. -->
+        <div class="wt-group">
+          <h2 class="wt-group-title"><span data-i18n="wt.range"></span> <span id="wt-range-name"></span></h2>
+          <dl class="wt-numbers">
+          <div><dt data-i18n="wt.min"></dt><dd><span id="wt-min"></span> <span class="wt-unit">kg</span></dd></div>
+          <div><dt data-i18n="wt.average"></dt><dd><span id="wt-average"></span> <span class="wt-unit">kg</span></dd></div>
+          <div><dt data-i18n="wt.max"></dt><dd><span id="wt-max"></span> <span class="wt-unit">kg</span></dd></div>
+          </dl>
+        </div>
+        <!-- The goal, what's left to it, and the BMI with its range under it. -->
+        <div class="wt-group">
+          <h2 class="wt-group-title" data-i18n="wt.goalTitle"></h2>
+          <dl class="wt-numbers">
+          <div><dt data-i18n="wt.goal"></dt><dd><span id="wt-goal"></span> <span class="wt-unit">kg</span></dd></div>
+          <div><dt data-i18n="wt.toGo"></dt><dd><span id="wt-to-go"></span> <span class="wt-unit">kg</span></dd></div>
+          <div><dt data-i18n="wt.bmi"></dt><dd><span id="wt-bmi"></span> <span id="wt-bmi-range" class="wt-unit wt-bmi-range"></span></dd></div>
+          </dl>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- THE WEIGHT FORM: a pop-up window (Bootstrap "modal") with a date and a weight
+       (docs/weight.md §3.5). On a phone it slides up from the bottom
+       (networth.css). js/entry-form.js fills it, checks it and saves it. -->
+  <div id="entry-modal" class="modal fade" tabindex="-1" aria-labelledby="entry-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable">
+      <form id="entry-form" class="modal-content" novalidate>
+        <div class="modal-header">
+          <h2 id="entry-title" class="modal-title h5" data-i18n="wt.entry"></h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" data-i18n-aria="close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="wt-field">
+            <label for="entry-date" data-i18n="wt.date"></label>
+            <input id="entry-date" type="date" class="form-control" required>
+          </div>
+          <div class="wt-field">
+            <label for="entry-kg" data-i18n="wt.weight"></label>
+            <div class="input-group">
+              <input id="entry-kg" type="text" inputmode="decimal" autocomplete="off" class="form-control text-end" required>
+              <span class="input-group-text">kg</span>
+            </div>
+          </div>
+        </div>
+        <!-- Delete confirmation, shown only after tapping "Delete" (never the
+             browser's confirm() box, SPEC.md §3.7). -->
+        <div id="entry-confirm" class="alert alert-danger mx-3 mb-3" hidden>
+          <p id="entry-confirm-text" class="mb-2"></p>
+          <div class="d-flex gap-2">
+            <button id="entry-delete-yes" type="button" class="btn btn-danger" data-needs-online data-i18n="wt.yesDelete"></button>
+            <button id="entry-delete-no" type="button" class="btn btn-outline-secondary" data-i18n="wt.cancel"></button>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <!-- "Delete" is there only when the chosen day has a saved weight;
+               "me-auto" pushes Cancel and Save to the right. -->
+          <button id="entry-delete" type="button" class="btn btn-outline-danger me-auto" data-needs-online data-i18n="wt.delete" hidden></button>
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal" data-i18n="wt.cancel"></button>
+          <button id="entry-save" type="submit" class="btn btn-primary" data-needs-online data-i18n="wt.save"></button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- THE GOAL FORM: the goal and the height, both optional (docs/weight.md §3.6;
+       js/goal-form.js). Same look as the weight form (weight.css). -->
+  <div id="goal-modal" class="modal fade" tabindex="-1" aria-labelledby="goal-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable">
+      <form id="goal-form" class="modal-content" novalidate>
+        <div class="modal-header">
+          <h2 id="goal-title" class="modal-title h5" data-i18n="wt.goalForm"></h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" data-i18n-aria="close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="wt-field">
+            <label for="goal-kg" data-i18n="wt.goal"></label>
+            <div class="input-group">
+              <input id="goal-kg" type="text" inputmode="decimal" autocomplete="off" class="form-control text-end">
+              <span class="input-group-text">kg</span>
+            </div>
+          </div>
+          <div class="wt-field">
+            <label for="goal-height" data-i18n="wt.height"></label>
+            <div class="input-group">
+              <input id="goal-height" type="text" inputmode="decimal" autocomplete="off" class="form-control text-end" aria-describedby="goal-hint">
+              <span class="input-group-text">cm</span>
+            </div>
+          </div>
+          <p id="goal-hint" class="small mt-3 mb-0" data-i18n="wt.goalHint"></p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal" data-i18n="wt.cancel"></button>
+          <button id="goal-save" type="submit" class="btn btn-primary" data-needs-online data-i18n="wt.save"></button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- THE HISTORY: a pop-up window with the saved days, newest first
+       (docs/weight.md §3.5). js/history.js makes its lines; tapping one of
+       yours opens that day in the form. -->
+  <div id="history-modal" class="modal fade" tabindex="-1" aria-labelledby="history-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 id="history-title" class="modal-title h5" data-i18n="wt.history"></h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" data-i18n-aria="close"></button>
+        </div>
+        <div class="modal-body">
+          <div id="history-list" class="list-group list-group-flush"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

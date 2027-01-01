@@ -45,7 +45,7 @@
  */
 
 // The version of 00. Increase it on every release, e.g. '1.0.0' → '1.0.1'.
-const APP_VERSION = '1.2.656';
+const APP_VERSION = '1.2.657';
 
 // The name of this version's cache (its box of saved copies).
 const CACHE_NAME = `00-v${APP_VERSION}`;
@@ -91,6 +91,18 @@ const SHELL_FILES = [
   'apps/lists/js/item-form.js',
   'apps/lists/js/groups-form.js',
   'apps/lists/js/strings.js',
+  // Peso (it also uses networth.css, and chart.js and values.js of Patrimonio)
+  'apps/weight/',
+  'apps/weight/index.html',
+  'apps/weight/weight.css',
+  'apps/weight/js/app.js',
+  'apps/weight/js/db.js',
+  'apps/weight/js/entry-form.js',
+  'apps/weight/js/goal-form.js',
+  'apps/weight/js/history.js',
+  'apps/weight/js/values.js',
+  'apps/weight/js/chart.js',
+  'apps/weight/js/strings.js',
   // Patrimonio
   'apps/networth/',
   'apps/networth/index.html',

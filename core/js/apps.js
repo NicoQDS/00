@@ -47,6 +47,15 @@ export const APPS = [
     group: 'utilities',
   },
   {
+    // Weight tracker (docs/weight.md). Shown in the menu only to people with a
+    // ('weight') row in app_access.
+    id: 'weight',
+    name: { it: 'Peso', en: 'Weight' },
+    icon: 'bi-speedometer2',   // a dial, like the one of a scale (Bootstrap Icons)
+    path: 'apps/weight/',
+    group: 'utilities',
+  },
+  {
     // Net worth tracker (docs/networth.md). Shown in the menu only to people
     // with a ('networth') row in app_access.
     id: 'networth',

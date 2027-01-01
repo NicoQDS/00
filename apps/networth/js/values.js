@@ -12,7 +12,8 @@
  *     - monthsBefore(): the first day of the chart's range.
  *
  * WHO USES IT
- *   apps/networth/js/app.js and entry-form.js. Checked by tests/networth.test.js.
+ *   apps/networth/js/app.js and entry-form.js, and Peso (apps/weight/js/). Checked by
+ *   tests/networth.test.js.
  *
  * HOW THE TOTALS ARE COUNTED (docs/networth.md §3.4)
  *   Each amount counts as amount × percent / 100: 1000 at 50% counts 500.

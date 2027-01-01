@@ -26,7 +26,8 @@
  * WHO USES IT
  *   apps/networth/js/app.js calls drawAreaChart() and drawDonut().
  *   apps/chfeur/js/chart.js uses the small functions marked "export" (svg, play,
- *   niceStep, axisDates, dateLabel): a change to them changes that chart too.
+ *   niceStep, axisDates, dateLabel), and so does apps/weight/js/chart.js: a change to
+ *   them changes those charts too.
  *
  * WORDS USED BELOW
  *   - "SVG": a picture described with shapes (<path> = any outline,

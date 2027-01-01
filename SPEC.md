@@ -13,6 +13,7 @@ collects several **functionalities** ("apps"). Each app is a page of 00.
 |---|---|---|---|---|
 | **Calendario** — shared calendar for Cri & Nico (**landing page**) | `calendar` | `apps/calendar/` | [`docs/calendar.md`](docs/calendar.md) | Nico, Cri |
 | **Spesa** — shared shopping list | `lists` | `apps/lists/` | [`docs/lists.md`](docs/lists.md) | Nico, Cri |
+| **Peso** — weight tracker | `weight` | `apps/weight/` | [`docs/weight.md`](docs/weight.md) | Nico, Cri |
 | **Patrimonio** — net worth tracker | `networth` | `apps/networth/` | [`docs/networth.md`](docs/networth.md) | Nico, Cri |
 | **CHF-EUR** — franc / euro exchange rate | `chfeur` | `apps/chfeur/` | [`docs/chfeur.md`](docs/chfeur.md) | Nico, Cri |
 | *(future apps are added here)* | | | | |
@@ -52,7 +53,7 @@ and described in this file. An app's spec only describes what is specific to it.
 
 ### 3.2 The ☰ menu (moving between apps)
 - Every app page has the same **☰ button**, first in its bottom bar (§3.8). It opens a panel from the left (Bootstrap `offcanvas-start`) with:
-  - the apps you can use (the current one marked ✓), in two parts, each with a line and a title: **Utilities / Strumenti** (Calendar, Shopping) and **Finance / Finanze** (Net worth, CHF-EUR); a part with no apps you can use isn't shown. Tapping one opens it. CHF-EUR has a coloured circle when its signal is yellow or green (`docs/chfeur.md` §3.5),
+  - the apps you can use (the current one marked ✓), in two parts, each with a line and a title: **Utilities / Strumenti** (Calendar, Shopping, Weight) and **Finance / Finanze** (Net worth, CHF-EUR); a part with no apps you can use isn't shown. Tapping one opens it. CHF-EUR has a coloured circle when its signal is yellow or green (`docs/chfeur.md` §3.5),
   - at the very bottom, **Settings / Impostazioni**: **Language** (IT / EN), **UI** (the colours: blue / green) and **Log out**.
 - The menu is built once, in `core/js/ui.js`, from the app list in **`core/js/apps.js`**. Each entry has: id, name (IT and EN), Bootstrap icon, page path, group (the part of the menu it is in). Adding an app = adding one entry (plus the steps in §9).
 - Menu names are shown in capitals.
@@ -199,6 +200,7 @@ core/                    shared by all apps
 apps/
   calendar/              Calendario (files listed in docs/calendar.md §6.4)
   lists/                 Liste (files listed in docs/lists.md §6)
+  weight/                Peso (files listed in docs/weight.md §6)
   networth/              Patrimonio (files listed in docs/networth.md §6)
   chfeur/                CHF-EUR (files listed in docs/chfeur.md §5)
 
@@ -207,11 +209,13 @@ supabase/
   calendar.sql           the calendar's tables (see docs/calendar.md §5)
   lists.sql              Liste's tables + starting groups and items (see docs/lists.md §5)
   chfeur.sql             CHF-EUR's tables + starting providers (see docs/chfeur.md §4)
+  weight.sql             Peso's tables, empty (see docs/weight.md §5)
   networth.sql           Patrimonio's tables, empty (see docs/networth.md §5)
 
 docs/
   calendar.md            spec of the calendar
   lists.md               spec of Liste
+  weight.md              spec of Peso
   networth.md            spec of Patrimonio
   chfeur.md              spec of CHF-EUR
 SPEC.md                  this file
