@@ -27,6 +27,20 @@ addStrings({
     'ce.chart.eur': 'Valore di 1 CHF in euro', // screen readers: the chart
     'ce.chart.chf': 'Valore di 1 EUR in franchi',
     'ce.swap': 'Scambia EUR e CHF', // screen readers: the ⇄ in the bottom bar
+    'ce.convert': 'Conversione da CHF a EUR', // screen readers: the second card's title
+    'ce.amount': 'Importo in CHF', // screen readers: the amount field
+    'ce.providers': 'Chi converte', // the providers window; screen readers: the pencil
+    'ce.name': 'Nome',
+    'ce.fee': 'Commissione in punti base',
+    'ce.feeHelp': '1 bp (punto base) = 0,01%. Quindi 40 bp = 0,40%.',
+    'ce.newProvider': 'Nuovo',
+    'ce.addProvider': 'Aggiungi',
+    'ce.delete': 'Elimina',
+    'ce.confirmDelete': 'Eliminare «{name}»?',
+    'ce.yesDelete': 'Sì, elimina',
+    'ce.cancel': 'Annulla',
+    'ce.providerExists': 'Questo nome esiste già.',
+    'ce.providerGone': 'Questa voce non esiste più.',
     'ce.range': 'Periodo del grafico', // screen readers: the range pills
     'ce.range6': '6M', // months; the next ones: years
     'ce.range12': '1A',
@@ -43,6 +57,20 @@ addStrings({
     'ce.chart.eur': 'Value of 1 CHF in euros',
     'ce.chart.chf': 'Value of 1 EUR in francs',
     'ce.swap': 'Swap EUR and CHF',
+    'ce.convert': 'Conversion from CHF to EUR',
+    'ce.amount': 'Amount in CHF',
+    'ce.providers': 'Conversion providers',
+    'ce.name': 'Name',
+    'ce.fee': 'Fee in basis points',
+    'ce.feeHelp': '1 bp (basis point) = 0.01%. So 40 bp = 0.40%.',
+    'ce.newProvider': 'New provider',
+    'ce.addProvider': 'Add',
+    'ce.delete': 'Delete',
+    'ce.confirmDelete': 'Delete “{name}”?',
+    'ce.yesDelete': 'Yes, delete',
+    'ce.cancel': 'Cancel',
+    'ce.providerExists': 'This name already exists.',
+    'ce.providerGone': 'This provider no longer exists.',
     'ce.range': 'Chart period',
     'ce.range6': '6M',
     'ce.range12': '1Y',

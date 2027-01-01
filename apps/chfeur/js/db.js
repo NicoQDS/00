@@ -1,15 +1,15 @@
 /*
  * =============================================================================
- * apps/chfeur/js/db.js — everything CHF-EUR reads from Supabase
+ * apps/chfeur/js/db.js — everything CHF-EUR reads from / saves to Supabase
  * =============================================================================
  *
  * WHAT THIS FILE IS
  *   Small functions, one per database job. The rest of the app never talks to
- *   the database directly, only through these functions. CHF-EUR has no tables
- *   of its own yet: for now it only asks who is logged in.
+ *   the database directly, only through these functions: who is
+ *   logged in, and the conversion providers (table in supabase/chfeur.sql).
  *
  * WHO USES IT
- *   apps/chfeur/js/app.js.
+ *   apps/chfeur/js/app.js and providers-form.js.
  * =============================================================================
  */
 
@@ -28,4 +28,66 @@ export async function loadMyPerson() {
   if (error) throw error;
   const person = data.name.trim().toLowerCase();
   return person === 'nico' || person === 'cri' ? person : null;
+}
+
+// The columns of a provider that the app reads.
+const PROVIDER_COLUMNS = 'id, name, fee_bp';
+
+// The starting providers, shown until the table exists in Supabase (the same
+// ones are in supabase/chfeur.sql).
+export const START_PROVIDERS = [
+  { id: 1, name: 'Cash', fee_bp: 0 },
+  { id: 2, name: 'IBANI', fee_bp: 40 },
+  { id: 3, name: 'Corner', fee_bp: 95 },
+];
+
+/*
+ * toProvider(row) — a provider as the database sent it, with its fee made sure to
+ * be a real number ("numeric" columns may arrive as text).
+ */
+function toProvider(row) {
+  return { ...row, fee_bp: Number(row.fee_bp) };
+}
+
+/*
+ * loadProviders() — who converts francs into euros, oldest first:
+ *   [{ id, name, fee_bp }, …]   (fee_bp = the fee in basis points, 40 = 0,40%).
+ * Returns null when the table isn't there yet (supabase/chfeur.sql not run;
+ * Supabase then answers with code PGRST205).
+ * Called when the page opens, and by the providers window after a failed save.
+ */
+export async function loadProviders() {
+  const { data, error } = await client.from('ce_providers').select(PROVIDER_COLUMNS).order('id');
+  if (error?.code === 'PGRST205') return null;
+  if (error) throw error;
+  return data.map(toProvider);
+}
+
+/*
+ * createProvider(fields) — adds a provider ({ name, fee_bp }) and gives it back
+ * with its id. A name already taken is refused with code '23505'.
+ */
+export async function createProvider(fields) {
+  const { data, error } = await client.from('ce_providers').insert(fields).select(PROVIDER_COLUMNS).single();
+  if (error) throw error;
+  return toProvider(data);
+}
+
+/*
+ * saveProvider(id, fields) — changes the name or the fee and gives the provider
+ * back. If the other person deleted it meanwhile: an error with code 'gone'.
+ */
+export async function saveProvider(id, fields) {
+  const { data, error } = await client.from('ce_providers').update(fields).eq('id', id).select(PROVIDER_COLUMNS);
+  if (error) throw error;
+  if (data.length === 0) throw Object.assign(new Error('provider gone'), { code: 'gone' });
+  return toProvider(data[0]);
+}
+
+/*
+ * deleteProvider(id) — deletes a provider, for good (after "Yes, delete").
+ */
+export async function deleteProvider(id) {
+  const { error } = await client.from('ce_providers').delete().eq('id', id);
+  if (error) throw error;
 }

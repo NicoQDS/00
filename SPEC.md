@@ -206,6 +206,7 @@ supabase/
   00-core.sql            members, app_access, is_member(), has_app(), their RLS
   calendar.sql           the calendar's tables (see docs/calendar.md §5)
   lists.sql              Liste's tables + starting groups and items (see docs/lists.md §5)
+  chfeur.sql             CHF-EUR's table + starting providers (see docs/chfeur.md §4)
   networth.sql           Patrimonio's tables, empty (see docs/networth.md §5)
 
 docs/

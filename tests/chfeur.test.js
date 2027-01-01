@@ -1,11 +1,11 @@
 /*
  * =============================================================================
- * tests/chfeur.test.js — checks for CHF-EUR's exchange rates (rates.js)
+ * tests/chfeur.test.js — checks for CHF-EUR's exchange rates and fees (rates.js)
  * =============================================================================
  *
  * WHAT THIS FILE IS
  *   Small checks, like tests/networth.test.js: the European Central Bank's answer
- *   is read correctly. All rates are made up.
+ *   is read correctly, and the fee is taken off. All rates are made up.
  *
  * HOW TO RUN IT
  *   In a terminal, in the 00 folder:   node --test tests/
@@ -14,7 +14,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseRates } from '../apps/chfeur/js/rates.js';
+import { parseRates, afterFee } from '../apps/chfeur/js/rates.js';
 
 const HEAD = 'KEY,FREQ,CURRENCY,CURRENCY_DENOM,EXR_TYPE,EXR_SUFFIX,TIME_PERIOD,OBS_VALUE';
 const line = (day, value) => `EXR.D.CHF.EUR.SP00.A,D,CHF,EUR,SP00,A,${day},${value}`;
@@ -29,4 +29,11 @@ test('parseRates: both directions, oldest first, days without a value left out',
 
 test('parseRates refuses an unexpected answer', () => {
   for (const text of ['', '<html></html>', HEAD]) assert.throws(() => parseRates(text));
+});
+
+test('afterFee: the fee, in basis points, is taken off the amount', () => {
+  const cents = (value) => Math.round(value * 100) / 100;
+  assert.equal(cents(afterFee(10000, 1.1, 0)), 11000);
+  assert.equal(cents(afterFee(10000, 1.1, 40)), 10956);
+  assert.equal(cents(afterFee(10000, 1.1, 95)), 10895.5);
 });

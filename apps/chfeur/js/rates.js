@@ -10,7 +10,7 @@
  *   (apps/networth/js/rate.js). Nothing about you is sent, nothing is saved.
  *
  * WHO USES IT
- *   apps/chfeur/js/app.js. parseRates() is checked by tests/chfeur.test.js.
+ *   apps/chfeur/js/app.js, chart.js and convert.js. parseRates() and afterFee() are checked by tests/chfeur.test.js.
  *
  * WHICH WAY ROUND
  *   The ECB says how many FRANCS one euro is worth (e.g. 0,9300). The chart needs
@@ -29,6 +29,16 @@ export const VALUES = {
   eur: { name: '1 CHF', sign: '€', field: 'chfInEur' },  // 1 CHF = € 1,0753
   chf: { name: '1 EUR', sign: 'CHF', field: 'eurInChf' }, // 1 EUR = CHF 0,9300
 };
+
+/*
+ * afterFee(chf, rate, feeBp) — the euros you get for "chf" francs.
+ * Inputs: rate  — how many euros 1 CHF is worth;
+ *         feeBp — the provider's fee in basis points (40 = 0,40%), taken off the
+ *                 amount. Example: afterFee(10000, 1.1, 40) → 10956.
+ */
+export function afterFee(chf, rate, feeBp) {
+  return chf * rate * (1 - feeBp / 10000);
+}
 
 // The daily series. detail=dataonly = only dates and values, without notes;
 // format=csvdata = plain text, one day per line, smaller than the other formats.

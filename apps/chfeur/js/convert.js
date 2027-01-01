@@ -1,0 +1,73 @@
+/*
+ * =============================================================================
+ * apps/chfeur/js/convert.js — the Conversion card
+ * =============================================================================
+ *
+ * WHAT THIS FILE IS
+ *   The second card (docs/chfeur.md §3.3): you type an amount in francs and see,
+ *   for each provider, the euros you get after its fee. It recalculates while you
+ *   type. The pencil opens the window to change the providers.
+ *
+ * HOW IT FITS WITH THE OTHER FILES
+ *   apps/chfeur/js/app.js calls showConvertCard(). The maths is afterFee() in
+ *   rates.js, the window is providers-form.js. Numbers are read and written the
+ *   Italian way by Patrimonio's values.js. The card itself is in index.html.
+ * =============================================================================
+ */
+
+import { el } from '../../../core/js/ui.js';
+import { formatNumber, parseNumber } from '../../networth/js/values.js';
+import { afterFee } from './rates.js';
+import { openProvidersForm } from './providers-form.js';
+
+// The francs written in the field when the page opens. To change them, change this.
+const START_CHF = 10000;
+
+// Euros, always with 2 decimals: "9.250,00".
+const EUROS = new Intl.NumberFormat('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: 'always' });
+
+const amountField = /** @type {HTMLInputElement} */ (document.getElementById('ce-amount'));
+const rowsEl = document.getElementById('ce-conversions');
+const editButton = document.getElementById('btn-providers');
+
+/*
+ * showConvertCard({ rate, providers, canEdit }) — fills the card and shows it.
+ * Inputs: rate      — how many euros 1 CHF is worth (the newest rate);
+ *         providers — [{ id, name, fee_bp }, …] (db.js, loadProviders);
+ *         canEdit   — false hides the pencil (the table isn't in Supabase yet).
+ * Called once by app.js, when the page opens.
+ */
+export function showConvertCard({ rate, providers, canEdit }) {
+  let list = providers;
+
+  // One line per provider: name, fee, euros ("—" when the amount isn't a number).
+  const draw = () => {
+    const chf = parseNumber(amountField.value);
+    const valid = chf !== null && chf >= 0;
+    amountField.classList.toggle('is-invalid', !valid && amountField.value.trim() !== '');
+    rowsEl.replaceChildren(...list.map(({ name, fee_bp: fee }) => el('li', {}, [
+      el('span', { className: 'ce-provider', textContent: name }),
+      el('span', { className: 'ce-fee', textContent: `${formatNumber(fee)} bp` }),
+      el('span', { className: 'ce-euros', textContent: valid ? `€ ${EUROS.format(afterFee(chf, rate, fee))}` : '—' }),
+    ])));
+  };
+
+  amountField.value = formatNumber(START_CHF);
+  amountField.addEventListener('focus', () => amountField.select()); // typing replaces the old number
+  amountField.addEventListener('input', draw);
+  // Leaving the field (or Enter) writes the number with its dots: 10000 → 10.000.
+  amountField.addEventListener('change', () => {
+    const chf = parseNumber(amountField.value);
+    if (chf !== null && chf >= 0) amountField.value = formatNumber(chf);
+  });
+  amountField.addEventListener('keydown', (event) => { if (event.key === 'Enter') amountField.blur(); });
+
+  editButton.hidden = !canEdit;
+  editButton.addEventListener('click', () => openProvidersForm({
+    providers: list,
+    onChanged: (changed) => { list = changed; draw(); },
+  }));
+
+  draw();
+  document.getElementById('ce-convert').hidden = false;
+}

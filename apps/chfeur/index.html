@@ -6,7 +6,8 @@
 
   WHAT THIS PAGE IS
     The CHF-EUR page of the ☰ menu. Its first card shows the exchange rate
-    between franc and euro, with its chart. The + doesn't do anything yet.
+    between franc and euro, with its chart; the second converts an amount in
+    francs with each provider's fee. The + doesn't do anything yet.
 
   HOW IT FITS WITH THE OTHER FILES
     - Same libraries and core/css/base.css as the other pages. Paths start
@@ -130,8 +131,66 @@
           <div id="ce-chart" class="nw-chart"></div>
         </div>
       </section>
+
+      <!-- CONVERSION CARD (docs/chfeur.md §3.3): an amount in francs and, for
+           each provider, the euros after its fee. Filled by js/convert.js; the
+           pencil opens the window below. Hidden when there is no rate. -->
+      <section id="ce-convert" class="nw-card" hidden>
+        <h2 class="visually-hidden" data-i18n="ce.convert"></h2>
+        <div class="d-flex align-items-center">
+          <div class="input-group ce-amount-group">
+            <span class="input-group-text">CHF</span>
+            <input id="ce-amount" type="text" inputmode="decimal" autocomplete="off" maxlength="15"
+                   class="form-control text-end" data-i18n-aria="ce.amount">
+          </div>
+          <button id="btn-providers" type="button" class="btn border-0 ms-auto ce-edit" data-i18n-aria="ce.providers">
+            <i class="bi bi-pencil" aria-hidden="true"></i>
+          </button>
+        </div>
+        <ul id="ce-conversions" class="list-unstyled mb-0 ce-conversions"></ul>
+      </section>
     </div>
   </main>
+
+  <!-- THE PROVIDERS: a pop-up window (Bootstrap "modal") to add, rename and
+       delete them and change their fee, the same look as Liste's groups window.
+       js/providers-form.js makes its lines and saves every change at once. -->
+  <div id="providers-modal" class="modal fade" tabindex="-1" aria-labelledby="providers-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 id="providers-title" class="modal-title h5" data-i18n="ce.providers"></h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" data-i18n-aria="close"></button>
+        </div>
+        <div class="modal-body d-flex flex-column gap-2">
+          <ul id="pr-rows" class="list-unstyled mb-0 d-flex flex-column gap-1"></ul>
+          <!-- Delete question, shown only after tapping a 🗑 (SPEC.md §3.7). -->
+          <div id="pr-confirm" class="alert alert-danger mb-0" hidden>
+            <p id="pr-confirm-text" class="mb-2"></p>
+            <div class="d-flex gap-2">
+              <button id="pr-delete-yes" type="button" class="btn btn-danger" data-needs-online data-i18n="ce.yesDelete"></button>
+              <button id="pr-delete-no" type="button" class="btn btn-outline-secondary" data-i18n="ce.cancel"></button>
+            </div>
+          </div>
+          <!-- New provider: name (required) · fee · Add. -->
+          <div class="d-flex align-items-center gap-1 border-top pt-2">
+            <input id="pr-new-name" type="text" class="form-control form-control-sm" maxlength="50" autocomplete="off"
+                   data-i18n-placeholder="ce.newProvider" data-i18n-aria="ce.newProvider">
+            <div class="input-group input-group-sm ce-fee-field">
+              <input id="pr-new-fee" type="text" inputmode="decimal" class="form-control text-end" autocomplete="off"
+                     placeholder="0" data-i18n-aria="ce.fee">
+              <span class="input-group-text">bp</span>
+            </div>
+            <button id="pr-add" type="button" class="btn btn-sm btn-primary text-nowrap" data-needs-online data-i18n="ce.addProvider"></button>
+          </div>
+          <p class="small mb-0" data-i18n="ce.feeHelp"></p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal" data-i18n="close"></button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <script type="module" src="js/app.js"></script>
 </body>

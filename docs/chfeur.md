@@ -2,7 +2,7 @@
 
 > Part of **00**. Shared rules (login, access, phone app, offline screen, language, colours,
 > code comments) are in [`../SPEC.md`](../SPEC.md) and are not repeated here.
-> Status: **first card built, the rest to be decided** · Last updated: 2027-01-01 · App id: `chfeur` · Folder: `apps/chfeur/`
+> Status: **two cards built, the rest to be decided** · Last updated: 2027-01-01 · App id: `chfeur` · Folder: `apps/chfeur/`
 
 ## 1. Purpose
 Shows what the Swiss franc and the euro are worth against each other, today and over time.
@@ -18,7 +18,7 @@ Both **Nico** and **Cri** (`app_access` rows with app `chfeur`, see `../SPEC.md`
 - Top bar and bottom bar are the shared ones (`../SPEC.md` §3.8).
 - Top bar: title **CHF-EUR**; right end: **+**, which does nothing for now.
 - Bottom bar: **☰** and **⇄**, which swaps the big currency and the small one (§3.2).
-- Between them, the cards, with the same look as Patrimonio's (`networth.md` §3.1). For now only one.
+- Between them, the cards, with the same look as Patrimonio's (`networth.md` §3.1). For now two.
 
 ### 3.2 Exchange rate card (2027-01-01)
 - At the top, side by side: **1 CHF** in euros (`€ 1,0753`) and **1 EUR** in francs (`CHF 0,9300`), 4 decimals, in
@@ -34,14 +34,29 @@ Both **Nico** and **Cri** (`app_access` rows with app `chfeur`, see `../SPEC.md`
   page opens (series `EXR.D.CHF.EUR.SP00.A`). It isn't the rate a bank or card applies. If the ECB
   doesn't answer, the card says **Cambio non raggiungibile**.
 
+### 3.3 Conversion card (2027-01-01)
+- A field with an amount in **CHF**, **10.000** each time the page opens (the amount isn't saved).
+- Under it, one line per **provider**: name, fee, and the **euros** you get, updated while typing:
+  `CHF × newest rate × (1 − fee)`. Always from francs to euros: ⇄ doesn't change this card.
+- Fees are in **basis points** (1 bp = 0,01%). At first: **Cash** 0 (= the rate itself), **IBANI** 40, **Corner** 95.
+- The **pencil** opens a window to rename, add and delete providers and change their fee. Every change is saved at once;
+  deleting asks first. The list is **shared** by Nico and Cri. It works like the groups window of Liste.
+- Without a rate the card is hidden. Until `supabase/chfeur.sql` has been run, the three starting providers are shown
+  without the pencil.
+
 ## 4. Data
-No tables yet: the rates are read online and not saved. Their prefix will be `ce_`.
+The rates are read online and not saved. Tables (`supabase/chfeur.sql`, prefix `ce_`):
+
+**`ce_providers`** — who converts, one shared list: `id`, `name` (unique, 1–50 characters), `fee_bp` (basis points, 0–10000).
+Everyone with `chfeur` access can read and change it.
 
 ## 5. Files
 - `apps/chfeur/index.html`
 - `apps/chfeur/chfeur.css` (only what differs from Patrimonio: the page also loads `apps/networth/networth.css`)
 - `apps/chfeur/js/app.js` (page logic), `db.js` (database), `rates.js` (rates from the ECB), `chart.js` (the chart,
-  with the small drawing functions of `apps/networth/js/chart.js`), `strings.js` (IT / EN texts)
+  with the small drawing functions of `apps/networth/js/chart.js`), `convert.js` (the Conversion card),
+  `providers-form.js` (the providers window), `strings.js` (IT / EN texts)
+- `supabase/chfeur.sql` (the table, its security rules, the starting providers)
 - `tests/chfeur.test.js` (checks of `rates.js`)
 
 ## 6. Acceptance checklist
@@ -53,3 +68,5 @@ No tables yet: the rates are read online and not saved. Their prefix will be `ce
 - [ ] ⇄ swaps the two values and the chart.
 - [ ] The pills change the chart's period; touching the chart shows that day's rate.
 - [ ] When the ECB can't be reached, the card says so and the rest of the page works.
+- [ ] The Conversion card starts from 10.000 CHF and updates the euros of each provider while typing.
+- [ ] The pencil's window renames, adds and deletes providers and changes fees; the other person sees the changes.

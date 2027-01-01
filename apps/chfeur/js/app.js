@@ -11,7 +11,8 @@
  *     4. gives the page the colours of who is logged in;
  *     5. shows the two bars and the Exchange rate card: what 1 CHF and 1 EUR are
  *        worth, and the chart with its range pills (6M … Max). The ⇄ in the
- *        bottom bar swaps the big currency and the small one.
+ *        bottom bar swaps the big currency and the small one;
+ *     6. shows the Conversion card (js/convert.js).
  *   The + in the top bar does nothing for now.
  *   Spec: docs/chfeur.md.
  *
@@ -29,9 +30,10 @@ import { lang, t, applyTranslations, formatDate } from '../../../core/js/i18n.js
 import { showView, renderMenu, withRetry, showToast, setPerson } from '../../../core/js/ui.js';
 import { APPS } from '../../../core/js/apps.js';
 import { monthsBefore } from '../../networth/js/values.js';
-import { loadMyPerson } from './db.js';
+import { loadMyPerson, loadProviders, START_PROVIDERS } from './db.js';
 import { loadRates, VALUES } from './rates.js';
 import { drawRateChart } from './chart.js';
+import { showConvertCard } from './convert.js';
 import './strings.js'; // adds this app's texts (runs that file once)
 
 // This app's id, exactly as in core/js/apps.js and in the database (app_access).
@@ -129,12 +131,16 @@ async function start() {
   // 3. The ☰ menu, with a ✓ on this app.
   renderMenu(APP_ID, apps);
 
-  // 4. Load who is logged in and the exchange rates, at the same time.
+  // 4. Load who is logged in, the exchange rates and the providers, at the same time.
+  //    providers stays null until supabase/chfeur.sql has been run.
   //    With no connection, withRetry() shows the banner and keeps trying. If only
   //    the European Central Bank doesn't answer, the page opens without rates.
+  let providers = null;
   try {
-    const [me, allRates] = await withRetry(() => Promise.all([loadMyPerson(), loadRates().catch(() => [])]));
+    const [me, allRates, saved] = await withRetry(() =>
+      Promise.all([loadMyPerson(), loadRates().catch(() => []), loadProviders()]));
     rates = allRates;
+    providers = saved;
     // Nico gets his own main colours, as in the other apps (core/js/ui.js).
     setPerson(me);
     // Cri starts with the francs big, Nico with the euros. It follows who is logged
@@ -146,11 +152,14 @@ async function start() {
   }
 
   // 5. Show the bars and the page instead of the loading circle, all at once,
-  //    then fill the card.
+  //    then fill the cards. Without rates there's nothing to convert.
   document.getElementById('ce-header').hidden = false;
   document.getElementById('ce-bottom-bar').hidden = false;
   showView('view-ready');
   showCard();
+  if (rates.length > 0) {
+    showConvertCard({ rate: rates.at(-1).chfInEur, providers: providers ?? START_PROVIDERS, canEdit: providers !== null });
+  }
 }
 
 start();

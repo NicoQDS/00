@@ -62,3 +62,72 @@
 .ce-chart-svg:focus:not(:focus-visible) {
   outline: none;
 }
+
+/* THE CONVERSION CARD (docs/chfeur.md §3.3; js/convert.js): the amount in francs
+   and the pencil, then one line per provider: name, fee, euros at the right. */
+.ce-amount-group {
+  width: 13rem;
+}
+#ce-amount {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+/* A red field keeps only its red border: Bootstrap's "!" would cover the number. */
+#ce-amount.is-invalid,
+.ce-fee-field .is-invalid {
+  padding-right: 0.5rem;
+  background-image: none;
+}
+.ce-edit {
+  margin-right: -0.5rem;         /* the icon lines up with the euros below */
+  padding: 0.5rem;
+  color: var(--color-dark);
+}
+.ce-conversions {
+  margin-top: 0.5rem;
+}
+.ce-conversions li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0.4rem 0;
+}
+.ce-conversions li + li {
+  border-top: 1px solid var(--bs-border-color);
+}
+.ce-provider {
+  overflow-wrap: anywhere;       /* a very long name goes on a new line */
+}
+.ce-fee {
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+.ce-euros {
+  margin-left: auto;
+  color: var(--color-dark);
+  font-weight: 600;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* THE PROVIDERS WINDOW (js/providers-form.js): the fee fields all equally wide. */
+.ce-fee-field {
+  flex: none;
+  width: 7rem;
+}
+/* On a phone: a sheet that slides up from the bottom, as in networth.css. */
+@media (max-width: 575.98px) {
+  #providers-modal .modal-dialog {
+    margin: 0;
+    height: 100%;
+    display: flex;
+    align-items: flex-end;
+  }
+  #providers-modal .modal-content {
+    max-height: 85vh;
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+  #providers-modal.fade .modal-dialog { transform: translateY(100%); }
+  #providers-modal.show .modal-dialog { transform: none; }
+}
