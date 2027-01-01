@@ -4,13 +4,14 @@
  * =============================================================================
  *
  * WHAT THIS FILE IS
- *   Styles used only by apps/networth/index.html: the cards and the
- *   chart.
+ *   The styles of apps/networth/index.html: the cards and the chart.
  *   Colours come from the variables at the top of core/css/base.css and
  *   from Bootstrap's own variables (--bs-…).
  *
  * WHO USES IT
- *   apps/networth/index.html loads it after core/css/base.css.
+ *   apps/networth/index.html loads it after core/css/base.css. Also
+ *   apps/chfeur/index.html, whose card has the same look: a change to the card, the
+ *   pills, the badge or the chart's axes and box changes that page too.
  * =============================================================================
  */
 

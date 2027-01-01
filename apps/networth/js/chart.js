@@ -25,6 +25,8 @@
  *
  * WHO USES IT
  *   apps/networth/js/app.js calls drawAreaChart() and drawDonut().
+ *   apps/chfeur/js/chart.js uses the small functions marked "export" (svg, play,
+ *   niceStep, axisDates, dateLabel): a change to them changes that chart too.
  *
  * WORDS USED BELOW
  *   - "SVG": a picture described with shapes (<path> = any outline,
@@ -64,7 +66,7 @@ const ONE_DECIMAL = new Intl.NumberFormat('it-IT', { maximumFractionDigits: 1 })
  * svg(tag, attributes) — creates one SVG element with its attributes,
  * e.g. svg('rect', { x: 0, y: 0, width: 10, height: 20 }).
  */
-function svg(tag, attributes = {}) {
+export function svg(tag, attributes = {}) {
   const node = document.createElementNS(SVG, tag);
   for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, String(value));
   return node;
@@ -82,7 +84,7 @@ function svg(tag, attributes = {}) {
  * Someone who asked their phone for less movement ("reduced motion") sees the
  * finished drawing at once.
  */
-function play(chart, startedAt, time, frame) {
+export function play(chart, startedAt, time, frame) {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) startedAt = -Infinity;
   const next = () => {
     const passed = Math.min(1, Math.max(0, (performance.now() - startedAt) / time));
@@ -121,12 +123,12 @@ function shortValue(value) {
  * dateLabel(day, options) — "2026-09-01" → "set 26", "1 set" or "1 set 26",
  * depending on the parts asked for (as in formatDate, core/js/i18n.js).
  */
-function dateLabel(day, options) {
+export function dateLabel(day, options) {
   return formatDate(day, options).replace('.', '');
 }
 const MONTH_YEAR = { month: 'short', year: '2-digit' };
 const DAY_MONTH = { day: 'numeric', month: 'short' };
-const FULL_DATE = { day: 'numeric', month: 'short', year: '2-digit' };
+export const FULL_DATE = { day: 'numeric', month: 'short', year: '2-digit' };
 
 /*
  * axisDates(first, last, perDay) — the dates to write under the chart, newest first:

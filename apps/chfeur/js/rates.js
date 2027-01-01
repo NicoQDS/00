@@ -1,0 +1,62 @@
+/*
+ * =============================================================================
+ * apps/chfeur/js/rates.js — reads the CHF-EUR exchange rate from the ECB
+ * =============================================================================
+ *
+ * WHAT THIS FILE IS
+ *   The European Central Bank publishes one euro / Swiss franc rate per working
+ *   day (around 16:00), since 1999. This file asks its free public data service
+ *   for all of them, the same service that gives Patrimonio the TUR
+ *   (apps/networth/js/rate.js). Nothing about you is sent, nothing is saved.
+ *
+ * WHO USES IT
+ *   apps/chfeur/js/app.js. parseRates() is checked by tests/chfeur.test.js.
+ *
+ * WHICH WAY ROUND
+ *   The ECB says how many FRANCS one euro is worth (e.g. 0,9300). The chart needs
+ *   the opposite, how many EUROS one franc is worth: 1 / 0,9300 = 1,0753.
+ *   Every day keeps both.
+ *
+ * IF IT STOPS WORKING
+ *   The card says that the rate can't be reached. The series can be looked up on
+ *   data.ecb.europa.eu: EXR.D.CHF.EUR.SP00.A.
+ * =============================================================================
+ */
+
+// The daily series. detail=dataonly = only dates and values, without notes;
+// format=csvdata = plain text, one day per line, smaller than the other formats.
+const RATES_URL = 'https://data-api.ecb.europa.eu/service/data/EXR/D.CHF.EUR.SP00.A?detail=dataonly&format=csvdata';
+
+/*
+ * parseRates(csv) — reads the ECB's answer. CSV = a table as text: the first line
+ * has the columns' names, then one line per day, with commas between the cells.
+ * The two columns needed are found by name, so their position doesn't matter.
+ * Returns, oldest first: [{ day: '2026-12-29', eurInChf: 0.93, chfInEur: 1.0753 }, …].
+ * Days without a number (some bank holidays) are left out.
+ * Throws an error when the text isn't as expected.
+ */
+export function parseRates(csv) {
+  const [head, ...lines] = csv.trim().split(/\r?\n/).map((line) => line.split(','));
+  const dayAt = head.indexOf('TIME_PERIOD');
+  const valueAt = head.indexOf('OBS_VALUE');
+  if (dayAt < 0 || valueAt < 0) throw new Error('ECB: unexpected answer');
+  const rates = lines
+    .map((cells) => ({ day: cells[dayAt], eurInChf: Number(cells[valueAt]) }))
+    .filter(({ day, eurInChf }) => /^\d{4}-\d{2}-\d{2}$/.test(day) && eurInChf > 0)
+    .map((rate) => ({ ...rate, chfInEur: 1 / rate.eurInChf }))
+    // Days are "YYYY-MM-DD", so comparing them as text puts them in order.
+    .sort((a, b) => a.day.localeCompare(b.day));
+  if (rates.length === 0) throw new Error('ECB: no values');
+  return rates;
+}
+
+/*
+ * loadRates() — every daily rate since 1999, as parseRates() gives them.
+ * Throws an error when the ECB can't be reached within 10 seconds.
+ * Called when the page opens.
+ */
+export async function loadRates() {
+  const response = await fetch(RATES_URL, { signal: AbortSignal.timeout(10000) });
+  if (!response.ok) throw new Error(`ECB: ${response.status}`);
+  return parseRates(await response.text());
+}

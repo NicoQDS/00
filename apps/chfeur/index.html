@@ -5,13 +5,14 @@
   =============================================================================
 
   WHAT THIS PAGE IS
-    The CHF-EUR page of the ☰ menu. For now it has only the two shared bars;
-    the middle is empty and the + doesn't do anything yet.
+    The CHF-EUR page of the ☰ menu. Its first card shows the exchange rate
+    between franc and euro, with its chart. The + doesn't do anything yet.
 
   HOW IT FITS WITH THE OTHER FILES
     - Same libraries and core/css/base.css as the other pages. Paths start
       with "../../" because this page is two folders deeper than the root.
-      It has no CSS file of its own yet: nothing here needs one.
+    - The card looks like Patrimonio's, so its styles are ../networth/networth.css;
+      chfeur.css has only what is different here.
     - js/app.js is this page's logic (it uses core/js/*.js, and the other
       files in js/).
   =============================================================================
@@ -37,6 +38,9 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css" integrity="sha384-nWN3KqaaVcbEsCjLSV+2jMjh62Iny/+mN3srM8TZeM8N6aj7eDl5wwYggjAJ4/sJ" crossorigin="anonymous">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/montserrat@5.2.8/index.css" integrity="sha384-8jDOv+ApqxPcTcTiickyn3l0lr/mHWtyOHCPEt1u4BpmwMPabmeiJ4CzYRHuAb4w" crossorigin="anonymous">
   <link rel="stylesheet" href="../../core/css/base.css">
+  <!-- The cards and the chart as in Patrimonio, then this page's own styles. -->
+  <link rel="stylesheet" href="../networth/networth.css">
+  <link rel="stylesheet" href="chfeur.css">
 
   <script defer src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
@@ -80,8 +84,46 @@
       </div>
     </div>
 
-    <!-- 2. THE PAGE'S CONTENT: empty for now. -->
-    <div id="view-ready" class="view" hidden></div>
+    <!-- 2. THE CARDS. -->
+    <div id="view-ready" class="view" hidden>
+      <!-- EXCHANGE RATE CARD (docs/chfeur.md §3.2): what 1 CHF and 1 EUR are
+           worth, the range pills and the chart. Filled by js/app.js, the
+           chart by js/chart.js. Its title is read only by screen readers. -->
+      <section class="nw-card">
+        <h2 class="visually-hidden" data-i18n="ce.rate"></h2>
+        <!-- Shown instead of everything below when the rate can't be read. -->
+        <p id="ce-error" class="mb-0" data-i18n="ce.rateMissing" hidden></p>
+        <div id="ce-content">
+          <!-- The two values and, in the top right corner, the date of the rate
+               (its meaning is read only by screen readers). -->
+          <div class="ce-values">
+            <div>
+              <div class="ce-value-name">1 CHF</div>
+              <div id="ce-chf" class="ce-value"></div>
+            </div>
+            <div>
+              <div class="ce-value-name">1 EUR</div>
+              <div id="ce-eur" class="ce-value"></div>
+            </div>
+            <div class="nw-last-badge">
+              <span class="visually-hidden" data-i18n="ce.rateDay"></span>
+              <span id="ce-day"></span>
+            </div>
+          </div>
+          <!-- RANGE PILLS, as in Patrimonio: data-range = how many months, or
+               "all" (since 1999). aria-pressed="true" = the chosen one. -->
+          <div class="nw-pills" role="group" data-i18n-aria="ce.range">
+            <button type="button" class="nw-pill" data-range="6" aria-pressed="false" data-i18n="ce.range6"></button>
+            <button type="button" class="nw-pill" data-range="12" aria-pressed="true" data-i18n="ce.range12"></button>
+            <button type="button" class="nw-pill" data-range="24" aria-pressed="false" data-i18n="ce.range24"></button>
+            <button type="button" class="nw-pill" data-range="36" aria-pressed="false" data-i18n="ce.range36"></button>
+            <button type="button" class="nw-pill" data-range="60" aria-pressed="false" data-i18n="ce.range60"></button>
+            <button type="button" class="nw-pill" data-range="all" aria-pressed="false" data-i18n="ce.rangeAll"></button>
+          </div>
+          <div id="ce-chart" class="nw-chart"></div>
+        </div>
+      </section>
+    </div>
   </main>
 
   <script type="module" src="js/app.js"></script>

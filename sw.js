@@ -45,7 +45,7 @@
  */
 
 // The version of 00. Increase it on every release, e.g. '1.0.0' → '1.0.1'.
-const APP_VERSION = '1.2.627';
+const APP_VERSION = '1.2.628';
 
 // The name of this version's cache (its box of saved copies).
 const CACHE_NAME = `00-v${APP_VERSION}`;
@@ -107,8 +107,11 @@ const SHELL_FILES = [
   // CHF-EUR
   'apps/chfeur/',
   'apps/chfeur/index.html',
+  'apps/chfeur/chfeur.css',
   'apps/chfeur/js/app.js',
   'apps/chfeur/js/db.js',
+  'apps/chfeur/js/rates.js',
+  'apps/chfeur/js/chart.js',
   'apps/chfeur/js/strings.js',
   // Libraries (same addresses as in the HTML pages)
   'https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css',
