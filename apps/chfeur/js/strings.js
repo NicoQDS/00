@@ -24,7 +24,6 @@ addStrings({
     // Screen readers: the circle after the rate ({percent} = a number).
     'ce.signal': 'Da CHF a EUR: cambio al {percent}% tra il minimo e il massimo dell\'ultimo anno',
     'ce.signalGreen': 'CHF-EUR verde', // the notification in the calendar
-    'ce.signalGreenDetail': 'Cambio favorevole', // its second line
     'ce.open': 'Apri', // its button
     'ce.signalLimits': 'Limiti del segnale', // the window; screen readers: its button
     'ce.signalNow': 'Il cambio di oggi è al {percent}%.',
@@ -77,7 +76,6 @@ addStrings({
     'ce.add': 'Add conversion',
     'ce.signal': 'From CHF to EUR: rate at {percent}% between the last year\'s lowest and highest',
     'ce.signalGreen': 'CHF-EUR is green',
-    'ce.signalGreenDetail': 'Favourable rate',
     'ce.open': 'Open',
     'ce.signalLimits': 'Signal limits',
     'ce.signalNow': "Today's rate is at {percent}%.",

@@ -452,43 +452,31 @@ export function showToast(message, { actionLabel, onAction, danger = false, keep
 }
 
 /*
- * showNotice({ icon, title, detail, actionLabel, onAction }) — shows a NOTIFICATION:
- * a white card just under the top bar (look: core/css/base.css, .notice). It stays
- * until closed.
+ * showNotice({ icon, title, actionLabel, onAction }) — shows a NOTIFICATION:
+ * a low white pill at the top of the screen (look: core/css/base.css, .notice). It
+ * stays until closed.
  * Inputs:
  *   icon        — the element at the left (an icon or a circle);
- *   title       — the first line, bold;
- *   detail      — the small second line;
+ *   title       — the text, short: it stays on one line;
  *   actionLabel — text of the button;
  *   onAction    — what happens when the button is tapped.
- * Returns the card's element (it leaves the page when closed).
+ * Returns the notification's element (it leaves the page when closed).
  * Used for "New version" (below) and CHF-EUR's green signal
  * (apps/chfeur/js/menu-signal.js).
  */
-/** @param {{ icon: HTMLElement, title: string, detail: string, actionLabel: string, onAction: () => void }} options */
-export function showNotice({ icon, title, detail, actionLabel, onAction }) {
-  // 1. The container (created once). It starts where the top bar ends: the bar is
-  //    measured again whenever it changes (it's hidden while the page loads).
+/** @param {{ icon: HTMLElement, title: string, actionLabel: string, onAction: () => void }} options */
+export function showNotice({ icon, title, actionLabel, onAction }) {
+  // 1. The container (created once), at the top of the screen (core/css/base.css).
   let container = document.getElementById('notice-area');
   if (!container) {
     container = el('div', { id: 'notice-area', className: 'toast-container' });
     document.body.append(container);
-    const header = document.querySelector('.app-header');
-    if (header) {
-      const area = container;
-      new ResizeObserver(() => {
-        area.style.top = `${header.getBoundingClientRect().height}px`;
-      }).observe(header);
-    }
   }
 
-  // 2. The card: icon, two lines of text, button, ✕.
+  // 2. The notification: icon, text, button, ✕.
   const notice = el('div', { className: 'toast notice', role: 'status', 'aria-live': 'polite' }, [
     el('span', { className: 'notice-icon' }, [icon]),
-    el('div', { className: 'notice-text' }, [
-      el('div', { className: 'notice-title', textContent: title }),
-      el('div', { className: 'notice-detail', textContent: detail }),
-    ]),
+    el('span', { className: 'notice-title', textContent: title }),
     el('button', {
       type: 'button',
       className: 'btn notice-action',
@@ -529,7 +517,6 @@ function registerServiceWorker() {
     showNotice({
       icon: el('i', { className: 'bi bi-arrow-clockwise', 'aria-hidden': 'true' }),
       title: t('updateAvailable'),
-      detail: t('updateDetail'),
       actionLabel: t('reload'),
       onAction: () => {
         userAskedReload = true;
