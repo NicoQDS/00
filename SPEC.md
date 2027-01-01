@@ -53,8 +53,7 @@ and described in this file. An app's spec only describes what is specific to it.
 ### 3.2 The ☰ menu (moving between apps)
 - Every app page has the same **☰ button**, first in its bottom bar (§3.8). It opens a panel from the left (Bootstrap `offcanvas-start`) with:
   - the apps you can use (the current one marked ✓), in two parts, each with a line and a title: **Utilities / Strumenti** (Calendar, Shopping) and **Finance / Finanze** (Net worth, CHF-EUR); a part with no apps you can use isn't shown. Tapping one opens it. CHF-EUR has a coloured circle when its signal is yellow or green (`docs/chfeur.md` §3.5),
-  - **Language** (IT / EN),
-  - **Logout**.
+  - at the very bottom, **Settings / Impostazioni**: **Language** (IT / EN), **UI** (the colours: blue / green) and **Log out**.
 - The menu is built once, in `core/js/ui.js`, from the app list in **`core/js/apps.js`**. Each entry has: id, name (IT and EN), Bootstrap icon, page path, group (the part of the menu it is in). Adding an app = adding one entry (plus the steps in §9).
 - Menu names are shown in capitals.
 - App-specific settings stay inside each app (e.g. the calendar's ⚙️ Settings for places and backup).

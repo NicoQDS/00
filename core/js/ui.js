@@ -230,10 +230,11 @@ export function renderMenu(currentAppId, myApps) {
       el('div', { className: 'offcanvas-body d-flex flex-column gap-3' }, [
         // Under the icon: the apps, in their parts (1b above).
         ...appSections,
-        // Right after the apps, as Material Design does (one list, settings
-        // last): a full-width line (core/css/base.css, .menu-section-line),
-        // the word "Settings" in the person's colour 2, then the Language row, then "Log out".
-        el('div', { className: 'd-flex flex-column' }, [
+        // At the very bottom of the panel ("mt-auto": the empty space goes above
+        // it; on a short screen it just follows the apps, and the panel scrolls):
+        // a full-width line (core/css/base.css, .menu-section-line), the word
+        // "Settings" in the person's colour 2, then the Language row, then "Log out".
+        el('div', { className: 'd-flex flex-column mt-auto' }, [
           el('hr', { className: 'menu-section-line mt-0 mb-2' }),
           el('div', { className: 'menu-section-title mb-2', textContent: t('settings') }),
           el('div', { className: 'list-group' }, [
