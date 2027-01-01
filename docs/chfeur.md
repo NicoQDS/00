@@ -30,6 +30,8 @@ Both **Nico** and **Cri** (`app_access` rows with app `chfeur`, see `../SPEC.md`
 - Six **range pills**, as in Patrimonio: **6M**, **1A** (chosen at first), **2A**, **3A**, **5A**, **Max** (since 1999).
 - **Chart**: one line, the same value as the big one: **1 CHF in euros** or **1 EUR in francs**. The left axis doesn't start from 0, or the line would look flat.
   It is 180 pixels tall, 75% of Patrimonio's.
+- Each day with a conversion done (§3.4) has a small **ring** on the line. A day without a rate (weekend, holiday) is
+  placed between the days around it; one after the newest rate is placed on the newest.
 - Touching the chart or sliding a finger on it shows a thin line, a dot and a small box: date, 1 CHF, 1 EUR (the big one first).
 - The line appears from left to right (1 second). Not on a phone set to reduce motion.
 - **Source**: the European Central Bank's reference rate, one per working day (around 16:00), read online each time the
@@ -85,6 +87,7 @@ Everyone with `chfeur` access can read and change it.
 - [ ] The card shows 1 CHF in euros, 1 EUR in francs and the date of the rate.
 - [ ] Nico opens it with the euros big and the chart of 1 CHF in euros; Cri with the francs big and the chart of 1 EUR in francs.
 - [ ] ⇄ swaps the two values, the chart and the rates of the third card.
+- [ ] Adding, moving or deleting a conversion also moves its ring in the chart.
 - [ ] The pills change the chart's period; touching the chart shows that day's rate.
 - [ ] When the ECB can't be reached, the card says so and the rest of the page works.
 - [ ] The Conversion card starts from 10.000 CHF and updates the euros of each provider while typing.

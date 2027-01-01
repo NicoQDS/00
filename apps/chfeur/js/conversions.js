@@ -40,15 +40,16 @@ function providerInfo(provider) {
 }
 
 /*
- * showConversions({ conversions, getProviders, getMain }) — fills the card and shows it,
+ * showConversions({ conversions, getProviders, getMain, onChanged }) — fills the card and shows it,
  * with the +.
  * Inputs: conversions  — [{ id, day, chf, eur, fee_bp, provider }, …] (db.js);
  *         getProviders — gives the providers as they are now, for the form;
- *         getMain      — gives the page's main currency now, 'eur' or 'chf'.
+ *         getMain      — gives the page's main currency now, 'eur' or 'chf';
+ *         onChanged(conversions) — called after one is added, changed or deleted.
  * Returns a function that draws the lines again: app.js calls it after a tap on ⇄.
  * Called once by app.js, when the page opens.
  */
-export function showConversions({ conversions, getProviders, getMain }) {
+export function showConversions({ conversions, getProviders, getMain, onChanged }) {
   let list = conversions;
   const rowsEl = document.getElementById('cv-rows');
 
@@ -80,13 +81,16 @@ export function showConversions({ conversions, getProviders, getMain }) {
     }));
   };
 
+  // change(newList) — keeps the new list, redraws the card and tells app.js.
+  const change = (newList) => { list = newList; draw(); onChanged(list); };
+
   // open(conversion) — the form: with a saved conversion, or null for a new one.
   const open = (conversion) => openConversionForm({
     conversion,
     providers: getProviders(),
     lastProvider: list[0]?.provider,
-    onSaved: (saved) => { list = [...list.filter(({ id }) => id !== saved.id), saved]; draw(); },
-    onDeleted: (gone) => { list = list.filter(({ id }) => id !== gone); draw(); },
+    onSaved: (saved) => change([...list.filter(({ id }) => id !== saved.id), saved]),
+    onDeleted: (gone) => change(list.filter(({ id }) => id !== gone)),
   });
 
   const addButton = document.getElementById('btn-add');

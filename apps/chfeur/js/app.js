@@ -53,6 +53,10 @@ let range = '12';
 // in francs). start() sets the one each person starts with; the ⇄ button swaps it.
 let main = 'eur';
 
+// The conversions done (js/db.js), for the Conversions card and the rings in the
+// chart. Filled in by start(); null until supabase/chfeur.sql has been run.
+let conversions = null;
+
 // Draws the Conversions card again after ⇄ (its rates follow the main currency).
 // Set by start(); until then, and without that card, it does nothing.
 let redrawConversions = () => {};
@@ -79,7 +83,8 @@ function showValues() {
  */
 function drawChart(startedAt) {
   const first = range === 'all' ? '' : monthsBefore(rates.at(-1).day, Number(range));
-  drawRateChart(document.getElementById('ce-chart'), rates.filter(({ day }) => day >= first), main, startedAt);
+  const doneDays = new Set((conversions ?? []).map(({ day }) => day));
+  drawRateChart(document.getElementById('ce-chart'), rates.filter(({ day }) => day >= first), main, doneDays, startedAt);
 }
 
 /*
@@ -142,7 +147,6 @@ async function start() {
   //    With no connection, withRetry() shows the banner and keeps trying. If only
   //    the European Central Bank doesn't answer, the page opens without rates.
   let providers = null;
-  let conversions = null;
   try {
     const [me, allRates, savedProviders, savedConversions] = await withRetry(() =>
       Promise.all([loadMyPerson(), loadRates().catch(() => []), loadProviders(), loadConversions()]));
@@ -178,6 +182,10 @@ async function start() {
       conversions,
       getProviders: () => providers ?? START_PROVIDERS,
       getMain: () => main,
+      onChanged: (changed) => {
+        conversions = changed;
+        if (rates.length > 0) drawChart();
+      },
     });
   }
 }

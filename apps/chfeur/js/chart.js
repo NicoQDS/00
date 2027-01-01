@@ -9,6 +9,7 @@
  *   one line, values on the left, dates at the bottom. Touching the chart (or
  *   sliding a finger, moving the mouse, the ← → keys) shows a thin line and a
  *   small box with that day's rate.
+ *   Each day with a conversion done has a small ring on the line.
  *   The left axis does NOT start from 0: the rate moves by a few cents, and
  *   from 0 the line would look flat.
  *
@@ -50,17 +51,35 @@ export function axisValues(min, max) {
 }
 
 /*
- * drawRateChart(box, rates, main, startedAt) — draws the chart inside "box", replacing
+ * placeOnLine(day, rates, field) — where a conversion's ring goes on the line.
+ * Inputs: day   — '2026-12-26'; rates — the days drawn, oldest first;
+ *         field — which value is drawn ('chfInEur' or 'eurInChf').
+ * Returns { day, value }, or null when the day is before the ones drawn.
+ * A day without a rate (weekend, holiday) is placed in proportion between the days
+ * around it. A day after the newest rate (e.g. today, before 16:00) is placed on it.
+ */
+export function placeOnLine(day, rates, field) {
+  if (day < rates[0].day) return null;
+  const after = rates.find((rate) => rate.day >= day) ?? rates.at(-1);
+  if (after.day <= day) return { day: after.day, value: after[field] };
+  const before = rates[rates.indexOf(after) - 1];
+  const part = daysBetween(before.day, day) / daysBetween(before.day, after.day);
+  return { day, value: before[field] + (after[field] - before[field]) * part };
+}
+
+/*
+ * drawRateChart(box, rates, main, doneDays, startedAt) — draws the chart inside "box", replacing
  * what was there.
  * Inputs: box       — the element to draw in (its width decides the chart's width);
  *         rates     — the days to show, oldest first (js/rates.js);
  *         main      — 'eur' (1 CHF in euros) or 'chf' (1 EUR in francs);
+ *         doneDays  — the days with a conversion done, each once;
  *         startedAt — when the animation started (performance.now()); left out =
  *                     no animation.
- * Called by app.js when the page opens, when the range or the currency
- * changes and when the window changes size.
+ * Called by app.js when the page opens, when the range, the currency or
+ * the conversions change and when the window changes size.
  */
-export function drawRateChart(box, rates, main, startedAt = -Infinity) {
+export function drawRateChart(box, rates, main, doneDays, startedAt = -Infinity) {
   // The value to draw, then the other one (only in the small box).
   const shown = [VALUES[main], VALUES[main === 'eur' ? 'chf' : 'eur']];
   const width = box.clientWidth;
@@ -104,11 +123,18 @@ export function drawRateChart(box, rates, main, startedAt = -Infinity) {
     chart.append(label);
   }
 
-  // 4. The line of the rate.
+  // 4. The line of the rate, with a ring on each day with a conversion. They are
+  //    in one group, so the animation (7.) uncovers them together.
   const line = svg('path', {
     d: `M${values.map((value, i) => `${xs[i].toFixed(1)},${y(value).toFixed(1)}`).join('L')}`, class: 'ce-line',
   });
-  chart.append(line);
+  const lineAndRings = svg('g', {});
+  lineAndRings.append(line);
+  for (const day of doneDays) {
+    const place = placeOnLine(day, rates, shown[0].field);
+    if (place) lineAndRings.append(svg('circle', { cx: x(place.day), cy: y(place.value), r: 3.5, class: 'ce-done' }));
+  }
+  chart.append(lineAndRings);
 
   // 5. The chosen day: a thin vertical line, a dot on the rate and the box with
   //    the values. All hidden at first.
@@ -164,11 +190,11 @@ export function drawRateChart(box, rates, main, startedAt = -Infinity) {
   const clip = svg('clipPath', { id: 'ce-reveal' });
   clip.append(cover);
   chart.append(clip);
-  line.setAttribute('clip-path', 'url(#ce-reveal)');
+  lineAndRings.setAttribute('clip-path', 'url(#ce-reveal)');
   play(chart, startedAt, LINE_TIME, (p) => {
     cover.setAttribute('width', String(AXIS_W + (plotW + RIGHT) * p));
     if (p < 1) return;
-    line.removeAttribute('clip-path');
+    lineAndRings.removeAttribute('clip-path');
     clip.remove();
   });
 }
