@@ -87,7 +87,8 @@
 }
 
 /* THE CONVERSION CARD (docs/chfeur.md §3.3; js/convert.js): the amount in
-   francs, then one line per provider: name, euros, fee. All its texts are as big as the lines of the third card
+   francs, then one line per provider: name, euros, difference from the
+   plain rate, fee. All its texts are as big as the lines of the third card
    (.cv-table, below): to change them, change both numbers. */
 #ce-convert,
 #ce-convert .form-control,
@@ -114,9 +115,6 @@
   align-items: baseline;
   padding: 0.4rem 0;
 }
-/* The 3rd text, the fee, goes in the last column: under it in the third card are
-   the fees too. The column of the rates stays empty here. */
-.ce-columns.ce-conversions li > :nth-child(3) { grid-column: 7; }
 .ce-conversions li + li {
   border-top: 1px solid var(--bs-border-color);
 }
@@ -127,8 +125,10 @@
   color: var(--color-dark);
   font-weight: 600;
 }
+/* The difference (.ce-less) is grey and not bold. */
 .ce-fee,
-.ce-euros {
+.ce-euros,
+.ce-less {
   text-align: right;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;

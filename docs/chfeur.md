@@ -40,10 +40,11 @@ Both **Nico** and **Cri** (`app_access` rows with app `chfeur`, see `../SPEC.md`
 
 ### 3.3 Conversion card (2027-01-01)
 - A field with an amount in **CHF**, **10.000** each time the page opens (the amount isn't saved).
-- Under it, one line per **provider**: name, the **euros** you get, updated while typing, and the fee:
-  `CHF × newest rate × (1 − fee)`. Always from francs to euros: ⇄ doesn't change this card.
+- Under it, one line per **provider**: name, the **euros** you get, updated while typing
+  (`CHF × newest rate × (1 − fee)`), not bold the **difference** in euros from the plain rate (= Cash), e.g. `−43,43`,
+  nothing for a provider without a fee, and the fee. Always from francs to euros: ⇄ doesn't change this card.
 - All its texts are as big as the lines of the third card (§3.4), and its columns are at the same place as there: names
-  over dates, euros over amounts, fees over fees; over the rates, nothing. The free space is split evenly.
+  over dates, euros over amounts, differences over rates, fees over fees. The free space is split evenly.
 - Fees are in **basis points** (1 bp = 0,01%). At first: **Cash** 0 (= the rate itself), **IBANI** 40, **Corner** 95.
 - The **labels icon** in the bottom bar opens a window to rename, add and delete providers and change their fee. Every change is saved at once;
   deleting asks first. The list is **shared** by Nico and Cri. It works like the groups window of Liste.
