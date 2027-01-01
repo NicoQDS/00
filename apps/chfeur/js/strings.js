@@ -21,6 +21,8 @@ import { addStrings } from '../../../core/js/i18n.js';
 addStrings({
   it: {
     'ce.add': 'Aggiungi conversione', // screen readers: the + in the top bar
+    // Screen readers: the circle after the title ({percent} = a number).
+    'ce.signal': 'Da CHF a EUR: cambio al {percent}% tra il minimo e il massimo dell\'ultimo anno',
     'ce.rate': 'Cambio CHF-EUR', // screen readers: the card's title
     'ce.rateMissing': 'Cambio non raggiungibile. Riprova più tardi.',
     'ce.chart.eur': 'Valore di 1 CHF in euro', // screen readers: the chart
@@ -64,6 +66,7 @@ addStrings({
   },
   en: {
     'ce.add': 'Add conversion',
+    'ce.signal': 'From CHF to EUR: rate at {percent}% between the last year\'s lowest and highest',
     'ce.rate': 'CHF-EUR exchange rate',
     'ce.rateMissing': "Can't reach the exchange rate. Try again later.",
     'ce.chart.eur': 'Value of 1 CHF in euros',

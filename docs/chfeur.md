@@ -16,7 +16,9 @@ Both **Nico** and **Cri** (`app_access` rows with app `chfeur`, see `../SPEC.md`
 
 ### 3.1 Page layout
 - Top bar and bottom bar are the shared ones (`../SPEC.md` §3.8).
-- Top bar: title **CHF-EUR**; right end: **+**, which adds a conversion done (§3.4).
+- Top bar: title **CHF-EUR**, then a **circle** that says if it's a good moment to change francs into euros: where the
+  newest rate (euros for 1 CHF) is between the lowest (0%) and the highest (100%) of the last 12 months. **Grey** below
+  50%, **yellow** from 50% to 75%, **green** above 75%. The same for both people; ⇄ doesn't change it. Right end: **+**, which adds a conversion done (§3.4).
 - Bottom bar: **☰**, **⇄**, which swaps the big currency and the small one (§3.2), and the **labels icon**, which opens the
   providers and their fees (§3.3).
 - Between them, the cards, with the same look as Patrimonio's (`networth.md` §3.1). For now three.
@@ -85,6 +87,7 @@ Everyone with `chfeur` access can read and change it.
 - [ ] Tapping a line of the third card changes or deletes it.
 - [ ] The card shows 1 CHF in euros, 1 EUR in francs.
 - [ ] Nico opens it with the euros big and the chart of 1 CHF in euros; Cri with the francs big and the chart of 1 EUR in francs.
+- [ ] The circle after the title is grey, yellow or green by the newest rate; ⇄ doesn't change it.
 - [ ] ⇄ swaps the two values, the chart and the rates of the third card.
 - [ ] Adding, moving or deleting a conversion also moves its vertical line in the chart.
 - [ ] The pills change the chart's period; touching the chart shows that day's rate.

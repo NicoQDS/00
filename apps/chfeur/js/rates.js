@@ -10,7 +10,7 @@
  *   (apps/networth/js/rate.js). Nothing about you is sent, nothing is saved.
  *
  * WHO USES IT
- *   apps/chfeur/js/app.js, chart.js and convert.js. parseRates() and afterFee() are checked by tests/chfeur.test.js.
+ *   apps/chfeur/js/app.js, chart.js and convert.js. parseRates(), afterFee() and signalOf() are checked by tests/chfeur.test.js.
  *
  * WHICH WAY ROUND
  *   The ECB says how many FRANCS one euro is worth (e.g. 0,9300). The chart needs
@@ -22,6 +22,8 @@
  *   data.ecb.europa.eu: EXR.D.CHF.EUR.SP00.A.
  * =============================================================================
  */
+
+import { monthsBefore } from '../../networth/js/values.js';
 
 // The two ways to read a rate, by the currency of the result: its name on the
 // page, the sign written before the value and where the value is in each day.
@@ -38,6 +40,24 @@ export const VALUES = {
  */
 export function afterFee(chf, rate, feeBp) {
   return chf * rate * (1 - feeBp / 10000);
+}
+
+/*
+ * signalOf(rates) — is it a good moment to change francs into euros?
+ * Looks at where the newest rate (euros for 1 CHF) is between the lowest and the
+ * highest of the last 12 months: 0 = the lowest, 100 = the highest.
+ * Input:   every daily rate, oldest first.
+ * Returns: { percent, level }, level = 'low' (below 50), 'middle' (50 to 75) or
+ *          'high' (above 75). To change the limits, change the two numbers below.
+ */
+export function signalOf(rates) {
+  const newest = rates.at(-1);
+  const from = monthsBefore(newest.day, 12);
+  const values = rates.filter(({ day }) => day >= from).map(({ chfInEur }) => chfInEur);
+  const lowest = Math.min(...values);
+  const highest = Math.max(...values);
+  const percent = highest > lowest ? ((newest.chfInEur - lowest) / (highest - lowest)) * 100 : 0;
+  return { percent, level: percent > 75 ? 'high' : percent >= 50 ? 'middle' : 'low' };
 }
 
 // The daily series. detail=dataonly = only dates and values, without notes;

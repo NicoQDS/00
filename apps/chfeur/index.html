@@ -54,8 +54,11 @@
        which also shows it). Its name is read only by screen readers
        (data-i18n-aria). -->
   <header id="ce-header" class="app-header navbar sticky-top justify-content-start gap-2" hidden>
-    <h1 id="page-title" class="navbar-brand h5 mb-0 me-auto"></h1>
-    <button id="btn-add" type="button" class="btn border-0 ps-1 pe-2" data-i18n-aria="ce.add" hidden>
+    <h1 id="page-title" class="navbar-brand h5 mb-0 me-0"></h1>
+    <!-- THE SIGNAL: a circle, grey, yellow or green, that says if it's a good
+         moment to change francs into euros (js/app.js, showSignal()). -->
+    <span id="ce-signal" class="ce-signal" role="img" hidden></span>
+    <button id="btn-add" type="button" class="btn border-0 ps-1 pe-2 ms-auto" data-i18n-aria="ce.add" hidden>
       <i class="bi bi-plus-lg" aria-hidden="true"></i>
     </button>
   </header>

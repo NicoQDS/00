@@ -5,7 +5,8 @@
  *
  * WHAT THIS FILE IS
  *   Small checks, like tests/networth.test.js: the European Central Bank's answer
- *   is read correctly, and the fee is taken off. All rates are made up.
+ *   is read correctly, the fee is taken off, and
+ *   the signal's colour follows the last year's rates. All rates are made up.
  *
  * HOW TO RUN IT
  *   In a terminal, in the 00 folder:   node --test tests/
@@ -14,7 +15,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseRates, afterFee } from '../apps/chfeur/js/rates.js';
+import { parseRates, afterFee, signalOf } from '../apps/chfeur/js/rates.js';
 
 const HEAD = 'KEY,FREQ,CURRENCY,CURRENCY_DENOM,EXR_TYPE,EXR_SUFFIX,TIME_PERIOD,OBS_VALUE';
 const line = (day, value) => `EXR.D.CHF.EUR.SP00.A,D,CHF,EUR,SP00,A,${day},${value}`;
@@ -36,4 +37,15 @@ test('afterFee: the fee, in basis points, is taken off the amount', () => {
   assert.equal(cents(afterFee(10000, 1.1, 0)), 11000);
   assert.equal(cents(afterFee(10000, 1.1, 40)), 10956);
   assert.equal(cents(afterFee(10000, 1.1, 95)), 10895.5);
+});
+
+test('signalOf: the newest rate between the lowest and the highest of 12 months', () => {
+  const level = (newest) => signalOf([
+    { day: '2025-06-01', chfInEur: 9 },   // more than a year before: doesn't count
+    { day: '2026-01-02', chfInEur: 1 },
+    { day: '2026-06-01', chfInEur: 2 },
+    { day: '2026-12-31', chfInEur: newest },
+  ]).level;
+  assert.deepEqual([1, 1.49, 1.5, 1.75, 1.76, 2, 3].map(level), ['low', 'low', 'middle', 'middle', 'high', 'high', 'high']);
+  assert.equal(signalOf([{ day: '2026-12-31', chfInEur: 1 }]).level, 'low'); // only one day
 });

@@ -230,6 +230,7 @@ fields are greyed out (nothing can be changed offline).
 
 | To… | Do this |
 |---|---|
+| Know if it's a good moment to change francs into euros | Look at the circle after the title: **green** = the rate is in the top quarter between the lowest and the highest of the last year, **yellow** = in the upper half, **grey** = below |
 | Swap the big currency and the small one, also in the chart and in the rates of your conversions | Tap **⇄** in the bottom bar |
 | See how many euros you get for an amount in francs | Type it in the **CHF** field of the second card: each line already has its fee taken off |
 | Change a fee or a name, add or delete a provider | Tap the **labels** icon in the bottom bar. Fees are in basis points (40 bp = 0,40%). Every change is saved at once, for both of you |

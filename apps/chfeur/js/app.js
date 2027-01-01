@@ -12,6 +12,7 @@
  *     5. shows the two bars and the Exchange rate card: what 1 CHF and 1 EUR are
  *        worth, and the chart with its range pills (6M … Max). The ⇄ in the
  *        bottom bar swaps the big currency and the small one;
+ *        It also colours the circle after the title;
  *     6. shows the Conversion card (js/convert.js);
  *     7. shows the Conversions card and the + of the top bar (js/conversions.js).
  *   Spec: docs/chfeur.md.
@@ -31,7 +32,7 @@ import { showView, renderMenu, withRetry, showToast, setPerson } from '../../../
 import { APPS } from '../../../core/js/apps.js';
 import { monthsBefore } from '../../networth/js/values.js';
 import { loadMyPerson, loadProviders, loadConversions, START_PROVIDERS } from './db.js';
-import { loadRates, VALUES } from './rates.js';
+import { loadRates, signalOf, VALUES } from './rates.js';
 import { drawRateChart } from './chart.js';
 import { showConvertCard } from './convert.js';
 import { showConversions } from './conversions.js';
@@ -88,9 +89,22 @@ function drawChart(startedAt) {
 }
 
 /*
+ * showSignal() — colours the circle after the title: grey, yellow or green (rates.js,
+ * signalOf). It's always about francs into euros: ⇄ doesn't change it. Screen readers
+ * read the percentage. Called once, by showCard().
+ */
+function showSignal() {
+  const { percent, level } = signalOf(rates);
+  const circle = document.getElementById('ce-signal');
+  circle.dataset.level = level;
+  circle.setAttribute('aria-label', t('ce.signal').replace('{percent}', String(Math.round(percent))));
+  circle.hidden = false;
+}
+
+/*
  * showCard() — fills the Exchange rate card and connects its taps: a range pill
  * changes the chart's range, ⇄ swaps the two currencies; when the window changes size (e.g. the phone is
- * turned) the chart is redrawn. Without rates: only a message, no ⇄.
+ * turned) the chart is redrawn. Without rates: only a message, no ⇄ and no circle.
  * Called once, when the page is visible (the chart needs to know its width).
  */
 function showCard() {
@@ -98,6 +112,7 @@ function showCard() {
   document.getElementById('ce-error').hidden = !missing;
   document.getElementById('ce-content').hidden = missing;
   if (missing) return;
+  showSignal();
 
   showValues();
   drawChart(performance.now());
