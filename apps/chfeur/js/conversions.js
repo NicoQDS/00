@@ -5,8 +5,8 @@
  *
  * WHAT THIS FILE IS
  *   The third card (docs/chfeur.md §3.4): one line per conversion, newest first:
- *   date · CHF · EUR · fee (with the provider's name) · rate. The rate is worked
- *   out here, EUR / CHF; it isn't saved. The + in the top bar adds a conversion,
+ *   date · amount (EUR, with CHF under it) · fee (its ⓘ shows the provider's
+ *   name) · rate. The rate is worked out here, EUR / CHF; it isn't saved. The + in the top bar adds a conversion,
  *   tapping a line opens it again in the same form.
  *
  * HOW IT FITS WITH THE OTHER FILES
@@ -25,6 +25,20 @@ const MONEY = new Intl.NumberFormat('it-IT', { minimumFractionDigits: 2, maximum
 const RATE = new Intl.NumberFormat('it-IT', { minimumFractionDigits: 4, maximumFractionDigits: 4 });
 
 /*
+ * providerInfo(provider) — the ⓘ after a fee: tapping it shows the provider's name
+ * in a small bubble (a Bootstrap "tooltip"), as Patrimonio does with its rates;
+ * tapping elsewhere hides it.
+ */
+function providerInfo(provider) {
+  const button = el('button', { type: 'button', className: 'nw-info', 'aria-label': provider }, [
+    el('i', { className: 'bi bi-info-circle', 'aria-hidden': 'true' }),
+  ]);
+  /** @type {any} */ (window).bootstrap.Tooltip.getOrCreateInstance(button, { title: provider });
+  button.addEventListener('click', (event) => event.stopPropagation()); // don't open the line's form
+  return button;
+}
+
+/*
  * showConversions({ conversions, getProviders }) — fills the card and shows it,
  * with the +.
  * Inputs: conversions  — [{ id, day, chf, eur, fee_bp, provider }, …] (db.js);
@@ -40,19 +54,22 @@ export function showConversions({ conversions, getProviders }) {
     list.sort((a, b) => b.day.localeCompare(a.day) || b.id - a.id);
     document.getElementById('cv-empty').hidden = list.length > 0;
     document.getElementById('cv-table').hidden = list.length === 0;
+    // The old lines go away: their open bubbles too.
+    for (const button of rowsEl.querySelectorAll('.nw-info')) {
+      /** @type {any} */ (window).bootstrap.Tooltip.getInstance(button)?.dispose();
+    }
     rowsEl.replaceChildren(...list.map((conversion) => {
       const { day, chf, eur, fee_bp: fee, provider } = conversion;
       // The date is a button, so the line can also be opened with the keyboard;
-      // a tap anywhere on the line does the same.
+      // a tap anywhere on the line, except the ⓘ, does the same.
       const row = el('tr', {}, [
         el('td', {}, [el('button', { type: 'button', className: 'cv-day',
           textContent: formatDate(day, { day: '2-digit', month: '2-digit', year: '2-digit' }) })]),
-        el('td', { textContent: MONEY.format(chf) }),
-        el('td', { className: 'cv-eur', textContent: MONEY.format(eur) }),
         el('td', {}, [
-          `${formatNumber(fee)} bp`,
-          el('div', { className: 'cv-provider', textContent: provider }),
+          el('div', { className: 'cv-eur', textContent: `€ ${MONEY.format(eur)}` }),
+          el('div', { className: 'cv-under', textContent: `CHF ${MONEY.format(chf)}` }),
         ]),
+        el('td', {}, [`${formatNumber(fee)} bp `, providerInfo(provider)]),
         el('td', { textContent: RATE.format(eur / chf) }),
       ]);
       row.addEventListener('click', () => open(conversion));

@@ -65,6 +65,8 @@
        other apps, opens the shared menu (renderMenu() in core/js/ui.js).
        ⇄ swaps the big currency and the small one, also in the chart; it stays
        hidden until the rates are there (js/app.js, showCard()).
+       The pencil opens the window with the providers and their fees; js/convert.js
+       shows it, with its card.
        Their names are read only by screen readers. -->
   <nav id="ce-bottom-bar" class="app-bottom-bar" hidden>
     <button type="button" class="btn border-0" data-bs-toggle="offcanvas"
@@ -75,6 +77,10 @@
     <button id="btn-swap" type="button" class="btn border-0" hidden>
       <span class="bar-pill"><i class="bi bi-arrow-left-right" aria-hidden="true"></i></span>
       <span class="visually-hidden" data-i18n="ce.swap"></span>
+    </button>
+    <button id="btn-providers" type="button" class="btn border-0" hidden>
+      <span class="bar-pill"><i class="bi bi-pencil" aria-hidden="true"></i></span>
+      <span class="visually-hidden" data-i18n="ce.providers"></span>
     </button>
   </nav>
 
@@ -135,19 +141,14 @@
       </section>
 
       <!-- CONVERSION CARD (docs/chfeur.md §3.3): an amount in francs and, for
-           each provider, the euros after its fee. Filled by js/convert.js; the
-           pencil opens the window below. Hidden when there is no rate. -->
+           each provider, the euros after its fee. Filled by js/convert.js.
+           Hidden when there is no rate. -->
       <section id="ce-convert" class="nw-card" hidden>
         <h2 class="visually-hidden" data-i18n="ce.convert"></h2>
-        <div class="d-flex align-items-center">
-          <div class="input-group ce-amount-group">
-            <span class="input-group-text">CHF</span>
-            <input id="ce-amount" type="text" inputmode="decimal" autocomplete="off" maxlength="15"
-                   class="form-control text-end" data-i18n-aria="ce.amount">
-          </div>
-          <button id="btn-providers" type="button" class="btn border-0 ms-auto ce-edit" data-i18n-aria="ce.providers">
-            <i class="bi bi-pencil" aria-hidden="true"></i>
-          </button>
+        <div class="input-group ce-amount-group">
+          <span class="input-group-text">CHF</span>
+          <input id="ce-amount" type="text" inputmode="decimal" autocomplete="off" maxlength="15"
+                 class="form-control text-end" data-i18n-aria="ce.amount">
         </div>
         <ul id="ce-conversions" class="list-unstyled mb-0 ce-conversions"></ul>
       </section>
@@ -162,8 +163,7 @@
           <thead>
             <tr>
               <th scope="col" data-i18n="ce.date"></th>
-              <th scope="col">CHF</th>
-              <th scope="col">EUR</th>
+              <th scope="col" data-i18n="ce.amountShort"></th>
               <th scope="col" data-i18n="ce.feeShort"></th>
               <th scope="col" data-i18n="ce.rateShort"></th>
             </tr>

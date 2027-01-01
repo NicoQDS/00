@@ -63,8 +63,8 @@
   outline: none;
 }
 
-/* THE CONVERSION CARD (docs/chfeur.md §3.3; js/convert.js): the amount in francs
-   and the pencil, then one line per provider: name and fee, euros, difference from
+/* THE CONVERSION CARD (docs/chfeur.md §3.3; js/convert.js): the amount in
+   francs, then one line per provider: name and fee, euros, difference from
    the plain rate. */
 .ce-amount-group {
   width: 13rem;
@@ -78,11 +78,6 @@
 .ce-fee-field .is-invalid {
   padding-right: 0.5rem;
   background-image: none;
-}
-.ce-edit {
-  margin-right: -0.5rem;         /* the icon lines up with the euros below */
-  padding: 0.5rem;
-  color: var(--color-dark);
 }
 .ce-conversions {
   display: grid;
@@ -124,7 +119,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* THE CONVERSIONS CARD (docs/chfeur.md §3.4; js/conversions.js): five columns,
+/* THE CONVERSIONS CARD (docs/chfeur.md §3.4; js/conversions.js): four columns,
    numbers at the right. Small, so that they fit on a phone; with very big
    numbers the table slides sideways. */
 #ce-conversions-card {
@@ -166,13 +161,14 @@
   color: var(--color-dark);
   font-weight: 600;
 }
-/* The provider's name under its fee; a long one is cut with "…". */
-.cv-provider {
-  max-width: 4.5rem;
-  margin-left: auto;
-  overflow: hidden;
-  text-overflow: ellipsis;
+/* The small second line: the francs under the euros. */
+.cv-under {
   font-size: 0.7rem;
+}
+
+/* The ⓘ after the fee: grey like the text, not in the main colour as in Patrimonio. */
+.cv-table .nw-info {
+  color: inherit;
 }
 
 /* THE CONVERSION FORM (js/conversion-form.js): names at the left, fields at the

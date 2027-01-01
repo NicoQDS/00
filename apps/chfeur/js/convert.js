@@ -7,7 +7,7 @@
  *   The second card (docs/chfeur.md §3.3): you type an amount in francs and see,
  *   for each provider, the euros you get after its fee and how many fewer they are
  *   than at the plain rate (= Cash, which has no fee). It recalculates while you
- *   type. The pencil opens the window to change the providers.
+ *   type. The pencil in the bottom bar opens the window to change the providers.
  *
  * HOW IT FITS WITH THE OTHER FILES
  *   apps/chfeur/js/app.js calls showConvertCard(). The maths is afterFee() in

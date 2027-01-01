@@ -48,7 +48,8 @@ addStrings({
     'ce.amountEur': 'Importo in EUR',
     'ce.date': 'Data',
     'ce.provider': 'Chi converte',
-    'ce.feeShort': 'Comm.', // the list's headings
+    'ce.amountShort': 'Importo', // the list's headings
+    'ce.feeShort': 'Comm.',
     'ce.rateShort': 'Cambio',
     'ce.save': 'Salva',
     'ce.confirmDeleteConversion': 'Eliminare questa conversione? Non si può annullare.',
@@ -91,6 +92,7 @@ addStrings({
     'ce.amountEur': 'Amount in EUR',
     'ce.date': 'Date',
     'ce.provider': 'Provider',
+    'ce.amountShort': 'Amount',
     'ce.feeShort': 'Fee',
     'ce.rateShort': 'Rate',
     'ce.save': 'Save',

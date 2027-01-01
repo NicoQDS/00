@@ -17,7 +17,8 @@ Both **Nico** and **Cri** (`app_access` rows with app `chfeur`, see `../SPEC.md`
 ### 3.1 Page layout
 - Top bar and bottom bar are the shared ones (`../SPEC.md` §3.8).
 - Top bar: title **CHF-EUR**; right end: **+**, which adds a conversion done (§3.4).
-- Bottom bar: **☰** and **⇄**, which swaps the big currency and the small one (§3.2).
+- Bottom bar: **☰**, **⇄**, which swaps the big currency and the small one (§3.2), and the **pencil**, which opens the
+  providers and their fees (§3.3).
 - Between them, the cards, with the same look as Patrimonio's (`networth.md` §3.1). For now three.
 
 ### 3.2 Exchange rate card (2027-01-01)
@@ -40,14 +41,14 @@ Both **Nico** and **Cri** (`app_access` rows with app `chfeur`, see `../SPEC.md`
   `CHF × newest rate × (1 − fee)`. At their right, smaller and not bold, the **difference** in euros from the plain
   rate (= Cash), e.g. `−43,43`; nothing for a provider without a fee. Always from francs to euros: ⇄ doesn't change this card.
 - Fees are in **basis points** (1 bp = 0,01%). At first: **Cash** 0 (= the rate itself), **IBANI** 40, **Corner** 95.
-- The **pencil** opens a window to rename, add and delete providers and change their fee. Every change is saved at once;
+- The **pencil** in the bottom bar opens a window to rename, add and delete providers and change their fee. Every change is saved at once;
   deleting asks first. The list is **shared** by Nico and Cri. It works like the groups window of Liste.
 - Without a rate the card is hidden. Until `supabase/chfeur.sql` has been run, the three starting providers are shown
   without the pencil.
 
 ### 3.4 Conversions card (2027-01-01)
-- The conversions really done, one line each, newest first: **date**, **CHF**, **EUR**, **fee** in basis points with the
-  provider's name under it, **rate** = `EUR / CHF`, 4 decimals, worked out and not saved. The list is **shared** by Nico and Cri.
+- The conversions really done, one line each, newest first: **date**, **EUR** with **CHF** under it in the same column,
+  **fee** in basis points with an **ⓘ** that shows the provider's name when tapped, **rate** = `EUR / CHF`, 4 decimals, worked out and not saved. The list is **shared** by Nico and Cri.
 - **+** in the top bar opens the form: amount in CHF, amount in EUR, date (today at first, no future days), provider
   (drop-down with the providers of §3.3) and fee. Choosing a provider writes its fee, which can be changed. A new
   conversion starts with the provider of the newest one.
@@ -76,7 +77,7 @@ Everyone with `chfeur` access can read and change it.
 
 ## 6. Acceptance checklist
 - [ ] CHF-EUR appears in the ☰ menu after Patrimonio, only for people with access.
-- [ ] The page shows the title, the + at the top right and ☰ and ⇄ in the bottom bar.
+- [ ] The page shows the title, the + at the top right and ☰, ⇄ and the pencil in the bottom bar.
 - [ ] + adds a conversion; it appears in the third card, also for the other person.
 - [ ] Tapping a line of the third card changes or deletes it.
 - [ ] The card shows 1 CHF in euros, 1 EUR in francs and the date of the rate.

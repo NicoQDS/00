@@ -4,7 +4,7 @@
  * =============================================================================
  *
  * WHAT THIS FILE IS
- *   The window opened by the Conversion card's pencil (docs/chfeur.md §3.3). One
+ *   The window opened by the pencil in the bottom bar (docs/chfeur.md §3.3). One
  *   line per provider: name · fee in basis points · 🗑, and at the bottom an
  *   empty line to add a new one. Every change is saved AT ONCE:
  *     - name and fee: when you leave the field or press Enter (an empty name or
