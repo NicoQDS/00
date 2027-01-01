@@ -26,8 +26,8 @@ import { el } from '../../../core/js/ui.js';
 import { svg, play, niceStep, axisDates, dateLabel, FULL_DATE } from '../../networth/js/chart.js';
 import { VALUES } from './rates.js';
 
-// Sizes in pixels, the same as Patrimonio's chart.
-const HEIGHT = 240;        // the whole chart. To make it taller, change this
+// Sizes in pixels, the same as Patrimonio's chart, except the height (75% of it).
+const HEIGHT = 180;        // the whole chart. To make it taller, change this
 const AXIS_W = 36;         // room on the left for "1,08"
 const RIGHT = 14;          // room on the right for half of the last date
 const LABELS_H = 20;       // room at the bottom for the dates
