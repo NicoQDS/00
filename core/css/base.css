@@ -229,6 +229,21 @@ body {
   to { opacity: 1; }
 }
 
+/* SPACE AT THE BOTTOM: how much the bottom bar and the ☰ menu keep free at the
+   bottom of the screen. env() = the phone's own value for its gesture line (0
+   elsewhere). ONLY ON iPHONE / iPAD 16px more, so the buttons aren't too close
+   to the gesture line and the round corners: "-webkit-touch-callout" is a
+   setting only Safari on iPhone / iPad knows, so that block is skipped
+   everywhere else. To change the iPhone's space, change "16px". */
+:root {
+  --space-bottom: env(safe-area-inset-bottom, 0px);
+}
+@supports (-webkit-touch-callout: none) {
+  :root {
+    --space-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
 /* APP MENU (the ☰ side panel, core/js/ui.js): everything inside it (app
    names, Settings, Language, Log out, it / en) at 1rem, the usual size.
    The title (00 icon) has its own size (below). */
@@ -238,6 +253,10 @@ body {
    Bootstrap's default is 400px, which on a phone fills almost the whole screen. */
 #app-menu {
   --bs-offcanvas-width: min(calc(100vw - 56px), 360px);
+}
+/* Free space under the last row ("Log out"): Bootstrap's own, plus --space-bottom (above). */
+#app-menu .offcanvas-body {
+  padding-bottom: calc(var(--bs-offcanvas-padding-y) + var(--space-bottom));
 }
 #app-menu .list-group-item {
   font-size: 1rem;
@@ -450,8 +469,8 @@ html:has(> .app-page) {
   z-index: 1030;                 /* above the page; panels / windows (1045+) still cover it */
   display: flex;
   background-color: var(--page-bg-solid);
-  /* Space below for the phone's gesture line (env() = the phone's own value, 0 elsewhere). */
-  padding: 0.375rem 2.25rem calc(0.375rem + env(safe-area-inset-bottom));
+  /* Space below for the phone's gesture line, more on iPhone (--space-bottom, part 2). */
+  padding: 0.375rem 2.25rem calc(0.375rem + var(--space-bottom));
 }
 /* The bar has FOUR places, each a quarter of it, so a button is always in the
    same spot whatever app is open, also in an app with fewer buttons.
@@ -517,5 +536,5 @@ html:has(> .app-page) {
 /* The page ends above the bar, so its last line isn't hidden behind it
    (bar = button 3.65rem + spaces 0.75rem). */
 .app-page {
-  padding-bottom: calc(4.4rem + env(safe-area-inset-bottom));
+  padding-bottom: calc(4.4rem + var(--space-bottom));
 }

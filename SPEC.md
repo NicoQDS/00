@@ -102,6 +102,7 @@ A common bug is a date jumping to the wrong day because of time zones (e.g. a da
   - **top bar:** the app's name as title (big, bold) on the left, the app's own icons on the right (no frame; the last one is **⋮** when there is a menu);
   - **bottom bar:** four equal places, icons only. **☰** is always the first; a **filter**, if the app has one, is always the last.
 - The styles are written once, in `core/css/base.css` part 3 (`.app-page`, `.app-header`, `.app-bottom-bar`). An app chooses only which buttons it has; it never restyles the bars.
+- On iPhone / iPad the bottom bar and the ☰ menu keep 16px more free space at the bottom (`--space-bottom`, `core/css/base.css`).
 
 ## 4. Screens & flow (shared part)
 
