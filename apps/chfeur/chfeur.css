@@ -58,11 +58,10 @@
   stroke: var(--bs-body-bg);
   stroke-width: 2;
 }
-/* A day with a conversion done: a small white ring on the line. */
+/* A day with a conversion done: a thin vertical line, as tall as the chart. */
 .ce-done {
-  fill: var(--bs-body-bg);
   stroke: var(--color-dark);
-  stroke-width: 2;
+  stroke-width: 1;
 }
 /* No focus ring after a tap, only when the chart is reached with the keyboard. */
 .ce-chart-svg:focus:not(:focus-visible) {

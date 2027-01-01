@@ -53,8 +53,8 @@ let range = '12';
 // in francs). start() sets the one each person starts with; the ⇄ button swaps it.
 let main = 'eur';
 
-// The conversions done (js/db.js), for the Conversions card and the rings in the
-// chart. Filled in by start(); null until supabase/chfeur.sql has been run.
+// The conversions done (js/db.js), for the Conversions card and the vertical lines
+// in the chart. Filled in by start(); null until supabase/chfeur.sql has been run.
 let conversions = null;
 
 // Draws the Conversions card again after ⇄ (its rates follow the main currency).
