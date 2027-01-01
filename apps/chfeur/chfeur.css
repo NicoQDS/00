@@ -123,9 +123,8 @@
 }
 .ce-euros {
   color: var(--color-dark);
-  font-weight: 600;
 }
-/* The difference (.ce-less) is grey and not bold. */
+/* The difference (.ce-less) is grey. */
 .ce-fee,
 .ce-euros,
 .ce-less {
@@ -180,7 +179,6 @@
 }
 .cv-eur {
   color: var(--color-dark);
-  font-weight: 600;
 }
 /* The small second line: the francs under the euros. */
 .cv-under {
