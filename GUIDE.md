@@ -230,7 +230,7 @@ fields are greyed out (nothing can be changed offline).
 
 | To… | Do this |
 |---|---|
-| Swap the big currency and the small one, also in the chart | Tap **⇄** in the bottom bar |
+| Swap the big currency and the small one, also in the chart and in the rates of your conversions | Tap **⇄** in the bottom bar |
 | See how many euros you get for an amount in francs | Type it in the **CHF** field of the second card: each line already has its fee taken off |
 | Change a fee or a name, add or delete a provider | Tap the **pencil** in the bottom bar. Fees are in basis points (40 bp = 0,40%). Every change is saved at once, for both of you |
 | Write down a conversion you did | Tap **+** in the top bar → CHF, EUR, date, provider, fee → **Save**. It appears in the third card, for both of you |

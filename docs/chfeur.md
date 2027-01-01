@@ -48,7 +48,8 @@ Both **Nico** and **Cri** (`app_access` rows with app `chfeur`, see `../SPEC.md`
 
 ### 3.4 Conversions card (2027-01-01)
 - The conversions really done, one line each, newest first: **date**, **EUR** with **CHF** under it in the same column,
-  **fee** in basis points with an **ⓘ** that shows the provider's name when tapped, **rate** = `EUR / CHF`, 4 decimals, worked out and not saved. The list is **shared** by Nico and Cri.
+  **fee** in basis points with an **ⓘ** that shows the provider's name when tapped, **rate**, 4 decimals, worked out and not saved. The list is **shared** by Nico and Cri.
+- The rate follows the big currency (§3.2): `EUR / CHF` with the euros big, `CHF / EUR` with the francs big. **⇄** changes it.
 - **+** in the top bar opens the form: amount in CHF, amount in EUR, date (today at first, no future days), provider
   (drop-down with the providers of §3.3) and fee. Choosing a provider writes its fee, which can be changed. A new
   conversion starts with the provider of the newest one.
@@ -82,7 +83,7 @@ Everyone with `chfeur` access can read and change it.
 - [ ] Tapping a line of the third card changes or deletes it.
 - [ ] The card shows 1 CHF in euros, 1 EUR in francs and the date of the rate.
 - [ ] Nico opens it with the euros big and the chart of 1 CHF in euros; Cri with the francs big and the chart of 1 EUR in francs.
-- [ ] ⇄ swaps the two values and the chart.
+- [ ] ⇄ swaps the two values, the chart and the rates of the third card.
 - [ ] The pills change the chart's period; touching the chart shows that day's rate.
 - [ ] When the ECB can't be reached, the card says so and the rest of the page works.
 - [ ] The Conversion card starts from 10.000 CHF and updates the euros of each provider while typing.

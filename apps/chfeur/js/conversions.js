@@ -6,8 +6,9 @@
  * WHAT THIS FILE IS
  *   The third card (docs/chfeur.md §3.4): one line per conversion, newest first:
  *   date · amount (EUR, with CHF under it) · fee (its ⓘ shows the provider's
- *   name) · rate. The rate is worked out here, EUR / CHF; it isn't saved. The + in the top bar adds a conversion,
- *   tapping a line opens it again in the same form.
+ *   name) · rate. The rate is worked out here: EUR / CHF, or CHF / EUR when the
+ *   francs are the page's big currency (⇄); it isn't saved. The + in the top bar
+ *   adds a conversion, tapping a line opens it again in the same form.
  *
  * HOW IT FITS WITH THE OTHER FILES
  *   apps/chfeur/js/app.js calls showConversions(). The form is conversion-form.js,
@@ -39,13 +40,15 @@ function providerInfo(provider) {
 }
 
 /*
- * showConversions({ conversions, getProviders }) — fills the card and shows it,
+ * showConversions({ conversions, getProviders, getMain }) — fills the card and shows it,
  * with the +.
  * Inputs: conversions  — [{ id, day, chf, eur, fee_bp, provider }, …] (db.js);
- *         getProviders — gives the providers as they are now, for the form.
+ *         getProviders — gives the providers as they are now, for the form;
+ *         getMain      — gives the page's main currency now, 'eur' or 'chf'.
+ * Returns a function that draws the lines again: app.js calls it after a tap on ⇄.
  * Called once by app.js, when the page opens.
  */
-export function showConversions({ conversions, getProviders }) {
+export function showConversions({ conversions, getProviders, getMain }) {
   let list = conversions;
   const rowsEl = document.getElementById('cv-rows');
 
@@ -70,7 +73,7 @@ export function showConversions({ conversions, getProviders }) {
           el('div', { className: 'cv-under', textContent: `CHF ${MONEY.format(chf)}` }),
         ]),
         el('td', {}, [`${formatNumber(fee)} bp `, providerInfo(provider)]),
-        el('td', { textContent: RATE.format(eur / chf) }),
+        el('td', { textContent: RATE.format(getMain() === 'eur' ? eur / chf : chf / eur) }),
       ]);
       row.addEventListener('click', () => open(conversion));
       return row;
@@ -91,4 +94,5 @@ export function showConversions({ conversions, getProviders }) {
   addButton.addEventListener('click', () => open(null));
   draw();
   document.getElementById('ce-conversions-card').hidden = false;
+  return draw;
 }

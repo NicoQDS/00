@@ -53,6 +53,10 @@ let range = '12';
 // in francs). start() sets the one each person starts with; the ⇄ button swaps it.
 let main = 'eur';
 
+// Draws the Conversions card again after ⇄ (its rates follow the main currency).
+// Set by start(); until then, and without that card, it does nothing.
+let redrawConversions = () => {};
+
 // A rate the Italian way, always 4 decimals: "1,0753".
 const RATE = new Intl.NumberFormat('it-IT', { minimumFractionDigits: 4, maximumFractionDigits: 4 });
 
@@ -102,6 +106,7 @@ function showCard() {
     main = main === 'eur' ? 'chf' : 'eur';
     showValues();
     drawChart(performance.now());
+    redrawConversions();
   });
 
   const pills = [...document.querySelectorAll('.nw-pill')];
@@ -168,7 +173,13 @@ async function start() {
       onProviders: (changed) => { providers = changed; },
     });
   }
-  if (conversions) showConversions({ conversions, getProviders: () => providers ?? START_PROVIDERS });
+  if (conversions) {
+    redrawConversions = showConversions({
+      conversions,
+      getProviders: () => providers ?? START_PROVIDERS,
+      getMain: () => main,
+    });
+  }
 }
 
 start();
