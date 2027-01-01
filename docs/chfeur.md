@@ -52,6 +52,7 @@ Both **Nico** and **Cri** (`app_access` rows with app `chfeur`, see `../SPEC.md`
   without the labels icon.
 
 ### 3.4 Conversions card (2027-01-01)
+- Above the card, its title: **Storico** (English: **History**).
 - The conversions really done, one line each, newest first: **date**, **EUR** with **CHF** under it in the same column,
   **rate**, 4 decimals, worked out and not saved, **fee** in basis points with an **ⓘ** that shows the provider's name
   when tapped. The list is **shared** by Nico and Cri.
@@ -61,7 +62,7 @@ Both **Nico** and **Cri** (`app_access` rows with app `chfeur`, see `../SPEC.md`
   conversion starts with the provider of the newest one.
 - Tapping a line opens it in the same form, to change or delete it (deleting asks first).
 - The provider's name and fee are saved with the conversion: changing the provider later doesn't change old lines.
-- Until `supabase/chfeur.sql` has been run, the card and the + are hidden.
+- Until `supabase/chfeur.sql` has been run, the card, its title and the + are hidden.
 
 ### 3.5 Signal (2027-01-01)
 - The circle after the rate says if it's a good moment to change francs into euros: where the newest rate (euros for

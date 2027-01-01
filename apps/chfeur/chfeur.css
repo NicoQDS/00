@@ -134,6 +134,15 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* THE TITLE above the Conversions card: like "Menu" in the ☰ menu (core/css/base.css,
+   .menu-section-title), lined up with the texts in the cards. */
+.ce-title {
+  margin: 1rem 1.75rem -0.25rem;
+  color: var(--color-dark);
+  font-size: 1rem;
+  font-weight: 400;
+}
+
 /* THE CONVERSIONS CARD (docs/chfeur.md §3.4; js/conversions.js): four columns,
    numbers at the right. Small, so that they fit on a phone. */
 .cv-table {

@@ -42,7 +42,7 @@ function providerInfo(provider) {
 
 /*
  * showConversions({ conversions, getProviders, getMain, onChanged }) — fills the card and shows it,
- * with the +.
+ * with its title and the +.
  * Inputs: conversions  — [{ id, day, chf, eur, fee_bp, provider }, …] (db.js);
  *         getProviders — gives the providers as they are now, for the form;
  *         getMain      — gives the page's main currency now, 'eur' or 'chf';
@@ -99,7 +99,7 @@ export function showConversions({ conversions, getProviders, getMain, onChanged 
   addButton.hidden = false;
   addButton.addEventListener('click', () => open(null));
   draw();
-  document.getElementById('ce-conversions-card').hidden = false;
+  document.getElementById('ce-history').hidden = false;
   alignColumns(); // again: a hidden card can't be measured
   return draw;
 }

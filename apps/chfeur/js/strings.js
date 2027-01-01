@@ -50,7 +50,7 @@ addStrings({
     'ce.cancel': 'Annulla',
     'ce.providerExists': 'Questo nome esiste già.',
     'ce.providerGone': 'Questa voce non esiste più.',
-    'ce.conversions': 'Conversioni fatte', // screen readers: the third card's title
+    'ce.history': 'Storico', // the title above the third card
     'ce.noConversions': 'Nessuna conversione. Tocca + per aggiungerne una.',
     'ce.newConversion': 'Nuova conversione', // the form's title
     'ce.editConversion': 'Modifica conversione',
@@ -102,7 +102,7 @@ addStrings({
     'ce.cancel': 'Cancel',
     'ce.providerExists': 'This name already exists.',
     'ce.providerGone': 'This provider no longer exists.',
-    'ce.conversions': 'Conversions done',
+    'ce.history': 'History',
     'ce.noConversions': 'No conversions yet. Tap + to add one.',
     'ce.newConversion': 'New conversion',
     'ce.editConversion': 'Edit conversion',

@@ -154,22 +154,25 @@
 
       <!-- CONVERSIONS CARD (docs/chfeur.md §3.4): the ones really done, one line
            each, newest first. Filled by js/conversions.js; tapping a line opens
-           it in the form below. Hidden until its table exists in Supabase. -->
-      <section id="ce-conversions-card" class="nw-card" hidden>
-        <h2 class="visually-hidden" data-i18n="ce.conversions"></h2>
-        <p id="cv-empty" class="mb-0" data-i18n="ce.noConversions" hidden></p>
-        <table id="cv-table" class="ce-columns cv-table" hidden>
-          <thead>
-            <tr>
-              <th scope="col" data-i18n="ce.date"></th>
-              <th scope="col" data-i18n="ce.amountShort"></th>
-              <th scope="col" data-i18n="ce.rateShort"></th>
-              <th scope="col" data-i18n="ce.feeShort"></th>
-            </tr>
-          </thead>
-          <tbody id="cv-rows"></tbody>
-        </table>
-      </section>
+           it in the form below. Above it, its title. Both hidden until the table
+           exists in Supabase. -->
+      <div id="ce-history" hidden>
+        <h2 id="ce-history-title" class="ce-title" data-i18n="ce.history"></h2>
+        <section id="ce-conversions-card" class="nw-card" aria-labelledby="ce-history-title">
+          <p id="cv-empty" class="mb-0" data-i18n="ce.noConversions" hidden></p>
+          <table id="cv-table" class="ce-columns cv-table" hidden>
+            <thead>
+              <tr>
+                <th scope="col" data-i18n="ce.date"></th>
+                <th scope="col" data-i18n="ce.amountShort"></th>
+                <th scope="col" data-i18n="ce.rateShort"></th>
+                <th scope="col" data-i18n="ce.feeShort"></th>
+              </tr>
+            </thead>
+            <tbody id="cv-rows"></tbody>
+          </table>
+        </section>
+      </div>
     </div>
   </main>
 
