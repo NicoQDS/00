@@ -1622,6 +1622,12 @@ async function start() {
   window.addEventListener('resize', measureHeader);
   scrollToToday(false);
 
+  // Cri gets a message when CHF-EUR's signal is green (docs/chfeur.md §3.5). If the
+  // file can't be loaded, just no message.
+  if (me === 'cri' && apps.some((a) => a.id === 'chfeur')) {
+    import('../../chfeur/js/menu-signal.js').then((file) => file.notifyWhenGreen()).catch(() => {});
+  }
+
   // 7. From now on: more days while scrolling,
   //    taps open the day sheet, data refreshes when you come back, pulling
   //    down at the top reloads, and the "Today" and "past" buttons work.

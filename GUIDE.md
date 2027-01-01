@@ -231,6 +231,7 @@ fields are greyed out (nothing can be changed offline).
 | To… | Do this |
 |---|---|
 | Know if it's a good moment to change francs into euros | Look at the circle after the rate: 0% = the lowest rate of the last year, 100% = the highest. **Green** = above 75%, **yellow** = from 50%, **grey** = below |
+| See the signal from the other pages | Open **☰**: the circle is after CHF-EUR when it's yellow or green. When it's green, Cri also gets a message each time she opens the app |
 | Change those two limits | Tap the **sliders** in the bottom bar → type them → **Save**. They change for both of you |
 | Switch the rate between euros and francs, also in the chart and in the rates of your conversions | Tap **⇄** in the bottom bar |
 | See how many euros you get for an amount in francs | Type it in the **CHF** field of the second card: each line already has its fee taken off |

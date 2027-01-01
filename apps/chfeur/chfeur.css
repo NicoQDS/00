@@ -14,7 +14,8 @@
  * =============================================================================
  */
 
-/* THE RATE at the top of the card (docs/chfeur.md §3.2), then the signal. */
+/* THE RATE at the top of the card (docs/chfeur.md §3.2), then the
+   signal (.ce-signal, core/css/base.css: it's also in the ☰ menu). */
 .ce-values {
   display: flex;
   align-items: center;
@@ -29,19 +30,6 @@
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
-
-/* THE SIGNAL (docs/chfeur.md §3.5): a circle; its colours are at the top of
-   core/css/base.css. data-level is set by js/signal.js. To change its size, change
-   the two numbers. */
-.ce-signal {
-  flex: none;
-  width: 0.9rem;
-  height: 0.9rem;
-  border-radius: 50%;
-  background-color: var(--color-ce-low);
-}
-.ce-signal[data-level="middle"] { background-color: var(--color-ce-middle); }
-.ce-signal[data-level="high"] { background-color: var(--color-ce-high); }
 
 /* THE CHART (js/chart.js): the rate's line and the dot of the chosen day, in the
    main colour of who is logged in. The dot's white edge keeps it apart from the line. */
@@ -68,7 +56,7 @@
 }
 
 /* THE CONVERSION CARD (docs/chfeur.md §3.3; js/convert.js): the amount in
-   francs, then one line per provider: name and fee, euros, difference from
+   francs, then one line per provider: name, fee, euros, difference from
    the plain rate. All its texts are as big as the lines of the third card
    (.cv-table, below): to change them, change both numbers. */
 #ce-convert,
@@ -91,33 +79,35 @@
 }
 .ce-conversions {
   display: grid;
-  grid-template-columns: 1fr auto auto;
+  grid-template-columns: auto repeat(3, minmax(0.6rem, 1fr) auto);
   margin-top: 0.5rem;
 }
-/* Each line uses the list's own three columns ("subgrid"), so the numbers are
-   lined up under each other. */
+/* Each line uses the list's own columns ("subgrid"), so the numbers are lined up
+   under each other. The free space is split evenly by the three empty columns
+   ("1fr"), as in the third card (.cv-table, below). */
 .ce-conversions li {
   display: grid;
   grid-column: 1 / -1;
   grid-template-columns: subgrid;
   align-items: baseline;
-  column-gap: 0.6rem;
   padding: 0.4rem 0;
 }
+/* The 2nd, 3rd and 4th text skip the empty columns. */
+.ce-conversions li > :nth-child(2) { grid-column: 3; }
+.ce-conversions li > :nth-child(3) { grid-column: 5; }
+.ce-conversions li > :nth-child(4) { grid-column: 7; }
 .ce-conversions li + li {
   border-top: 1px solid var(--bs-border-color);
 }
 .ce-provider {
   overflow-wrap: anywhere;       /* a very long name goes on a new line */
 }
-.ce-fee {
-  white-space: nowrap;
-}
 .ce-euros {
   color: var(--color-dark);
   font-weight: 600;
 }
 /* The difference (.ce-less) is grey and not bold. */
+.ce-fee,
 .ce-euros,
 .ce-less {
   text-align: right;

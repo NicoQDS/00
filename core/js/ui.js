@@ -128,12 +128,13 @@ export function renderMenu(currentAppId, myApps) {
       'a',
       {
         href: appUrl(app),
+        'data-app': app.id,
         className: 'list-group-item list-group-item-action d-flex align-items-center gap-3',
         ...(isCurrent ? { 'aria-current': 'page' } : {}),
       },
       [
         el('i', { className: `bi ${app.icon}`, 'aria-hidden': 'true' }),
-        el('span', { className: 'flex-grow-1', textContent: app.name[lang] }),
+        el('span', { className: 'flex-grow-1 menu-app-name', textContent: app.name[lang] }),
         ...(isCurrent ? [el('i', { className: 'bi bi-check-lg', 'aria-hidden': 'true' })] : []),
       ],
     );
@@ -258,6 +259,13 @@ export function renderMenu(currentAppId, myApps) {
 
   // 4. Put the panel at the end of the page (it stays hidden until opened).
   document.body.append(panel);
+
+  // 5. CHF-EUR's signal: a circle after its name when it's yellow or green
+  //    (apps/chfeur/js/menu-signal.js). Loaded afterwards, so the page doesn't wait
+  //    for it. The CHF-EUR page draws it by itself. If it fails: just no circle.
+  if (currentAppId !== 'chfeur' && myApps.some((app) => app.id === 'chfeur')) {
+    import('../../apps/chfeur/js/menu-signal.js').then((file) => file.startMenuSignal()).catch(() => {});
+  }
 }
 
 // ===========================================================================
@@ -383,6 +391,7 @@ window.addEventListener('offline', updateOnlineButtons);
  *   options.danger      — true for an error (red).
  *   options.keep        — true to keep it until closed (otherwise it hides
  *                         itself after a few seconds).
+ * Returns the message's element (it leaves the page when closed).
  * Used for errors when saving, "Undo" after moving an event, "New version".
  */
 /** @param {string} message
@@ -427,6 +436,7 @@ export function showToast(message, { actionLabel, onAction, danger = false, keep
   // 3. Let Bootstrap show it; remove it from the page once it's hidden again.
   toast.addEventListener('hidden.bs.toast', () => toast.remove());
   /** @type {any} */ (window).bootstrap.Toast.getOrCreateInstance(toast, { autohide: !keep, delay: 6000 }).show();
+  return toast;
 }
 
 /*

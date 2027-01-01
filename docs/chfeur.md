@@ -43,7 +43,7 @@ Both **Nico** and **Cri** (`app_access` rows with app `chfeur`, see `../SPEC.md`
 - Under it, one line per **provider**: name, fee, and the **euros** you get, updated while typing:
   `CHF × newest rate × (1 − fee)`. At their right, not bold, the **difference** in euros from the plain
   rate (= Cash), e.g. `−43,43`; nothing for a provider without a fee. Always from francs to euros: ⇄ doesn't change this card.
-- All its texts are as big as the lines of the third card (§3.4).
+- All its texts are as big as the lines of the third card (§3.4). The free space is split evenly between the four columns: name, fee, euros, difference.
 - Fees are in **basis points** (1 bp = 0,01%). At first: **Cash** 0 (= the rate itself), **IBANI** 40, **Corner** 95.
 - The **labels icon** in the bottom bar opens a window to rename, add and delete providers and change their fee. Every change is saved at once;
   deleting asks first. The list is **shared** by Nico and Cri. It works like the groups window of Liste.
@@ -67,6 +67,11 @@ Both **Nico** and **Cri** (`app_access` rows with app `chfeur`, see `../SPEC.md`
   **yellow** from it to the green limit, **green** above that. The same for both people; ⇄ doesn't change it.
 - The limits are **50%** and **75%** at first. The **sliders** in the bottom bar open a window to change them, with today's
   percentage. From 0 to 100, yellow not above green. One pair, **shared** by Nico and Cri.
+- The circle is also in the **☰ menu** of every page, after the name CHF-EUR, only when it's yellow or green.
+- **Cri** gets a message in the **calendar** each time she opens the app and the signal is green: it looks like "New
+  version available", stays until closed and its button opens CHF-EUR. Coming back to the open app after 5 minutes or
+  more counts as opening it; moving from another page of 00 doesn't. It follows who is logged in, not the menu's colours.
+- Outside this page only the last 13 months of rates are read. If they can't be read: no circle, no message, no error.
 - Without rates there's no circle and no sliders. Until `supabase/chfeur.sql` has been run, the starting limits are used
   and the sliders are hidden.
 
@@ -88,7 +93,7 @@ Everyone with `chfeur` access can read and change it, not add or delete.
 - `apps/chfeur/js/app.js` (page logic), `db.js` (database), `rates.js` (rates from the ECB), `chart.js` (the chart,
   with the small drawing functions of `apps/networth/js/chart.js`), `convert.js` (the Conversion card),
   `providers-form.js` (the providers window), `conversions.js` (the Conversions card), `conversion-form.js` (its form),
-  `signal.js` (the signal and its limits),
+  `signal.js` (the signal and its limits), `menu-signal.js` (the signal in the ☰ menu and Cri's message),
   `strings.js` (IT / EN texts)
 - `supabase/chfeur.sql` (the tables, their security rules, the starting providers)
 - `tests/chfeur.test.js` (checks of `rates.js`)
@@ -101,6 +106,8 @@ Everyone with `chfeur` access can read and change it, not add or delete.
 - [ ] The first card shows one rate, 1 CHF in euros or 1 EUR in francs, with the circle at its right.
 - [ ] Nico opens it with the rate in euros and the chart of 1 CHF in euros; Cri with the rate in francs and the chart of 1 EUR in francs.
 - [ ] The circle after the rate is grey, yellow or green by the newest rate and the limits; ⇄ doesn't change it.
+- [ ] The ☰ menu of every page shows the circle after CHF-EUR when yellow or green, nothing when grey.
+- [ ] With the signal green, Cri sees the message in the calendar when she opens the app; Nico doesn't.
 - [ ] The sliders change the limits, also for the other person.
 - [ ] ⇄ changes the rate, the chart and the rates of the third card.
 - [ ] Adding, moving or deleting a conversion also moves its vertical line in the chart.

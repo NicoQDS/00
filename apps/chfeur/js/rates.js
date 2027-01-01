@@ -93,12 +93,13 @@ export function parseRates(csv) {
 }
 
 /*
- * loadRates() — every daily rate since 1999, as parseRates() gives them.
+ * loadRates(from) — every daily rate since 1999, or since the day "from"
+ * ('2025-12-01'), as parseRates() gives them.
  * Throws an error when the ECB can't be reached within 10 seconds.
- * Called when the page opens.
+ * Called when the page opens; with "from", by menu-signal.js.
  */
-export async function loadRates() {
-  const response = await fetch(RATES_URL, { signal: AbortSignal.timeout(10000) });
+export async function loadRates(from = '') {
+  const response = await fetch(from ? `${RATES_URL}&startPeriod=${from}` : RATES_URL, { signal: AbortSignal.timeout(10000) });
   if (!response.ok) throw new Error(`ECB: ${response.status}`);
   return parseRates(await response.text());
 }

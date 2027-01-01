@@ -53,10 +53,8 @@ export function showConvertCard({ rate, providers, canEdit, onProviders }) {
     rowsEl.replaceChildren(...list.map(({ name, fee_bp: fee }) => {
       const less = valid ? cents(0) - cents(fee) : 0;
       return el('li', {}, [
-        el('span', {}, [
-          el('span', { className: 'ce-provider', textContent: name }), ' ',
-          el('span', { className: 'ce-fee', textContent: `${formatNumber(fee)} bp` }),
-        ]),
+        el('span', { className: 'ce-provider', textContent: name }),
+        el('span', { className: 'ce-fee', textContent: `${formatNumber(fee)} bp` }),
         el('span', { className: 'ce-euros', textContent: valid ? `€ ${EUROS.format(cents(fee) / 100)}` : '—' }),
         el('span', { className: 'ce-less', textContent: less > 0 ? `−${EUROS.format(less / 100)}` : '' }),
       ]);

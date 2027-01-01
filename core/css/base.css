@@ -280,6 +280,23 @@ body {
   mask: url('../../icons/franc.svg') center / contain no-repeat;
   vertical-align: -0.125em;
 }
+/* CHF-EUR's SIGNAL (docs/chfeur.md §3.5): a circle, on the CHF-EUR page and after its
+   name in the ☰ menu. Its colours are at the top of this file; data-level is set
+   by apps/chfeur/js/signal.js and menu-signal.js. To change its size, change the
+   two numbers. */
+.ce-signal {
+  display: inline-block;
+  flex: none;
+  width: 0.9rem;
+  height: 0.9rem;
+  border-radius: 50%;
+  background-color: var(--color-ce-low);
+}
+.ce-signal[data-level="middle"] { background-color: var(--color-ce-middle); }
+.ce-signal[data-level="high"] { background-color: var(--color-ce-high); }
+#app-menu .ce-signal {
+  vertical-align: -0.1em;        /* in the middle of the name's letters */
+}
 /* The "Settings" title under the line in the ☰ menu: the same size as the
    app names, in the logged-in person's colour 2 (--color-dark), lined up
    with their text (their inner space on the left, 1rem). */

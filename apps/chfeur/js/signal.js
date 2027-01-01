@@ -22,6 +22,7 @@ import { isNetworkError } from '../../../core/js/supabase.js';
 import { formatNumber, parseNumber } from '../../networth/js/values.js';
 import { signalOf } from './rates.js';
 import { saveLimits } from './db.js';
+import { paintMenuSignal } from './menu-signal.js';
 
 const circle = document.getElementById('ce-signal');
 const button = document.getElementById('btn-signal');
@@ -44,9 +45,11 @@ const modal = () => /** @type {any} */ (window).bootstrap.Modal.getOrCreateInsta
 export function showSignal({ rates, limits, canEdit }) {
   let now = limits;
 
-  // The colour; screen readers read the percentage.
+  // The colour, here and in the ☰ menu; screen readers read the percentage.
   const draw = () => {
-    const { percent, level } = signalOf(rates, now);
+    const signal = signalOf(rates, now);
+    const { percent, level } = signal;
+    paintMenuSignal(signal);
     circle.dataset.level = level;
     circle.setAttribute('aria-label', t('ce.signal').replace('{percent}', String(Math.round(percent))));
     document.getElementById('sg-now').textContent = t('ce.signalNow').replace('{percent}', formatNumber(Math.round(percent)));

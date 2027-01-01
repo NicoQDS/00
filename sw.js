@@ -45,7 +45,7 @@
  */
 
 // The version of 00. Increase it on every release, e.g. '1.0.0' → '1.0.1'.
-const APP_VERSION = '1.2.646';
+const APP_VERSION = '1.2.647';
 
 // The name of this version's cache (its box of saved copies).
 const CACHE_NAME = `00-v${APP_VERSION}`;
@@ -117,6 +117,7 @@ const SHELL_FILES = [
   'apps/chfeur/js/conversions.js',
   'apps/chfeur/js/conversion-form.js',
   'apps/chfeur/js/signal.js',
+  'apps/chfeur/js/menu-signal.js',
   'apps/chfeur/js/strings.js',
   // Libraries (same addresses as in the HTML pages)
   'https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css',
