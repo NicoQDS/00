@@ -379,10 +379,9 @@ body {
   color: var(--color-dark);
 }
 
-/* NOTIFICATIONS (showNotice() in core/js/ui.js: "New version", CHF-EUR's green
-   signal, the calendar's backup): low white pills at the very top of the screen,
-   over the top bar, in the same place as the short messages (showToast()). One
-   line: icon, text, button (not always), ✕. */
+/* NOTIFICATIONS (showNotice() in core/js/ui.js: every message of 00): low white pills
+   (red for errors) at the very top of the screen, over the top bar, one under the
+   other. One line: icon, text, button (not always), ✕. */
 #notice-area {
   position: fixed;
   top: 0;
@@ -391,7 +390,7 @@ body {
   width: 100%;
   max-width: 480px;
   padding: 1rem 0.75rem;         /* the sides: in line with the cards of the pages */
-  z-index: 1080;                 /* above panels and windows, below the short messages (1090) */
+  z-index: 1080;                 /* above panels and windows */
 }
 .notice {
   --bs-toast-max-width: 100%;    /* as wide as the page: the same for all */
@@ -437,6 +436,8 @@ body {
   --bs-btn-hover-bg: var(--color-dark-plus);
   --bs-btn-active-color: #FFFFFF;
   --bs-btn-active-bg: var(--color-dark);
+  --bs-btn-disabled-color: #FFFFFF;   /* no connection: the same, paler */
+  --bs-btn-disabled-bg: var(--color-dark-plus);
   --bs-btn-border-radius: 50rem;
   --bs-btn-font-size: 1rem;      /* the icon's size */
   --bs-btn-padding-x: 0;
@@ -453,6 +454,25 @@ body {
   border: 0;
   --bs-btn-font-size: 0.8rem;
   --bs-btn-color: var(--bs-secondary-color);
+}
+/* An ERROR: the same pill in red, with everything in white. Its text can be long, so
+   it goes on more lines; the ends are a bit less round, to leave it room. */
+.notice-danger {
+  --bs-toast-bg: var(--bs-danger);
+  --bs-toast-border-color: var(--bs-danger);
+  --bs-toast-border-radius: 1.5rem;
+  --bs-toast-color: #FFFFFF;
+}
+.notice-danger .notice-icon {
+  color: inherit;
+}
+.notice-danger .notice-title {
+  white-space: normal;
+}
+.notice-danger .notice-close {
+  --bs-btn-color: #FFFFFF;
+  --bs-btn-hover-color: #FFFFFF;
+  --bs-btn-active-color: #FFFFFF;
 }
 /* Both are low, so an invisible box around them (::after) makes them 44px tall for
    the finger. */

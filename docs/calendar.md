@@ -137,7 +137,7 @@ The free Supabase plan keeps **no automatic backups**, so the calendar has its o
   2. It shows what the file contains (number of events, places and days, and the backup date) and asks for confirmation.
   3. It first **downloads a backup of the current data automatically**, so a wrong restore can be undone.
   4. It restores everything in **one database transaction** (`cal_restore_backup` function in `supabase/calendar.sql`). If anything fails, nothing is changed.
-- **Reminder:** Settings shows the date of the last backup made on this phone. If it is more than **30 days** old (or never), a small banner on the main screen suggests making one.
+- **Reminder:** Settings shows the date of the last backup made on this phone. If it is more than **30 days** old (or never), a notification ("Backup due", `../SPEC.md` §3.9) with a download button suggests making one.
 - Only calendar data is in this file. Other 00 apps have their own backup (if they need one).
 
 ### 3.8 Calendar-specific loading, dates and saving
@@ -260,7 +260,7 @@ Besides the shared libraries (`../SPEC.md` §6.1), the calendar uses **SortableJ
 | Event form, confirmations | `modal` (event form: bottom sheet on phones, see calendar.css) |
 | Forms (event, places) | `form-control`, `form-select`, `form-check form-switch`, `form-label`, `btn`, `input-group` |
 | Search results | `list-group` inside an `offcanvas` or a `modal` |
-| Messages / "Undo" | `alert` and `toast` (shared helpers in `core/js/ui.js`) |
+| Messages / "Undo" | notifications (`showNotice()` and `showToast()` in `core/js/ui.js`, `../SPEC.md` §3.9) |
 | Loading screen | `spinner-border` (search results: `placeholder-glow`) |
 
 ### 6.3 Calendar colours

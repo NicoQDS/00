@@ -54,7 +54,7 @@ and described in this file. An app's spec only describes what is specific to it.
 ### 3.2 The ☰ menu (moving between apps)
 - Every app page has the same **☰ button**, first in its bottom bar (§3.8). It opens a panel from the left (Bootstrap `offcanvas-start`) with:
   - the apps you can use (the current one marked ✓), in two parts, each with a line and a title: **Utilities / Strumenti** (Calendar, Shopping, Weight) and **Finance / Finanze** (Net worth, CHF-EUR); a part with no apps you can use isn't shown. Tapping one opens it. CHF-EUR has a coloured circle when its signal is yellow or green (`docs/chfeur.md` §3.5),
-  - at the very bottom, **Settings / Impostazioni**: **Language** (IT / EN), **UI** (the colours: blue / green) and **Log out**.
+  - at the very bottom, **Settings / Impostazioni**: **Language** (IT / EN), **UI** (the colours: blue / green), **Test notifications / Prova notifiche** (shows one example of each notification, §3.9; their buttons only close them) and **Log out**.
 - The menu is built once, in `core/js/ui.js`, from the app list in **`core/js/apps.js`**. Each entry has: id, name (IT and EN), Bootstrap icon, page path, group (the part of the menu it is in). Adding an app = adding one entry (plus the steps in §9).
 - Menu names are shown in capitals.
 - App-specific settings stay inside each app (e.g. the calendar's ⚙️ Settings for places and backup).
@@ -68,7 +68,7 @@ and described in this file. An app's spec only describes what is specific to it.
 - `sw.js` has one constant, `APP_VERSION` (e.g. `"1.0.0"`), for the whole of 00. **It must be increased on every release** of any app; a comment at the top of `sw.js` says so.
 - The cache name includes `APP_VERSION`. When the new service worker activates, it **deletes the caches of older versions**.
 - All files (own and libraries) are served **cache-first**: the app opens from the cached copy without waiting for the network. Updates arrive as a whole new version: the browser checks `sw.js` in the background on every open; when `APP_VERSION` changed, the new version downloads all its files and the page offers "Reload".
-- When a new version has been downloaded, a message appears: *"New version"*, with a round arrow as its button. Tapping the arrow reloads the page on the new version. It's a low white pill at the top of the screen, over the top bar (`showNotice()` in `core/js/ui.js`), like CHF-EUR's green signal.
+- When a new version has been downloaded, a message appears: *"New version"*, with a round arrow as its button. Tapping the arrow reloads the page on the new version. It's a notification (§3.9).
 
 ### 3.4 Loading & offline state (loading circle)
 - While data loads, **every page** shows the same **turning circle** in the middle of the screen (Bootstrap `spinner-border` in `.loading-late`, `core/css/base.css`), only if loading takes longer than half a second. The top and bottom bars stay hidden until the data is ready, so the whole page appears at once.
@@ -93,7 +93,7 @@ A common bug is a date jumping to the wrong day because of time zones (e.g. a da
 ### 3.7 Saving, errors and simultaneous edits
 - **Simultaneous edits:** if Cri and Nico change the same thing at the same moment, **the last save wins**. This is acceptable for two people. The other person sees the change the next time the page refreshes (when it is opened or comes back into focus).
 - **When saving fails** (no signal, server error):
-  - an error message is shown (Bootstrap `alert` or `toast`) in plain language,
+  - an error message is shown (a red notification, §3.9; Bootstrap `alert` on the login page) in plain language,
   - the form **stays open with everything you typed**, so nothing is lost and you can tap Save again,
   - the Save button is disabled while a save is in progress, to avoid saving the same thing twice.
 - Deleting something always asks for confirmation inside the app (never the browser's `confirm()`).
@@ -104,6 +104,13 @@ A common bug is a date jumping to the wrong day because of time zones (e.g. a da
   - **bottom bar:** four equal places, icons only. **☰** is always the first; a **filter**, if the app has one, is always the last.
 - The styles are written once, in `core/css/base.css` part 3 (`.app-page`, `.app-header`, `.app-bottom-bar`). An app chooses only which buttons it has; it never restyles the bars.
 - On iPhone / iPad the bottom bar and the ☰ menu keep 16px more free space at the bottom (`--space-bottom`, `core/css/base.css`).
+
+### 3.9 Notifications
+- Every message of 00 is the same **low white pill** at the top of the screen, over the top bar: an icon, a short text on one line, an icon button (not always), ✕. Several at once go one under the other.
+- **With a button** it stays until closed (*"New version"*, CHF-EUR's green signal, the calendar's *"Backup due"*), except *"Moved to …"*, whose button is undo. **Without a button** it hides itself after 6 seconds.
+- **Errors** are the same pill in **red**, with a warning sign; a long text goes on more lines.
+- One function makes them all: `showNotice()` in `core/js/ui.js` (`showToast()` is its short form, for errors). The look is `.notice` in `core/css/base.css`.
+- Not notifications: the *"No connection"* banner (§3.4), which shows a state and goes away by itself, and the messages inside the login page.
 
 ## 4. Screens & flow (shared part)
 
@@ -167,7 +174,7 @@ The exact versions are chosen when the code is written and listed in `GUIDE.md`.
 
 ### 6.2 Bootstrap
 - Bootstrap ships its own JavaScript bundle (`bootstrap.bundle.min.js`, which already includes Popper). It handles opening and closing panels and pop-ups, so the code only calls Bootstrap's API (e.g. `bootstrap.Offcanvas.getOrCreateInstance(el).show()`) and does not reimplement that behaviour.
-- Shared pieces: ☰ menu = `offcanvas offcanvas-start`; login form = `form-control` + `btn`; messages = `toast` / `alert`; loading = `spinner-border`.
+- Shared pieces: ☰ menu = `offcanvas offcanvas-start`; login form = `form-control` + `btn`; notifications = `toast` (§3.9); login messages = `alert`; loading = `spinner-border`.
 - **Light colours only:** 00 has no dark mode. It always uses Bootstrap's light colours, even when the phone is set to dark mode.
 
 ### 6.3 Colours: one place to change them all
@@ -193,7 +200,8 @@ core/                    shared by all apps
   js/config.js           Supabase URL + anon key
   js/supabase.js         the Supabase connection, login / logout / password reset, access check
   js/apps.js             the list of apps (id, names, icon, path, group); the first one is the landing app
-  js/ui.js               ☰ menu, toasts/alerts, offline banner + retry
+  js/ui.js               ☰ menu, notifications, offline banner + retry
+  js/test-notices.js     the menu's "Test notifications"
   js/i18n.js             current language, shared IT / EN texts, date formatting
   js/dates.js            all date maths on YYYY-MM-DD strings
 

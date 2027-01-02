@@ -45,7 +45,7 @@
  */
 
 // The version of 00. Increase it on every release, e.g. '1.0.0' → '1.0.1'.
-const APP_VERSION = '1.2.660';
+const APP_VERSION = '1.2.661';
 
 // The name of this version's cache (its box of saved copies).
 const CACHE_NAME = `00-v${APP_VERSION}`;
@@ -68,6 +68,7 @@ const SHELL_FILES = [
   'core/js/apps.js',
   'core/js/supabase.js',
   'core/js/ui.js',
+  'core/js/test-notices.js',
   'core/js/i18n.js',
   'core/js/dates.js',
   // Calendar

@@ -11,7 +11,7 @@
  *       "are you sure?", downloads a backup of the CURRENT data first (so a
  *       wrong restore can be undone), then replaces everything with the
  *       file's contents in one safe step (cal_restore_backup in the database);
- *     - a REMINDER banner at the bottom of the screen when the last backup
+ *     - a REMINDER (a notification) when the last backup
  *       made on this phone is more than 30 days old (or there's none).
  *
  * THE FILE
@@ -45,9 +45,6 @@ const confirmBox = document.getElementById('restore-confirm');
 const summary = document.getElementById('restore-summary');
 const restoreYes = /** @type {HTMLButtonElement} */ (document.getElementById('restore-yes'));
 const restoreNo = document.getElementById('restore-no');
-const banner = document.getElementById('backup-banner');
-const bannerDownload = /** @type {HTMLButtonElement} */ (document.getElementById('backup-banner-download'));
-const bannerClose = document.getElementById('backup-banner-close');
 
 // The format version this app writes and understands.
 const FORMAT = 1;
@@ -68,19 +65,16 @@ let pending = null;
 // True while working (no double taps).
 let busy = false;
 
-// True once you closed the banner with ✕: it stays away until the app is
-// opened again.
-let bannerClosed = false;
+// The reminder on the screen, if any.
+let reminder = null;
 
 /*
  * initBackup({ onChanged }) — connects the buttons and shows the reminder
- * banner if a backup is due.
+ * if a backup is due.
  */
 export function initBackup(options) {
   ({ onChanged } = options);
   downloadButton.addEventListener('click', () => work(downloadBackup));
-  bannerDownload.addEventListener('click', () => work(downloadBackup));
-  bannerClose.addEventListener('click', () => { bannerClosed = true; showReminder(); });
   // "Ripristina": opens the phone's "choose a file" window.
   restoreButton.addEventListener('click', () => fileInput.click());
   fileInput.addEventListener('change', readChosenFile);
@@ -91,7 +85,8 @@ export function initBackup(options) {
     showLastBackup();
     cancelRestore();
   });
-  showReminder();
+  const last = lastBackup();
+  if (!last || daysBetween(last, today()) > REMINDER_DAYS) showReminder();
 }
 
 // ===========================================================================
@@ -119,7 +114,7 @@ async function downloadBackup() {
 
   remember(today());
   showLastBackup();
-  showReminder();
+  hideReminder();
   showNotice({ icon: el('i', { className: 'bi bi-download', 'aria-hidden': 'true' }), title: t('cal.backupDone') });
 }
 
@@ -224,13 +219,30 @@ function showLastBackup() {
 }
 
 /*
- * showReminder() — shows the banner when the last backup is more than
- * REMINDER_DAYS days old (or there's none), unless you closed it.
+ * showReminder() — the notification "Backup da fare", with a button that downloads
+ * one. It stays until closed; closed with ✕, it comes back the next time the app is
+ * opened. If the download fails, it comes back at once.
  */
 function showReminder() {
-  const last = lastBackup();
-  const due = !last || daysBetween(last, today()) > REMINDER_DAYS;
-  banner.hidden = !due || bannerClosed;
+  reminder = showNotice({
+    icon: el('i', { className: 'bi bi-archive', 'aria-hidden': 'true' }),
+    title: t('cal.backupReminder'),
+    actionIcon: 'bi-download',
+    actionLabel: t('cal.backupNow'),
+    needsOnline: true,
+    onAction: async () => {
+      if (!(await work(downloadBackup))) showReminder();
+    },
+  });
+}
+
+/*
+ * hideReminder() — takes the reminder away, if it's there: a backup was just made
+ * (maybe from Settings).
+ */
+function hideReminder() {
+  reminder?.remove();
+  reminder = null;
 }
 
 // ===========================================================================
@@ -241,16 +253,19 @@ function showReminder() {
  * work(job) — runs a download or a restore with the buttons disabled, and
  * shows a red message if it fails ("No connection…" or "Something went
  * wrong"). Nothing is replaced if any step fails.
+ * Gives back true if it worked.
  */
 async function work(job) {
-  if (busy) return;
+  if (busy) return false;
   busy = true;
-  const buttons = [downloadButton, restoreButton, restoreYes, bannerDownload];
+  const buttons = [downloadButton, restoreButton, restoreYes];
   for (const button of buttons) button.disabled = true;
   try {
     await job();
+    return true;
   } catch (error) {
     showToast(t(isNetworkError(error) ? 'errOffline' : 'errGeneric'), { danger: true });
+    return false;
   } finally {
     busy = false;
     for (const button of buttons) button.disabled = false;

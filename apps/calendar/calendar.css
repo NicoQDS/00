@@ -129,19 +129,6 @@ html {
   color: var(--color-holiday-date) !important;
 }
 
-/* BACKUP REMINDER banner: stuck just above the bottom bar, as wide as
-   the page (at most 480px, like the page itself, centred), above the list. */
-.backup-banner {
-  position: fixed;
-  bottom: calc(4.4rem + var(--space-bottom));   /* the bottom bar's height (see body above) */
-  left: 50%;
-  transform: translateX(-50%);   /* centred: half its width back to the left */
-  width: 100%;
-  max-width: 480px;
-  z-index: 1030;
-  border-radius: 0;
-}
-
 /* SEARCH PANEL: taller than Bootstrap's usual top panel, so more results
    fit (80% of the screen height, "vh" = viewport height). */
 #search-panel {

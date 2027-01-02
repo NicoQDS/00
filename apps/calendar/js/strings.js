@@ -51,7 +51,7 @@ addStrings({
     'cal.restoreWarning': 'Tutti i dati attuali del calendario verranno sostituiti. Prima viene scaricato un backup dei dati attuali.',
     'cal.yesRestore': 'Sì, ripristina',
     'cal.restoreDone': 'Backup ripristinato',
-    'cal.backupReminder': 'Nessun backup da più di 30 giorni.',
+    'cal.backupReminder': 'Backup da fare',
     'cal.backupNow': 'Scarica',
     'cal.dayList': 'Elenco dei giorni',
     'cal.nightPlace': 'Dove dormiamo', // title of the place list in the day sheet
@@ -128,7 +128,7 @@ addStrings({
     'cal.restoreWarning': 'All current calendar data will be replaced. A backup of the current data is downloaded first.',
     'cal.yesRestore': 'Yes, restore',
     'cal.restoreDone': 'Backup restored',
-    'cal.backupReminder': 'No backup for more than 30 days.',
+    'cal.backupReminder': 'Backup due',
     'cal.backupNow': 'Download',
     'cal.dayList': 'List of days',
     'cal.nightPlace': 'Where we sleep',

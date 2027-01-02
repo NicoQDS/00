@@ -9,7 +9,7 @@
  *     - the ☰ menu: apps, language, UI colours, logout (SPEC.md §3.2)
  *     - the "No connection" banner and automatic retry (SPEC.md §3.4)
  *     - buttons that change data are disabled while offline
- *     - short messages at the top of the screen ("toasts")
+ *     - notifications at the top of the screen (white pills; red for errors)
  *     - installing the service worker (sw.js) and the "New version" message
  *     - isOneEmoji(): checks that an emoji field holds exactly one emoji
  *
@@ -233,7 +233,8 @@ export function renderMenu(currentAppId, myApps) {
         // At the very bottom of the panel ("mt-auto": the empty space goes above
         // it; on a short screen it just follows the apps, and the panel scrolls):
         // a full-width line (core/css/base.css, .menu-section-line), the word
-        // "Settings" in the person's colour 2, then the Language row, then "Log out".
+        // "Settings" in the person's colour 2, then Language, UI, "Test notifications"
+        // and "Log out".
         el('div', { className: 'd-flex flex-column mt-auto' }, [
           el('hr', { className: 'menu-section-line mt-0 mb-2' }),
           el('div', { className: 'menu-section-title mb-2', textContent: t('settings') }),
@@ -252,6 +253,21 @@ export function renderMenu(currentAppId, myApps) {
               el('i', { className: 'bi bi-palette', 'aria-hidden': 'true' }),
               el('span', { className: 'flex-grow-1', textContent: t('ui') }),
               el('div', { className: 'btn-group btn-group-sm', role: 'group', 'aria-label': t('ui') }, uiButtons),
+            ]),
+            // Test notifications: closes the menu and shows one notification of each
+            // kind (core/js/test-notices.js, loaded only when tapped).
+            el('button', {
+              type: 'button',
+              className: 'list-group-item list-group-item-action d-flex align-items-center gap-3',
+              'data-bs-dismiss': 'offcanvas',
+              onclick: () => {
+                import('./test-notices.js')
+                  .then((file) => file.testNotices())
+                  .catch(() => showToast(t('errGeneric'), { danger: true }));
+              },
+            }, [
+              el('i', { className: 'bi bi-bell', 'aria-hidden': 'true' }),
+              el('span', { textContent: t('testNotices') }),
             ]),
             // Log out: looks like the app names above (same list style, icon + text).
             el('button', {
@@ -389,87 +405,50 @@ window.addEventListener('online', updateOnlineButtons);
 window.addEventListener('offline', updateOnlineButtons);
 
 // ===========================================================================
-// TOASTS (short messages) AND THE "NEW VERSION" MESSAGE
+// NOTIFICATIONS (white pills; red for errors) AND THE "NEW VERSION" MESSAGE
 // ===========================================================================
 
 /*
- * showToast(message, options) — shows a short message at the top of the
- * screen (a Bootstrap "toast"), optionally with a button.
- * Inputs:
- *   message            — the text to show.
- *   options.actionLabel — text of an optional button (e.g. 'Reload', 'Undo').
- *   options.onAction    — what happens when the button is tapped.
- *   options.danger      — true for an error (red).
- *   options.keep        — true to keep it until closed (otherwise it hides
- *                         itself after a few seconds).
- * Returns the message's element (it leaves the page when closed).
- * The notifications ("New version", CHF-EUR's green signal, backup done) use showNotice(),
- * below.
- * Used for errors when saving, "Undo" after moving an event.
+ * showToast(message, { danger }) — shows a short message that hides itself after a
+ * few seconds: a notification (showNotice() below) with no button.
+ * danger: true for an error: red, with a warning sign.
+ * Used by every app for errors when loading or saving.
  */
 /** @param {string} message
- *  @param {{ actionLabel?: string, onAction?: () => void, danger?: boolean, keep?: boolean }} [options] */
-export function showToast(message, { actionLabel, onAction, danger = false, keep = false } = {}) {
-  // 1. The container that holds the toasts (created once), at the TOP of the
-  //    screen: panels like the calendar's day sheet slide up from the bottom,
-  //    and a message there would cover their buttons.
-  let container = document.getElementById('toast-area');
-  if (!container) {
-    container = el('div', { id: 'toast-area', className: 'toast-container position-fixed top-0 start-50 translate-middle-x p-3' });
-    document.body.append(container);
-  }
-
-  // 2. The toast itself: the message, an optional action button, a close ✕.
-  const toast = el('div', {
-    className: `toast align-items-center border-0 ${danger ? 'text-bg-danger' : 'text-bg-dark'}`,
-    role: danger ? 'alert' : 'status',
-    'aria-live': danger ? 'assertive' : 'polite',
-  }, [
-    el('div', { className: 'd-flex align-items-center' }, [
-      el('div', { className: 'toast-body flex-grow-1', textContent: message }),
-      ...(actionLabel
-        ? [el('button', {
-            type: 'button',
-            className: 'btn btn-sm btn-light me-2',
-            textContent: actionLabel,
-            'data-bs-dismiss': 'toast',
-            onclick: onAction,
-          })]
-        : []),
-      el('button', {
-        type: 'button',
-        className: 'btn-close btn-close-white me-2',
-        'data-bs-dismiss': 'toast',
-        'aria-label': t('close'),
-      }),
-    ]),
-  ]);
-  container.append(toast);
-
-  // 3. Let Bootstrap show it; remove it from the page once it's hidden again.
-  toast.addEventListener('hidden.bs.toast', () => toast.remove());
-  /** @type {any} */ (window).bootstrap.Toast.getOrCreateInstance(toast, { autohide: !keep, delay: 6000 }).show();
-  return toast;
+ *  @param {{ danger?: boolean }} [options] */
+export function showToast(message, { danger = false } = {}) {
+  return showNotice({
+    icon: el('i', { className: `bi ${danger ? 'bi-exclamation-triangle' : 'bi-info-circle'}`, 'aria-hidden': 'true' }),
+    title: message,
+    danger,
+  });
 }
 
 /*
- * showNotice({ icon, title, actionIcon, actionLabel, onAction }) — shows a NOTIFICATION:
- * a low white pill at the top of the screen (look: core/css/base.css, .notice). It
- * stays until closed; without a button it's only an information, and hides itself after
- * a few seconds.
+ * showNotice({ icon, title, actionIcon, actionLabel, onAction, ... }) — shows a
+ * NOTIFICATION: a low white pill at the top of the screen (look: core/css/base.css,
+ * .notice). All the messages of 00 use it, so they all look the same. They're at the
+ * top because panels like the calendar's day sheet slide up from the bottom, and a
+ * message there would cover their buttons.
  * Inputs:
  *   icon        — the element at the left (an icon or a circle);
- *   title       — the text, short: it stays on one line;
+ *   title       — the text, short: it stays on one line (an error can use more);
  *   actionIcon  — the button's icon: a Bootstrap Icons name, e.g. 'bi-arrow-clockwise'
  *                 (left out = no button, and the next two aren't needed);
  *   actionLabel — the button's name, read only by screen readers;
- *   onAction    — what happens when the button is tapped.
+ *   onAction    — what happens when the button is tapped;
+ *   keep        — true = stays until closed, false = hides itself after a few seconds.
+ *                 Left out: it stays only if it has a button;
+ *   danger      — true for an error (red);
+ *   needsOnline — true = the button is disabled while there's no connection.
  * Returns the notification's element (it leaves the page when closed).
- * Used for "New version" (below), CHF-EUR's green signal
- * (apps/chfeur/js/menu-signal.js) and the calendar's backup (apps/calendar/js/backup.js).
+ * Used for "New version" (below), errors (showToast() above), CHF-EUR's green signal
+ * (apps/chfeur/js/menu-signal.js), the calendar's backup (apps/calendar/js/backup.js)
+ * and moved events (apps/calendar/js/app.js). The menu's "Test notifications" shows
+ * one of each: core/js/test-notices.js.
  */
-/** @param {{ icon: HTMLElement, title: string, actionIcon?: string, actionLabel?: string, onAction?: () => void }} options */
-export function showNotice({ icon, title, actionIcon, actionLabel, onAction }) {
+/** @param {{ icon: HTMLElement, title: string, actionIcon?: string, actionLabel?: string, onAction?: () => void, keep?: boolean, danger?: boolean, needsOnline?: boolean }} options */
+export function showNotice({ icon, title, actionIcon, actionLabel, onAction, keep = Boolean(actionIcon), danger = false, needsOnline = false }) {
   // 1. The container (created once), at the top of the screen (core/css/base.css).
   let container = document.getElementById('notice-area');
   if (!container) {
@@ -477,8 +456,12 @@ export function showNotice({ icon, title, actionIcon, actionLabel, onAction }) {
     document.body.append(container);
   }
 
-  // 2. The notification: icon, text, button, ✕.
-  const notice = el('div', { className: 'toast notice', role: 'status', 'aria-live': 'polite' }, [
+  // 2. The notification: icon, text, button, ✕. Screen readers read an error at once.
+  const notice = el('div', {
+    className: `toast notice ${danger ? 'notice-danger' : ''}`,
+    role: danger ? 'alert' : 'status',
+    'aria-live': danger ? 'assertive' : 'polite',
+  }, [
     el('span', { className: 'notice-icon' }, [icon]),
     el('span', { className: 'notice-title', textContent: title }),
     ...(actionIcon
@@ -487,6 +470,7 @@ export function showNotice({ icon, title, actionIcon, actionLabel, onAction }) {
           className: 'btn notice-action',
           'aria-label': actionLabel,
           'data-bs-dismiss': 'toast',
+          ...(needsOnline ? { 'data-needs-online': '' } : {}),
           onclick: onAction,
         }, [el('i', { className: `bi ${actionIcon}`, 'aria-hidden': 'true' })])]
       : []),
@@ -495,10 +479,11 @@ export function showNotice({ icon, title, actionIcon, actionLabel, onAction }) {
     ]),
   ]);
   container.append(notice);
+  if (needsOnline) updateOnlineButtons();
 
   // 3. Let Bootstrap show it; remove it from the page once it's hidden again.
   notice.addEventListener('hidden.bs.toast', () => notice.remove());
-  /** @type {any} */ (window).bootstrap.Toast.getOrCreateInstance(notice, { autohide: !actionIcon, delay: 6000 }).show();
+  /** @type {any} */ (window).bootstrap.Toast.getOrCreateInstance(notice, { autohide: !keep, delay: 6000 }).show();
   return notice;
 }
 

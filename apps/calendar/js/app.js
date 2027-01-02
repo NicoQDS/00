@@ -45,7 +45,7 @@
 
 import { requirePage, isNetworkError } from '../../../core/js/supabase.js';
 import { lang, t, applyTranslations, formatDate } from '../../../core/js/i18n.js';
-import { showView, renderMenu, el, withRetry, showToast, updateOnlineButtons, setPerson } from '../../../core/js/ui.js';
+import { showView, renderMenu, el, withRetry, showNotice, showToast, updateOnlineButtons, setPerson } from '../../../core/js/ui.js';
 import { APPS } from '../../../core/js/apps.js';
 import { today, addDays, isWeekend, weekday, weekNumber, parts, sameDayInYear, makeDate, daysBetween } from '../../../core/js/dates.js';
 import {
@@ -1370,17 +1370,21 @@ function movedDates(event, fromDate, toDate) {
 
 /*
  * moveEvent(id, fromDate, toDate) — moves an event dragged from one day's
- * row to another's, then shows "Spostato a lun 5 gen — Annulla".
+ * row to another's, then shows "Spostato a lun 5 gen" with an undo button.
  * Dropping it on the same day does nothing.
- * "Annulla" moves it back to where it was (saving again).
+ * Undo ("Annulla") moves it back to where it was (saving again).
  */
 async function moveEvent(id, fromDate, toDate) {
   const event = events.get(id);
   if (!event || fromDate === toDate) return;
   if (!(await saveMove(event, movedDates(event, fromDate, toDate)))) return;
   const when = formatDate(toDate, { weekday: 'short', day: 'numeric', month: 'short' });
-  showToast(t('cal.moved').replace('{date}', when), {
+  showNotice({
+    icon: el('i', { className: 'bi bi-calendar-check', 'aria-hidden': 'true' }),
+    title: t('cal.moved').replace('{date}', when),
+    actionIcon: 'bi-arrow-counterclockwise',
     actionLabel: t('cal.undo'),
+    keep: false, // it hides itself after a few seconds, even with a button
     onAction: () => {
       const now = events.get(id);
       if (now) saveMove(now, { date: event.date, end_date: event.end_date });

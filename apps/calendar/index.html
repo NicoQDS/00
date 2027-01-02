@@ -237,18 +237,6 @@
     </div>
   </div>
 
-  <!-- BACKUP REMINDER (docs/calendar.md §3.7): a small banner at the bottom
-       of the screen when the last backup made on this phone is more than 30
-       days old (or there's none). js/backup.js shows it. -->
-  <!-- (d-flex is on the inner <div>: on the banner itself it would override "hidden".) -->
-  <div id="backup-banner" class="alert alert-warning py-2 px-3 mb-0 backup-banner" role="status" hidden>
-    <div class="d-flex align-items-center gap-2">
-      <span class="small flex-grow-1" data-i18n="cal.backupReminder"></span>
-      <button id="backup-banner-download" type="button" class="btn btn-sm btn-warning" data-needs-online data-i18n="cal.backupNow"></button>
-      <button id="backup-banner-close" type="button" class="btn-close" data-i18n-aria="close"></button>
-    </div>
-  </div>
-
   <!-- THE SEARCH PANEL (docs/calendar.md §3.6): slides down from the top
        ("offcanvas-top"). A search field, then the results, filled in by
        js/search.js while you type. Tapping a result closes the panel and
